@@ -49,6 +49,8 @@ public static class R
     [MethodImpl(AI)] public static float Expm1M(float x, ref float pa, ref float pr) { if (x != pa || x == 0.0f) { pr = Expm1(x); pa = x; } return pr; }
     [MethodImpl(AI)] public static double Log1pM(double x, ref double pa, ref double pr) { if (x != pa || x == 0.0) { pr = Log1p(x); pa = x; } return pr; }
     [MethodImpl(AI)] public static float Log1pM(float x, ref float pa, ref float pr) { if (x != pa || x == 0.0f) { pr = Log1p(x); pa = x; } return pr; }
+    // an array element without the runtime's bounds check (loop form; the generator checks or masks every index)
+    [MethodImpl(AI)] public static ref T U<T>(T[] a, long i) => ref Unsafe.Add(ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(a), (nint)i);
     [MethodImpl(AI)] public static long Abs(long x) => x < 0 ? unchecked(-x) : x;
     [MethodImpl(AI)] public static double Abs(double x) => Math.Abs(x);
     [MethodImpl(AI)] public static float Abs(float x) => MathF.Abs(x);
@@ -148,8 +150,24 @@ public static class R
     // In a CUDA kernel of the libdevice route (built with LIBDEVICE) they are NVIDIA's __nv_expm1 / __nv_log1p
     // (__nv_expm1f / __nv_log1pf in binary32) through ILGPU's LibDevice; Accelerator.CurrentType is resolved when the
     // kernel is compiled, so the CPU accelerator runs the stable forms and a CUDA kernel the libdevice ones.
+#if LOOPFORM
+    // CPU loop form: the C library's expm1 / log1p (glibc: under 1 ulp), the library .NET's Math.Exp and Math.Log
+    // call too; one call instead of the two of the accurate forms below. Linux only, else the forms below.
+    static readonly bool Libm = OperatingSystem.IsLinux();
+    [System.Runtime.InteropServices.DllImport("libm.so.6", EntryPoint = "expm1"), System.Runtime.InteropServices.SuppressGCTransition]
+    static extern double CExpm1(double x);
+    [System.Runtime.InteropServices.DllImport("libm.so.6", EntryPoint = "log1p"), System.Runtime.InteropServices.SuppressGCTransition]
+    static extern double CLog1p(double x);
+    [System.Runtime.InteropServices.DllImport("libm.so.6", EntryPoint = "expm1f"), System.Runtime.InteropServices.SuppressGCTransition]
+    static extern float CExpm1f(float x);
+    [System.Runtime.InteropServices.DllImport("libm.so.6", EntryPoint = "log1pf"), System.Runtime.InteropServices.SuppressGCTransition]
+    static extern float CLog1pf(float x);
+#endif
     [MethodImpl(AI)] public static double Expm1(double x)
     {
+#if LOOPFORM
+        if (Libm) return CExpm1(x);
+#endif
 #if LIBDEVICE
         if (ILGPU.Runtime.Accelerator.CurrentType == ILGPU.Runtime.AcceleratorType.Cuda) return ILGPU.Runtime.Cuda.LibDevice.Expm1(x);
 #endif
@@ -162,6 +180,9 @@ public static class R
     }
     [MethodImpl(AI)] public static float Expm1(float x)
     {
+#if LOOPFORM
+        if (Libm) return CExpm1f(x);
+#endif
 #if LIBDEVICE
         if (ILGPU.Runtime.Accelerator.CurrentType == ILGPU.Runtime.AcceleratorType.Cuda) return ILGPU.Runtime.Cuda.LibDevice.Expm1(x);
 #endif
@@ -176,6 +197,9 @@ public static class R
     // log1p(x < -1) = NaN, expm1 overflow = +inf
     [MethodImpl(AI)] public static double Log1p(double x)
     {
+#if LOOPFORM
+        if (Libm) return CLog1p(x);
+#endif
 #if LIBDEVICE
         if (ILGPU.Runtime.Accelerator.CurrentType == ILGPU.Runtime.AcceleratorType.Cuda) return ILGPU.Runtime.Cuda.LibDevice.Log1P(x);
 #endif
@@ -188,6 +212,9 @@ public static class R
     }
     [MethodImpl(AI)] public static float Log1p(float x)
     {
+#if LOOPFORM
+        if (Libm) return CLog1pf(x);
+#endif
 #if LIBDEVICE
         if (ILGPU.Runtime.Accelerator.CurrentType == ILGPU.Runtime.AcceleratorType.Cuda) return ILGPU.Runtime.Cuda.LibDevice.Log1P(x);
 #endif

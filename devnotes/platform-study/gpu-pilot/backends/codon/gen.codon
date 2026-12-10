@@ -83,6 +83,7 @@ class Gen:
     nested: bool
     lfp: dict[str, int]
     round_f64: bool
+    inline_keyed: bool
 
     def __init__(self, S: J, prec: str, lang: str, double: set[str]):
         self.S = S
@@ -108,6 +109,7 @@ class Gen:
         self.nested = False
         self.lfp = dict[str, int]()
         self.round_f64 = os.getenv("PILOT_ROUND_F64", "0") == "1"
+        self.inline_keyed = os.getenv("PILOT_INLINE_KEYED", "1") == "1"
 
     # ---------------------------------------------------------------- precision (as interp.py)
     def fp(self, n: J) -> int:            # 0 = not floating
@@ -397,6 +399,9 @@ class Gen:
         I = ind
         if cg:
             ps = ", ".join(["st: State", "_t: int"] + [f"a_{p}: int" for p in params])
+            if name.startswith("k_") and self.inline_keyed and self.nested:
+                # speed round: the item level's keyed functions always inlined (DV01: called per item and month)
+                out.append(f"{I}@inline")
             out.append(f"{I}def {name}({ps}) -> {rt}:")
             for l in fn["locals"].values():
                 lf = self.lfp.get(sv(l, "name"), 0)

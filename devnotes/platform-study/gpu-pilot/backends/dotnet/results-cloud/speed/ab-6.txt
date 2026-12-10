@@ -1,0 +1,6 @@
+-- kept (bulletin 3 items 1+2): guard-free MonthFast for months where every cell and output is in range, totals without the range test
+myga big 0.8681 gf 0.8393 +3.3%
+ulsg big 0.6284 gf 0.6035 +4.0%
+va   big 1.2191 gf 1.1633 +4.6%
+dv01 big 4.0668 gf 3.7803 +7.0%
+outputs (timing totals; dv01 liability_pv, dv01, cs01) bit-identical to the previous build

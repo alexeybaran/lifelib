@@ -1,0 +1,7 @@
+-- month split + forced inlining (1 worker unless noted)
+split24+inline: va final 1.5164 -> 1.2153 +19.9%; myga 0.8701 -> 0.8984 -3.3%
+split24 only:   va final 1.5458 -> 1.3604 +12.0%; myga 0.8738 -> 0.8925 -2.1%
+split48+inline: va 1.5101 -> 1.2688 +16.0%; myga 0.8819 -> 0.9434 -7.0%; ulsg 0.6275 -> 0.6328 -0.8%; dv01 4.0050 -> 4.1974 -4.8%
+-- kept: split 24 + inline only for a month of more than 120 cells (VA 175; MYGA 79, ULSG 95, DV01 38 unchanged, their binaries identical)
+va W=1 final 1.5909 -> big 1.2452 +21.7%
+va W=4 final 0.5018 -> big 0.4149 +17.3%

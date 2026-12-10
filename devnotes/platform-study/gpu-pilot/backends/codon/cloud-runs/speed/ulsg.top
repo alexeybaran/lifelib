@@ -1,0 +1,15 @@
+Ir file:function 
+1,851,215,760 (67.41%) ???:0x00000000004125a0
+248,062,440 ( 9.03%)
+204,674,076 ( 7.45%)
+203,186,832 ( 7.40%)
+105,193,435 ( 3.83%)
+44,582,472 ( 1.62%)
+30,669,412 ( 1.12%)
+  
+The following files
+./math/../sysdeps/ieee754/dbl-64/e_pow.c  
+./math/../sysdeps/ieee754/dbl-64/s_expm1.c  
+./math/../sysdeps/ieee754/dbl-64/s_log1p.c  
+./math/./w_pow_template.c  
+  

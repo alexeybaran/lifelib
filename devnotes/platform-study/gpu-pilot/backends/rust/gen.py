@@ -128,6 +128,21 @@ class G:
             if ty == "i64":
                 return f"(({x}) as i64)"            # f -> i64 truncates toward zero, NaN -> 0, saturates
             raise ValueError("cast to bool")
+        if op in ("add", "sub") and ty == "f64":
+            # a multiply feeding an add or subtract: cfma_T(x, y, c), which each includer defines: unfused x * y + c
+            # in the CPU loop form (contraction off, rule R1); a fused multiply-add in the GPU kernel and its CPU run
+            # (contraction on, as a device compiler's default, rule R2). Operands are evaluated left to right.
+            a, b = n["a"], n["b"]
+            fa = a["op"] == "mul" and self.ty(a) == T
+            fb = b["op"] == "mul" and self.ty(b) == T
+            if fa:
+                c = C(b, T) if op == "add" else f"(-{C(b, T)})"
+                return (f"{{ let x_ = {C(a['a'], T)}; let y_ = {C(a['b'], T)}; let c_ = {c}; "
+                        f"cfma_{T}(x_, y_, c_) }}")
+            if fb:
+                x = f"{C(b['a'], T)}" if op == "add" else f"(-{C(b['a'], T)})"
+                return (f"{{ let c_ = {C(a, T)}; let x_ = {x}; let y_ = {C(b['b'], T)}; "
+                        f"cfma_{T}(x_, y_, c_) }}")
         if op in ("add", "sub", "mul"):
             if ty == "f64":
                 s = {"add": "+", "sub": "-", "mul": "*"}[op]
@@ -243,6 +258,14 @@ class G:
                 raise ValueError(k)
         return o
 
+    INL = ("#[cfg_attr(target_arch = \"nvptx64\", inline)] "
+           "#[cfg_attr(not(target_arch = \"nvptx64\"), inline(always))]")
+
+    def inl(self):
+        """the bodies' inline attribute: forced on the CPU (speed round; RB_INLINE=hint restores #[inline]),
+        the plain hint for the kernel (nvptx), unchanged there"""
+        return "#[inline]" if os.environ.get("RB_INLINE") == "hint" else self.INL
+
     def body(self, fn, name, params, month):
         """one Rust function for a body; `month` is the body's month expression (None: the parameter t)"""
         self.bt = self.ty(fn)
@@ -251,7 +274,7 @@ class G:
             self.lty[l["name"]] = self.fty(fn.get("p")) if l["type"] == "f64" else l["type"]
         o = ["#[allow(unreachable_code, unused_mut, unused_variables, unused_assignments, unused_parens, "
              "unused_braces, non_snake_case, clippy::all)]",
-             "#[inline]",
+             self.inl(),
              f"pub fn {name}(st: &mut St, d: &D{params}) -> {self.bt} {{"]
         if month is not None:
             o.append(f"    let t: i64 = {month};")
@@ -281,6 +304,10 @@ class G:
         o.append(f"pub const T: i64 = {S['inputs']['T']};")
         o.append(f"pub const P: usize = {S['inputs']['points']};")
         o.append(f"pub const TIMING: usize = {S['inputs'].get('timing_policies', 0)};")
+        # the range proof of step_full and the totals-only loop rests on every delay being at most DMAX
+        dm = S['month']['max_delay']
+        assert all(0 <= c["delay"] <= dm for c in S["month"]["cells"]), "a cell delay above max_delay"
+        assert all(0 <= q["delay"] <= dm for q in Q) and all(0 <= c["delay"] <= dm for c in disc), "an output delay above max_delay"
         o.append(f"pub const DMAX: i64 = {S['month']['max_delay']};")
         o.append(f"pub const QDELAY: [i64; NQ] = [{', '.join(str(q['delay']) + '_i64' for q in Q)}];")
         o.append(f"pub const NK: usize = {len(disc)};")
@@ -403,7 +430,7 @@ class G:
                 t = self.ty(f)
                 ps2 = "".join(f", p_{p}: i64" for p in f["params"][1:])
                 al = "".join(f", p_{p}" for p in f["params"][1:])
-                o.append(f"#[inline] pub fn pc_{f['name']}(st: &mut St, d: &D, t: i64{ps2}) -> {t} {{")
+                o.append(self.inl() + f" pub fn pc_{f['name']}(st: &mut St, d: &D, t: i64{ps2}) -> {t} {{")
                 o.append(f"    if st.zm_{f['name']} == t {{ return st.zv_{f['name']}; }}")
                 o.append(f"    let v = p_{f['name']}(st, d, t{al}); st.zm_{f['name']} = t; st.zv_{f['name']} = v; v")
                 o.append("}")
@@ -437,13 +464,21 @@ class G:
                 ring = f" st.r_{nm}[((t - st.t0s) & {self.rings[nm][1] - 1}) as usize] = v;"
             o.append(f"    {{ let t = t0 - {c['delay']}; let v = if t >= st.t0s && t < L {{ let v = m_{nm}(st, d, t);{ring} v }} "
                      f"else {{ {self.zero(t)} }}; st.c_{nm} = v; }}")
-        for q in Q:
-            t = self.ty(self.cells[q["cell"]])
-            x = f"st.c_{q['cell']}"
-            qt = self.qt
-            x = {"bool": f"(if {x} {{ 1.0 }} else {{ 0.0 }})", "i64": f"({x} as {qt})", "f32": f"({x} as {qt})",
-                 "f64": f"({x} as {qt})"}[t]
-            o.append(f"    out[{q['index']}] = {x};")
+        o += self.outs(Q)
+        o.append("}")
+        # step_full: the same step for a month t0 with every cell in range (t0s + DMAX <= t0 < L), so the
+        # per-cell range guard is left out (loop structure only: the same cells in the same order)
+        o.append("#[allow(non_snake_case, unused_parens)]")
+        o.append("#[inline(always)]")
+        o.append("#[allow(dead_code)]")
+        o.append("pub fn step_full(st: &mut St, d: &D, t0: i64, out: &mut [QT; NQ]) {")
+        for c in S["month"]["cells"]:
+            nm = c["name"]
+            ring = ""
+            if nm in self.rings:
+                ring = f" st.r_{nm}[((t - st.t0s) & {self.rings[nm][1] - 1}) as usize] = v;"
+            o.append(f"    {{ let t = t0 - {c['delay']}; let v = m_{nm}(st, d, t);{ring} st.c_{nm} = v; }}")
+        o += self.outs(Q)
         o.append("}")
         # discrete
         o.append("#[inline(always)]\npub fn disc(st: &St, out: &mut [i64; NK]) {")
@@ -452,6 +487,17 @@ class G:
             o.append(f"    out[{k}] = ({x}) as i64;")
         o.append("}")
         return "\n".join(o) + "\n"
+
+    def outs(self, Q):
+        o = []
+        for q in Q:
+            t = self.ty(self.cells[q["cell"]])
+            x = f"st.c_{q['cell']}"
+            qt = self.qt
+            x = {"bool": f"(if {x} {{ 1.0 }} else {{ 0.0 }})", "i64": f"({x} as {qt})", "f32": f"({x} as {qt})",
+                 "f64": f"({x} as {qt})"}[t]
+            o.append(f"    out[{q['index']}] = {x};")
+        return o
 
 
 def main():

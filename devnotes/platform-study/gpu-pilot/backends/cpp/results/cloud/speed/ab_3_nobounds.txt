@@ -1,0 +1,9 @@
+A = 940e4340 (always_inline), B = + no index / history-window range checks on the CPU (PILOT_NO_BOUNDS); f64 1 worker best of 5
+myga W=1  A 0.4982  B 0.4933  B/A 0.990
+ulsg W=1  A 0.3366  B 0.3134  B/A 0.931
+va W=1  A 0.4612  B 0.4287  B/A 0.930
+dv01 W=1  A 2.7061  B 2.7841  B/A 1.029
+repeat:
+dv01 W=1  A 2.7069  B 2.6850  B/A 0.992
+myga W=1  A 0.4924  B 0.5023  B/A 1.020
+KEPT (ULSG, VA -7%; MYGA, DV01 within noise)

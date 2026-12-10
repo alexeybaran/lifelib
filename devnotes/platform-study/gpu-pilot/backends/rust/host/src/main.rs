@@ -12,6 +12,21 @@ use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
+/// a * b + c for the CPU loop form: unfused (contraction off, rule R1)
+pub mod unfused {
+    #[inline(always)]
+    pub fn cfma_f64(a: f64, b: f64, c: f64) -> f64 { a * b + c }
+    #[inline(always)]
+    pub fn cfma_f32(a: f32, b: f32, c: f32) -> f32 { a * b + c }
+}
+/// a * b + c for the GPU kernel's CPU run: fused, one rounding, as the device's fma (rule R2)
+pub mod fused {
+    #[inline(always)]
+    pub fn cfma_f64(a: f64, b: f64, c: f64) -> f64 { a.mul_add(b, c) }
+    #[inline(always)]
+    pub fn cfma_f32(a: f32, b: f32, c: f32) -> f32 { a.mul_add(b, c) }
+}
+
 mod cpu_pow {
     rt::py_pow!(pypow_f64, f64, f64::powf, libm::floor, libm::fmod);
     rt::py_pow!(pypow_f32, f32, f32::powf, libm::floorf, libm::fmodf);
@@ -29,12 +44,14 @@ mod cpu_pow {
 #[allow(dead_code, non_snake_case, unused_parens, unused_braces)]
 mod m {
     use crate::cpu_pow::*;
+    use crate::unfused::*;
     use rt::*;
     include!(concat!(env!("RB_GEN"), "/model.rs"));
 }
 
 #[allow(dead_code, non_snake_case, unused_parens, unused_braces)]
 mod e {
+    use crate::fused::*;
     use rt::gpu_pow::*;
     use rt::*;
     include!(concat!(env!("RB_GEN"), "/model.rs"));
@@ -266,12 +283,65 @@ fn loop_book(d: &m::D, n: usize, w: usize, pp: Option<&mut [f64]>, dk: Option<&m
         let mut dv = [0i64; NK];
         for k in lo..hi {
             let l = m::init(st, d, k % P);
-            for t0 in 0..l + DMAX {
+            // months with every cell in range (t0s + DMAX <= t0 < l) run the guard-free step_full; the months before
+            // and after run the guarded step, in month order
+            let fa = (st.t0s + DMAX).max(0).min(l + DMAX);
+            let fb = l.max(fa);
+            for t0 in 0..fa {
                 m::step(st, d, t0, &mut vals);
                 for q in 0..NQ {
                     let tq = t0 - m::QDELAY[q];
                     if tq >= 0 && tq < l {
-                        tot[q * tl + tq as usize] += vals[q] as f64;
+                        tot[tq as usize * NQ + q] += vals[q] as f64;
+                        if !ppp.get().is_null() {
+                            unsafe { *ppp.get().add((k * NQ + q) * tl + tq as usize) = vals[q] as f64 };
+                        }
+                    }
+                }
+                if !dkp.get().is_null() {
+                    m::disc(st, &mut dv);
+                    for j in 0..NK {
+                        let t = t0 - m::KDELAY[j];
+                        if t >= 0 && t < l {
+                            unsafe { *dkp.get().add((k * NK + j) * tl + t as usize) = dv[j] };
+                        }
+                    }
+                }
+            }
+            if ppp.get().is_null() && dkp.get().is_null() {
+                // the timing run: totals only (indices in range: t0 - DMAX >= t0s >= 0 and t0 < l <= T)
+                for t0 in fa..fb {
+                    m::step_full(st, d, t0, &mut vals);
+                    for q in 0..NQ {
+                        let tq = (t0 - m::QDELAY[q]) as usize;
+                        unsafe { *tot.get_unchecked_mut(tq * NQ + q) += vals[q] as f64 };
+                    }
+                }
+            } else {
+            for t0 in fa..fb {
+                m::step_full(st, d, t0, &mut vals);
+                for q in 0..NQ {
+                    let tq = (t0 - m::QDELAY[q]) as usize;
+                    tot[tq * NQ + q] += vals[q] as f64;
+                    if !ppp.get().is_null() {
+                        unsafe { *ppp.get().add((k * NQ + q) * tl + tq) = vals[q] as f64 };
+                    }
+                }
+                if !dkp.get().is_null() {
+                    m::disc(st, &mut dv);
+                    for j in 0..NK {
+                        let t = (t0 - m::KDELAY[j]) as usize;
+                        unsafe { *dkp.get().add((k * NK + j) * tl + t) = dv[j] };
+                    }
+                }
+            }
+            }
+            for t0 in fb..l + DMAX {
+                m::step(st, d, t0, &mut vals);
+                for q in 0..NQ {
+                    let tq = t0 - m::QDELAY[q];
+                    if tq >= 0 && tq < l {
+                        tot[tq as usize * NQ + q] += vals[q] as f64;
                         if !ppp.get().is_null() {
                             unsafe { *ppp.get().add((k * NQ + q) * tl + tq as usize) = vals[q] as f64 };
                         }
@@ -298,9 +368,9 @@ fn loop_book(d: &m::D, n: usize, w: usize, pp: Option<&mut [f64]>, dk: Option<&m
         let mut tot = vec![0.0f64; NQ * tl];
         let mut er = Errs::default();
         work(0, n, &mut st, &mut tot, &mut er);
-        return (tot, er);
+        return (to_q_major(&tot, tl), er);
     }
-    let task = ((n + 8 * w - 1) / (8 * w)).clamp(64, 4096);
+    let task = ((n + 64 * w - 1) / (64 * w)).clamp(1, 4096);
     let next = AtomicUsize::new(0);
     let parts: Vec<(Vec<f64>, Errs)> = std::thread::scope(|s| {
         let hs: Vec<_> = (0..w)
@@ -332,7 +402,19 @@ fn loop_book(d: &m::D, n: usize, w: usize, pp: Option<&mut [f64]>, dk: Option<&m
         }
         er.merge(e);
     }
-    (tot, er)
+    (to_q_major(&tot, tl), er)
+}
+
+/// the workers' totals are kept month-major ([month][quantity], the order the month loop writes them); the
+/// outputs are quantity-major. A permutation only: every element's additions are unchanged
+fn to_q_major(tm: &[f64], tl: usize) -> Vec<f64> {
+    let mut t = vec![0.0f64; NQ * tl];
+    for tq in 0..tl {
+        for q in 0..NQ {
+            t[q * tl + tq] = tm[tq * NQ + q];
+        }
+    }
+    t
 }
 
 fn reps() -> usize {
@@ -496,10 +578,69 @@ pub fn emu_chunk(d: &e::D, n0: usize, count: usize, partials: &mut [f64], pp: Op
     }
 }
 
+
+/// The device order of a book (GPU form and its CPU run): the policies sorted by projection horizon, longest first
+/// (stable), so that the threads of a warp run about the same number of months. The horizons come from init() on the
+/// book's distinct rows, before any timer. RB_GPU_SORT=0: the book's own order. Owner's correction (lifelib 66aa99f7):
+/// summation order and device order are free; per-policy outputs are mapped back to book order.
+pub fn device_order(base: &Data, n: usize) -> Option<Vec<usize>> {
+    if std::env::var("RB_GPU_SORT").map_or(false, |v| v == "0") {
+        return None;
+    }
+    let d = base.d();
+    let mut st = Box::new(m::St::new());
+    let hz: Vec<i64> = (0..P).map(|r| m::init(&mut st, &d, r)).collect();
+    let mut perm: Vec<usize> = (0..n).collect();
+    perm.sort_by_key(|&k| std::cmp::Reverse(hz[k % P]));
+    Some(perm)
+}
+
+/// warp-lane use of an order: the months the policies need over the months their warps of 32 run (each warp runs
+/// as long as its longest policy), for the book's order and the horizon order; a device-free measure of the gain
+pub fn lane_use(base: &Data, n: usize) -> (f64, f64) {
+    let d = base.d();
+    let mut st = Box::new(m::St::new());
+    let hz: Vec<i64> = (0..P).map(|r| m::init(&mut st, &d, r) + DMAX).collect();
+    let mut h: Vec<i64> = (0..n).map(|k| hz[k % P]).collect();
+    let u = |h: &[i64]| -> f64 {
+        let need: i64 = h.iter().sum();
+        let run: i64 = h.chunks(32).map(|w| 32 * *w.iter().max().unwrap()).sum();
+        need as f64 / run as f64
+    };
+    let ub = u(&h);
+    h.sort_by_key(|&x| std::cmp::Reverse(x));
+    (ub, u(&h))
+}
+
+/// per-policy blocks of `w` values from device order back to book order
+pub fn to_book_order<X: Copy + Default>(v: &[X], perm: &Option<Vec<usize>>, w: usize) -> Vec<X> {
+    match perm {
+        None => v.to_vec(),
+        Some(p) => {
+            let mut o = vec![X::default(); v.len()];
+            if w > 0 {
+                for (j, &k) in p.iter().enumerate() {
+                    o[k * w..(k + 1) * w].copy_from_slice(&v[j * w..(j + 1) * w]);
+                }
+            }
+            o
+        }
+    }
+}
+
+/// the first-error policy from device index to book index
+pub fn errs_to_book(e: &mut Errs, perm: &Option<Vec<usize>>) {
+    if let (Some(p), Some((k, c))) = (perm, e.first) {
+        e.first = Some((p[k as usize] as u64, c));
+    }
+}
+
 fn cmd_emu(book: &str, out: &str, inputs: &str) -> String {
     let base = load(inputs);
     let n = book_n(book);
-    let data = base.materialise(n);
+    let perm = device_order(&base, n);
+    let lu = lane_use(&base, n);
+    let data = match &perm { Some(p) => base.materialise_by(n, &|j| p[j] % P), None => base.materialise(n) };
     let d = e_d(&data.d());
     std::fs::create_dir_all(out).unwrap();
     let tl = T as usize;
@@ -529,18 +670,22 @@ fn cmd_emu(book: &str, out: &str, inputs: &str) -> String {
         n0 += c;
     }
     let secs = t.elapsed().as_secs_f64();
+    errs_to_book(&mut er, &perm);
     let path = format!("{out}/{}", out_name(book, n));
     if shipped {
-        write_f64(&path, &pp);
-        write_i64(&format!("{out}/discrete_shipped.bin"), &dk);
+        write_f64(&path, &to_book_order(&pp, &perm, NQ * tl));
+        write_i64(&format!("{out}/discrete_shipped.bin"), &to_book_order(&dk, &perm, NK * tl));
         write_f64(&format!("{out}/shipped_totals.bin"), &tot);
     } else {
         write_f64(&path, &tot);
     }
     format!(
         "{{\"book\": \"{book}\", \"policies\": {n}, \"precision\": \"{}\", \"chunk\": {chunk}, \"launches\": {launches}, \
-         \"cpu_s\": {secs:.6}, \"errors\": {}, \"out\": \"{path}\"}}",
+         \"cpu_s\": {secs:.6}, \"device_order\": \"{}\", \"warp_lane_use\": {{\"book\": {:.4}, \"horizon\": {:.4}}}, \"errors\": {}, \"out\": \"{path}\"}}",
         e::PREC,
+        if perm.is_some() { "horizon" } else { "book" },
+        lu.0,
+        lu.1,
         er.json()
     )
 }

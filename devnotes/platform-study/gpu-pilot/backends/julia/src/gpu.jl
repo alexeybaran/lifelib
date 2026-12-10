@@ -10,6 +10,14 @@ module GPU
 using CUDA
 using ..RT
 
+# binary32 pow on the device: libdevice's __nv_powf (CUDA.jl's own method for Float32 ^ Float32), instead of
+# the host's ccall to powf, which a kernel cannot make
+const CC_ = isdefined(CUDA, :CUDACore) ? CUDA.CUDACore : CUDA
+CC_.@device_override RT.powcore(x::Float32, y::Float32) = x^y
+CC_.@device_override RT.powcore(x::Float64, y::Float64) = x^y           # libdevice __nv_pow (the CPU calls the C library)
+CC_.@device_override RT.log1pcore(x::Float64) = log1p(x)                 # libdevice __nv_log1p
+CC_.@device_override RT.log1pcore(x::Float32) = log1p(x)                 # libdevice __nv_log1pf
+
 const BLOCK = 128
 const WARPS = 4
 
@@ -148,11 +156,18 @@ function upload(GM, df, dd, di, N, C; shipped = false)
     return DevBook(ctx, N, C, partials, totals, perpol, disc, errs, bytes)
 end
 
-"Run the whole book in chunks of C policies: one main and one reduce launch per chunk. Synchronised."
-function run_device!(M, db::DevBook, T; shipped = false, nmax = db.N)
-    Q = M.Q
+"Before a timed pass (not timed): zero the totals and the error counters."
+function reset!(db::DevBook)
     fill!(db.totals, 0.0)
     copyto!(db.errs, Int64[0, 0, typemax(Int64)])
+    CUDA.synchronize()
+    return nothing
+end
+
+"""One pass over the book (R4's best_s): every chunk's main and reduce launches, synchronised at the end. No
+allocation, transfer or compilation inside (the kernels are compiled by compile_kernels! first)."""
+function launch_all!(M, db::DevBook, T; shipped = false, nmax = db.N)
+    Q = M.Q
     launches = 0
     n0 = 0
     while n0 < nmax
@@ -166,6 +181,23 @@ function run_device!(M, db::DevBook, T; shipped = false, nmax = db.N)
     end
     CUDA.synchronize()
     return launches
+end
+
+run_device!(M, db::DevBook, T; shipped = false, nmax = db.N) =
+    (reset!(db); launch_all!(M, db, T; shipped = shipped, nmax = nmax))
+
+"R4's compile_s: both kernels compiled from the generated code to a loaded module (@cuda launch=false), no launch."
+function compile_kernels!(M, db::DevBook, T; shipped = false)
+    @cuda launch = false policy_kernel(M, db.ctx, 0, 1, T, db.partials, db.perpol, db.disc, db.errs, Val(M.Q), Val(shipped))
+    @cuda launch = false reduce_kernel(db.partials, 1, M.Q * T, db.totals)
+    return nothing
+end
+
+"Free device memory now (driver), or -1 if this CUDA.jl version cannot tell."
+free_mem() = try
+    Int((isdefined(CUDA, :free_memory) ? CUDA.free_memory : CC_.free_memory)())
+catch
+    -1
 end
 
 "Chunk size: time a first chunk of 8192 and scale to about 0.25 s, clamped to [1024, 262144], a multiple of 128."

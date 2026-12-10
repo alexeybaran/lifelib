@@ -1,0 +1,13 @@
+A = 7122a5f2; f64 1 worker best of 5
+-O2 (after -O3):
+myga W=1  A 0.4659  B 0.5252  B/A 1.127
+ulsg W=1  A 0.3902  B 0.3535  B/A 0.906
+va W=1  A 0.4260  B 0.4536  B/A 1.065
+dv01 W=1  A 2.7631  B 2.7074  B/A 0.980
+DROPPED (loses on MYGA, VA)
+-fno-plt:
+myga W=1  A 0.4648  B 0.4620  B/A 0.994
+ulsg W=1  A 0.3173  B 0.3246  B/A 1.023
+va W=1  A 0.4261  B 0.4282  B/A 1.005
+dv01 W=1  A 2.7604  B 2.7920  B/A 1.011
+DROPPED (no gain)

@@ -1,0 +1,19 @@
+# speed round: final before (pre-round commit cdd26c0a build) = A vs after (HEAD) = B; f64 loop, timing book (twins1050 dv01), interleaved, best of 5 per run
+## run 1: 3 rounds
+myga w1 A 0.5570 B 0.5235  B/A-1 = -6.0%
+myga w4 A 0.1567 B 0.1448  B/A-1 = -7.6%
+ulsg w1 A 0.4109 B 0.3870  B/A-1 = -5.8%
+ulsg w4 A 0.1139 B 0.1148  B/A-1 = +0.8%
+va w1 A 0.8947 B 0.5718  B/A-1 = -36.1%
+va w4 A 0.2321 B 0.1658  B/A-1 = -28.5%
+dv01 w1 A 3.1268 B 2.9608  B/A-1 = -5.3%
+dv01 w4 A 0.8386 B 0.7651  B/A-1 = -8.8%
+## run 2: 5 rounds
+myga w1 A 0.5677 B 0.4844  B/A-1 = -14.7%
+myga w4 A 0.1645 B 0.1513  B/A-1 = -8.0%
+ulsg w1 A 0.4193 B 0.3524  B/A-1 = -16.0%
+ulsg w4 A 0.1136 B 0.0916  B/A-1 = -19.4%
+va w1 A 0.7613 B 0.5770  B/A-1 = -24.2%
+va w4 A 0.2101 B 0.1678  B/A-1 = -20.1%
+dv01 w1 A 2.9479 B 2.7671  B/A-1 = -6.1%
+dv01 w4 A 0.7797 B 0.7576  B/A-1 = -2.8%

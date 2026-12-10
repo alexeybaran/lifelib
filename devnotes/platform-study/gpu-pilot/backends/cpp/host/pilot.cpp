@@ -8,6 +8,7 @@
 // BOOK: shipped | timing | N (policy n = shipped row n mod P); nested models (DV01): shipped | twins1050 | N.
 #include <algorithm>
 #include <map>
+#include <memory>
 #include <cstdlib>
 #include <iostream>
 #include <omp.h>
@@ -55,6 +56,10 @@ static void do_range(const Book* B, i64 P, i64 n0, i64 n1, i64 T, double* tot, d
         const i64 nd = n % P;
         const i64 L = PolInit(B, nd, &s, T);
         for (i64 t0 = 0; t0 < L + PILOT_DMAX; ++t0) {
+#if !defined(PILOT_NO_MONTHG) && defined(PILOT_HAS_MONTHG)
+            if (t0 >= s.T0 + PILOT_DMAX && t0 < L) MonthG(B, nd, &s, t0, o);   // every cell in range (gen.py)
+            else
+#endif
             Month(B, nd, &s, t0, o);
             for (int q = 0; q < PILOT_NQ; ++q) {
                 const i64 tq = t0 - QDELAY[q];
@@ -387,6 +392,47 @@ static std::string checker_cmd(const std::string& kind, const std::string& out, 
 }
 
 #if !META_NESTED
+// GPU horizon order (owner's correction: summation order free): device row r = policy perm[r], the policies sorted
+// by projection horizon, longest first (stable), so a warp's threads run similar month counts. Computed once on the
+// host with the CPU PolInit on the shipped rows, outside the timer. PILOT_GPU_UNSORTED=1: the index order.
+static bool gpu_sorted() { const char* e = std::getenv("PILOT_GPU_UNSORTED"); return !(e && *e && *e != '0'); }
+static std::vector<i64> shipped_horizons() {
+    HostBook sb = load_book(META_FIELDS, META_FIELDS_N, data_dir(), META_P);
+    std::vector<i64> Lp((size_t)META_P);
+    for (i64 p = 0; p < META_P; ++p) {
+        std::unique_ptr<State> st(new State());
+        Lp[p] = PolInit((const Book*)sb.book(), p, st.get(), META_T);
+    }
+    return Lp;
+}
+// share of a warp's lane-months that do work (each warp runs to its longest policy + DMAX): no-device measure
+static double warp_lane_use(const std::vector<i64>& perm, const std::vector<i64>& Lp) {
+    double used = 0, run = 0;
+    for (size_t w = 0; w < perm.size(); w += 32) {
+        i64 mx = 0;
+        const size_t e = std::min(perm.size(), w + 32);
+        for (size_t r = w; r < e; ++r) { const i64 L = Lp[perm[r] % META_P] + PILOT_DMAX; used += L; mx = std::max(mx, L); }
+        run += 32.0 * mx;
+    }
+    return run > 0 ? used / run : 1.0;
+}
+static std::vector<i64> horizon_order(i64 N) {
+    std::vector<i64> perm((size_t)N);
+    for (i64 i = 0; i < N; ++i) perm[i] = i;
+    if (!gpu_sorted()) return perm;
+    const std::vector<i64> Lp = shipped_horizons();
+    std::stable_sort(perm.begin(), perm.end(), [&](i64 a, i64 b) { return Lp[a % META_P] > Lp[b % META_P]; });
+    return perm;
+}
+// device-order results back to policy order (per policy blocks of `stride`); the first error's policy index
+template <class X> static void unpermute(std::vector<X>& v, const std::vector<i64>& perm, size_t stride) {
+    if (v.empty()) return;
+    std::vector<X> o(v.size());
+    for (size_t r = 0; r < perm.size(); ++r)
+        std::memcpy(&o[(size_t)perm[r] * stride], &v[r * stride], stride * sizeof(X));
+    v.swap(o);
+}
+
 static std::string gpu_check_cpu() {
     std::vector<Check> checks;
     std::string nvver;
@@ -397,7 +443,8 @@ static std::string gpu_check_cpu() {
     const i64 T = META_T;
     for (std::string book : {"shipped", "timing"}) {
         const i64 N = book_size(book);
-        HostBook hb = load_book(META_FIELDS, META_FIELDS_N, data_dir(), META_P, N);
+        const std::vector<i64> perm = horizon_order(N);
+        HostBook hb = load_book(META_FIELDS, META_FIELDS_N, data_dir(), META_P, N, 0, perm.data());
         std::vector<double> totals((size_t)PILOT_NQ * T, 0.0);
         std::vector<i64> errinfo = {0, 0, -1, 0};
         const bool sh = book == "shipped";
@@ -407,15 +454,23 @@ static std::string gpu_check_cpu() {
         const i64 nb = shim_chunk((const Book*)hb.book(), 0, N, T, totals.data(), sh ? perpol.data() : nullptr,
                                   sh ? disc.data() : nullptr, errinfo.data());
         const double sec = now_s() - t0;
+        unpermute(perpol, perm, (size_t)PILOT_NQ * T);
+        unpermute(disc, perm, (size_t)PILOT_NK * T);
+        if (errinfo[2] >= 0) errinfo[2] = perm[errinfo[2]];
         write_outputs(base, book, N, totals.data(), perpol.data(), disc.data());
         std::vector<std::string> lines;
         int rc = run_capture(checker_cmd(book, base, dir), lines);
         bool ok = rc == 0 && !lines.empty() && lines.back().size() >= 4 &&
                   lines.back().compare(lines.back().size() - 4, 4, "PASS") == 0;
         const double rel = max_rel_diff(dir, base, book);
-        char head[512];
-        std::snprintf(head, sizeof head, "%.2f s; errors %s; largest relative difference %.3e (of each quantity's "
-                      "largest value); ", sec, err_json(errors_of(errinfo.data(), 1)).c_str(), rel);
+        std::vector<i64> idx((size_t)N);
+        for (i64 i = 0; i < N; ++i) idx[i] = i;
+        const std::vector<i64> Lp = shipped_horizons();
+        char head[768];
+        std::snprintf(head, sizeof head, "%.2f s; book order %s; warp lane use %.3f (index order %.3f); errors %s; "
+                      "largest relative difference %.3e (of each quantity's largest value); ", sec,
+                      gpu_sorted() ? "horizon" : "index", warp_lane_use(perm, Lp), warp_lane_use(idx, Lp),
+                      err_json(errors_of(errinfo.data(), 1)).c_str(), rel);
         checks.push_back({"CPU run of the kernel code in GPU order, " + book + " book (" + std::to_string(N) +
                           " policies, " + std::to_string(nb) + " blocks of 128) vs the reference (" + book + " checker)",
                           std::string(META_PREC) == "f64" ? (ok ? 1 : 0) : -1,
@@ -468,7 +523,8 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
     const double compile_s = now_s() - t0;
     // the book, materialised (data row = policy), uploaded; the Book struct of device pointers
     const i64 N = book_size(book), T = META_T, Q = PILOT_NQ, K = PILOT_NK;
-    HostBook hb = load_book(META_FIELDS, META_FIELDS_N, data_dir(), META_P, N);
+    const std::vector<i64> perm = horizon_order(N);
+    HostBook hb = load_book(META_FIELDS, META_FIELDS_N, data_dir(), META_P, N, 0, perm.data());
     t0 = now_s();
     std::vector<uint64_t> dwords;
     std::vector<cudadyn::CUdeviceptr> dptrs;
@@ -514,7 +570,7 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
         cu.sync();
         const double s0 = now_s();
         launches = 0;
-        for (i64 n0 = 0; n0 < N; n0 += C) { launch(n0, (int)std::min<i64>(C, N - n0), part); ++launches; }
+        for (i64 n0 = 0; n0 < N; n0 += C) { launch(n0, (int)std::min<i64>(C, N - n0), part); launches += 2; }  // kernel + reduce
         cu.sync();
         return now_s() - s0;
     };
@@ -532,13 +588,20 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
     cu.check(cu.MemcpyDtoH(errinfo.data(), derr, 32), "cuMemcpyDtoH");
     const double d2h_s = now_s() - t0;
     if (errinfo[2] == (i64)1 << 62) errinfo[2] = -1;
+    unpermute(res, perm, (size_t)Q * T);         // device order -> policy order
+    unpermute(disc, perm, (size_t)K * T);
+    if (errinfo[2] >= 0) errinfo[2] = perm[errinfo[2]];   // the lowest device row with an error, as a policy index
     write_outputs(out, book, N, totals.data(), res.data(), disc.data());
     const double best = *std::min_element(runs.begin(), runs.end());
     JOut j;
     j.s("route", "cuda-cpp-native").s("book", book).i("policies", N).s("precision", META_PREC).s("device", name)
      .s("compute_capability", std::to_string(major) + "." + std::to_string(minor)).i("driver_version", drv)
+     .s("book_order", gpu_sorted() ? "horizon (longest first)" : "index")
      .d("compile_s", compile_s).d("h2d_s", h2d_s).d("warmup_s", warm).arr("runs_s", runs).d("best_s", best)
-     .d("d2h_s", d2h_s).d("peak_device_mb", cu.peak / 1048576.0).i("chunk", C).i("launches", launches)
+     .d("d2h_s", d2h_s).d("transfer_s", h2d_s + d2h_s).null("report_s")
+     .d("peak_device_mb", cu.peak / 1048576.0).i("chunk", C).i("launches", launches)
+     .s("timing_note", "best_s: kernel execution of one pass (all chunks and reduce kernels, synchronised); compile_s: "
+                       "NVRTC to the device's cubin and module load; report_s null: no host report for this model")
      .d("policies_per_s", N / best).raw("errors", err_json(errors_of(errinfo.data(), 1))).s("out", abspath(out))
      .raw("toolchain", toolchain_json(nv.version));
     return j.str();

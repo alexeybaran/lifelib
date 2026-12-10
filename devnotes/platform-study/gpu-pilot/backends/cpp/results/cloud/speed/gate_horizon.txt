@@ -1,0 +1,22 @@
+check myga f64 shipped: rc=0 | shipped: PASS
+check myga f64 timing: rc=0 | timing: PASS
+precision myga f32 shipped: rc=0 | precision myga: PASS
+check ulsg f64 shipped: rc=0 | shipped: PASS
+check ulsg f64 timing: rc=0 | timing: PASS
+precision ulsg f32 shipped: rc=0 | precision ulsg: PASS
+check va f64 shipped: rc=0 | shipped: PASS
+check va f64 timing: rc=0 | timing: PASS
+precision va f32 shipped: rc=0 | precision va: PASS
+check dv01 f64 shipped: rc=0 | shipped: PASS
+check dv01 f64 twins1050: rc=0 | twins1050: PASS
+precision dv01 f32 shipped: rc=0 | precision dv01: PASS
+gpu-check-cpu myga f32: True None None 0.00 s; book order horizon; warp lane use 0.383 (index order 0.383); errors {"policies": 0 | None 0.72 s; book order horizon; warp lane use 1.000 (index order 0.875); errors {"policies": 0 | None run gpu-check-cpu MODEL f64 first
+gpu-check-cpu ulsg f32: True None None 0.00 s; book order horizon; warp lane use 0.192 (index order 0.192); errors {"policies": 0 | None 0.43 s; book order horizon; warp lane use 0.999 (index order 0.682); errors {"policies": 0 | None run gpu-check-cpu MODEL f64 first
+gpu-check-cpu va f32: True None None 0.01 s; book order horizon; warp lane use 0.614 (index order 0.614); errors {"policies": 0 | None 1.17 s; book order horizon; warp lane use 0.998 (index order 0.853); errors {"policies": 0 | None run gpu-check-cpu MODEL f64 first
+gpu-check-cpu dv01 f64: True None True 0.034 s; errors {"policies": 0, "flags": 0, "first_policy": null, "first_cell_id": null};  | None 0.034 s; errors {"policies": 0, "flags": 0, "first_policy": null, "first_cell_id": null};  | True 2.949 s; errors {"policies": 0, "flags": 0, "first_policy": null, "first_cell_id": null};  | None 2.949 s; errors {"policies": 0, "flags": 0, "first_policy": null, "first_cell_id": null}; 
+gpu-check-cpu myga f64: True True ce 2.363e-08 / timing_myga.json: missing (information) / shipped: PASS / True nce 6.862e-04 / timing_myga.json: missing (information) / timing: PASS
+gpu-check-cpu myga f32: True None ce 4.948e-01 / timing_myga.json: missing (information) / shipped: FAIL / None nce 1.142e+03 / timing_myga.json: missing (information) / timing: FAIL / True ing discrete quantities 0, cells [], first None / precision myga: PASS
+gpu-check-cpu ulsg f64: True True  9.802e-08 / timing_unseen.json: missing (information) / shipped: PASS / True e 1.877e-03 / timing_unseen.json: missing (information) / timing: PASS
+gpu-check-cpu ulsg f32: True None  1.221e+02 / timing_unseen.json: missing (information) / shipped: FAIL / None e 1.095e+05 / timing_unseen.json: missing (information) / timing: FAIL / True ing discrete quantities 0, cells [], first None / precision ulsg: PASS
+gpu-check-cpu va f64: True True ence 3.754e-08 / timing_va.json: missing (information) / shipped: PASS / True rence 6.652e-05 / timing_va.json: missing (information) / timing: PASS
+gpu-check-cpu va f32: True None ence 1.355e+00 / timing_va.json: missing (information) / shipped: FAIL / None rence 1.118e+03 / timing_va.json: missing (information) / timing: FAIL / True ering discrete quantities 0, cells [], first None / precision va: PASS

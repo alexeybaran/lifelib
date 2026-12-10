@@ -1,6 +1,6 @@
 # Codon back end, GPU host (hand-written, model independent). The model facts come from the generated module
 # (GENHOST: sizes, output names, the Book layout). Three modes:
-#   compile  SRC.cu OUTDIR NVRTC_LIB            NVRTC: PTX for compute_86 and CUBIN for sm_86 (--fmad=false),
+#   compile  SRC.cu OUTDIR NVRTC_LIB            NVRTC: PTX for compute_86 and CUBIN for sm_86 (NVRTC defaults: FMA contraction on, no fast-math),
 #                                                writes kernel.ptx, kernel.cubin, nvrtc_log.txt (ptxas -v)
 #   cpu      SHIM.so INPUTS BOOK OUT REPS        the same host code driving the CPU shim (no GPU)
 #   cuda     PTX INPUTS BOOK OUT REPS            the device, through the CUDA driver API (libcuda.so.1)
@@ -8,6 +8,7 @@
 from GENHOST import *
 from rt import *
 import sys
+import os
 
 from C import dlopen(cobj, i32) -> cobj
 from C import dlsym(cobj, cobj) -> cobj
@@ -61,7 +62,7 @@ def nvrtc_compile(src_path: str, outdir: str, lib: str) -> str:
         r = create(prog, src.c_str(), "kernel.cu".c_str(), i32(0), Ptr[cobj](), Ptr[cobj]())
         if int(r) != 0:
             raise ValueError("nvrtcCreateProgram " + str(int(r)))
-        opts = ["--gpu-architecture=" + target, "--fmad=false", "-default-device", "--std=c++17"]
+        opts = ["--gpu-architecture=" + target, "-default-device", "--std=c++17"]   # R2: --fmad left at its default (true)
         if target.startswith("sm_"):
             opts.append("--ptxas-options=-v")
         op = Ptr[cobj](len(opts))
@@ -93,7 +94,7 @@ def nvrtc_compile(src_path: str, outdir: str, lib: str) -> str:
             write_bytes(outdir + "/kernel.cubin", cb, cs[0])
             report += '"cubin_bytes": ' + str(cs[0]) + ', "cubin_compile_s": ' + str(dt) + ', '
         destroy(prog)
-    return '{"nvrtc": "' + nv + '", ' + report + '"options": "--fmad=false -default-device --std=c++17"}'
+    return '{"nvrtc": "' + nv + '", ' + report + '"options": "-default-device --std=c++17 (--fmad default true: contraction on; no --use_fast_math)"}'
 
 def read_text(path: str) -> str:
     n = 0
@@ -238,6 +239,18 @@ def dsync(d: Dev):
     if d.kind == "cuda":
         chk(Function[[], i32](sym(d.h, "cuCtxSynchronize"))(), "cuCtxSynchronize")
 
+def compile_fields(d: Dev, load_s: float) -> str:
+    # R4 compile_s: from the generated kernel source to a loaded module = NVRTC (kernel.cu to PTX, timed by gpu-build in
+    # the same process type and passed in by run.sh as PILOT_NVRTC_S) + the driver's module load (PTX JIT, timed here).
+    # The CPU shim route has no device module: null.
+    if d.kind == "cpu":
+        return '"compile_s": null, "nvrtc_s": null, "module_load_s": null'
+    nv = os.getenv("PILOT_NVRTC_S", "")
+    if nv == "" or nv == "null":
+        return '"compile_s": null, "nvrtc_s": null, "module_load_s": ' + str(load_s)
+    return ('"compile_s": ' + str(float(nv) + load_s) + ', "nvrtc_s": ' + str(float(nv))
+            + ', "module_load_s": ' + str(load_s))
+
 def load_module(d: Dev, ptx_path: str) -> float:
     # the driver's JIT of the PTX for this device: compile_s (first-use cost)
     if d.kind == "cpu":
@@ -254,11 +267,12 @@ def load_module(d: Dev, ptx_path: str) -> float:
     d.fr = fr[0]
     return now() - a
 
-def launch_kernel(d: Dev, book: int, n0: int, count: int, partials: int, perpol: int, disc: int, errinfo: int):
+def launch_kernel(d: Dev, book: int, n0: int, count: int, partials: int, perpol: int, disc: int, errinfo: int,
+                  perm: int, lens: int):
     if d.kind == "cpu":
-        f = Function[[cobj, int, i32, i32, cobj, cobj, cobj, cobj], i32](d.fk)
+        f = Function[[cobj, int, i32, i32, cobj, cobj, cobj, cobj, cobj, cobj], i32](d.fk)
         f(iptr(book).as_byte(), n0, i32(count), i32(T), iptr(partials).as_byte(),
-          iptr(perpol).as_byte(), iptr(disc).as_byte(), iptr(errinfo).as_byte())
+          iptr(perpol).as_byte(), iptr(disc).as_byte(), iptr(errinfo).as_byte(), iptr(perm).as_byte(), iptr(lens).as_byte())
         return
     vals = Ptr[int](8)
     vals[0] = book
@@ -270,7 +284,9 @@ def launch_kernel(d: Dev, book: int, n0: int, count: int, partials: int, perpol:
     vals[3] = perpol
     vals[4] = disc
     vals[5] = errinfo
-    args = Ptr[cobj](8)
+    vals[6] = perm
+    vals[7] = lens
+    args = Ptr[cobj](10)
     args[0] = (vals + 0).as_byte()
     args[1] = (vals + 1).as_byte()
     args[2] = (i32s + 0).as_byte()
@@ -279,6 +295,8 @@ def launch_kernel(d: Dev, book: int, n0: int, count: int, partials: int, perpol:
     args[5] = (vals + 3).as_byte()
     args[6] = (vals + 4).as_byte()
     args[7] = (vals + 5).as_byte()
+    args[8] = (vals + 6).as_byte()
+    args[9] = (vals + 7).as_byte()
     nb = (count + 127) // 128
     L = Function[[cobj, u32, u32, u32, u32, u32, u32, u32, cobj, Ptr[cobj], Ptr[cobj]], i32](sym(d.h, "cuLaunchKernel"))
     chk(L(d.fk, u32(nb), u32(1), u32(1), u32(128), u32(1), u32(1), u32(0), cobj(), args, Ptr[cobj]()), "pilot_kernel launch")
@@ -304,8 +322,26 @@ def launch_reduce(d: Dev, partials: int, nblocks: int, totals: int):
     chk(L(d.fr, u32(g), u32(1), u32(1), u32(256), u32(1), u32(1), u32(0), cobj(), args, Ptr[cobj]()), "pilot_reduce launch")
 
 # ------------------------------------------------------------------------------------------- one book
-def run_book(d: Dev, dbook: int, N: int, C: int, partials: int, totals: int, perpol: int, disc: int, errinfo: int) -> int:
-    # every chunk: one main-kernel launch and one reduce launch; returns the number of launches
+def lane_use(hl: Ptr[int], hp: Ptr[int], N: int) -> float:
+    # the share of warp lane-months that do work: sum of L over sum over warps of 32 x the warp's longest L
+    tot = 0
+    cap = 0
+    w0 = 0
+    while w0 < N:
+        m = 0
+        for k in range(w0, min(N, w0 + 32)):
+            L = hl[hp[k]] if hp else hl[k]
+            tot += L
+            m = max(m, L)
+        cap += 32 * m
+        w0 += 32
+    return float(tot) / float(cap) if cap > 0 else 1.0
+
+def run_book(d: Dev, dbook: int, N: int, C: int, partials: int, totals: int, perpol: int, disc: int, errinfo: int,
+             perm: int = 0, lens: int = 0) -> tuple[int, float]:
+    # every chunk: one main-kernel launch and one reduce launch. The reset (totals zeroed, error record initialised)
+    # is done and synchronised before the clock starts; the clock covers the launches and the final synchronise (R4).
+    # Returns (launches, kernel seconds).
     dzero(d, totals, NQ * T * 8)
     e0 = Ptr[int](4)
     e0[0] = 0
@@ -313,17 +349,19 @@ def run_book(d: Dev, dbook: int, N: int, C: int, partials: int, totals: int, per
     e0[2] = 9223372036854775807
     e0[3] = 0
     h2d(d, errinfo, Ptr[byte](e0.as_byte()), 32)
+    dsync(d)
+    a = now()
     n0 = 0
     launches = 0
     while n0 < N:
         cnt = min(C, N - n0)
-        launch_kernel(d, dbook, n0, cnt, partials, perpol + (n0 * NQ * T * 8 if perpol else 0),
-                      disc + (n0 * NDISC * T * 8 if disc else 0), errinfo)
+        # per-policy outputs are written at each policy's own index (base pointers), so the book order is free
+        launch_kernel(d, dbook, n0, cnt, partials, perpol, disc, errinfo, perm, lens)
         launch_reduce(d, partials, (cnt + 127) // 128, totals)
         launches += 2
         n0 += cnt
     dsync(d)
-    return launches
+    return (launches, now() - a)
 
 def main():
     mode = sys.argv[1]
@@ -357,14 +395,41 @@ def main():
     errinfo = dalloc(d, 32)
     perpol = dalloc(d, N * NQ * T * 8) if shipped else 0
     disc = dalloc(d, N * NDISC * T * 8 + 8) if shipped else 0
+    # book order (owner: summation order is free): the policies in descending projection horizon, so the lanes of a
+    # warp finish together. One untimed pass records each policy's horizon (lens); a stable sort by (-L, index) gives
+    # the permutation the kernel reads; outputs stay at each policy's own index. PILOT_GPU_SORT=0: the book as given.
+    perm = 0
+    sort_s = 0.0
+    order = "as given"
+    lanes = "null"
+    if os.getenv("PILOT_GPU_SORT", "1") != "0" and N > 1:
+        a = now()
+        lens = dalloc(d, N * 8)
+        cp = min(8192, ((N + 127) // 128) * 128)
+        pp = dalloc(d, ((cp + 127) // 128) * NQ * T * 8)
+        run_book(d, dbook, N, cp, pp, totals, 0, 0, errinfo, 0, lens)
+        hl = Ptr[int](N)
+        d2h(d, Ptr[byte](hl.as_byte()), lens, N * 8)
+        keys = [(-hl[k], k) for k in range(N)]
+        keys.sort()
+        hp = Ptr[int](N)
+        for k in range(N):
+            hp[k] = keys[k][1]
+        lanes = ('{"as_given": ' + str(lane_use(hl, Ptr[int](), N)) + ', "sorted": '
+                 + str(lane_use(hl, hp, N)) + '}')
+        perm = dalloc(d, N * 8)
+        h2d(d, perm, Ptr[byte](hp.as_byte()), N * 8)
+        dfree(d, pp, ((cp + 127) // 128) * NQ * T * 8)
+        dfree(d, lens, N * 8)
+        dsync(d)
+        sort_s = now() - a
+        order = "descending projection horizon"
     C = 262144
     if not shipped and d.kind == "cuda":
         c0 = min(8192, N)
         p0 = dalloc(d, ((c0 + 127) // 128) * NQ * T * 8)
-        run_book(d, dbook, c0, c0, p0, totals, 0, 0, errinfo)     # first launch: one-time costs, not timed
-        a = now()
-        run_book(d, dbook, c0, c0, p0, totals, 0, 0, errinfo)
-        dt = now() - a
+        run_book(d, dbook, c0, c0, p0, totals, 0, 0, errinfo, perm)     # first launch: one-time costs, not timed
+        lc, dt = run_book(d, dbook, c0, c0, p0, totals, 0, 0, errinfo, perm)
         dfree(d, p0, ((c0 + 127) // 128) * NQ * T * 8)
         C = int(float(c0) * 0.25 / dt) if dt > 0 else 262144
     if d.kind == "cpu":
@@ -372,14 +437,11 @@ def main():
     C = max(1024, min(262144, (C // 128) * 128))
     C = min(C, ((N + 127) // 128) * 128)
     partials = dalloc(d, ((C + 127) // 128) * NQ * T * 8)
-    a = now()
-    launches = run_book(d, dbook, N, C, partials, totals, perpol, disc, errinfo)
-    warm = now() - a
+    launches, warm = run_book(d, dbook, N, C, partials, totals, perpol, disc, errinfo, perm)
     runs: list[float] = []
     for k in range(reps):
-        a = now()
-        run_book(d, dbook, N, C, partials, totals, perpol, disc, errinfo)
-        runs.append(now() - a)
+        lk, dt = run_book(d, dbook, N, C, partials, totals, perpol, disc, errinfo, perm)
+        runs.append(dt)
     best = min(runs) if runs else warm
     # copy back: totals (and per-policy results for the shipped book)
     a = now()
@@ -393,6 +455,7 @@ def main():
         dd = Ptr[int](N * NDISC * T + 1)
         d2h(d, Ptr[byte](dd.as_byte()), disc, N * NDISC * T * 8)
     d2h_s = now() - a
+    ra = now()                   # report_s: writing the result files on the host
     if shipped:
         outp = out + "/" + SHIPPED_OUT
         write_bytes(outp, Ptr[byte](res.as_byte()), N * NQ * T * 8)
@@ -400,11 +463,15 @@ def main():
     else:
         outp = out + "/" + (TIMING_OUT if book == "timing" else "totals_" + str(N) + ".bin")
         write_bytes(outp, Ptr[byte](tot.as_byte()), NQ * T * 8)
+    report_s = now() - ra
     first = "null" if ei[0] == 0 else str(ei[2])
     cell = "null" if ei[0] == 0 else str(ei[3])
-    print('{"device": "' + d.name + '", "policies": ' + str(N) + ', "compile_s": ' + str(compile_s)
+    print('{"device": "' + d.name + '", "policies": ' + str(N) + ', ' + compile_fields(d, compile_s)
           + ', "h2d_s": ' + str(h2d_s) + ', "warmup_s": ' + str(warm) + ', "runs_s": [' + ", ".join(str(x) for x in runs)
-          + '], "best_s": ' + str(best) + ', "d2h_s": ' + str(d2h_s) + ', "peak_device_mb": ' + str(float(d.peak) / 1048576.0)
+          + '], "best_s": ' + str(best) + ', "best_s_is": "kernels only (R4)", "d2h_s": ' + str(d2h_s)
+          + ', "transfer_s": ' + str(h2d_s + d2h_s) + ', "report_s": ' + str(report_s)
+          + ', "book_order": "' + order + '", "sort_s": ' + str(sort_s) + ', "warp_lane_use": ' + lanes
+          + ', "peak_device_mb": ' + str(float(d.peak) / 1048576.0)
           + ', "chunk": ' + str(C) + ', "launches": ' + str(launches) + ', "policies_per_s": '
           + str(float(N) / best if best > 0 else 0.0) + ', "errors": {"policies": ' + str(ei[0]) + ', "flags": ' + str(ei[1])
           + ', "first_policy": ' + first + ', "first_cell_id": ' + cell + '}, "out": "' + outp + '"}')

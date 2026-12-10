@@ -387,13 +387,14 @@ class Gen:
             w(f"    return {L['S']} + R * {L['C']}")
             w("")
             w("")
-            w(f"def materialise_{b}(src: UnsafePointer[{ty}, MutUntrackedOrigin], dst: UnsafePointer[{ty}, MutUntrackedOrigin], R: Int, rows: Int = P):")
-            w(f"    \"\"\"Book rows: row n = shipped row n mod rows (src in the shipped layout, R = P).\"\"\"")
+            w(f"def materialise_{b}(src: UnsafePointer[{ty}, MutUntrackedOrigin], dst: UnsafePointer[{ty}, MutUntrackedOrigin], R: Int, rows: Int,")
+            w(f"                  ordp: UnsafePointer[Int64, MutUntrackedOrigin]):")
+            w(f"    \"\"\"Book rows in the device order: row n = shipped row ordp[n] mod rows (src in the shipped layout, R = P).\"\"\"")
             w(f"    for k in range({L['S']}):")
             w(f"        dst[k] = src[k]")
             w(f"    for j in range({L['C']}):")
             w(f"        for n in range(R):")
-            w(f"            dst[{L['S']} + R * j + n] = src[{L['S']} + P * j + n % rows]")
+            w(f"            dst[{L['S']} + R * j + n] = src[{L['S']} + P * j + Int(ordp[n]) % rows]")
             w("")
             w("")
         # the prepared data (data-prep's folder: data/NAME.bin column-major, data.kv for scalars) -> the buffers
@@ -531,35 +532,49 @@ class Gen:
         w("")
         w("")
         # month
-        w("@always_inline")
-        w("def month_step(mut st: St, dat: Dat, t0: Int64, mut res: Array[RT, NQ],")
-        w("               disc: UnsafePointer[Int64, MutUntrackedOrigin], want_disc: Bool):")
-        w("    \"\"\"Iteration t0: every month cell once, in order; res[q] = the quantities' values (BACKEND-SPEC 4).\"\"\"")
-        w("    var t: Int64")
         dpos = {nm: j for j, nm in enumerate(disc)}
-        for c in self.cells:
-            nm = c["name"]
-            ty = self.ctype[("c", nm)]
-            w(f"    t = t0 - {c['delay']}")
-            w(f"    if {'t >= st.T0' if self.start else 't >= 0'} and t < st.L:")
-            w(f"        st.c_{nm} = bc_{nm}(st, dat, t)")
-            if nm in self.ring:
-                tt = "(t - st.T0)" if self.start else "t"
-                w(f"        st.r_{nm}[Int({tt} & {self.ring[nm][1] - 1})] = st.c_{nm}")
-            if nm in dpos:
-                v = f"b2i(st.c_{nm})" if ty == "Bool" else f"st.c_{nm}"
-                w(f"        if want_disc:")
-                w(f"            disc[{dpos[nm]} * T + Int(t)] = {v}")
-            w(f"    else:")
-            w(f"        st.c_{nm} = {self.zero(ty)}")
-        for q in Q:
-            ty = self.ctype[("c", q["cell"])]
-            v = f"st.c_{q['cell']}"
-            v = f"b2f[RES_T]({v})" if ty == "Bool" else f"RT({v})"
-            w(f"    t = t0 - {q['delay']}")
-            w(f"    res[{q['index']}] = {v} if ({'t >= st.T0' if self.start else 't >= 0'} and t < st.L) else RT(0)")
-        w("")
-        w("")
+        lo = "st.T0" if self.start else "0"
+        for guarded in (True, False):
+            # month_full (speed round, bulletin 3 item 1): the same cells in the same order without the per-cell
+            # month test, for a month in which every cell is in range: start + DMAX <= t0 < L (each cell's
+            # t = t0 - delay with 0 <= delay <= DMAX lies in [start, L)). History and index checks stay.
+            w("@always_inline")
+            w(f"def {'month_step' if guarded else 'month_full'}(mut st: St, dat: Dat, t0: Int64, mut res: Array[RT, NQ],")
+            w("               disc: UnsafePointer[Int64, MutUntrackedOrigin], want_disc: Bool):")
+            if guarded:
+                w("    \"\"\"Iteration t0: every month cell once, in order; res[q] = the quantities' values (BACKEND-SPEC 4).\"\"\"")
+            else:
+                w(f"    \"\"\"month_step for {lo} + DMAX <= t0 < st.L (every cell in range): no month tests.\"\"\"")
+            w("    var t: Int64")
+            ind = "        " if guarded else "    "
+            for c in self.cells:
+                nm = c["name"]
+                ty = self.ctype[("c", nm)]
+                w(f"    t = t0 - {c['delay']}")
+                if guarded:
+                    w(f"    if {'t >= st.T0' if self.start else 't >= 0'} and t < st.L:")
+                w(f"{ind}st.c_{nm} = bc_{nm}(st, dat, t)")
+                if nm in self.ring:
+                    tt = "(t - st.T0)" if self.start else "t"
+                    w(f"{ind}st.r_{nm}[Int({tt} & {self.ring[nm][1] - 1})] = st.c_{nm}")
+                if nm in dpos:
+                    v = f"b2i(st.c_{nm})" if ty == "Bool" else f"st.c_{nm}"
+                    w(f"{ind}if want_disc:")
+                    w(f"{ind}    disc[{dpos[nm]} * T + Int(t)] = {v}")
+                if guarded:
+                    w(f"    else:")
+                    w(f"        st.c_{nm} = {self.zero(ty)}")
+            for q in Q:
+                ty = self.ctype[("c", q["cell"])]
+                v = f"st.c_{q['cell']}"
+                v = f"b2f[RES_T]({v})" if ty == "Bool" else f"RT({v})"
+                if guarded:
+                    w(f"    t = t0 - {q['delay']}")
+                    w(f"    res[{q['index']}] = {v} if ({'t >= st.T0' if self.start else 't >= 0'} and t < st.L) else RT(0)")
+                else:
+                    w(f"    res[{q['index']}] = {v}")
+            w("")
+            w("")
         # debugging aid: every constant and current month value as float64 (drv/dump_main.mojo)
         w(f"comptime NK = {len(S['constants'])}")
         w(f"comptime NC = {len(self.cells)}")

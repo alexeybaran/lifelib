@@ -1,0 +1,7 @@
+myga f64 gpu-check-cpu ok True precision None []
+myga f32 gpu-check-cpu ok True precision PASS []
+ulsg f64 gpu-check-cpu ok True precision None []
+ulsg f32 gpu-check-cpu ok False precision PASS ['CPU accelerator (the ILGPU kernels) against the CPU emulatio']
+va f64 gpu-check-cpu ok True precision None []
+va f32 gpu-check-cpu ok False precision PASS ['CPU accelerator (the ILGPU kernels) against the CPU emulatio']
+done

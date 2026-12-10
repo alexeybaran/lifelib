@@ -57,19 +57,36 @@ public static class LoopMain
     }
 
     // errs: [policies with a flag, OR of flags, first policy, its cell id]
+    // the workers' totals are held month-major, [month][quantity], the order the month loop writes them; transposed to
+    // the output's [quantity][month] once at the end (the same additions in the same order per element)
+    static double[] Transpose(double[] mq)
+    {
+        var qm = new double[M.NQ * M.T];
+        for (int t = 0; t < M.T; t++) for (int q = 0; q < M.NQ; q++) qm[q * M.T + t] = mq[t * M.NQ + q];
+        return qm;
+    }
+
     static void Policy(Book B, ref State s, long n, double[] tot, double[] o, double[] res, long[] disc, long[] errs)
     {
         long L = M.Init(B, ref s, n % M.P);
         bool wd = res != null;
         for (long t0 = 0; t0 < L + M.DMAX; t0++)
         {
+            if (M.Full(ref s, t0))
+            {
+                // every cell and output in range (M.Full): the unguarded month, totals without the range test
+                M.MonthFast(B, ref s, t0, o, disc, n * M.NDISC, wd);
+                if (wd) for (int q = 0; q < M.NQ; q++) { long tq = t0 - M.QDelay(q); tot[tq * M.NQ + q] += o[q]; res[(n * M.NQ + q) * M.T + tq] = o[q]; }
+                else for (int q = 0; q < M.NQ; q++) R.U(tot, (t0 - M.QDelay(q)) * M.NQ + q) += o[q];
+                continue;
+            }
             M.Month(B, ref s, t0, o, disc, n * M.NDISC, wd);
             for (int q = 0; q < M.NQ; q++)
             {
                 long tq = t0 - M.QDelay(q);
                 if (tq >= 0 && tq < L)
                 {
-                    tot[q * M.T + tq] += o[q];
+                    tot[tq * M.NQ + q] += o[q];
                     if (wd) res[(n * M.NQ + q) * M.T + tq] = o[q];
                 }
             }
@@ -161,12 +178,12 @@ public static class LoopMain
         var s = new State(); M.Alloc(ref s);
         var tot = new double[M.NQ * M.T]; var o = new double[M.NQ]; errs = new long[4];
         for (long n = 0; n < N; n++) Policy(B, ref s, n, tot, o, res, disc, errs);
-        return tot;
+        return Transpose(tot);
     }
 
     static double[] Many(Book B, long N, int W, double[] res, long[] disc, out long[] errs)
     {
-        long task = Math.Clamp((N + 8L * W - 1) / (8L * W), 64, 4096);
+        long task = Math.Clamp((N + 64L * W - 1) / (64L * W), 1, 4096);
         long next = 0;
         var tots = new double[W][]; var es = new long[W][];
         var th = new Thread[W];
@@ -196,6 +213,6 @@ public static class LoopMain
             var e = es[w];
             if (e[0] > 0) { if (errs[0] == 0 || e[2] < errs[2]) { errs[2] = e[2]; errs[3] = e[3]; } errs[0] += e[0]; errs[1] |= e[1]; }
         }
-        return all;
+        return Transpose(all);
     }
 }

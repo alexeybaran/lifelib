@@ -18,16 +18,26 @@ F64, F32, I64, BOOL = jnp.float64, jnp.float32, jnp.int64, jnp.bool_
 INDEX, DIV0, POW, RAISE, HIST, HORIZON, ROUND = 1, 2, 4, 8, 16, 32, 64
 
 where = jnp.where
-# PILOT_JAX_F32_SUMS=1 (default): per-month sums over a chunk in the value's own precision, then float64; 0: every
-# value converted to float64 first (BACKEND-TASK, after the precision study, item 5a)
-F32_SUMS = __import__("os").environ.get("PILOT_JAX_F32_SUMS", "1") == "1"
+def block_sum(v, block=128):
+    """GPU form (BACKEND-TASK section 3 rule 3): one month's values summed over the chunk in blocks of 128 policies,
+    each block in the value's own precision (float32 in an f32 build; integers exactly in int64), one float64
+    conversion per block, the block sums added in float64."""
+    if not (v.dtype == jnp.float32 or v.dtype == jnp.float64):
+        v = v.astype(jnp.int64)
+    n = v.shape[0]
+    if n % block:
+        return jnp.sum(v.astype(jnp.float64))
+    return jnp.sum(jnp.sum(v.reshape(n // block, block, *v.shape[1:]), axis=1).astype(jnp.float64), axis=0)
 
 
-def chunk_sum(v):
-    """The sum over the chunk's policies of one month's values, as float64."""
-    if v.dtype == jnp.float32 or v.dtype == jnp.float64:
-        return jnp.sum(v).astype(jnp.float64)
-    return jnp.sum(v.astype(jnp.int64)).astype(jnp.float64)
+def f64_sum(v):
+    """CPU loop form (BACKEND-TASK section 2): each policy's value added in float64."""
+    return jnp.sum(v.astype(jnp.float64), axis=0)
+
+
+# PILOT_JAX_MEMO_ALL=1: memoise every function call at trace time (an option, off by default: R3); by default only
+# the schedule's month-cached pure functions are evaluated once per month
+MEMO_ALL = __import__("os").environ.get("PILOT_JAX_MEMO_ALL") == "1"
 
 
 # measurement only (never for results): PILOT_JAX_NOFLAGS=1 drops the error flags, to measure what they cost
@@ -158,22 +168,27 @@ def ix(i, s):
 
 
 # ---------------------------------------------------------------------------------------------- memory
+# Every gather offset is in range by construction: table offsets are sums of indices clamped by ix() times their
+# strides, ring slots are masked to the ring size. So the gathers may promise in-bounds indices to XLA (no clamp).
+GATHER_MODE = _os.environ.get("PILOT_JAX_GATHER_MODE", "clip")
+
+
 def gather(tab, off):
     """A shared table (flat, column-major) at offset off (scalar or [B])."""
-    return jnp.take(tab, off, mode="clip")
+    return tab.at[off].get(mode=GATHER_MODE)
 
 
 def gather_pp(tab, off):
     """A per-policy table [rest, B] at the rest offset off (scalar or [B])."""
     if jnp.ndim(off) == 0:
         return lax.dynamic_index_in_dim(tab, off, 0, keepdims=False)
-    return jnp.take_along_axis(tab, off[None, :], axis=0, mode="clip")[0]
+    return jnp.take_along_axis(tab, off[None, :], axis=0, mode=GATHER_MODE)[0]
 
 
 def ring_read(ring, slot):
     if jnp.ndim(slot) == 0:
         return lax.dynamic_index_in_dim(ring, slot, 0, keepdims=False)
-    return jnp.take_along_axis(ring, slot[None, :], axis=0, mode="clip")[0]
+    return jnp.take_along_axis(ring, slot[None, :], axis=0, mode=GATHER_MODE)[0]
 
 
 def ring_write(ring, slot, valid, v):
@@ -195,14 +210,19 @@ class Ctx:
         self.err = jnp.zeros((B,), I64)
         self.ecell = jnp.zeros((B,), I64)
 
-    def call(self, fn, t, args):
+    def call(self, fn, t, args, cached=False):
+        """A body evaluated at month t. Memoised (same function, month and arguments) only for the schedule's
+        month-cached pure functions, or for every call with PILOT_JAX_MEMO_ALL=1."""
+        memo = cached or MEMO_ALL
         key = (fn.__name__, id(t)) + tuple(id(a) for a in args)
-        hit = self.memo.get(key)
-        if hit is not None:
-            return hit[0], hit[1]
+        if memo:
+            hit = self.memo.get(key)
+            if hit is not None:
+                return hit[0], hit[1]
         v, ev = fn(self, t, *args)
         ev = group(ev)
-        self.memo[key] = (v, ev, t, args)          # keeps t and args alive, so their ids stay unique
+        if memo:
+            self.memo[key] = (v, ev, t, args)      # keeps t and args alive, so their ids stay unique
         return v, ev
 
     def events(self, mask, evs, group=None):

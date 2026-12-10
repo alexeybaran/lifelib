@@ -6,7 +6,7 @@
 
 - **No GPU execution was done in the cloud.** Every GPU number in this report comes from the kernel's code run on
   the CPU, or from the compiler and `ptxas`. None comes from a device.
-- **Latest:** lifelib a01b7a0, see "Current state" below.
+- **Latest:** the speed round, the alignment round (R1 to R5) and lifelib a01b7a0; see those sections below.
 - **What is delivered.** All priority steps 1 to 7 are done for MYGA, ULSG and VA. Stage 2 (DV01) is done
   too: its own section at the end, "Stage 2: DV01".
   - **CPU loop form** (`loop-build`, `loop-run`), generated from `schedule/<model>.json`:
@@ -37,6 +37,298 @@
        - `pow_r`: plain float64, then rounded once to float32; within 1 ulp of glibc's `powf`.
   3. **FMA contraction is controllable.** With `--fp-mode contract=off`, the PTX has 0 `fma.rn` instructions; all
      arithmetic is `mul.rn`/`add.rn`, which `ptxas` does not fuse. Mojo's default is `contract=fast`.
+     Since the alignment round, both forms use the default `contract=fast` (owner's R1, and R2), so the PTX has
+     `fma.rn`.
+
+## Speed round (owner decision e4f91ce6: the execution as fast as the platform allows)
+
+Evidence: `results/cloud/speed/`.
+- Commits: step 1 ecf38ac2, step 2 493439bf, step 3 73b6c6f0 (reverted in the final commit).
+- Method: profile with callgrind on an x86-64-v3 build (valgrind cannot decode AVX-512; `perf` is not installed).
+  A/B on the timing book (twins1050 for DV01) against a frozen copy of the previous state, interleaved A B A B,
+  best of 5 passes per run. W1 runs are pinned to one core.
+
+**Profile, CPU loop f64 (share of instructions)**
+
+| model | generated model code | rt helpers | glibc pow | glibc log1p + expm1 |
+|---|---|---|---|---|
+| MYGA | 41% | 21% | 18% (incl. wrapper) | 15% |
+| DV01 | 36% (valuation level) | 24% | 24% | 12% |
+| VA | 69% | 14% | 5% | 6% |
+
+- The model code is spread thinly over many small cells, with no hot line above 1%.
+- In the rt helpers the largest items are the Python index check (`ixc`, about 8% in DV01), pow's special cases,
+  and Python integer `//` and `%`. The divisors are the literal 12, which LLVM already turns into multiplies.
+- Own `pow_dd` with fma against glibc `pow` on this CPU: 39–42 ns against 17–18 ns per call. So the loop form keeps
+  libm.
+
+**Changes kept**
+1. **GPU maths: exact products by `fma`** (`_two_prod`, `_tp32`: the error term from one fused multiply-add instead
+   of Dekker's split; exact either way).
+   - Accuracy is unchanged (`tools/acc_pow_dd.mojo`, `acc_expm1_log1p`, `acc_f32`): pow_dd 4.9e-15 worst (near
+     the subnormal range), expm1/log1p_dd 2.2e-16, powf/expm1f/log1pf_ff 1.0 ulp.
+   - Instructions per kernel (`tools/ptx_count.py`), before → after; arithmetic is f64 in the f64 build and f32 in
+     the f32 build:
+
+     | model | f64 build: all / f64 arithmetic | f32 build: all / f32 arithmetic |
+     |---|---|---|
+     | MYGA | 6880 / 1813 → 6493 / 1430 | 6502 / 1923 → 5960 / 1390 |
+     | ULSG | 3269 / 685 → 3124 / 547 | 2831 / 667 → 2680 / 525 |
+     | VA | 17095 / 1094 → 16969 / 982 | 16572 / 1107 → 16420 / 965 |
+     | DV01 policy kernel | 2498 / 1081 → 2225 / 834 | 2596 / 1164 → 2224 / 814 |
+     | DV01 item kernel | 7013 / 2886 → 6421 / 2310 | 7275 / 3160 → 6395 / 2275 |
+
+   - So 20 to 33% less floating-point arithmetic in the kernels. Gate: `gpu-check-cpu` passes for the four models in
+     f64 and f32. The f32 precision ratios are unchanged except DV01 shipped, 0.37 → 0.41 (still within the limit).
+2. **Loop form without the standard library's bounds checks** (`-D ASSERT=none`). A/B W1: MYGA +2.7% / +3.4%,
+   ULSG +13.2% / -1.2%, VA -8.2% / -1.0%, DV01 +0.2%. That is within the noise; kept because it can only remove
+   work.
+3. **`ixc` with one unsigned compare, and pow's common case first** (positive base other than 1, non-zero non-NaN
+   exponent: straight to the core; the special cases unchanged in CPython's order). Same results.
+   - A/B W1: DV01 +7.2% / +10.1%, MYGA -1.8%, ULSG 0.0%, VA -5.5% / +2.0%.
+
+**Changes tried and dropped**
+- **Persistent workers** (forked once, outside the timer), W4:
+  - with 50 µs polling: -1.8 / -12.5 / -7.5 / -8.4% (MYGA / ULSG / VA / DV01);
+  - with blocking pipes: -8.0 / -9.5 / -2.9 / +3.1%.
+  - Forking inside the timer costs less than the noise here; fork-per-pass stays.
+- **Smaller worker tasks** (N / (32 W), at least 16, instead of N / (8 W), at least 64), single-level models, W4.
+  VA gained every time (+21.5 / +6.3 / +4.4 / +16.5%), MYGA was mixed (+10.0 / +5.8 / -10.8 / +3.0%), and ULSG
+  lost in three of five runs (+6.2 / -3.2 / +1.5 / -6.6 / -5.2%). Reverted by the "loses on none" rule.
+- **Own pow on the CPU**: slower than glibc (above); not used.
+
+**Before / after, loop f64** (s per pass, best of 5 within each run; before = commit afdf9b32; W1 pinned; one machine)
+
+| model | W1 before | W1 after | W4 before | W4 after |
+|---|---|---|---|---|
+| MYGA (timing, 11,200) | 0.709 | 0.725 | 0.191 | 0.202 |
+| ULSG (timing, 9,000) | 0.527 | 0.527 | 0.146 | 0.142 |
+| VA (timing, 6,647) | 0.995 | 0.993 | 0.264 | 0.261 |
+| DV01 (twins1050) | 4.411 | 4.282 | 1.196 | 1.130 |
+
+- Read honestly: on this shared 4-vCPU machine the run-to-run spread is about ±6% at W1 and ±10% at W4, so none of
+  the CPU differences in this table is established. The same binary has measured 0.71 and 0.90 s on MYGA W1.
+- DV01's gain from kept change 3 (`ixc` and pow's common case; +7 to +10% when measured alone) is the only CPU change that repeated.
+- The laptop run will measure the GPU change.
+
+**Shared ideas bulletins 1 and 2, as they apply to Mojo**
+- **Forced inlining:** already the case. Every generated cell, keyed function and built-in is `@always_inline`
+  (310 of VA's 319 functions; the other 9 are loaders and dump helpers outside the month loop).
+- **Unchecked reads:** `-D ASSERT=none` (kept change 2). The model's own INDEX checks are the spec's and stay.
+- **Host instruction set:** confirmed (`emeraldrapids` here, from LLVM's `target-cpu`).
+- **LTO:** not offered; `mojo build` compiles the program as one unit.
+- **Worker pool instead of fork per pass:** tried, slower here (dropped above).
+- **DV01 task size:** already clamp(ceil(N / (8 W)), 64, 4096).
+- **One worker per physical core: added.** `run.sh` takes the first logical CPU of each (package, core) from /sys
+  topology. Each forked worker pins itself with `sched_setaffinity` when W <= cores; `loop-run` reports
+  `placement`. Workers were checked with `taskset -p` during a run: CPUs 0, 1, 2, 3. It is neutral here (no SMT) and
+  aimed at the laptop.
+- **errno-free maths:** Mojo reaches glibc's `pow`, `expm1`, `log1p` through the public symbols (pow's wrapper is
+  4% of MYGA's instructions). There is no flag to bypass it, so not done.
+- **Data scalars as literals, month-major tables:** not tried. Policy-outer loops read one row per policy, and the
+  tables are small and cache-resident.
+
+**Inlining pass** (coordinator's follow-up: C/C++ gained most from forcing helpers inline)
+- **Nothing left to inline.** The symbol tables of the loop binaries show one function for the whole policy
+  (`loop_main::worker`, `dv01_loop::worker`): every cell, keyed function (DV01's item level included), rt helper
+  and built-in is inlined into it.
+  - The only generated function left out of line is `vmodel::mkt_price`, called only by the DV01 report.
+  - The profile's "rt helpers" share is source lines inlined into `worker`, not calls.
+- **Cheaper guards, measured by instruction count** (callgrind, one pass: MYGA and ULSG 400 policies, VA 200,
+  DV01 20):
+  - the history check as `m < 0 or unsigned(lat - m) > D`, and the month guard of a level starting at month 0 as
+    `unsigned(t) < unsigned(L)`;
+  - MYGA -0.0%, ULSG +0.5%, VA +1.2%, DV01 -1.1%. LLVM already folds these, so the change was reverted.
+  - The history checks themselves stay: BACKEND-SPEC says "the history checks and every other rule stay as
+    written".
+- **pow without the errno wrapper:** glibc 2.39 exports `__pow_finite` only as a compat symbol (`GLIBC_2.15`,
+  ifunc), so `external_call` cannot bind it. Calling it through `OwnedDLHandle.get_function` did not compile with
+  this Mojo, and the pointer would have to travel through `Dat`, which the GPU kernels share. Not done; the
+  wrapper is about 4% of MYGA's and DV01's instructions.
+- **Remaining visible cost:** MYGA's integer floor division and modulo by `12 * k_guar_period` (a per-policy value,
+  so a real hardware divide; about 5% of MYGA's instructions). A per-policy reciprocal would be hoisting, so it
+  was not done.
+- **Instruction counts per policy and pass** (x86-64-v3 build): MYGA 0.78 M, ULSG 0.69 M, VA 1.75 M, DV01 29 M.
+  About a third of MYGA's and DV01's instructions are in glibc's pow, expm1 and log1p. A comparison with C/C++ at
+  the instruction level would show whether the remaining gap is code or machine.
+
+**Bulletin 3: guard-free month step (kept)**
+- The generator writes `month_full` beside `month_step`: the same cells in the same order, the same ring writes and
+  discrete outputs, without the per-cell month test and with the quantities unguarded.
+- The loop drivers call it for months where every cell is in range, and month_step otherwise:
+  - policy level: DMAX <= t0 < L;
+  - DV01's item level: T0 + DMAX <= t0 < L.
+- Proof: each cell's month is t = t0 - delay with 0 <= delay <= DMAX, so start <= t <= t0 < L. The history and index
+  checks inside the cells stay (their ranges are not proven).
+- In the same months the totals (and the shipped book's per-policy outputs) are written without the tq range test
+  (item 2): tq = t0 - quantity delay lies in [0, L) by the same argument.
+- Instruction counts (callgrind, one pass; `results/cloud/speed/ir_*_bulletin3.txt`):
+
+  | model | before | after | change |
+  |---|---|---|---|
+  | MYGA (400 policies) | 310.8 M | 307.9 M | -0.9% |
+  | ULSG (400) | 276.1 M | 261.0 M | -5.5% |
+  | VA (200) | 349.4 M | 288.9 M | -17.3% |
+  | DV01 (20) | 581.6 M | 533.1 M | -8.3% |
+
+- Wall time A/B (timing book, interleaved, best of 5; `bulletin3_ab.txt`):
+  - W1: MYGA +18.7%, ULSG +0.7%, VA +16.8%, DV01 +10.3%;
+  - W4: MYGA +4.1%, ULSG +5.6%, VA +12.9%, DV01 -7.0%;
+  - this machine's noise is ±6 to 10%.
+- Outputs:
+  - ULSG, VA and DV01 (liability_pv, dv01, cs01) are bit-identical to the previous commit.
+  - MYGA's timing totals differ in 1 of 7,920 values by 1 ulp. That is FMA contraction choosing differently in the
+    new function: built with `contract=off`, both versions are bit-identical.
+  - Gate: loop f64 checkers on shipped (four models) and twins1050 PASS; f32 precision unchanged (0.13 / 0.13 /
+    0.29 / 0.37). GPU builds compile; the GPU form does not use month_full.
+- Other bulletin 3 items:
+  - finer worker tasks: tried earlier, mixed;
+  - Julia's transposed worker totals: our totals are already [quantity][month], which the inner quantity loop writes
+    at stride T per month. Not tried in the time.
+  - `__pow_finite`: not bindable (above).
+  - .NET's split month function: a JIT effect that does not apply to an ahead-of-time build.
+- **GPU candidate:** the same guard-free month on the device, taken when the whole warp is in its full window
+  (warp vote), to avoid divergence.
+
+**Book sorted by horizon on the device (owner's correction 66aa99f7: summation order is free)**
+- `book_order` (in both GPU drivers) runs `init_policy` on the host for each shipped row, before the timer, and
+  counting-sorts the book by projection horizon L, longest first (stable).
+- The device book is materialised in that order (`materialise_*` takes the order), so neighbouring threads still
+  read consecutive rows.
+- A device buffer `orig` maps each device row back to its book policy. Per-policy outputs, discrete cells, error
+  flags, and DV01's liability_pv and horizons are written at the book index, so the report and the files are in book
+  order.
+- `PILOT_GPU_SORT=0` turns it off (book order); the CPU execution (`emu`) follows the same order.
+- Warp lane use of the month loop on the timing book (the sum of L over the sum of 32 x the longest L per warp of 32;
+  `results/cloud/speed/gpu_sorted/lane_use.txt`):
+
+  | model | book order | sorted |
+  |---|---|---|
+  | MYGA | 0.875 | 1.000 |
+  | ULSG | 0.682 | 0.999 |
+  | VA | 0.851 | 0.998 |
+
+  So in book order 12.5% (MYGA), 32% (ULSG) and 15% (VA) of the lane-months were idle; sorting removes nearly all of
+  that. DV01 sorts the same way; its lane use was not printed.
+- Gate (`results/cloud/speed/gpu_sorted/`): `gpu-check-cpu` passes for the four models in f64 and f32, including
+  the checkers on shipped and on the timing book or twins1050 (totals now differ from book order in the last bits,
+  within tolerance). f32 precision on shipped: MYGA 0.13, ULSG 0.13, VA 0.29, DV01 0.41.
+- The CPU loop form is unchanged: its workers already take consecutive tasks from a counter, and horizon order
+  would only matter there through cache effects.
+
+**Transferable ideas** (from this platform)
+- **Exact products by `fma` in hand-written double-double or float-float maths** (GPU): 20 to 33% less
+  floating-point arithmetic per kernel at identical accuracy. To copy: replace Dekker's split product
+  (17 operations) by `p = a * b; e = fma(a, b, -p)`. This needs hardware FMA, which every GPU and current CPU has.
+- **Python index check with one unsigned compare:** `k += s if k < 0 else 0; if unsigned(k) >= unsigned(s): INDEX`.
+  Same semantics, fewer branches. Together with pow's common-case-first test, DV01 W1 gained 7 to 10%.
+- **pow's common case first:** a positive base other than 1 with a finite non-zero exponent goes straight to the
+  library; CPython's special cases only after.
+- **Worker placement from /sys topology without a run time:** a shell function and one `sched_setaffinity` per
+  forked worker.
+
+**GPU candidates not done** (benefit needs a device to confirm)
+- **Table-driven pow, log and exp for f64 and f32** (32 or 64 entry tables of 2^(j/N) and 1/c, log c in constant
+  memory): polynomial degree 5–6 instead of 12–13 per series. That is roughly half of pow_dd's remaining work. It
+  needs device constant tables and accuracy validation.
+- **Per-thread state in local memory** (stack frames 432–928 bytes from the rings): register and local-memory
+  traffic. Fit ring sizes or move rarely used state to shared memory after profiling with Nsight.
+- **Policy-kernel occupancy**: 40–112 registers. Try `launch_bounds` or block-size variants only if the profile
+  shows latency-bound kernels. The block size of 128 itself is fixed by the spec.
+- **DV01 item kernel**: the 39 items per policy each re-run the valuation level's set-up. On the device, an
+  item-major layout with the policy's imports in shared memory could cut global loads.
+
+## Alignment round before the laptop benchmark (rules R1 to R5)
+
+Specification unchanged (lifelib a01b7a0). Evidence: `results/cloud/align/`.
+
+- **(a) R2, GPU contraction on: done.**
+  - GPU builds no longer pass `--fp-mode contract=off`; they use Mojo's default `contract=fast`. Per
+    `mojo build --help`, the only fp-mode feature is `contract`: FMA fusion only, no other fast-math, and Mojo has no
+    fast-math switch.
+  - The flag applies to the whole GPU binary, so the GPU form's host code is also built with contraction on. That
+    covers the DV01 host report and the CPU execution (`emu`) of the kernel code.
+  - The device maths functions are unchanged in source. Contraction can fuse their error-free products, so their
+    accuracy was measured with contraction off and on, on the host CPU (`tools/acc_pow_dd.mojo`, `acc_expm1_log1p`,
+    `acc_f32`). The worst cases are identical:
+    - `pow_dd` 4.9e-15 relative over 2.56 M points (the grid includes exponents up to about 146);
+    - `expm1_dd`/`log1p_dd` at most 2.22e-16;
+    - `powf_ff`, `expm1f_ff`, `log1pf_ff` at most 1.0 ulp.
+    Only the number of values that differ from glibc changes, by a few. Whether the device's FMA decisions behave the
+    same can only be measured on a GPU.
+  - PTX `fma.rn` counts: MYGA 793 (f64) / 830 (f32), ULSG 252 / 235, VA 318 / 317, DV01 1,820 / 1,959.
+  - **Gate:** `gpu-check-cpu` passes for all four models in f64 and f32 (PTX, ptxas, CPU execution on the shipped
+    and timing books, checkers). The loop form's f64 checker on MYGA's shipped book passes. The f32 precision tests
+    on shipped (GPU form on the CPU) are unchanged: MYGA 0.13, ULSG 0.13, VA 0.29, DV01 0.37.
+- **(b) R1 (replaced by the owner: each platform at its best settings): done.**
+  - The loop form now also uses Mojo's default contraction (`contract=fast`, FMA fusion on); the earlier
+    `contract=off` is reversed.
+  - The target is the host CPU (mojo build's default; `loop-build` reports `cpu_target`, here `emeraldrapids`), at
+    -O3.
+  - There is no LTO option (one compilation unit already) and no PGO. See "Settings used for the benchmark" below.
+- **(c) R5, DV01 chunk: done.**
+  - `gpu-run dv01` times a first chunk of c0 = min(1,024, N rounded up to 128) policies: policy, item and reduce
+    kernels, synchronised.
+  - It then sets C = c0 x 0.25 s / t, rounded down to a multiple of 128, clamped to [128, 65,536] and to the book.
+  - The result reports `chunk` (C), `launches`, `calib_chunk` and `calib_s`.
+  - Device buffers are still sized for the largest chunk (min(book, 65,536)), and `peak_device_mb` counts them.
+  - The book is materialised on the device, one row per policy (rule 5), as before.
+- **(d) R4, timing fields: done.**
+  - `best_s`: unchanged. The best timed pass, from the first launch to `synchronize()`: all chunks, the reduce
+    kernel included. No compile, module load, allocation, transfer or host report.
+  - `compile_s`: now `ctx.compile_function[...]()` for every kernel (PTX to loaded module, driver JIT included),
+    with no launch. It used to include a one-block launch.
+    - Mojo source to PTX happens inside `mojo build` and cannot be separated from the host code's compile there.
+      It is part of `gpu-build`'s `build_s`.
+  - `launches`: kernel launches in one timed pass.
+  - `peak_device_mb`: the sum of the device buffers this process allocates (all live together, so it is the peak).
+    It excludes the CUDA context's own memory.
+  - New: `transfer_s` (h2d_s + d2h_s; both are also given). DV01 also gets `report_s`, the host report.
+  - The single-level GPU form has no host report: its outputs are written straight from the copied-back buffers, so
+    it has no `report_s`.
+  - None of these could be run here (no GPU). The new device code builds for sm_86, and its CPU execution passes
+    the gate.
+- **(e) R3: confirmed.** The generated code calls every maths function where the schedule evaluates it. The only
+  caches are the ones the schedule declares (`cached` pure functions, `month_cached` functions).
+  - The generator adds no memoising or hoisting. `A + A*r` is written out, so A is evaluated twice. The DV01 report
+    calls `mkt_price` per term.
+  - LLVM at -O3 may still merge identical pure arithmetic inside one function; the back end does not control
+    that.
+
+**Settings used for the benchmark**
+
+| setting | value | why |
+|---|---|---|
+| optimisation level | `-O3` | the highest `mojo build` offers (also its default) |
+| instruction set | host CPU (`mojo build` default; `--target-cpu`/`--target-features` not given) | the tool targets the host by default and rejects `native`; here LLVM `target-cpu` = `emeraldrapids` with its AVX-512 features |
+| FP contraction, CPU loop form | on (`contract=fast`, the default) | FMA fusion allowed by the owner's R1; the only fp-mode feature, no reordering or simplification |
+| FP contraction, GPU kernels | on (`contract=fast`, the default) | R2: the device compiler's default |
+| bounds checks (loop form) | off (`-D ASSERT=none`) | the standard library's debug bounds checks; the model's own INDEX/DIV0 checks are the spec's and stay |
+| fast-math | none | Mojo has no fast-math switch; expm1/log1p and every expression are evaluated as written |
+| link-time optimisation | not available | `mojo build` compiles the program and all imported modules as one unit; there is no LTO flag |
+| PGO | none | not offered by `mojo build`; would need a training run |
+| maths in the loop form | the C library's `pow`/`powf`, `expm1`/`expm1f`, `log1p`/`log1pf` (`-D POW_LIBM`) | the platform's native, correctly rounded or near-correctly rounded maths |
+| GPU book order | sorted by projection horizon, longest first (default); `PILOT_GPU_SORT=0` keeps the book order | owner's correction 66aa99f7 (summation order free): lanes of a warp finish together; outputs mapped back to the book index |
+| maths on the GPU | own Mojo functions (`rt/rt.mojo`), exact products by `fma` (speed round) | no libdevice linkage in MAX's `max.gpu` (`__nv_pow` stays an unresolved extern) |
+| worker placement (loop form) | one worker per physical core when W <= cores (`run.sh` reads /sys topology into PILOT_CPUS; each forked worker calls `sched_setaffinity`); `PILOT_PIN=0` turns it off | bulletin idea 9: on an SMT machine (laptop: 8 cores, 16 logical) W workers must not share cores; neutral on this 4-core, no-SMT cloud machine (W4 A/B -0.4 to +1.4%) |
+| workers (loop form) | forked processes, atomic task counter | Mojo's parallel runtime is not used; fork with shared memory scales cleanly (stage 1) |
+
+**Gate with these settings** (`results/cloud/align/r1/`)
+- Loop form, f64 checkers: MYGA, ULSG, VA (shipped and timing) and DV01 (shipped and twins1050) all PASS.
+- Loop form, f32 precision tests: MYGA 0.13, ULSG 0.13, VA 0.29, DV01 0.37 (shipped) and 0.40 (twins1050); total
+  CS01 0.01.
+- GPU form: the gate above (contraction on since R2).
+
+**MYGA timing book, loop form, f64** (best of 3 passes after a warm-up; cloud, 4 shared cores; noisy)
+
+| build | W1 best s | W4 best s |
+|---|---|---|
+| contraction off (earlier R1), first run | 0.714 | 0.214 |
+| contraction off, run before the switch | 0.898 | 0.243 |
+| contraction on (final settings) | 0.754 | 0.199 |
+
+The contraction-off build was measured twice with identical binaries: 0.71 and 0.90 s. The spread on this machine is
+larger than any effect of the flag. The laptop run will settle it.
 
 ## Current state: lifelib a01b7a0 (stable forms, one-route CS01, float32-only f32 build)
 
@@ -153,7 +445,7 @@ The loop form keeps the C library's maths in f32 (`-D POW_LIBM`), so f32 and f64
 | item | value |
 |---|---|
 | language and version | Mojo 1.2.0 (2016d0cd), with MAX 26.7.0's Mojo libraries (`max-mojo-libs`); the standard library is MAX's |
-| CPU compiler and flags | `mojo build -O3 --fp-mode contract=off --disable-warnings`, plus `-D POW_LIBM` for the loop form. No fast-math (Mojo has none unless asked for). Contraction is off; Mojo's default would be `contract=fast` |
+| CPU compiler and flags | `mojo build -O3 --fp-mode contract=off --disable-warnings`, plus `-D POW_LIBM` for the loop form. No fast-math (Mojo has none unless asked for). Contraction was off until the alignment round; it is now Mojo's default `contract=fast` (see "Settings used for the benchmark") |
 | parallel mechanism for W workers | `fork`ed processes over `mmap(MAP_SHARED)`. Policies are handed out in tasks of `clamp(ceil(N/8W), 64, 4096)` from a shared counter (`Atomic[Int64].fetch_add`). Each worker keeps float64 totals `[Q][T]`, added in worker order. W = 1 is a plain loop: no fork, no counter |
 | GPU route | **native**: Mojo kernels (`max.gpu`: `DeviceContext`, `enqueue_function`, `shuffle_down`, `barrier`, shared `stack_allocation`). MAX 26.7.0 is the only maintained Mojo GPU stack. `mojo build --print-supported-accelerators` lists `sm_86` (Ampere). f64 is supported; pow is our own (above) |
 | GPU compiler | the same `mojo build`, with `--target-accelerator nvidia:sm_86`; the kernels are compiled to PTX inside the binary (`.version 8.1`, `.target sm_86`). Contraction is off: 0 `fma.rn` in the PTX of all 9 variants |

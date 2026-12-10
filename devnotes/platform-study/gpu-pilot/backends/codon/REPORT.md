@@ -764,3 +764,385 @@ this shared 4-vCPU machine vary by ±20% between runs.
 
 The precision-study changes were verified again after the `log1p` correction: every loop and GPU output is
 bit-identical to the run above.
+
+# Alignment round (coordinator's frozen list; evidence REVIEW-CPU-LOOP.md and REVIEW-GPU.md at 7a821ece)
+
+Only the listed items were changed. The specification is unchanged (lifelib a01b7a0). The route label stays
+`cuda-cpp-hosted`.
+
+**(a) R2, GPU kernels: contraction on. Done.** `--fmad=false` is removed from the NVRTC options (`gpu.codon`,
+`nvrtc_compile`). The options are now `--gpu-architecture=compute_86 -default-device --std=c++17` (plus
+`--ptxas-options=-v` for the sm_86 statistics CUBIN). `--fmad` stays at its default (true), and there is no
+`--use_fast_math`. The toolchain JSON in `run.sh` states this.
+- The CPU shim (`gpu/shim*.cpp`) stays at `g++ -O2 -ffp-contract=off -fno-fast-math`. The cloud `gpu-check-cpu`
+  therefore checks the kernel source without FMA fusion. The device's fused results are judged only by the laptop
+  run (checker and precision test on the real `gpu-run` output).
+- The float64 PTX counts and `ptxas` figures in `nvrtc.json` change with this (`fma.rn` replaces
+  `mul` + `add` pairs). See the gate table below.
+
+**(b) R1 and R3, CPU loop. Confirmed at first. R1 was then replaced by the owner's decision: see "R1 replaced" below; the loop now builds with FMA contraction on.**
+- R1:
+  - Flags: `codon build -release -exe`. Codon targets the host CPU by default (`-disable-native` is not given). No
+    `--fp-contract` or `--enable-unsafe-fp-math`/`no-nans`/`no-infs` options are given, so there is no fast-math.
+  - The emitted LLVM IR (`codon build -release -llvm`, MYGA) has no `contract`/`fast`/`reassoc` flags, no
+    `llvm.fmuladd` and no `llvm.fma`. A test `a*b + c` compiles to separate `vmulsd`/`vaddsd`.
+  - The loop binaries hold a few `vfnmadd132sd` (MYGA 2, DV01 4, ULSG and VA 0). They stay with
+    `--fp-contract=off`. Their constants are 0.5 and 2.0: LLVM's exact expansion of `frem x, 2.0`
+    (`x − trunc(x·0.5)·2`, exact for a power of two). It comes from our runtime's `pow_f` (`rt.codon`, CPython's float_pow special cases), which
+    tests whether the exponent is an odd integer (`fmod(|w|, 2) == 1`) for a negative base (corrected in the speed round: Codon's own `float.__pow__` is a plain `llvm.pow`). This is not contraction of model
+    arithmetic, and the result is bit-identical to `fmod`.
+- R3: the generator memoises only what the schedule says: `cached` constants and `month_cached` cells. Keyed
+  functions are evaluated at every call site. There is no hoisting option and nothing to switch off.
+
+**(c) R4, GPU timing fields. Done** (`gpu.codon`, `gpu_dv01.codon`):
+- `best_s`: kernel execution only, the best of the timed passes. Each pass runs every chunk's kernels and the
+  reduce kernels (DV01: `dv01_policy`, `dv01_items`, `dv01_reduce` per chunk, then `dv01_price`), then
+  `cuCtxSynchronize`, then the clock stops. The per-pass reset is now done and synchronised before the clock starts.
+  The reset zeroes the device totals and writes the 32-byte error record; it was inside the timed region before.
+- DV01 had a mid-pass copy-back of the book projection end (8 bytes) before `dv01_price`. It is gone: `dv01_price`
+  now reads the projection end from device memory (`const i64* bpe_p`; the shim and the host were changed alike).
+- `compile_s` = `nvrtc_s` + `module_load_s`:
+  - `nvrtc_s` is NVRTC from the generated `kernel.cu` to PTX, timed by `gpu-build` and passed to `gpu-run` as
+    `PILOT_NVRTC_S`. The sm_86 CUBIN compile only produces the `ptxas -v` statistics and is not counted.
+  - `module_load_s` is `cuModuleLoadData` (the driver's PTX JIT) plus `cuModuleGetFunction`, with no launch.
+  - On the CPU-shim route all three are `null`: there is no device module.
+- `launches`: the kernel launches of one timed pass (unchanged).
+- `peak_device_mb`: the peak of the bytes the process has allocated with `cuMemAlloc` (allocation-based, as R4
+  asks).
+- New: `transfer_s` = `h2d_s` (book upload) + `d2h_s` (results copied back), and `report_s` (host report: DV01's
+  index-order sums and the file writes; the other models' file writes).
+- Nothing is `null` on the CUDA route. `warmup_s` (the first full pass) is still reported and also counts kernels
+  only.
+
+**(d) R5, DV01 on the GPU. Done.**
+- The book was already materialised on the device, one row per policy (rule 5).
+- Chunking (rule 6): a first chunk of 1,024 policies is run once untimed, then timed (kernels only). C is scaled to
+  about 0.25 s per launch, rounded down to a multiple of 128 and clamped to [128, 65,536]. The CPU-shim route keeps
+  2,048.
+- `chunk` (C) and `launches` are in the JSON.
+- MYGA, ULSG and VA keep their rule-6 calibration (first chunk 8,192; clamp [1,024, 262,144]); R5 names DV01 only.
+
+**(e) PTX kept with the results. Done.**
+- `gpu-run` copies the `kernel.ptx` it loads into OUT and names it in the JSON (`"ptx"`).
+- `gpu-check-cpu` keeps it in `build/check/MODEL_PREC/`.
+- The PTX of this round's builds is in `cloud-runs/alignment/ptx/` (gzip), so the instruction counts can be read
+  again.
+
+**Quick gate (cloud, no GPU). All pass.**
+- Loop form, f64, shipped book, 1 worker, the pilot's checker: MYGA, ULSG, VA and DV01 (1 bp) PASS. The loop code is
+  unchanged in this round.
+- GPU form, `gpu-build` and then `gpu-check-cpu` with f64 and f32 for MYGA, ULSG, VA and DV01:
+  - 0 failed checks in 8 runs.
+  - f64: the checkers on the CPU-run kernel PASS on both books.
+  - The mock-libcuda path PASS. It now also exercises the DV01 price kernel reading the projection end from device
+    memory.
+- The f32 precision tests against our own f64 give the same worst values as the precision-study run: MYGA 1.27e-4
+  (ratio 0.127), VA 2.91e-6 (0.291), DV01 shipped 1.87e-3 (0.374), DV01 device-order totals 2.14e-3 (0.429).
+- These cloud checks run the shim, which has no FMA fusion. They cannot see R2's effect; the laptop run can.
+
+**PTX after R2** (static counts; `fma.rn` = fused multiply-adds in the whole PTX):
+
+| build | float64 instructions in the month loop / outside (main kernels) | `fma.rn` | ptxas: registers, stack, spills |
+|---|---|---|---|
+| MYGA f64 | 1,434 / 160 | 248 | 228, 1,400 B, 0 |
+| MYGA f32 | 46 / 0 | 225 | 157, 896 B, 0 |
+| ULSG f64 | 1,002 / 40 | 172 | 168, 1,808 B, 0 |
+| ULSG f32 | 44 / 0 | 90 | 128, 1,040 B, 4 B |
+| VA f64 | 2,301 / 81 | 212 | 168, 4,976 B, 250 B |
+| VA f32 | 54 / 0 | 157 | 72, 2,928 B, 196 B |
+| DV01 f64 | `dv01_policy` 753 / 19; `dv01_items` 1,887 / 43 | 290 | items 168, 920 B, 0; policy 96, 600 B, 0 |
+| DV01 f32 | `dv01_policy` 0 / 0; `dv01_items` 2 / 4 | 795 | items 96, 584 B, 0; policy 64, 408 B, 0 |
+
+**MYGA timing book, loop form, before and after the round** (cloud, 4 vCPUs, best of 3, seconds):
+
+| | f64 1 w | f64 4 w | f32 1 w | f32 4 w |
+|---|---|---|---|---|
+| before | 0.555 | 0.148 | 0.585 | 0.167 |
+| after | 0.535 | 0.174 | 0.674 | 0.163 |
+
+The loop code and its binaries are the same in both columns. The differences are noise on this shared machine: the
+single runs range 0.53–0.68 s.
+
+**Observations (no change made; frozen list):**
+- **The loop form's 4-worker timing-book totals are not bit-reproducible between runs** (up to 1.4e-14 relative;
+  2,489 of 7,920 values differ between two runs).
+  - The cause: the dynamic schedule (`@par(schedule='dynamic')`) gives each worker different policies from run to
+    run, and the workers' partial sums are then added.
+  - 1-worker runs are bit-identical between runs.
+  - Possible fix, not made: fixed task-indexed partials added in task order.
+- **The GPU's device-order totals depend on the chunk C** (the per-block partials are added per chunk). C now
+  follows the timed first chunk. The index-order outputs (`dv01.bin`, `cs01.bin`, per-policy results) do not
+  depend on C.
+
+## R1 replaced (owner's decision: each platform at its best settings)
+
+- **The change is one flag**: the loop form is built with `codon build -release --fp-contract=fast` (`run.sh`,
+  `LOOP_CODON_FLAGS`). There is no source or generator change.
+  - Codon's IR carries no `contract` flags. So `--fp-contract=on` fuses nothing; `fast` is the setting at which the
+    LLVM back end fuses `a*b + c`.
+  - The IR still has no `reassoc`/`nnan`/`ninf`/`nsz`/`afn` flags, so `expm1` and `log1p` and every other form are
+    evaluated as written.
+  - Fused multiply-adds in the f64 loop binaries: MYGA 18, ULSG 19, VA 110, DV01 34. Before, only the 2–4 exact
+    `frem` ones described above.
+- **Gate. All pass.**
+  - f64 checkers: MYGA, ULSG and VA on shipped and timing; DV01 (1 bp) on shipped and twins1050.
+  - f32 precision tests against our own f64 loop (max ratio): MYGA 0.127, ULSG 0.129, VA 0.295 (was 0.291), DV01
+    shipped 0.372 (was 0.374), twins1050 0.402 (was 0.406). The `(iv)` discrete outcomes are 0 differences.
+- **MYGA timing book, loop form, best of 3, seconds:**
+
+  | | f64 1 w | f64 4 w | f32 1 w | f32 4 w |
+  |---|---|---|---|---|
+  | contraction off (after the alignment items) | 0.535 | 0.174 | 0.674 | 0.163 |
+  | contraction on | 0.623 | 0.161 | 0.541 | 0.150 |
+
+  The single runs range 0.54–0.71 s on this shared 4-vCPU machine. The difference is within the noise: MYGA's
+  time is dominated by `pow`/`exp`/`expm1`/`log1p` calls, not by mul-add chains. There was no tuning search.
+
+## Settings used for the benchmark
+
+| setting | value | why |
+|---|---|---|
+| CPU loop compiler | Codon 0.20.8 (LLVM 20.1.7), `codon build -release -exe`; a model with an item level (DV01) also `--inline-threshold=1000` (speed round) | `-release` is Codon's optimised build (LLVM O3 pipeline). DV01's item month code calls chains of keyed functions; deeper inlining measured −8 to −9% there, and no gain elsewhere (ULSG +2% instructions) |
+| generated code: inlining | the item level's keyed functions marked `@inline` (`PILOT_INLINE_KEYED=1`) | DV01 −5% instructions; not applied to single-level models, where it added +0.7–0.9% |
+| maths: f64 `pow` | glibc's pow core through `__pow_finite@GLIBC_2.15` (`dlvsym`), fallback `pow` | the same values without the errno wrapper: MYGA −4.8%, DV01 −6.1% instructions |
+| data layer | recipes compiled by `setup.sh` | `data-prep` no longer compiles on first use (about 14 s → 0.07 s) |
+| CPU instruction set | host-native (Codon's default; `-disable-native` not given) | uses the host's vector extensions and FMA units (LLVM -mcpu=native) |
+| FP contraction, CPU loop | `--fp-contract=fast` | the only Codon/LLVM setting that fuses `a*b+c` (no `contract` flags in Codon's IR); it is contraction only, without reordering |
+| fast-math, CPU loop | none (`--enable-unsafe-fp-math`, `no-nans`, `no-infs`, `no-signed-zeros`, `approx-func` all off) | the owner's limit 2: no reordering or simplification |
+| link-time optimisation | not applicable: Codon compiles the whole program (generated model, runtime, stdlib) as one LLVM module | whole-program optimisation is already what LTO would add |
+| PGO | none | Codon has no profile-guided build option (allowed in the speed round if it gained) |
+| CPU workers | `@par(schedule='dynamic')` over tasks of consecutive policies; 1 and 4 workers measured | the dynamic schedule balances uneven policy terms |
+| GPU kernels | NVRTC 13.0.88, `--gpu-architecture=compute_86 -default-device --std=c++17`; `--fmad` default (true), no `--use_fast_math` | R2 |
+| GPU module | PTX JIT-loaded by the driver (`cuModuleLoadData`) for the device present | the driver's default; `compile_s` includes it |
+| GPU launch | blocks of 128 threads; chunk C calibrated by timing a first chunk (DV01: 1,024, C in [128, 65,536]; others: 8,192, C in [1,024, 262,144]) | R5 / rule 6 |
+| GPU CPU-emulation shim (cloud checks only) | `g++ -O2 -std=c++17 -ffp-contract=off -fno-fast-math` | not benchmarked; it emulates the kernel source in lockstep for the checks |
+| host programs and tools (GPU host, generator, data-prep) | `codon build -release` | not in the timed regions |
+
+# Speed round (owner decision, PILOT-EVALUATION.md e4f91ce6): the execution as fast as Codon allows
+
+Started 14:48 UTC, budget 2 hours. The model, its arithmetic and the caching extent are fixed (see the coordinator's
+rules). No GPU here.
+
+## Profile (callgrind, a portable copy of each loop binary, 1 worker)
+
+Valgrind cannot run the host-native binaries (AVX-512), so the profile uses `-disable-native` copies. Function
+names come from assembling Codon's `-asm` output with local labels kept (`as -L`).
+
+| model | generated month code | `pow` (glibc core + wrapper) | `expm1` + `log1p` | other |
+|---|---|---|---|---|
+| MYGA | 62% | 19% | 15% | Codon runtime 3.5% (OpenBLAS thread start, outside the timed passes) |
+| ULSG | 69% | 9% | 16% | |
+| VA | 81% | 3% | 6% | |
+| DV01 (twins) | 57%: `policy` 35%, keyed `k_mkt_rate` 10%, `k_mkt_shock_weight` 6%, `k_mkt_price` 5% | 28% | 13% | |
+
+Inside the generated code (VA's instruction mix):
+- loads 20%, stores 13%, compare-and-branch about 25%;
+- floating-point arithmetic about 7%.
+
+The data arrays and history rings are already raw pointers (`Ptr`): there are no list bounds checks in the month
+code. The "list bounds checks" starting point does not apply to this back end.
+
+Measurement:
+- Wall time on this shared 4-vCPU machine varies ±10% between runs of the same binary. Each A/B is therefore run
+  interleaved, best of 5 per run, over 3–4 rounds (min of the rounds).
+- It is backed by callgrind instruction counts (deterministic) on the portable builds.
+
+## Changes kept
+
+1. **DV01: the item level's keyed functions are inlined.**
+   - The generator marks them `@inline` (`PILOT_INLINE_KEYED=1`, default; item level only).
+   - The loop build of a model with an item level uses `--inline-threshold=1000`.
+   - Instructions −5% (`@inline` alone).
+   - Time, twins1050, 1 worker: −8.0% and −9.4% (threshold alone, two A/Bs); a further −4.1% with `@inline` (B faster
+     in 2 of 3 rounds); −2.1% for `@inline` against the base, B faster in all 4 rounds.
+   - Outputs bit-identical.
+   - MYGA, ULSG and VA generate byte-identical code, so they cannot lose.
+   - Applied to all models instead, the counts were MYGA +0.9%, ULSG +0.7–2%, VA −0.8%; so the change was
+     restricted to the item level.
+
+2. **f64 `pow` without glibc's errno wrapper.** `rt.codon` calls `__pow_finite@GLIBC_2.15` (found with `dlvsym`).
+   - That symbol is glibc's alias of `__ieee754_pow`: the same ifunc-selected core (`__ieee754_pow_fma`) that `pow`
+     calls after its errno wrapper. The values are identical; the wrapper only sets errno, which nothing reads.
+   - Falls back to `pow` if the symbol is absent (another C library). `PILOT_POW_WRAPPER=1` forces `pow`.
+   - `powf` has no wrapper (it is the same ifunc as `__powf_finite`), so f32 is unchanged.
+   - Instructions: MYGA −4.8%, DV01 −6.1%.
+   - Time, 1 worker: MYGA −6.7% (timing book); DV01 −0.9% at the best (rounds −9.2%, −1.8%, +1.1%).
+   - Outputs bit-identical on both. Gate PASS for all four models; `gpu-check-cpu dv01 f64` 11 of 11.
+
+3. **The data layer's recipes are compiled by `setup.sh`**, next to the generator, instead of on the first use by
+   `data-prep`.
+   - `data-prep` still rebuilds a recipe whose source is newer.
+   - Each recipe compiles in about 14 s here. `data-prep myga` wall time was about 14 s on first use (the laptop
+     reported 12–15 s); it is now 0.07 s, of which the recipe runs 0.013 s (`prepare_s`).
+   - Output files bit-equal to the earlier preparation (all files compared).
+
+## Tried and dropped
+
+| change | result |
+|---|---|
+| `--inline-threshold=1000` for every model | instructions MYGA −2.0%, ULSG +2.0%, VA −1.0%; ULSG loses |
+| `@inline` on every keyed function | MYGA +0.9%, ULSG +0.7% instructions |
+| ring-buffer and discrete-cell stores moved to the end of the month iteration (generator; only rings whose reads all have shift < 0, so no read can reach the current month) | MYGA −1.8% instructions, −1.2% time: below 3% |
+| `State` allocated inside `run_policy` (so LLVM sees it as not aliasing the rings and data) | VA −2.2% time (worse), within noise |
+| `OPENBLAS_NUM_THREADS=1` (stops the 3 spinning BLAS threads Codon's runtime starts) | no measurable change at 1 or 4 workers: the spinning ends before the timed passes |
+
+## Before and after (CPU loop, f64)
+
+- "Before" = the binaries built from commit 4fae3b38 (the state before the speed round); "after" = the current
+  build.
+- Interleaved runs, best of 5 per run, 3 rounds, seconds; timing book (DV01: twins1050). Instructions:
+  callgrind, portable builds, 1 worker, small books.
+- Wall time on this machine varies ±10% between runs. The instruction counts are the deterministic evidence: VA's
+  code changed only in its few `pow` calls, so its 1-worker time gain is noise.
+
+| model | 1 worker before → after | gain | 4 workers before → after | gain | instructions |
+|---|---|---|---|---|---|
+| MYGA | 0.556 → 0.517 | 7.0% | 0.154 → 0.141 | 8.1% | −5.5% |
+| ULSG | 0.390 → 0.369 | 5.3% | 0.154 → 0.143 | 7.1% | −2.6% |
+| VA | 0.565 → 0.516 | (8.8%, noise) | 0.187 → 0.189 | −0.9% (noise) | +0.3% (start-up `dlvsym`) |
+| DV01 (twins1050) | 3.476 → 2.931 | 15.7% | 0.897 → 0.817 | 8.9% | −11.1% |
+
+Outputs:
+- 1 worker: MYGA, VA and DV01 are bit-identical before and after.
+- ULSG differs in 11 timing-book values by at most 5.4e-14 relative:
+  - Before, `pow_f` used `iv ** iw`, which Codon emits as LLVM's `llvm.pow` intrinsic. LLVM may rewrite that
+    intrinsic for particular arguments.
+  - After, every call goes to glibc's pow core, as CPython calls C `pow`. With `PILOT_POW_WRAPPER=1` the values
+    are the same, so the core is not the cause.
+  - The checkers pass.
+- 4 workers: outputs differ by about 1e-14 between any two runs (the dynamic schedule; see the alignment round).
+
+## GPU candidates (not done: no GPU here, and none has a benefit that is clear without measuring)
+
+1. **VA's per-thread state in local memory.**
+   - Stack: 4,976 B in f64, 2,928 B in f32. Spills: 250 B in f64, 196 B in f32 (72 registers).
+   - The fix would move the history rings to a structure-of-arrays layout in global memory, coalesced across the
+     block's threads, or to shared memory for short rings.
+2. **Load the sm_86 CUBIN when the device is sm_86.** This moves the PTX JIT from `cuModuleLoadData` into NVRTC. It
+   changes `compile_s` only, possibly not at all.
+3. **Register cap.** `__launch_bounds__(128, minBlocks)` or `-maxrregcount` for the f64 kernels (MYGA 228, ULSG
+   168, VA 168 registers), trading spills for occupancy.
+4. **DV01 items kernel.** The keyed functions of the item level are already inlined by NVCC. Its 168 f64
+   registers are the occupancy limit.
+5. **The `pow` route on the device.** `Py::Pow`'s special cases before CUDA `pow`. These are cheap branches; the
+   benefit is unclear.
+
+## Not tried (outside the budget or the rules)
+
+- **Vectorising across policies** (4–8 policies per SIMD lane group). The month code is branchy and calls scalar
+  libm, and glibc's vector maths (libmvec) is only accurate to 4 ulp. This is the largest remaining structural
+  lever, and a large rewrite.
+- **Current-month cells as local variables instead of `State` fields.** The ring-store experiment suggests the
+  reloads are a small part of the cost (−1.8% instructions).
+- **PGO.** Codon has no profile-guided build option.
+- **Own `log1p`/`expm1`.** `expm1` is already a direct ifunc with no wrapper. `log1p`'s wrapper is about 10% of its
+  7% share, under 1% in total.
+
+## Finding: ULSG f32 GPU-form test (iii) 4.8e-3 in the runner's cloud gate (lifelib cee8e75)
+
+**Cause: a stale GPU build was reused.** The kernel and the shim were not at fault.
+- The runner's MYGA, ULSG and VA GPU builds have no `ptx_f64_instructions` in their `nvrtc.json`, a field every
+  `gpu-build` writes since 53fa9f39. So they predate the stable forms. DV01's build has it.
+- `gpu-check-cpu` rebuilt only when `gpuhost` or `nvrtc.json` was missing, so it checked those old builds against
+  the current schedule. Their figures are the old ones: ULSG f32 (iii) 4.82e-3 is the value REPORT.md records for ULSG
+  f32 before the stable forms; (i) 4.95e-4 against 3.48e-5 now.
+- The same check here at 4fae3b38 and now passes: (iii) 1.29e-4, ratio 0.129, the same as the loop form.
+- The device kernel was not affected: a fresh `gpu-build` generates the stable forms into `model.cuh` for both the
+  device and the shim.
+
+**Fix (run.sh):**
+- Every `loop-build` and `gpu-build` writes `DIR/stamp`, a hash of all its inputs: the schedule, `gen.codon`,
+  `rt.codon`, `run.sh`, the loop drivers or the GPU host, `gpu/*`, and the switches.
+- `gpu-check-cpu` rebuilds a GPU build whose stamp differs, its f64 reference build included.
+- The f64 reference outputs of an f32/mixed precision test carry the stamp of the build that made them, and are
+  regenerated when it differs.
+- `loop-run` and `gpu-run` refuse a stale build with "stale build ... rebuild".
+- Tested:
+  - A stamp-less ULSG f32 build is rebuilt by `gpu-check-cpu` and passes (iii) 1.29e-4.
+  - `loop-run` on a stamp-less build is refused.
+  - ULSG and DV01 f64/f32 `gpu-check-cpu` pass with stamped builds and references; the loop gate passes for all
+    four models.
+
+## Ideas bulletins 1 and 2 (coordinator), checked against this back end
+
+| idea | here |
+|---|---|
+| month-major tables / unchecked reads | the month code already reads raw `Ptr` arrays. The per-policy tables are `[offset][row]` with only 9–23 rows, so a policy's months sit 9–23 values apart and the data stay in cache |
+| host instruction set, whole program | host-native by default; one LLVM module (no LTO step to add) |
+| scalars as literals, thread pool, DV01 task size | already so: literals in `genmod`, OpenMP's pool, clamp(ceil(N/8W), 64, 4096) |
+| forced inlining of helpers (C/C++ VA) | LLVM already inlines everything in VA's `run_policy` except `p_unit_growth_any` (3.2% of instructions, its own body). Forcing `@inline` on all keyed functions: VA −0.8%, MYGA +0.9%, ULSG +0.7% instructions. Kept only for DV01's item level (change 1) |
+| no errno in maths calls | done for `pow` (change 2). `expm1` has no wrapper; `log1p`'s glibc wrapper has no exported core (about 1% of the total) |
+| no index/history range checks | not done: the generator has no proof of the offsets, and the error flags are outputs |
+| one worker per physical core | `PILOT_BIND_CORES=1` (opt-in) sets libomp `OMP_PLACES=cores`, `OMP_PROC_BIND=spread`. Here (4 vCPUs, no SMT) it was 8% slower at 4 workers (0.147 against 0.136 s), so it is off by default; worth one A/B on the laptop at 8 workers |
+| PGO | Codon has no option |
+
+## Transferable ideas (for the next bulletin)
+
+1. **Call the maths core without the errno wrapper when the library exports it.** glibc keeps `__pow_finite`
+   (`GLIBC_2.15`), an alias of the pow core. Any platform that calls C `pow` (Codon, Julia via `ccall`, .NET
+   P/Invoke, Rust FFI) can bind to it with `dlvsym`, with a `pow` fallback. The values are identical. Here: MYGA
+   −4.8%, DV01 −6.1% instructions, MYGA −6.7% time. For C/C++ this is what `-fno-math-errno` does.
+2. **Inline the item level's keyed-function chain for DV01.** Here: an `@inline` attribute plus a higher inline
+   threshold for that build only, −8 to −16% on DV01 with bit-identical outputs. Applying it to single-level models
+   gained nothing here, because LLVM had already inlined them.
+3. **Build stamps.** Hash every input of a build and refuse or rebuild on a mismatch. This is a correctness lesson,
+   not speed: a stale build produced a false precision failure.
+4. **Compile helper tools at setup, not on first use** (`data-prep`: 14 s → 0.07 s wall time).
+
+## Ideas bulletin 3 (coordinator), tried here
+
+No change kept. The generator and drivers are as at cc3611bc.
+
+| item | here | result |
+|---|---|---|
+| 1. guard-free month step | applies to VA only (`max_delay` 11; MYGA, ULSG and DV01 have no per-cell range tests). Built as one test per month, `T0 + DMAX <= t0 < L`, choosing an unguarded copy of the body. Proof: for 0 ≤ delay ≤ DMAX every cell month t0 − delay lies in [T0, L) | VA **+7.7% instructions**, about 20% slower: the month function doubles (4,555 → 5,028 lines) and LLVM optimises it worse. Outputs also changed in the last bits (different contraction in the larger function). Dropped |
+| 2. totals-only loop | the timing runs already accumulate into the worker totals through a raw pointer, with no per-policy buffer | nothing to do |
+| 3. finer worker tasks, ceil(N/64W) in [1, 4096] | 4 workers, best of 4–5 interleaved rounds | MYGA +3.3%, ULSG +6.9%, DV01 +0.3%, VA −2.9% (rounds split 2:3) and −11% in a first run. VA may lose, so it was not kept. Worth repeating on the laptop at 8 workers |
+| 4. totals in [month][quantity] layout | not tried: needs the per-policy result and DV01 driver layouts transposed, and is a cache effect that instruction counts cannot show | — |
+| 6. split large month functions | a .NET JIT effect; LLVM has no such budget | — |
+| 7. pow's common case first | `pow_f` tests base > 0, ≠ 1, exponent finite and non-zero first, then calls the core | DV01 −1.0% instructions, outputs identical: below 3%. Dropped |
+| 8. placement | `PILOT_BIND_CORES=1` exists for the laptop's A/B | — |
+
+# Summation order is free (owner correction, PILOT-EVALUATION.md 66aa99f7)
+
+## GPU form: the book in descending projection horizon (default; `PILOT_GPU_SORT=0` turns it off)
+
+How:
+- All kernels take a permutation `perm` (optional) and read their policy as `n = perm[n0 + i]`. Book rows,
+  per-policy outputs (`perpol`, `disc`, DV01's `liability_pv`) and the error record's first policy all use that
+  own index, so nothing has to be mapped back. The host passes the outputs' base pointers.
+- One untimed pass with `lens` records each policy's horizon (`L` after the horizon cap; DV01: the top level).
+  The host sorts stably by (−L, index) and uploads the permutation.
+- Calibration and the timed passes then run in that order. `sort_s` reports the cost (outside every timed field).
+- The JSON also reports `book_order` and `warp_lane_use`.
+
+Why: the lanes of a warp run until the warp's longest policy ends. `warp_lane_use` = Σ L / Σ over warps (32 ×
+longest L), as given → sorted (static, from the recorded horizons):
+
+| book | as given | sorted | lane-months saved |
+|---|---|---|---|
+| MYGA timing (11,200) | 0.875 | 1.000 | 12.5% |
+| ULSG timing (9,000) | 0.682 | 0.999 | 32% |
+| VA timing (6,647) | 0.851 | 0.998 | 15% |
+| DV01 twins1050, top level | 0.994 | 0.994 | none (the twins' horizons are nearly equal) |
+
+The month-loop work of the main kernels shrinks about in proportion; the laptop measures it. The shipped books
+(fewer than 32 policies, one warp) are unchanged.
+
+Checks (owner ruling: correctness by tolerance; bit-equality only information):
+- `gpu-check-cpu` for all four models in f64 and f32: no failed check. The f64 checkers pass on both books; the
+  f32 precision tests are as before (DV01 total DV01 1.87e-3 / 2.03e-3).
+- `PILOT_GPU_SORT=0` was checked on MYGA f64.
+- The mock-libcuda check no longer requires bit-equality with the shim run: f64 is judged by the checker, f32 by
+  an error-free run, and bit-equality is reported as information.
+
+## CPU loop
+
+Nothing held back by the order:
+- The loop form runs one policy per worker at a time, so the horizon order does not matter there. JAX gained from
+  it because it vectorises across policies.
+- The 4-worker totals' run-to-run differences (alignment-round observation) are now within the rules.
+- Finer tasks (bulletin 3) remain the one order-related CPU candidate for the laptop.
+
+GPU block size and reduction tree: unchanged (128; warp tree, then warps, then blocks). A different choice needs a
+device to judge.

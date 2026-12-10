@@ -1,0 +1,10 @@
+== shipped
+  pols_if: 6813 of 6813 within tolerance, 4454 bit-equal, max abs difference 4.552e-15
+unseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 89573 bit-equal; max abs difference 9.802e-08
+timing_unseen.json: missing (information)
+shipped: PASS
+== timing
+  pols_if: 757 of 757 within tolerance, 178 bit-equal, max abs difference 1.887e-10
+unseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 8001 bit-equal; max abs difference 9.384e-04
+timing_unseen.json: missing (information)
+timing: PASS

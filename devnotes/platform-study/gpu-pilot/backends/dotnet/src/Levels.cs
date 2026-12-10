@@ -68,7 +68,7 @@ public static class LevelsMain
                 Array.Clear(topq);
                 for (long t0 = 0; t0 < L + M.DMAX; t0++)
                 {
-                    M.Month(B, ref s, t0, o, dummyD, 0, false);
+                    if (M.Full(ref s, t0)) M.MonthFast(B, ref s, t0, o, dummyD, 0, false); else M.Month(B, ref s, t0, o, dummyD, 0, false);
                     for (int q = 0; q < M.NQ; q++) { long tq = t0 - M.QDelay(q); if (tq >= 0 && tq < L) topq[q * M.T + tq] = o[q]; }
                 }
                 int err = s.err, cell = s.err_cell;
@@ -84,7 +84,7 @@ public static class LevelsMain
                         double pv = 0.0;
                         for (long t0 = T0; t0 < Lv + V.DMAX; t0++)
                         {
-                            V.Month(B, ref v, t0, ov, dummyD, 0, false);
+                            if (V.Full(ref v, t0)) V.MonthFast(B, ref v, t0, ov, dummyD, 0, false); else V.Month(B, ref v, t0, ov, dummyD, 0, false);
                             if (t0 == Lv - 1) pv = ov[LV.Q_PV];
                             if (kk == 0 && t0 < Lv) cf[ci * V.T + t0] += ov[LV.Q_CF];
                         }
@@ -102,7 +102,7 @@ public static class LevelsMain
 
     static (double[] cf, long[] errs, long bpe) Many(Book B, long N, long mod, double[] lpv, int W)
     {
-        long task = Math.Clamp((N + 8L * W - 1) / (8L * W), 64, 4096);
+        long task = Math.Clamp((N + 64L * W - 1) / (64L * W), 1, 4096);
         long ctr = 0;
         var res = new (double[] cf, long[] errs, long bpe)[W];
         var th = new Thread[W];

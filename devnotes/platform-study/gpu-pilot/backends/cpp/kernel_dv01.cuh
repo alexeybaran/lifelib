@@ -1,8 +1,8 @@
 // GPU driver of a nested model (BACKEND-SPEC 10; DV01), hand-written; appended to the generated model.h
 // (PILOT_GPU), which holds both levels (the valuation level's names prefixed v_).
 //
-// The book is the shipped rows with data row = policy n mod rowmod (as in the loop form); a chunk is policies
-// n0 .. n0+count-1.
+// The book is materialised on the device, one row per policy (BACKEND-TASK rule 5): data row = policy n; a chunk is
+// policies n0 .. n0+count-1.
 // 1. dv01_policy: one thread per policy runs the policy level (months 0 .. L-1) and writes its quantities at each
 //    close's import month m + 1 to cap[i][close][q] (float64).
 // 2. dv01_item: one thread per (item, policy), item-major: a block of 128 threads is one item for 128 consecutive
@@ -30,12 +30,12 @@ __device__ __forceinline__ void dv_err(i64* errinfo, i64 n, i64 e, i64 cell, i64
 }
 
 extern "C" __global__ void __launch_bounds__(DV_BLOCK)
-dv01_policy(const Book* __restrict__ B, i64 rowmod, i64 n0, int count, const i64* __restrict__ closes, int C,
+dv01_policy(const Book* __restrict__ B, i64 n0, int count, const i64* __restrict__ closes, int C,
             double* __restrict__ cap, i64* __restrict__ errinfo)
 {
     const int i = blockIdx.x * DV_BLOCK + threadIdx.x;
     if (i >= count) return;
-    const i64 n = n0 + i, nd = n % rowmod;
+    const i64 n = n0 + i, nd = n;
     State s;
     pilot_out_t o[PILOT_NQ];
     double* c = cap + (size_t)i * C * PILOT_NQ;
@@ -57,7 +57,7 @@ dv01_policy(const Book* __restrict__ B, i64 rowmod, i64 n0, int count, const i64
 }
 
 extern "C" __global__ void __launch_bounds__(DV_BLOCK)
-dv01_item(const v_Book* __restrict__ VB, i64 rowmod, i64 n0, int count, const i64* __restrict__ closes,
+dv01_item(const v_Book* __restrict__ VB, i64 n0, int count, const i64* __restrict__ closes,
           const i64* __restrict__ curves, int C, int K, const double* __restrict__ cap, double* __restrict__ lp,
           double* __restrict__ lppart, double* __restrict__ cfpart, i64* __restrict__ maxL, i64* __restrict__ errinfo)
 {
@@ -69,7 +69,7 @@ dv01_item(const v_Book* __restrict__ VB, i64 rowmod, i64 n0, int count, const i6
     const int i = (blockIdx.x % bpi) * DV_BLOCK + tid;
     const int ci = item / K, kk = item % K;
     const bool on = i < count;
-    const i64 n = n0 + i, nd = on ? n % rowmod : 0;
+    const i64 n = n0 + i, nd = on ? n : 0;
     v_State v;
     v.err = 0; v.err_cell = 0; v.L = 0; v.T0 = 0;
     i64 L = 0, T0 = 0;

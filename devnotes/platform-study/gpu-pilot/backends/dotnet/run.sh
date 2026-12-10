@@ -35,25 +35,37 @@ gen_tool() {  # the generator, built once (sets GENB_S: its build time, 0 if alr
 }
 
 build() {  # build FORM MODEL PREC  -> sets GEN_S BUILD_S; project in $BUILD/MODEL/FORM-PREC[-software]
+  # FORM emu: the loop form without the C library's expm1/log1p (LOOPFORM), the CPU emulation gpu-check-cpu compares
+  # the kernels with (the kernels use the accurate forms of R.cs on ILGPU's CPU accelerator)
   local form=$1 m=$2 p=$3 d="$BUILD/$2/$1-$3"; [ "$form" = gpu ] && d="$d$RS"
+  local gf=$form; [ "$form" = emu ] && gf=loop
   mkdir -p "$d"
   gen_tool || return 1
   local t0 t1 t2 main extra
   t0=$(now)
-  dotnet "$GEN" "$SCHED/$m.json" "$p" "$form" "$d/Model.g.cs" "$BUILD/$m/inputs_dir" 2> "$d/gen.log" || { cat "$d/gen.log" >&2; return 1; }
+  dotnet "$GEN" "$SCHED/$m.json" "$p" "$gf" "$d/Model.g.cs" "$BUILD/$m/inputs_dir" 2> "$d/gen.log" || { cat "$d/gen.log" >&2; return 1; }
   t1=$(now)
   local lv=""; grep -q '"levels"' "$SCHED/$m.json" && lv="<Compile Include=\"$HERE/src/Levels$([ "$form" = gpu ] && echo Gpu).cs\" />"
-  if [ "$form" = loop ]; then main=Backend.LoopMain; extra="<Compile Include=\"$HERE/src/Loop.cs\" />$lv"
+  if [ "$gf" = loop ]; then main=Backend.LoopMain; extra="<Compile Include=\"$HERE/src/Loop.cs\" />$lv"
   else main=Backend.GpuMain; extra="<Compile Include=\"$HERE/src/Gpu.cs\" /><Compile Include=\"$HERE/src/PtxCount.cs\" /><PackageReference Include=\"ILGPU\" Version=\"1.5.3\" /><PackageReference Include=\"ILGPU.Algorithms\" Version=\"1.5.3\" />"; fi
   [ -n "$lv" ] && [ "$form" = gpu ] && extra="$extra$lv"
   local defs=""; [ -n "$lv" ] && defs="LEVELS"
+  [ "$form" = loop ] && defs="$defs;LOOPFORM"
   [ "$form" = gpu ] && [ -z "$RS" ] && defs="$defs;LIBDEVICE"
   sed -e "s|@SRC@|$HERE/src|g" -e "s|@MAIN@|$main|" -e "s|@EXTRA@|$extra|" -e "s|@DEFS@|$defs|" "$HERE/src/Backend.csproj.in" > "$d/Backend.csproj"
+  rm -f "$d/stamp"
   (cd "$d" && dotnet build $NB > "$d/build.log" 2>&1) || { grep -E "error" "$d/build.log" | head -20 >&2; return 1; }
+  stamp "$form" "$m" "$p" > "$d/stamp"
   dotnet build-server shutdown > /dev/null 2>&1 || true
   t2=$(now); GEN_S=$(el "$t0" "$t1"); BUILD_S=$(el "$t1" "$t2")
 }
-built() { local s=""; [ "$1" = gpu ] && s="$RS"; [ -f "$BUILD/$2/$1-$3$s/bin/Release/net10.0/Backend.dll" ] && [ -f "$BUILD/$2/inputs_dir" ]; }
+# a build's stamp: the schedule, every source the build uses and the generation switches; a build whose stamp differs
+# is stale and is rebuilt (a build folder kept from an earlier schedule must never run)
+stamp() {  # stamp FORM MODEL PREC
+  { cat "$SCHED/$2.json" "$HERE"/src/*.cs "$HERE/src/Backend.csproj.in" "$HERE"/gen/Gen/*.cs "$HERE"/data/*.cs
+    echo "$1 $3 $RS hoist=${PILOT_HOIST:-} red64=${PILOT_RED64:-} round64=${PILOT_ROUND64:-}"; } | sha256sum | cut -c1-16; }
+built() { local s=""; [ "$1" = gpu ] && s="$RS"; local d="$BUILD/$2/$1-$3$s"
+  [ -f "$d/bin/Release/net10.0/Backend.dll" ] && [ -f "$BUILD/$2/inputs_dir" ] && [ "$(cat "$d/stamp" 2>/dev/null)" = "$(stamp "$1" "$2" "$3")" ]; }
 # the inputs a run reads: the folder `./run.sh data-prep MODEL OUT` prepared natively, else the schedule's shipped one
 inputs() { if [ -f "$BUILD/$1/prepared_dir" ]; then cat "$BUILD/$1/prepared_dir"; else cat "$BUILD/$1/inputs_dir"; fi; }
 model_dir() {  # data-prep: the model folder (lifelib's uslib products, or PILOT_MODELS) and its recipe name
@@ -79,14 +91,14 @@ case "$cmd" in
     ;;
   loop-run)
     m="$1"; book="$2"; w="$3"; p=$(pv "$4"); out="$5"; d="$BUILD/$m/loop-$p"
-    built loop "$m" "$p" || fail "$cmd" "$m" "not built: ./run.sh loop-build $m $p"
+    if ! built loop "$m" "$p"; then ef=$(mktemp); build loop "$m" "$p" 2> "$ef" > /dev/null || fail "$cmd" "$m" "build failed: $(cat "$ef")"; fi
     mkdir -p "$out"
     dotnet "$d/bin/Release/net10.0/Backend.dll" "$(inputs "$m")" "$book" "$w" "$(cd "$out" && pwd)" "$m" || exit 1
     ;;
   gpu-check-cpu)
-    m="$1"; p=$(pv "$2"); d="$BUILD/$m/gpu-$p$RS"; l="$BUILD/$m/loop-$p"
+    m="$1"; p=$(pv "$2"); d="$BUILD/$m/gpu-$p$RS"; l="$BUILD/$m/emu-$p"
     out="$BUILD/$m/gpu-$p/check"; [ "$ROUTE" != ilgpu-libdevice ] && out="$out-$ROUTE"
-    for f in gpu loop; do
+    for f in gpu emu; do
       if ! built $f "$m" "$p"; then ef=$(mktemp); build $f "$m" "$p" 2> "$ef" > /dev/null || fail "$cmd" "$m" "build failed: $(cat "$ef")"; fi
     done
     rm -rf "$out"; mkdir -p "$out/emu"; IN=$(inputs "$m")
@@ -101,7 +113,7 @@ case "$cmd" in
     ;;
   gpu-run)
     m="$1"; book="$2"; p=$(pv "$3"); out="$4"; d="$BUILD/$m/gpu-$p$RS"
-    built gpu "$m" "$p" || fail "$cmd" "$m" "not built: ./run.sh gpu-build $m $p"
+    if ! built gpu "$m" "$p"; then ef=$(mktemp); build gpu "$m" "$p" 2> "$ef" > /dev/null || fail "$cmd" "$m" "build failed: $(cat "$ef")"; fi
     mkdir -p "$out"
     PILOT_GPU_ROUTE=$ROUTE dotnet "$d/bin/Release/net10.0/Backend.dll" "$cmd" "$(inputs "$m")" "$book" "$(cd "$out" && pwd)" "$m" "$HERE" || exit 1
     ;;

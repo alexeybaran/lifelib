@@ -25,7 +25,8 @@ static inline double __longlong_as_double(long long x) { double d; std::memcpy(&
 #define SHIM_EXPORT extern "C" __attribute__((visibility("default")))
 
 SHIM_EXPORT int shim_kernel(const Book* B, i64 n0, int count, int T, double* partials, double* perpol, i64* disc,
-                            i64* errinfo) {
+                            i64* errinfo, const i64* perm, i64* lens) {
+    auto pol = [&](int i) -> i64 { return (perm != 0 && i < count) ? perm[n0 + i] : n0 + i; };
     int nblocks = (count + PILOT_BLOCK - 1) / PILOT_BLOCK;
     std::vector<State> st(PILOT_BLOCK);
     std::vector<i64> L(PILOT_BLOCK);
@@ -35,11 +36,12 @@ SHIM_EXPORT int shim_kernel(const Book* B, i64 n0, int count, int T, double* par
         i64 Lmax = 0;
         for (int tid = 0; tid < PILOT_BLOCK; ++tid) {
             int i = b * PILOT_BLOCK + tid;
-            i64 n = n0 + i;
+            i64 n = pol(i);
             st[tid].err = 0; st[tid].err_cell = 0; L[tid] = 0;
             if (i < count) {
                 L[tid] = PolInit(B, n, &st[tid]);
                 if (L[tid] > T) { st[tid].err |= Py::ERR_HORIZON; L[tid] = T; }
+                if (lens != 0) lens[n] = L[tid];
             }
             st[tid].L = L[tid];
             if (L[tid] > Lmax) Lmax = L[tid];
@@ -49,8 +51,8 @@ SHIM_EXPORT int shim_kernel(const Book* B, i64 n0, int count, int T, double* par
         for (i64 t0 = 0; t0 < Lmax + PILOT_DMAX; ++t0) {
             for (int tid = 0; tid < PILOT_BLOCK; ++tid) {
                 int i = b * PILOT_BLOCK + tid;
-                i64 n = n0 + i;
-                i64* dsc = (disc != 0 && i < count) ? disc + (size_t)i * PILOT_NDISC * T : (i64*)0;
+                i64 n = pol(i);
+                i64* dsc = (disc != 0 && i < count) ? disc + (size_t)n * PILOT_NDISC * T : (i64*)0;
                 if (i < count && t0 < L[tid] + PILOT_DMAX) Month(B, n, &st[tid], t0, &out[(size_t)tid * PILOT_NQ], dsc);
             }
             for (int q = 0; q < PILOT_NQ; ++q) {
@@ -61,7 +63,7 @@ SHIM_EXPORT int shim_kernel(const Book* B, i64 n0, int count, int T, double* par
                         bool live = i < count && t0 < L[tid] + PILOT_DMAX;
                         v[l] = (live && tq >= 0 && tq < L[tid]) ? out[(size_t)tid * PILOT_NQ + q] : (PILOT_OUT_T)0;
                         if (perpol && i < count && tq >= 0 && tq < L[tid])
-                            perpol[((size_t)i * PILOT_NQ + q) * T + tq] = v[l];
+                            perpol[((size_t)pol(i) * PILOT_NQ + q) * T + tq] = v[l];
                     }
                     for (int o = 16; o > 0; o >>= 1)
                         for (int l = 0; l < o; ++l) v[l] = v[l] + v[l + o];
@@ -78,7 +80,7 @@ SHIM_EXPORT int shim_kernel(const Book* B, i64 n0, int count, int T, double* par
             int i = b * PILOT_BLOCK + tid;
             if (i < count && st[tid].err) {
                 errinfo[0] += 1; errinfo[1] |= st[tid].err;
-                if (errinfo[2] < 0 || n0 + i < errinfo[2]) errinfo[2] = n0 + i;
+                if (errinfo[2] < 0 || pol(i) < errinfo[2]) errinfo[2] = pol(i);
                 if (st[tid].err_cell) errinfo[3] = st[tid].err_cell;
             }
         }

@@ -39,13 +39,15 @@ SHIM_EXPORT int shim_dv01_policy(void** a, unsigned gx, unsigned bx) {
     const top::Book* B = arg<const top::Book*>(a, 0);
     i64 n0 = arg<i64>(a, 1); int count = arg<int>(a, 2);
     PILOT_OUT_T* imps = arg<PILOT_OUT_T*>(a, 3); i64* errinfo = arg<i64*>(a, 4);
+    const i64* perm = arg<const i64*>(a, 5); i64* lens = arg<i64*>(a, 6);
     (void)gx; (void)bx;
     top::State s;
     for (int i = 0; i < count; ++i) {
-        i64 n = n0 + i;
+        i64 n = perm != 0 ? perm[n0 + i] : n0 + i;
         s.err = 0; s.err_cell = 0;
         i64 L = top::PolInit(B, n, &s);
         if (L > TOP_T) { s.err |= Py::ERR_HORIZON; L = TOP_T; }
+        if (lens != 0) lens[n] = L;
         s.L = L;
         PILOT_OUT_T o[TOP_NQ];
         PILOT_OUT_T* im = imps + (size_t)i * VAL_NC * VAL_NIMP;
@@ -67,6 +69,8 @@ SHIM_EXPORT int shim_dv01_items(void** a, unsigned gx, unsigned bx) {
     const PILOT_OUT_T* imps = arg<const PILOT_OUT_T*>(a, 4);
     double* lp = arg<double*>(a, 5); double* lppart = arg<double*>(a, 6); double* cfpart = arg<double*>(a, 7);
     i64* errinfo = arg<i64*>(a, 8); i64* bpe = arg<i64*>(a, 9);
+    const i64* perm = arg<const i64*>(a, 10);
+    auto pol = [&](int i) -> i64 { return (perm != 0 && i < count) ? perm[n0 + i] : n0 + i; };
     (void)bx;
     std::vector<val::State> st(DV_BLOCK);
     std::vector<i64> L(DV_BLOCK);
@@ -82,7 +86,7 @@ SHIM_EXPORT int shim_dv01_items(void** a, unsigned gx, unsigned bx) {
             s.err = 0; s.err_cell = 0; s.T0 = 0; L[tid] = 0; pv[tid] = (PILOT_OUT_T)0;
             if (i < count) {
                 val::SetItem(&s, imps + ((size_t)i * VAL_NC + ci) * VAL_NIMP, val::ITEM_P0[item], val::ITEM_P1[item]);
-                L[tid] = val::PolInit(B, n0 + i, &s);
+                L[tid] = val::PolInit(B, pol(i), &s);
                 if (L[tid] > VAL_T) { s.err |= Py::ERR_HORIZON; L[tid] = VAL_T; }
                 if (s.T0 < Smin) Smin = s.T0;
             }
@@ -97,7 +101,7 @@ SHIM_EXPORT int shim_dv01_items(void** a, unsigned gx, unsigned bx) {
                 val::State& s = st[tid];
                 bool live = i < count && t0 >= s.T0 && t0 < L[tid] + VAL_DMAX;
                 if (live) {
-                    val::Month(B, n0 + i, &s, t0, &out[(size_t)tid * VAL_NQ], (i64*)0);
+                    val::Month(B, pol(i), &s, t0, &out[(size_t)tid * VAL_NQ], (i64*)0);
                     if (t0 == L[tid] - 1) pv[tid] = out[(size_t)tid * VAL_NQ + VAL_Q_PV];
                 }
             }
@@ -121,7 +125,7 @@ SHIM_EXPORT int shim_dv01_items(void** a, unsigned gx, unsigned bx) {
             for (int l = 0; l < 32; ++l) {
                 int tid = w * 32 + l, i = b * DV_BLOCK + tid;
                 PILOT_OUT_T lpv = -((L[tid] - 1 >= st[tid].T0) ? pv[tid] : (PILOT_OUT_T)0);
-                if (i < count) lp[(size_t)i * VAL_NITEMS + item] = (double)lpv;
+                if (i < count) lp[(size_t)pol(i) * VAL_NITEMS + item] = (double)lpv;
                 v[l] = i < count ? lpv : (PILOT_OUT_T)0;
             }
             sh[w] = warp_sum(v);
@@ -133,7 +137,7 @@ SHIM_EXPORT int shim_dv01_items(void** a, unsigned gx, unsigned bx) {
             int i = b * DV_BLOCK + tid;
             if (i >= count) continue;
             if (item == VAL_NITEMS - 1 && L[tid] > *bpe) *bpe = L[tid];
-            if (st[tid].err) err_note(errinfo, n0 + i, st[tid].err, st[tid].err_cell);
+            if (st[tid].err) err_note(errinfo, pol(i), st[tid].err, st[tid].err_cell);
         }
     }
     return 0;
@@ -158,7 +162,7 @@ SHIM_EXPORT int shim_dv01_reduce(void** a, unsigned gx, unsigned bx) {
 }
 
 SHIM_EXPORT int shim_dv01_price(void** a, unsigned gx, unsigned bx) {
-    const val::Book* B = arg<const val::Book*>(a, 0); i64 bpe = arg<i64>(a, 1); double* price = arg<double*>(a, 2);
+    const val::Book* B = arg<const val::Book*>(a, 0); i64 bpe = *arg<const i64*>(a, 1); double* price = arg<double*>(a, 2);
     val::State s;
     for (int k = 0; k < (int)(gx * bx) && k < VAL_NC * VAL_NK * VAL_T; ++k) {   // every curve, base included
         int ci = k / (VAL_NK * VAL_T), kk = (k / VAL_T) % VAL_NK, j = k % VAL_T;

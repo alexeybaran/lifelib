@@ -157,6 +157,29 @@ def floordiv_f(st, vx, wx):
         fd = T(math.copysign(0.0, float(vx / wx)))
     return fd
 
+# speed round: glibc's binary64 pow core without its errno wrapper. __pow_finite@GLIBC_2.15 is an alias of
+# __ieee754_pow (the same ifunc-selected core that pow calls), so the values are identical; the wrapper only sets errno.
+# Falls back to the C library's pow when the symbol is absent (another libc). PILOT_POW_WRAPPER=1 forces pow.
+from C import dlopen(cobj, i32) -> cobj as _rt_dlopen
+from C import dlsym(cobj, cobj) -> cobj as _rt_dlsym
+from C import dlvsym(cobj, cobj, cobj) -> cobj as _rt_dlvsym
+from C import getenv(cobj) -> cobj as _rt_getenv
+
+def _pow_core() -> Function[[float, float], float]:
+    h = _rt_dlopen("libm.so.6".c_str(), i32(1))
+    f = cobj()
+    if h:
+        e = _rt_getenv("PILOT_POW_WRAPPER".c_str())
+        if not e:
+            f = _rt_dlvsym(h, "__pow_finite".c_str(), "GLIBC_2.15".c_str())
+        if not f:
+            f = _rt_dlsym(h, "pow".c_str())
+    if not f:
+        raise ValueError("pow not found in libm.so.6")
+    return Function[[float, float], float](f)
+
+POW_CORE = _pow_core()
+
 def pow_f(st, iv, iw):
     # CPython float_pow's special cases, then the C library's pow (binary64) or powf (binary32)
     T = type(iv)
@@ -178,6 +201,9 @@ def pow_f(st, iv, iw):
         neg = _fmod(abs(iw), T(2.0)) == T(1.0)
     if iv == T(1.0):
         return T(-1.0) if neg else T(1.0)
+    if isinstance(iv, float):
+        r = POW_CORE(iv, iw)
+        return -r if neg else r
     r = iv ** iw
     return -r if neg else r
 

@@ -1,0 +1,14 @@
+A/B, timing book (DV01 twins1050), 1 worker, interleaved, best of 5 (s)
+-- kept: unchecked table and ring access in the loop form (R.U)
+va   cur 1.6751 unchk 1.5012 +10.4%
+myga cur 0.8891 unchk 0.9602 -8.0% (noise: repeated twice: -0.3%, +1.6%)
+ulsg cur 0.6637 unchk 0.6410 +3.4%
+dv01 cur 4.2637 unchk 4.1517 +2.6%
+-- dropped: DOTNET_TieredCompilation=0
+myga 0.9267 -> 1.1361 -22.6%
+ulsg 0.6605 -> 0.8305 -25.7%
+va   1.8290 -> 2.2259 -21.7%
+-- dropped: AggressiveInlining of the cell functions in the loop form
+va   1.6973 -> 1.7143 -1.0%
+myga 0.9110 -> 1.0454 -14.8%
+ulsg 0.6992 -> 0.6618 +5.4%

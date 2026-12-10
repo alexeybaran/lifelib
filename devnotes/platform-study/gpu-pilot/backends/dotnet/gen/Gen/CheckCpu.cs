@@ -24,20 +24,30 @@ public static class CheckCpu
         return (p.ExitCode, so.Result + se.Result);
     }
 
-    static (bool? ok, string det) Cmp(string a, string b, bool f64)
+    // accelerator against emulation: floating values within a tolerance (f64 build: the checkers' abs 1e-6 + rel 1e-10;
+    // f32 build: abs 1e-6 + rel 1e-5, the precision test's tightest limit), bit-equality reported as information;
+    // integer files (discrete cells) identical
+    static (bool? ok, string det) Cmp(string a, string b, bool f64, string prec = "f64")
     {
         if (!File.Exists(a) || !File.Exists(b)) return (null, "missing file");
         var x = MemoryMarshal.Cast<byte, long>(File.ReadAllBytes(a)).ToArray();
         var y = MemoryMarshal.Cast<byte, long>(File.ReadAllBytes(b)).ToArray();
         if (x.Length != y.Length) return (false, $"lengths {x.Length} {y.Length}");
-        long eq = 0; double md = 0;
+        double at = 1e-6, rt = prec == "f64" ? 1e-10 : 1e-5;
+        long eq = 0, within = 0; double md = 0, mr = 0;
         for (int i = 0; i < x.Length; i++)
         {
-            if (x[i] == y[i]) { eq++; continue; }
-            double d = f64 ? Math.Abs(BitConverter.Int64BitsToDouble(x[i]) - BitConverter.Int64BitsToDouble(y[i])) : Math.Abs((double)x[i] - y[i]);
+            if (x[i] == y[i]) { eq++; within++; continue; }
+            if (!f64) { double di = Math.Abs((double)x[i] - y[i]); if (!(di <= md)) md = di; continue; }
+            double u = BitConverter.Int64BitsToDouble(x[i]), v = BitConverter.Int64BitsToDouble(y[i]);
+            double d = Math.Abs(u - v);
+            if (d <= at + rt * Math.Abs(v)) within++;
             if (!(d <= md)) md = d;
+            double r = d / Math.Max(Math.Abs(v), 1e-300); if (!(r <= mr)) mr = r;
         }
-        return (eq == x.Length, $"{eq} of {x.Length} bit-equal, max abs difference {md:0.000e+00}");
+        bool ok = f64 ? within == x.Length : eq == x.Length;
+        return (ok, f64 ? $"{within} of {x.Length} within abs {at:0e0} + rel {rt:0e0}; {eq} bit-equal (information); max abs difference {md:0.000e+00}, max relative {mr:0.000e+00}"
+                        : $"{eq} of {x.Length} identical, max abs difference {md:0.000e+00}");
     }
 
     // DV01 (a nested item level): the kernels on the CPU accelerator (shipped book, OUT/acc) against the CPU loop
@@ -48,8 +58,8 @@ public static class CheckCpu
         string accd = Path.Combine(outDir, "acc"), emu = Path.Combine(outDir, "emu");
         foreach (var f in new[] { "liability_pv.bin", "dv01.bin", "cs01.bin" })
         {
-            var (ok, det) = Cmp(Path.Combine(accd, f), Path.Combine(emu, f), true);
-            Add($"CPU accelerator (the ILGPU kernels) = CPU loop form: shipped {f}" + (f == "cs01.bin" ? " (information: the cash flows are summed in block order on the device)" : ""), f == "cs01.bin" ? null : ok, det);
+            var (ok, det) = Cmp(Path.Combine(accd, f), Path.Combine(emu, f), true, prec);
+            Add($"CPU accelerator (the ILGPU kernels) against the CPU loop form, within tolerance: shipped {f}" + (f == "cs01.bin" ? " (information: the cash flows are summed in block order on the device)" : ""), f == "cs01.bin" ? null : ok, det);
         }
         var chk = S.GetProperty("check");
         string cdir = Path.GetFullPath(Path.Combine(bk, "schedule", chk.GetProperty("inputs_dir").GetString()!));
@@ -101,12 +111,15 @@ public static class CheckCpu
         var chk = S.GetProperty("check");
         if (S.TryGetProperty("levels", out _)) return Levels(S, m, prec, outDir, here, bk, py, acc, checks, Add);
         string so = chk.GetProperty("shipped_out").GetString()!;
-        // 1. the kernels on the CPU accelerator against the emulation, bit for bit
+        // 1. the kernels on the CPU accelerator against the emulation, within tolerance. The device sums its book sorted by
+        // horizon and the emulation in book order: per-policy results decide; the 256-policy totals decide in f64 and are
+        // information in f32 (float32 block sums in another order; the precision test decides there)
         foreach (var (f, f64, what) in new[] { (so, true, "shipped per-policy results"), ("discrete_shipped.bin", false, "shipped discrete cells"),
-                                              ("totals_256.bin", true, "256-policy book totals (2 blocks; kernel reduction order)") })
+                                              ("totals_256.bin", true, "256-policy book totals (2 blocks; device order sorted by horizon)") })
         {
-            var (ok, det) = Cmp(Path.Combine(outDir, "acc", f), Path.Combine(emu, f), f64);
-            Add($"CPU accelerator (the ILGPU kernels) = CPU emulation of the kernels: {what}", ok, det);
+            var (ok, det) = Cmp(Path.Combine(outDir, "acc", f), Path.Combine(emu, f), f64, prec);
+            bool info = f == "totals_256.bin" && prec != "f64";
+            Add($"CPU accelerator (the ILGPU kernels) against the CPU emulation of the kernels, within tolerance: {what}" + (info ? " (information in f32: float32 block sums in another order; the precision test decides)" : ""), info ? null : ok, det);
         }
         // 2. the existing checker on the emulation's outputs (decisive in f64; information in f32/mixed)
         string script = Path.Combine(IN, chk.GetProperty("script").GetString()!);

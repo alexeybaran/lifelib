@@ -8,7 +8,7 @@
 # float32 pow on that route = float32(pow_dd(float64(a), float64(b))).
 from std.ffi import external_call
 from std.sys import is_defined
-from std.math import floor, copysign
+from std.math import floor, copysign, fma
 from std.memory import bitcast
 
 comptime INDEX: Int64 = 1
@@ -68,10 +68,11 @@ def mn[dt: DType](a: Scalar[dt], b: Scalar[dt]) -> Scalar[dt]:
 
 @always_inline
 def ixc(mut err: Int64, i: Int64, s: Int) -> Int:
+    """Python indexing (a negative index counts from the end); out of range: INDEX, element 0. One unsigned compare
+    covers both ends (speed round)."""
     var k = Int(i)
-    if k < 0:
-        k += s
-    if k < 0 or k >= s:
+    k += s if k < 0 else 0
+    if UInt(k) >= UInt(s):
         err |= INDEX
         return 0
     return k
@@ -201,12 +202,9 @@ def _split(a: Float64) -> Tuple[Float64, Float64]:
 
 @always_inline
 def _two_prod(a: Float64, b: Float64) -> Tuple[Float64, Float64]:
-    """Dekker's product (no FMA): a * b = p + e exactly."""
+    """a * b = p + e exactly: the error term from one fused multiply-add (speed round; Dekker's split before)."""
     var p = a * b
-    var A = _split(a)
-    var B = _split(b)
-    var e = ((A[0] * B[0] - p) + A[0] * B[1] + A[1] * B[0]) + A[1] * B[1]
-    return (p, e)
+    return (p, fma(a, b, -p))
 
 
 @always_inline
@@ -367,6 +365,10 @@ def pow_core[dt: DType](a: Scalar[dt], b: Scalar[dt]) -> Scalar[dt]:
 @always_inline
 def py_pow[dt: DType](mut err: Int64, iv0: Scalar[dt], iw: Scalar[dt]) -> Scalar[dt]:
     """CPython float_pow: its special cases, then the core."""
+    # the common case first (speed round): a positive base other than 1 and a non-zero, non-NaN exponent go to the
+    # core directly; every other case takes the special cases below, in CPython's order (same results)
+    if iv0 > Scalar[dt](0) and iv0 != Scalar[dt](1) and iw != Scalar[dt](0) and iw == iw:
+        return pow_core(iv0, iw)
     if iw == Scalar[dt](0):
         return Scalar[dt](1)
     if iv0 != iv0:
@@ -749,9 +751,7 @@ def _split32(a: Float32) -> Tuple[Float32, Float32]:
 @always_inline
 def _tp32(a: Float32, b: Float32) -> Tuple[Float32, Float32]:
     var p = a * b
-    var A = _split32(a)
-    var B = _split32(b)
-    return (p, ((A[0] * B[0] - p) + A[0] * B[1] + A[1] * B[0]) + A[1] * B[1])
+    return (p, fma(a, b, -p))
 
 
 @always_inline

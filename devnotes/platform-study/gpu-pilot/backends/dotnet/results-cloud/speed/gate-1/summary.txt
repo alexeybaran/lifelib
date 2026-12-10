@@ -1,0 +1,9 @@
+myga f64 gpu-check-cpu ok True precision None []
+myga f32 gpu-check-cpu ok True precision PASS []
+ulsg f64 gpu-check-cpu ok True precision None []
+ulsg f32 gpu-check-cpu ok True precision PASS []
+va f64 gpu-check-cpu ok True precision None []
+va f32 gpu-check-cpu ok True precision PASS []
+dv01 f64 gpu-check-cpu ok True precision None []
+dv01 f32 gpu-check-cpu ok True precision PASS []
+done

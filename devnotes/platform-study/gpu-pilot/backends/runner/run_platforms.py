@@ -1276,7 +1276,10 @@ class Runner:
         s = sched(m)
         nested = "levels" in s
         bk = "loop-build" if form == "loop" else "gpu-build"
-        _, rb = do([bk, m, prec], "extra-build", envx, {"model": m, "precision": prec, "extra": lab}, t,
+        if t.get("run_only"):            # the switch acts at run time only: no extra build, no restore
+            rb = {"ok": True}
+        else:
+            _, rb = do([bk, m, prec], "extra-build", envx, {"model": m, "precision": prec, "extra": lab}, t,
                    logname=f"extra-{bk}-{m}-{prec}", tag=lab)
         if rb.get("ok"):
             o = os.path.join(a.out, spec.replace(":", "-"), "tmp", m, f"extra-{form}-{prec}")
@@ -1294,8 +1297,9 @@ class Runner:
         else:
             res.setdefault("extras", []).append(dict(rb, model=m, part=form, book=book, workers=w, precision=prec,
                                                      extra=lab))
-        do([bk, m, prec], "extra-restore", env, {"model": m, "precision": prec, "extra": "restore"}, t,
-           logname=f"extra-restore-{bk}-{m}-{prec}", tag=lab)
+        if not t.get("run_only"):
+            do([bk, m, prec], "extra-restore", env, {"model": m, "precision": prec, "extra": "restore"}, t,
+               logname=f"extra-restore-{bk}-{m}-{prec}", tag=lab)
 
     def context(self, spec):
         """Per-platform state kept across the phases: results, journals, environments."""
@@ -1643,11 +1647,14 @@ class Runner:
 # Labelled extras (not in the main tables): (platform, switch, cells (model, form, prec, book, workers)).
 MEMO_CELLS = [("myga", "loop", "f64", "timing", 1), ("dv01", "loop", "f64", "twins1050", 1),
               ("myga", "gpu", "f32", "100000", 1), ("dv01", "gpu", "f32", "twins1050", 1)]
-EXTRAS = [("dotnet", {"PILOT_HOIST": "1"}, MEMO_CELLS), ("jax", {"PILOT_JAX_MEMO_ALL": "1"}, MEMO_CELLS),
-          ("rust", {"RB_GPU_MATHS": "libm"}, [c for c in MEMO_CELLS if c[1] == "gpu"])]
-# The GPU book's horizon order turned off (unsorted), per platform: the switches arrive with the final ids.
-GPU_ORDER_OFF = {}
-EXTRAS += [(p, env, [("myga", "gpu", "f32", "1000000", 1)]) for p, env in GPU_ORDER_OFF.items()]
+EXTRAS = [("dotnet", {"PILOT_HOIST": "1"}, MEMO_CELLS, False), ("jax", {"PILOT_JAX_MEMO_ALL": "1"}, MEMO_CELLS, False),
+          ("rust", {"RB_GPU_MATHS": "libm"}, [c for c in MEMO_CELLS if c[1] == "gpu"], False)]
+# The GPU book's horizon order turned off (unsorted), per platform (final ids, coordinator). JAX's switch also acts on
+# the CPU loop form, so for JAX it is set for the GPU run only (the build is left as it is).
+GPU_ORDER_OFF = {"julia": {"PILOT_SORT": "0"}, "rust": {"RB_GPU_SORT": "0"}, "dotnet": {"PILOT_GPU_SORT": "0"},
+                 "codon": {"PILOT_GPU_SORT": "0"}, "mojo": {"PILOT_GPU_SORT": "0"},
+                 "cpp": {"PILOT_GPU_UNSORTED": "1"}, "jax": {"PILOT_JAX_SORT": "0"}}
+EXTRAS += [(p, env, [("myga", "gpu", "f32", "1000000", 1)], p == "jax") for p, env in GPU_ORDER_OFF.items()]
 # Worker placement (one worker per physical core), the alternative to each back end's default, from its run.sh or
 # REPORT: Julia and Mojo pin by default (PILOT_PIN=0 turns it off), Codon does not (PILOT_BIND_CORES=1 turns it on),
 # JAX confines to W cores (PILOT_JAX_CPU_PIN=none removes it), C/C++: OMP_PLACES=cores, OMP_PROC_BIND=spread.
@@ -1657,12 +1664,13 @@ PLACEMENT_ALT = {"julia": {"PILOT_PIN": "0"}, "mojo": {"PILOT_PIN": "0"}, "codon
 
 def extra_cells(plat, models, gpu):
     out = []
-    for p, env, cells in EXTRAS:
+    for p, env, cells, run_only in EXTRAS:
         if p != plat:
             continue
         for m, form, prec, b, w in cells:
             if m in models and (gpu or form == "loop"):
-                out.append(dict(model=m, form=form, prec=prec, book=b, n=book_n(sched(m), b), workers=w, env=env))
+                out.append(dict(model=m, form=form, prec=prec, book=b, n=book_n(sched(m), b), workers=w, env=env,
+                                run_only=run_only))
     return out
 CLEAN_PATHS = {p: ["build"] for p in LOOP_PLATFORMS}     # each back end's build and cache outputs (JAX's XLA cache
 CLEAN_PATHS["dotnet"] += ["gen/Gen/bin", "gen/Gen/obj"]  # is under build/; Julia's depot holds registry packages
@@ -1920,18 +1928,20 @@ def combined(results, a, cuts):
                     mem = [c.get("peak_device_mb", c.get("peak_gpu_mb_sampler")) for c in (xs[0], xs[-1])]
                     mpp = ((mem[1] - mem[0]) / (xs[-1]["n"] - xs[0]["n"]) * 1000
                            if all(isinstance(x, (int, float)) for x in mem) else None)
-                    fits.append((nm, m, prec, xs[0]["n"], xs[-1]["n"], fixed, slope, fixed + slope * 10000, mpp))
+                    fits.append((nm, m, prec, xs[0]["n"], xs[-1]["n"], fixed, slope, fixed + slope * 10000, mpp,
+                                 xs[-1].get("warp_lane_use")))
     if fits:
         L += ["## GPU: fixed cost and per-policy cost", "",
               "A line through the kernel times at the two largest-apart books: time = fixed + slope x policies.", "",
               "Device memory per 1,000 policies is derived the same way from the two books' peak device memory "
               "(the back end's peak_device_mb, else the sampler's).", "",
               "| platform | model | precision | books | fixed s | slope s per policy | policies/s (slope) | "
-              "implied s for 10,000 | device MB per 1,000 policies (derived) |", "|---|---|---|---|---|---|---|---|---|"]
-        for nm, m, prec, n0, n1, fixed, slope, t10, mpp in fits:
+              "implied s for 10,000 | device MB per 1,000 policies (derived) | warp lane use (largest book) |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for nm, m, prec, n0, n1, fixed, slope, t10, mpp, wl in fits:
             L.append(f"| {nm} | {m} | {prec} | {n0:,} and {n1:,} | {fixed:.4f} | {slope:.3e} | "
                      f"{(1 / slope if slope > 0 else float('nan')):,.0f} | {t10:.4f} | "
-                     f"{_v(mpp, '{:.3f}', 'no device memory figure')} |")
+                     f"{_v(mpp, '{:.3f}', 'no device memory figure')} | {_v(wl, '{:.3f}')} |")
         L.append("")
     pg = [(nm, r["pgo"]["text"]) for nm, r in results.items() if r.get("pgo")]
     if pg:
@@ -1997,7 +2007,7 @@ def runs_tables(runs):
          "command (sampler). Flags: disturbed (1-minute load above 1.0 before it, or another GPU process).", "",
          "| platform | form | model | book | policies | workers | prec | status | best s | passes | spread | warm-up s "
          "| start-up s | user s | sys s | CPU eff. | peak RSS MB | GPU MB | GPU W | transfer s | report s | chunk | "
-         "launches | predicted s | flags |", "|" + "---|" * 25]
+         "launches | warp lane use | book order | predicted s | flags |", "|" + "---|" * 27]
     for r in sorted(R, key=lambda r: (str(r.get("platform")), str(r.get("form")), str(r.get("model")),
                                       r.get("policies") or 0, r.get("workers") or 0, str(r.get("precision")))):
         raw = r.get("raw") or {}
@@ -2017,6 +2027,8 @@ def runs_tables(runs):
             _v(raw.get("gpu_power_mean_w"), "{:.0f}", "no GPU power") if r.get("form") == "gpu" else "n/a",
             _v(raw.get("transfer_s"), "{:.4f}") if r.get("form") == "gpu" else "n/a",
             _v(raw.get("report_s"), "{:.4f}"), _v(raw.get("chunk"), "{}"), _v(raw.get("launches"), "{}"),
+            _v(raw.get("warp_lane_use"), "{:.3f}") if r.get("form") == "gpu" else "n/a",
+            _v(raw.get("book_order") or raw.get("device_order"), "{}"),
             _v(r.get("predicted_pass_s"), "{:.3f}", "no prediction"), ",".join(r.get("flags") or []) or "-"]) + " |")
     B = latest(runs, ("build", "rebuild", "recursive-build", "extra-build"))
     L += ["", "## Builds", "",

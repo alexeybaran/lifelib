@@ -16,9 +16,12 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD="${PILOT_BUILD_DIR:-$HERE/build}"
 CXX="${CXX:-g++}"
-# -O3 -march=native; no fast-math; FMA contraction at GCC's default (-ffp-contract=fast in the GNU dialect),
-# allowed by BACKEND-SPEC 6a. -fno-fast-math is GCC's default, written out to make it visible.
-CXXFLAGS="-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp${PILOT_CXXFLAGS_EXTRA:+ $PILOT_CXXFLAGS_EXTRA}"
+# CPU loop form, the owner's R1 (optimal settings): host instruction set (-march=native), GCC's highest standard
+# optimisation (-O3), floating-point contraction ON (GCC's default, -ffp-contract=fast in the GNU dialect: FMA fusion),
+# link-time optimisation (-flto), no fast-math (-fno-fast-math: no reordering or simplification, the stable forms
+# evaluated as written), no PGO. The GPU kernels keep NVRTC's default contraction (--fmad=true, rule R2).
+CXXFLAGS="-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp${PILOT_CXXFLAGS_EXTRA:+ $PILOT_CXXFLAGS_EXTRA}"
+PGO_DEFAULT=0          # profile-guided optimisation of the CPU loop: an option (see REPORT, "Settings used for the benchmark")
 export PILOT_CUDA_LIBS="${PILOT_CUDA_LIBS:-$HERE/.deps/lib}"
 
 json_err() { printf '{"platform": "cpp", "command": "%s", "model": "%s", "ok": false, "error": "%s"}\n' "$1" "$2" "$3"; }
@@ -39,6 +42,12 @@ build() {   # build MODEL PREC -> prints the JSON of loop-build
     local defs=""
     [ -n "${PILOT_RED_F64:-}" ] && defs="$defs -DPILOT_RED_F64"
     [ -n "${PILOT_ROUND_F64:-}" ] && defs="$defs -DPILOT_ROUND_F64"
+    # speed round, CPU only: PILOT_NO_BOUNDS=1 (analysis only) drops the index and history-window range checks (INDEX,
+    # HIST flags; off by the coordinator's ruling); PILOT_CPU_NOFORCEINLINE=1 restores plain `static inline`
+    [ -n "${PILOT_NO_BOUNDS:-}" ] && defs="$defs -DPILOT_NO_BOUNDS"
+    [ -n "${PILOT_CPU_NOFORCEINLINE:-}" ] && defs="$defs -DPILOT_CPU_NOFORCEINLINE"
+    [ -n "${PILOT_CPU_LIBM_POW:-}" ] && defs="$defs -DPILOT_CPU_LIBM_POW"
+    [ -n "${PILOT_NO_MONTHG:-}" ] && defs="$defs -DPILOT_NO_MONTHG"
     { echo '#define PILOT_GPU 1'; for x in $defs; do echo "#define ${x#-D} 1"; done
       grep '^#define PILOT_PREC_' "$d/model.h"; cat "$HERE/pyrt.h"; grep -v '#include "pyrt.h"' "$d/model.h"
       cat "$HERE/$drv"; } > "$d/kernel.cu"
@@ -46,12 +55,32 @@ build() {   # build MODEL PREC -> prints the JSON of loop-build
     if ! $CXX $CXXFLAGS $defs -DPILOT_CFLAGS="\"$CXXFLAGS$defs\"" -I"$d" -I"$HERE/host" -c "$HERE/host/pilot.cpp" -o "$d/pilot.o" >"$d/build.log" 2>&1; then
         json_err loop-build "$model" "compile failed: $(grep -m3 error "$d/build.log" | tr '\n"' '  ')"; return 1; fi
     t2=$(now)
-    if ! $CXX -fopenmp "$d/pilot.o" -ldl -o "$d/pilot" >>"$d/build.log" 2>&1; then
+    if ! $CXX $CXXFLAGS "$d/pilot.o" -ldl -o "$d/pilot" >>"$d/build.log" 2>&1; then
         json_err loop-build "$model" "link failed"; return 1; fi
     t3=$(now)
-    printf '{"platform": "cpp", "command": "loop-build", "model": "%s", "ok": true, "error": null, "precision": "%s", "generate_s": %s, "compile_s": %s, "link_s": %s, "build_s": %s, "switches": "%s", "toolchain": {"cxx": "%s", "cxxflags": "%s"}}\n' \
+    # Profile-guided optimisation (GCC's -fprofile-generate / -fprofile-use), PILOT_PGO=1 (default PGO_DEFAULT): the
+    # build above is instrumented, trained on the shipped book only (1 worker, one pass), then rebuilt with the
+    # profile. Its whole time, training included, is in build_s and wall_s.
+    local pgo=off ptrain=0 t4="$t3"
+    if [ "${PILOT_PGO:-$PGO_DEFAULT}" = 1 ]; then
+        pgo=on
+        local prof="$d/pgo-profile" pf; mkdir -p "$prof"
+        pf="-fprofile-generate=$prof"
+        $CXX $CXXFLAGS $pf $defs -DPILOT_CFLAGS="\"$CXXFLAGS$defs\"" -I"$d" -I"$HERE/host" -c "$HERE/host/pilot.cpp" -o "$d/pilot.o" >>"$d/build.log" 2>&1 \
+            && $CXX $CXXFLAGS $pf "$d/pilot.o" -ldl -o "$d/pilot" >>"$d/build.log" 2>&1 || { json_err loop-build "$model" "PGO instrumented build failed"; return 1; }
+        data "$model" || { json_err loop-build "$model" "data-prep failed (PGO training)"; return 1; }
+        local ts; ts=$(now)
+        PILOT_REPS=1 "$d/pilot" loop-run shipped 1 "$d/pgo-train-out" >"$d/pgo-train.log" 2>&1 || { json_err loop-build "$model" "PGO training run failed"; return 1; }
+        ptrain=$(sub "$(now)" "$ts")
+        pf="-fprofile-use=$prof -fprofile-partial-training -Wno-missing-profile"
+        $CXX $CXXFLAGS $pf $defs -DPILOT_CFLAGS="\"$CXXFLAGS -fprofile-use$defs\"" -I"$d" -I"$HERE/host" -c "$HERE/host/pilot.cpp" -o "$d/pilot.o" >>"$d/build.log" 2>&1 \
+            && $CXX $CXXFLAGS $pf "$d/pilot.o" -ldl -o "$d/pilot" >>"$d/build.log" 2>&1 || { json_err loop-build "$model" "PGO optimised build failed"; return 1; }
+        rm -rf "$d/pgo-train-out"
+        t4=$(now)
+    fi
+    printf '{"platform": "cpp", "command": "loop-build", "model": "%s", "ok": true, "error": null, "precision": "%s", "generate_s": %s, "compile_s": %s, "link_s": %s, "build_s": %s, "wall_s": %s, "pgo": "%s", "pgo_train_s": %s, "switches": "%s", "toolchain": {"cxx": "%s", "cxxflags": "%s"}}\n' \
         "$model" "$prec" "$(sub "$t1" "$t0")" "$(sub "$t2" "$t1")" "$(sub "$t3" "$t2")" \
-        "$(sub "$t3" "$t1")" "${defs:- (defaults: 5a on, 5b on)}" "$($CXX --version | head -1)" "$CXXFLAGS"
+        "$(sub "$t4" "$t1")" "$(sub "$t4" "$t0")" "$pgo" "$ptrain" "${defs:- (defaults: 5a on, 5b on)}" "$($CXX --version | head -1)" "$CXXFLAGS"
 }
 
 ensure() { [ -x "$BUILD/$1/$2/bin/pilot" ] || build "$1" "$2" >/dev/null; data "$1"; }

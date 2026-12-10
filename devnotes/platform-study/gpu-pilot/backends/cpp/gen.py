@@ -314,7 +314,9 @@ class Gen:
             ct = self.body_ctype(self.cells[nm])
             L.append(f'PILOT_DEV {ct} {px}hist_{nm}({px}State* s, i64 m, i64 lat) {{')
             L.append('    m -= s->T0; lat -= s->T0;')
+            L.append('#ifndef PILOT_NO_BOUNDS')
             L.append(f'    if (m < 0 || m > lat || lat - m > {D}LL) {{ s->err |= {ERR["HIST"]}; return s->r_{nm}[0]; }}')
+            L.append('#endif')
             L.append(f'    return s->r_{nm}[m & {size - 1}];')
             L.append('}')
         defs, sigs = [], []
@@ -371,6 +373,24 @@ class Gen:
         for q in Q:
             L.append(f'    o[{q["index"]}] = (pilot_out_t)s->c_{q["cell"]};')
         L.append('}')
+        # MonthG (speed round, CPU drivers): the same cells in the same order without the month-range test; the driver
+        # calls it only for T0 + DMAX <= t0 < L, where every cell's t = t0 - delay (0 <= delay <= DMAX) is in [T0, L)
+        # emitted only for month functions of at most 120 cells: VA's 175-cell month lost 3 to 12% with two inlined
+        # copies (bulletin 3: the same limit on .NET)
+        big = len(S['month']['cells']) > 120
+        L.append('#if !defined(PILOT_GPU)' + (' && 0   // more than 120 cells: no MonthG' if big else ''))
+        L.append(f'#define {px.upper()}PILOT_HAS_MONTHG 1')
+        L.append(f'PILOT_DEV void {px}MonthG(const {px}Book* __restrict__ B, i64 nd, {px}State* s, i64 t0, pilot_out_t* o) {{')
+        L.append('    const i64 T0 = s->T0; i64 t; (void)T0;')
+        for c in S['month']['cells']:
+            nm, dl = c['name'], c['delay']
+            assert 0 <= dl <= S['month']['max_delay']
+            ring = (f' s->r_{nm}[(t - T0) & {self.rings[nm][1] - 1}] = s->c_{nm};' if nm in self.rings else '')
+            L.append(f'    t = t0 - {dl}LL; s->c_{nm} = {px}cb_{nm}(B, nd, s, t);{ring}')
+        for q in Q:
+            L.append(f'    o[{q["index"]}] = (pilot_out_t)s->c_{q["cell"]};')
+        L.append('}')
+        L.append('#endif')
         L.append(f'PILOT_DEV void {px}Disc(const {px}State* s, i64 t0, i64* d, i64 T) {{')
         L.append('    i64 t;')
         for k, c in enumerate(disc):

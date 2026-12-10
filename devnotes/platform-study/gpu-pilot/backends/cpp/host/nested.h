@@ -35,6 +35,10 @@ static void dv_range(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 n1
         for (int k = 0; k < NC * PILOT_NQ; ++k) cap[k] = 0.0;
         const i64 L = PolInit(B, nd, &s, PILOT_T);
         for (i64 t0 = 0; t0 < L + PILOT_DMAX; ++t0) {
+#if !defined(PILOT_NO_MONTHG) && defined(PILOT_HAS_MONTHG)
+            if (t0 >= s.T0 + PILOT_DMAX && t0 < L) MonthG(B, nd, &s, t0, o);   // every cell in range (gen.py)
+            else
+#endif
             Month(B, nd, &s, t0, o);
             for (int ci = 0; ci < NC; ++ci)
                 if (META_CLOSES[ci] + 1 == t0)
@@ -47,6 +51,10 @@ static void dv_range(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 n1
                 const i64 Lv = v_PolInit(VB, nd, &v, V_PILOT_T);
                 pilot_out_t pv = 0;
                 for (i64 t0 = v.T0; t0 < Lv + V_PILOT_DMAX; ++t0) {
+#if !defined(PILOT_NO_MONTHG) && defined(V_PILOT_HAS_MONTHG)
+                    if (t0 >= v.T0 + V_PILOT_DMAX && t0 < Lv) v_MonthG(VB, nd, &v, t0, o);   // every cell in range
+                    else
+#endif
                     v_Month(VB, nd, &v, t0, o);
                     if (t0 < Lv) {
                         if (kk == 0) cf[ci * V_PILOT_T + t0] += o[V_Q_NET_CF];
@@ -109,8 +117,12 @@ static void dv_write(const std::string& out, const double* lp, i64 N, const doub
 
 struct DvBooks {
     HostBook top, val;
+    // the shipped rows (the loop form reads row n mod rowmod)
     DvBooks() : top(load_book(META_FIELDS, META_FIELDS_N, data_dir(), META_P)),
                 val(load_book(META_VFIELDS, META_VFIELDS_N, data_dir(), META_VP)) {}
+    // materialised, one row per policy n = shipped row n mod rowmod (the GPU form, BACKEND-TASK rule 5)
+    DvBooks(i64 N, i64 rowmod) : top(load_book(META_FIELDS, META_FIELDS_N, data_dir(), META_P, N, rowmod)),
+                                 val(load_book(META_VFIELDS, META_VFIELDS_N, data_dir(), META_VP, N, rowmod)) {}
     const Book* B() const { return (const Book*)top.book(); }
     const v_Book* VB() const { return (const v_Book*)val.book(); }
 };
@@ -122,7 +134,7 @@ static std::string loop_run(const std::string& book, int W, const std::string& o
     std::vector<double> lp((size_t)N * NITEMS), dv01(NC * (NK - 1)), cs01(NC * (NK - 1));
     std::vector<WorkerBuf> wb(W);              // per worker: cf totals, error record, largest horizon (rec[5])
     i64 task = (N + 8 * W - 1) / (8 * W), bpe = 0;
-    task = std::min<i64>(task, 4096);
+    task = std::min<i64>(std::max<i64>(task, 64), 4096);       // clamp(ceil(N / 8W), 64, 4096), as the spec says
     const i64 ntasks = (N + task - 1) / task;
     std::vector<double> loops;
     auto once = [&]() {
@@ -182,7 +194,66 @@ static double block_sum(const pilot_red_t* x) {
     return (double)acc;
 }
 
-static i64 dv_shim(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 count, double* lp, double* lptot,
+// ---- GPU horizon order (owner's correction: order free) -------------------------------------------------------
+// Per shipped row: the policy kernel's month count (L + DMAX) and each item's (Lv + V_DMAX - T0), from the CPU code.
+struct DvHz { std::vector<i64> pol; std::vector<i64> item; };   // item[p * NITEMS + k]
+static DvHz dv_horizons() {
+    DvBooks bk;
+    DvHz h; h.pol.resize(META_P); h.item.resize((size_t)META_P * NITEMS);
+    std::unique_ptr<State> s(new State());
+    std::unique_ptr<v_State> v(new v_State());
+    std::vector<pilot_out_t> o(256);
+    std::vector<double> cap((size_t)NC * PILOT_NQ);
+    for (i64 p = 0; p < META_P; ++p) {
+        std::fill(cap.begin(), cap.end(), 0.0);
+        const i64 L = PolInit(bk.B(), p, s.get(), PILOT_T);
+        h.pol[p] = L + PILOT_DMAX;
+        for (i64 t0 = 0; t0 < L + PILOT_DMAX; ++t0) {
+            Month(bk.B(), p, s.get(), t0, o.data());
+            for (int ci = 0; ci < NC; ++ci)
+                if (META_CLOSES[ci] + 1 == t0) for (int q = 0; q < PILOT_NQ; ++q) cap[ci * PILOT_NQ + q] = o[q];
+        }
+        for (int ci = 0; ci < NC; ++ci)
+            for (int kk = 0; kk < NK; ++kk) {
+                v_SetItem(v.get(), META_CLOSES[ci], META_CURVES[kk], &cap[ci * PILOT_NQ]);
+                const i64 Lv = v_PolInit(bk.VB(), p, v.get(), V_PILOT_T);
+                h.item[p * NITEMS + ci * NK + kk] = std::max<i64>(Lv + V_PILOT_DMAX - v->T0, 0);
+            }
+    }
+    return h;
+}
+// warp lane use (share of lane-months doing work, each warp running to its longest thread) of the policy kernel and
+// the item kernel (each item's warps over the device rows), for device row r = policy perm[r], data row % rowmod
+static void dv_lane_use(const DvHz& h, const std::vector<i64>& perm, i64 rowmod, double& pol, double& item) {
+    double u = 0, r = 0, ui = 0, ri = 0;
+    const size_t N = perm.size();
+    for (size_t w = 0; w < N; w += 32) {
+        const size_t e = std::min(N, w + 32);
+        i64 mx = 0;
+        for (size_t k = w; k < e; ++k) { const i64 x = h.pol[perm[k] % rowmod]; u += x; mx = std::max(mx, x); }
+        r += 32.0 * mx;
+        for (int it = 0; it < NITEMS; ++it) {
+            i64 mi = 0;
+            for (size_t k = w; k < e; ++k) { const i64 x = h.item[(perm[k] % rowmod) * NITEMS + it]; ui += x; mi = std::max(mi, x); }
+            ri += 32.0 * mi;
+        }
+    }
+    pol = r > 0 ? u / r : 1.0; item = ri > 0 ? ui / ri : 1.0;
+}
+static std::vector<i64> dv_order(const DvHz& h, i64 N, i64 rowmod, bool sorted) {
+    std::vector<i64> perm((size_t)N);
+    for (i64 i = 0; i < N; ++i) perm[i] = i;
+    if (sorted)   // policy horizon, longest first; ties by the item kernel's total months (both longest first)
+        std::stable_sort(perm.begin(), perm.end(), [&](i64 a, i64 b) {
+            const i64 ra = a % rowmod, rb = b % rowmod;
+            if (h.pol[ra] != h.pol[rb]) return h.pol[ra] > h.pol[rb];
+            i64 sa = 0, sb = 0;
+            for (int k = 0; k < NITEMS; ++k) { sa += h.item[ra * NITEMS + k]; sb += h.item[rb * NITEMS + k]; }
+            return sa > sb; });
+    return perm;
+}
+
+static i64 dv_shim(const Book* B, const v_Book* VB, i64 n0, i64 count, double* lp, double* lptot,
                    double* cftot, i64* maxL, i64* errinfo) {
     const i64 bpi = (count + BLOCK - 1) / BLOCK;
     std::vector<double> cap((size_t)count * NC * PILOT_NQ, 0.0), lppart((size_t)NITEMS * bpi),
@@ -194,7 +265,7 @@ static i64 dv_shim(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 coun
     pilot_out_t pv[BLOCK], ot[256];
     State s;
     for (i64 i = 0; i < count; ++i) {                     // 1. dv01_policy
-        const i64 n = n0 + i, nd = n % rowmod;
+        const i64 n = n0 + i, nd = n;                       // materialised: data row = policy
         const i64 Lp = PolInit(B, nd, &s, PILOT_T);
         for (i64 t0 = 0; t0 < Lp + PILOT_DMAX; ++t0) {
             Month(B, nd, &s, t0, ot);
@@ -214,7 +285,7 @@ static i64 dv_shim(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 coun
             std::memset(&st[tid], 0, sizeof(v_State));
             if (i < count) {
                 v_SetItem(&st[tid], META_CLOSES[ci], META_CURVES[kk], &cap[(i * NC + ci) * PILOT_NQ]);
-                L[tid] = v_PolInit(VB, (n0 + i) % rowmod, &st[tid], V_PILOT_T);
+                L[tid] = v_PolInit(VB, n0 + i, &st[tid], V_PILOT_T);
             }
             Lmax = std::max(Lmax, L[tid]);
         }
@@ -223,7 +294,7 @@ static i64 dv_shim(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 coun
                 const i64 i = b * BLOCK + tid;
                 x[tid] = 0;
                 if (i < count && t0 >= st[tid].T0 && t0 < L[tid] + V_PILOT_DMAX) {
-                    v_Month(VB, (n0 + i) % rowmod, &st[tid], t0, &o[(size_t)tid * 256]);
+                    v_Month(VB, n0 + i, &st[tid], t0, &o[(size_t)tid * 256]);
                     if (t0 == L[tid] - 1) pv[tid] = o[(size_t)tid * 256 + V_Q_PV_ACC];
                     if (t0 < L[tid]) x[tid] = (pilot_red_t)o[(size_t)tid * 256 + V_Q_NET_CF];
                 }
@@ -289,6 +360,16 @@ static std::string gpu_check_cpu() {
     DvBooks bk;
     const std::string base = exe_dir() + "/../gpucheck";
     const bool f64 = std::string(META_PREC) == "f64";
+    {   // warp lane use of both kernels on twins1050, index order and horizon order (no-device measure)
+        const DvHz h = dv_horizons();
+        double pi, ii, ps, is;
+        dv_lane_use(h, dv_order(h, 1050, 7, false), 7, pi, ii);
+        dv_lane_use(h, dv_order(h, 1050, 7, true), 7, ps, is);
+        char d[256];
+        std::snprintf(d, sizeof d, "policy kernel %.3f -> %.3f, item kernel %.3f -> %.3f (index order -> horizon order)",
+                      pi, ps, ii, is);
+        checks.push_back({"warp lane use, twins1050 (share of lane-months doing work)", -1, d});
+    }
     for (std::string book : {"shipped", "twins1050"}) {
         i64 N, rowmod;
         dv_book(book, N, rowmod);
@@ -296,7 +377,8 @@ static std::string gpu_check_cpu() {
         std::vector<i64> errinfo = {0, 0, -1, 0, 0};
         i64 maxL = 0;
         const double t0 = now_s();
-        const i64 nb = dv_shim(bk.B(), bk.VB(), rowmod, 0, N, lp.data(), lptot.data(), cf.data(), &maxL, errinfo.data());
+        DvBooks bm(N, rowmod);                                  // materialised, as the device holds it (rule 5)
+        const i64 nb = dv_shim(bm.B(), bm.VB(), 0, N, lp.data(), lptot.data(), cf.data(), &maxL, errinfo.data());
         const double sec = now_s() - t0;
         std::vector<double> dv(NC * (NK - 1)), cs(NC * (NK - 1));
         for (int g = 0; g < 2; ++g) {
@@ -368,9 +450,9 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
     cu.check(cu.ModuleGetFunction(&kitem, mod, "dv01_item"), "cuModuleGetFunction");
     cu.check(cu.ModuleGetFunction(&kred, mod, "dv01_reduce"), "cuModuleGetFunction");
     const double compile_s = now_s() - t0;
-    DvBooks bk;
     i64 N, rowmod;
     dv_book(book, N, rowmod);
+    DvBooks bk(N, rowmod);                 // materialised: one row per policy (BACKEND-TASK rule 5)
     t0 = now_s();
     auto upload_book = [&](const HostBook& hb) {
         std::vector<uint64_t> w;
@@ -383,17 +465,42 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
     cudadyn::CUdeviceptr dcl = cu.upload(closes.data(), NC * 8), dcu = cu.upload(curves.data(), NK * 8);
     cu.sync();
     const double h2d_s = now_s() - t0;
-    const char* ce = std::getenv("PILOT_DV01_CHUNK");
-    i64 CH = (ce ? std::atoll(ce) : 65536) / BLOCK * BLOCK;
-    if (CH < BLOCK) CH = BLOCK;
-    CH = std::min<i64>(CH, (N + BLOCK - 1) / BLOCK * BLOCK);
-    const i64 bpi_max = (CH + BLOCK - 1) / BLOCK;
-    cudadyn::CUdeviceptr dcap = cu.alloc((size_t)CH * NC * PILOT_NQ * 8), dlp = cu.alloc((size_t)N * NITEMS * 8),
+    // chunks (BACKEND-TASK rule 6, DV01): time a first chunk of 1,024 policies, scale to about 0.25 s per launch,
+    // clamp to [128, 65,536], a multiple of 128. Buffers are sized for the largest chunk the clamp allows.
+    const i64 CMAX = std::min<i64>(65536, (N + BLOCK - 1) / BLOCK * BLOCK);
+    const i64 bpi_max = (CMAX + BLOCK - 1) / BLOCK;
+    cudadyn::CUdeviceptr dcap = cu.alloc((size_t)CMAX * NC * PILOT_NQ * 8), dlp = cu.alloc((size_t)N * NITEMS * 8),
         dlpp = cu.alloc((size_t)NITEMS * bpi_max * 8), dcfp = cu.alloc((size_t)NC * bpi_max * V_PILOT_T * 8),
         dlpt = cu.alloc(NITEMS * 8), dcft = cu.alloc((size_t)NC * V_PILOT_T * 8), dmax = cu.alloc(8),
         derr = cu.alloc(5 * 8);
     const i64 err0[5] = {0, 0, (i64)1 << 62, 0, 0};
     int launches = 0;
+    auto chunk = [&](i64 n0, i64 count) {                 // the three kernels of one chunk
+        int cnt = (int)count, C = NC, K = NK;
+        int bpi = (cnt + BLOCK - 1) / BLOCK;
+        cudadyn::CUdeviceptr lpn = dlp + (size_t)n0 * NITEMS * 8;
+        void* a1[] = {&dB, &n0, &cnt, &dcl, &C, &dcap, &derr};
+        cu.launch(kpol, bpi, BLOCK, a1);
+        void* a2[] = {&dVB, &n0, &cnt, &dcl, &dcu, &C, &K, &dcap, &lpn, &dlpp, &dcfp, &dmax, &derr};
+        cu.launch(kitem, (unsigned)(NITEMS * bpi), BLOCK, a2);
+        const int nt = NITEMS + NC * V_PILOT_T;
+        void* a3[] = {&dlpp, &dcfp, &bpi, &C, &K, &dlpt, &dcft};
+        cu.launch(kred, (unsigned)((nt + 255) / 256), 256, a3);
+        launches += 3;
+    };
+    const i64 first = std::min<i64>(N, 1024);
+    cu.zero(dlpt, NITEMS * 8);
+    cu.zero(dcft, (size_t)NC * V_PILOT_T * 8);
+    cu.check(cu.MemcpyHtoD(derr, err0, 40), "cuMemcpyHtoD");
+    cu.sync();
+    double c0 = now_s();
+    chunk(0, first);
+    cu.sync();
+    const double first_s = std::max(now_s() - c0, 1e-6);
+    i64 CH = (i64)(first * 0.25 / first_s);
+    if (const char* ce = std::getenv("PILOT_DV01_CHUNK")) CH = std::atoll(ce);     // override, for experiments
+    CH = std::min<i64>(std::max<i64>(CH, 128), 65536) / BLOCK * BLOCK;
+    CH = std::min<i64>(CH, CMAX);
     auto whole = [&]() {
         cu.zero(dlpt, NITEMS * 8);
         cu.zero(dcft, (size_t)NC * V_PILOT_T * 8);
@@ -402,19 +509,7 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
         cu.sync();
         const double s0 = now_s();
         launches = 0;
-        for (i64 n0 = 0; n0 < N; n0 += CH) {
-            int cnt = (int)std::min<i64>(CH, N - n0), C = NC, K = NK;
-            int bpi = (cnt + BLOCK - 1) / BLOCK;
-            cudadyn::CUdeviceptr lpn = dlp + (size_t)n0 * NITEMS * 8;
-            void* a1[] = {&dB, &rowmod, &n0, &cnt, &dcl, &C, &dcap, &derr};
-            cu.launch(kpol, bpi, BLOCK, a1);
-            void* a2[] = {&dVB, &rowmod, &n0, &cnt, &dcl, &dcu, &C, &K, &dcap, &lpn, &dlpp, &dcfp, &dmax, &derr};
-            cu.launch(kitem, (unsigned)(NITEMS * bpi), BLOCK, a2);
-            const int nt = NITEMS + NC * V_PILOT_T;
-            void* a3[] = {&dlpp, &dcfp, &bpi, &C, &K, &dlpt, &dcft};
-            cu.launch(kred, (unsigned)((nt + 255) / 256), 256, a3);
-            launches += 3;
-        }
+        for (i64 n0 = 0; n0 < N; n0 += CH) chunk(n0, std::min<i64>(CH, N - n0));
         cu.sync();
         return now_s() - s0;
     };
@@ -445,7 +540,10 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
      .s("double_set", META_DOUBLE_SET).s("device", name)
      .s("compute_capability", std::to_string(major) + "." + std::to_string(minor)).i("driver_version", drv)
      .d("compile_s", compile_s).d("h2d_s", h2d_s).d("warmup_s", warm).arr("runs_s", runs).d("best_s", best)
-     .d("d2h_s", d2h_s).d("report_s", report_s).d("peak_device_mb", cu.peak / 1048576.0).i("chunk", CH)
+     .d("d2h_s", d2h_s).d("transfer_s", h2d_s + d2h_s).d("report_s", report_s)
+     .d("peak_device_mb", cu.peak / 1048576.0).i("chunk", CH).i("calibration_chunk", first).d("calibration_s", first_s)
+     .s("timing_note", "best_s: kernel execution of one pass (policy, item and reduce kernels of every chunk, "
+                       "synchronised); compile_s: NVRTC to the device's cubin and module load; the book materialised")
      .i("launches", launches).d("policies_per_s", N / best).i("book_projection_end", bpe)
      .raw("errors", err_json(errors_of(errinfo.data(), 1, 5))).raw("device_bytes_per_policy", mem_json())
      .s("out", abspath(out)).s("dv01_device", abspath(out + "/dv01_device.bin")).raw("toolchain", toolchain_json(nv.version));

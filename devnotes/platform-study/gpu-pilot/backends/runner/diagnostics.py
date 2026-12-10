@@ -106,7 +106,9 @@ def run_record(ctx, r, cmd=None, env=None, pred=None, flags=None, sample=None):
         "check": r.get("check"), "predicted_pass_s": pred, "machine": sample, "flags": flags or [],
         "resumed": bool(r.get("resumed"))})
     for k in ("transfer_s", "report_s", "chunk", "launches", "peak_device_mb", "kernel_s", "h2d_s", "d2h_s",
-              "compile_s", "total_s", "pgo", "pgo_train_s", "cpu_target", "generate_s", "build_s"):
+              "compile_s", "total_s", "pgo", "pgo_train_s", "cpu_target", "generate_s", "build_s", "book_order",
+              "device_order", "warp_lane_use", "sort_s", "maths", "placement", "policies_computed",
+              "threads_busy_best_run", "first_launch_s"):
         if k in r:
             rec[k] = r[k]
     return rec

@@ -19,12 +19,14 @@ public static class Kern
 {
     public const int BLOCK = 128, WARPS = BLOCK / 32;
 
+    // one thread per policy; the policy is perm[n0 + i] (the book sorted by projection horizon, so a warp's lanes end
+    // together; PILOT_GPU_SORT=0: book order); per-policy outputs and errors are written at that policy's own index
     public static void MainKernel(Book B, long n0, int count, ArrayView<double> partials, ArrayView<double> perpol,
-                                  int perpolOn, ArrayView<long> disc, ArrayView<long> errinfo)
+                                  int perpolOn, ArrayView<long> disc, ArrayView<long> errinfo, ArrayView<long> perm)
     {
         int tid = Group.IdxX, lane = Warp.LaneIdx, warp = Warp.WarpIdx;
         int i = Grid.IdxX * BLOCK + tid;
-        long n = n0 + i;
+        long n = i < count ? perm[n0 + i] : n0 + i;
         var sh = SharedMemory.Allocate1D<double>(M.RED32 ? 1 : M.NQ * WARPS);
         var shF = SharedMemory.Allocate1D<float>(M.RED32 ? M.NQ * WARPS : 1);
         var shL = SharedMemory.Allocate1D<long>(WARPS);
@@ -92,6 +94,14 @@ public static class Kern
             Atomic.Or(ref errinfo[1], (long)s.err);
             Atomic.Min(ref errinfo[2], n * 4096 + s.err_cell);     // the lowest policy, then its cell id
         }
+    }
+
+    // each policy's projection horizon (M.Init), for the sort; run once, outside the timed passes
+    public static void HorizonKernel(Index1D k, Book B, ArrayView<long> hz)
+    {
+        State s = default;
+        M.Alloc(ref s);
+        hz[k] = M.Init(B, ref s, k);
     }
 
     public static void ReduceKernel(Index1D k, ArrayView<double> partials, int nblocks, ArrayView<double> totals)
@@ -185,9 +195,13 @@ public static class GpuMain
         o["device"] = acc.Name; o["accelerator_type"] = acc.AcceleratorType.ToString();
         long N = Data.BookSize(book);
         bool shipped = book == "shipped";
+        // compile_s (R4): ILGPU's translation to PTX (and libNVVM for libdevice), the driver's JIT and module load, all
+        // done by the Load*Kernel calls; no launch
         var sw = Stopwatch.StartNew();
         var kmain = LoadMain(acc, o);
         var kred = acc.LoadAutoGroupedStreamKernel<Index1D, ArrayView<double>, int, ArrayView<double>>(Kern.ReduceKernel);
+        var khz = acc.LoadAutoGroupedStreamKernel<Index1D, Book, ArrayView<long>>(Kern.HorizonKernel);
+        o["compile_s"] = sw.Elapsed.TotalSeconds;
         // host data, materialised book
         var d = Data.Load(dir, N);
         sw.Restart();
@@ -208,13 +222,29 @@ public static class GpuMain
         var perpol = Alloc<double>(acc, shipped ? N * M.NQ * M.T : 1);
         var disc = Alloc<long>(acc, shipped ? N * Math.Max(1, M.NDISC) * M.T : 1);
         var errinfo = Alloc<long>(acc, 3);
-        // compile_s: the kernels' translation and load, measured apart on a launch of one block
+        // the book order on the device: sorted by projection horizon (longest first, then index), outside the timer
+        sw.Restart();
+        var perm = Alloc<long>(acc, N);
+        long[] order;
+        if (Environment.GetEnvironmentVariable("PILOT_GPU_SORT") == "0") { order = new long[N]; for (long k = 0; k < N; k++) order[k] = k; o["book_order"] = "book order"; }
+        else
+        {
+            var hzb = Alloc<long>(acc, N);
+            khz((int)N, B, hzb.View); acc.Synchronize();
+            var hz = hzb.GetAsArray1D();
+            order = new long[N]; for (long k = 0; k < N; k++) order[k] = k;
+            Array.Sort(order, (x, y) => hz[x] != hz[y] ? hz[y].CompareTo(hz[x]) : x.CompareTo(y));
+            o["book_order"] = "sorted by projection horizon";
+        }
+        perm.CopyFromCPU(order); acc.Synchronize();
+        o["sort_s"] = sw.Elapsed.TotalSeconds;
+        // a first launch of one block (launcher set-up), outside compile_s and the timed passes
         long chunkMax = 262144;
         var partials = Alloc<double>(acc, chunkMax / Kern.BLOCK * M.NQ * M.T);
         sw.Restart();
-        Launch(acc, kmain, kred, B, 0, (int)Math.Min(Kern.BLOCK, N), partials, totals, perpol, shipped, disc, errinfo);
+        Launch(acc, kmain, kred, B, 0, (int)Math.Min(Kern.BLOCK, N), partials, totals, perpol, shipped, disc, errinfo, perm);
         acc.Synchronize();
-        o["compile_s"] = sw.Elapsed.TotalSeconds;
+        o["first_launch_s"] = sw.Elapsed.TotalSeconds;
         // chunk size: a first chunk of 8,192 timed, scaled to about 0.25 s per launch, clamped to [1024, 262144]
         long C;
         if (cpuAcc) C = Math.Clamp(Math.Min(N, 8192) / Kern.BLOCK * Kern.BLOCK, 1024, chunkMax);   // as LoopMain.ChunkCpu
@@ -222,13 +252,13 @@ public static class GpuMain
         {
             int c0 = (int)Math.Min(8192, N);
             sw.Restart();
-            Launch(acc, kmain, kred, B, 0, c0, partials, totals, perpol, false, disc, errinfo);
+            Launch(acc, kmain, kred, B, 0, c0, partials, totals, perpol, false, disc, errinfo, perm);
             acc.Synchronize();
             double tc = sw.Elapsed.TotalSeconds;
             C = (long)(c0 * 0.25 / Math.Max(tc, 1e-6));
         }
         C = Math.Clamp(C / Kern.BLOCK * Kern.BLOCK, 1024, chunkMax);
-        long launches = (N + C - 1) / C;
+        long launches = 2 * ((N + C - 1) / C);     // kernel launches in one timed pass: main + reduce per chunk
         double RunBook()
         {
             totals.MemSetToZero(); errinfo.MemSetToZero();
@@ -237,7 +267,7 @@ public static class GpuMain
             acc.Synchronize();
             var t = Stopwatch.StartNew();
             for (long n0 = 0; n0 < N; n0 += C)
-                Launch(acc, kmain, kred, B, n0, (int)Math.Min(C, N - n0), partials, totals, perpol, shipped, disc, errinfo);
+                Launch(acc, kmain, kred, B, n0, (int)Math.Min(C, N - n0), partials, totals, perpol, shipped, disc, errinfo, perm);
             acc.Synchronize();
             return t.Elapsed.TotalSeconds;
         }
@@ -249,6 +279,7 @@ public static class GpuMain
         double[] res = shipped ? perpol.GetAsArray1D() : null;
         long[] dsc = shipped ? disc.GetAsArray1D() : null;
         o["d2h_s"] = sw.Elapsed.TotalSeconds;
+        o["transfer_s"] = (double)o["h2d_s"] + (double)o["d2h_s"];
         var ei = errinfo.GetAsArray1D();
         Directory.CreateDirectory(outDir);
         string path = Path.Combine(outDir, Data.OutName(book, N));
@@ -272,11 +303,11 @@ public static class GpuMain
 
     // The main kernel through ILGPU's own load; FMA contraction is left to ptxas (the driver's default), as the
     // owner's native-maths rule allows.
-    static Action<KernelConfig, Book, long, int, ArrayView<double>, ArrayView<double>, int, ArrayView<long>, ArrayView<long>> LoadMain(Accelerator acc, Dictionary<string, object> o)
+    static Action<KernelConfig, Book, long, int, ArrayView<double>, ArrayView<double>, int, ArrayView<long>, ArrayView<long>, ArrayView<long>> LoadMain(Accelerator acc, Dictionary<string, object> o)
     {
         o["fma_contraction"] = acc is CudaAccelerator ? "left to ptxas (driver default: a multiply and an add may be fused)"
                                                       : "none (CPU accelerator: .NET arithmetic)";
-        return acc.LoadStreamKernel<Book, long, int, ArrayView<double>, ArrayView<double>, int, ArrayView<long>, ArrayView<long>>(Kern.MainKernel);
+        return acc.LoadStreamKernel<Book, long, int, ArrayView<double>, ArrayView<double>, int, ArrayView<long>, ArrayView<long>, ArrayView<long>>(Kern.MainKernel);
     }
 
     static ArrayView<T> Up<T>(Accelerator acc, T[] x) where T : unmanaged
@@ -292,14 +323,14 @@ public static class GpuMain
     }
 
     static void Launch(Accelerator acc,
-        Action<KernelConfig, Book, long, int, ArrayView<double>, ArrayView<double>, int, ArrayView<long>, ArrayView<long>> kmain,
+        Action<KernelConfig, Book, long, int, ArrayView<double>, ArrayView<double>, int, ArrayView<long>, ArrayView<long>, ArrayView<long>> kmain,
         Action<Index1D, ArrayView<double>, int, ArrayView<double>> kred, Book B, long n0, int count,
         MemoryBuffer1D<double, Stride1D.Dense> partials, MemoryBuffer1D<double, Stride1D.Dense> totals,
         MemoryBuffer1D<double, Stride1D.Dense> perpol, bool shipped, MemoryBuffer1D<long, Stride1D.Dense> disc,
-        MemoryBuffer1D<long, Stride1D.Dense> errinfo)
+        MemoryBuffer1D<long, Stride1D.Dense> errinfo, MemoryBuffer1D<long, Stride1D.Dense> perm)
     {
         int nb = (count + Kern.BLOCK - 1) / Kern.BLOCK;
-        kmain(new KernelConfig(nb, Kern.BLOCK), B, n0, count, partials.View, perpol.View, shipped ? 1 : 0, disc.View, errinfo.View);
+        kmain(new KernelConfig(nb, Kern.BLOCK), B, n0, count, partials.View, perpol.View, shipped ? 1 : 0, disc.View, errinfo.View, perm.View);
         kred(M.NQ * M.T, partials.View, nb, totals.View);
     }
 
@@ -321,7 +352,7 @@ public static class GpuMain
             var kernels = new[] { ("PolicyKernel", false), ("ItemKernel", true), ("ReduceKernel", false), ("PriceKernel", false) };
             var ktype = typeof(LKern);
 #else
-            var kernels = new[] { ("MainKernel", true), ("ReduceKernel", false) };
+            var kernels = new[] { ("MainKernel", true), ("ReduceKernel", false), ("HorizonKernel", false) };
             var ktype = typeof(Kern);
 #endif
             foreach (var (name, expl) in kernels)

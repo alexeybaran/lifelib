@@ -1,0 +1,4 @@
+-- dropped (bulletin 3 item 5): glibc __pow_finite through a function pointer instead of Math.Pow
+myga fine 0.8437 powc 0.8506 -0.8%
+dv01 fine 3.8189 powc 3.7407 +2.0%
+(outputs identical; glibc 2.39 pow wrapper is already light)

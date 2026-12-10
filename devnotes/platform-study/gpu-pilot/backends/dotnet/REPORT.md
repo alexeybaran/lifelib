@@ -30,15 +30,15 @@ runner. Schedules, spec and checkers: lifelib `claude/loop-gpu-pilot` commit **`
      - **The per-thread output buffer** is float32 too.
 
      Float64 instructions in the f32 month loop drop from 46 / 106 / 80 / 35 to **4 / 4 / 4 / 2** (MYGA / ULSG / VA / DV01 item kernel). What remains is the one widening and store of the block partial, plus the shipped book's per-policy write. The libdevice `powf`, `expm1f` and `log1pf` bodies hold no float64 instruction.
-  4. **The per-call-site memo now covers `expm1` and `log1p` too.** The stable forms had replaced memoised `pow` sites, and the loop became about 1.5× slower. The memo brings MYGA f64 on 1 worker from 1.01 s back to 0.70 s and DV01 from 4.55 s to 3.19 s, with bit-identical outputs.
+  4. **The per-call-site memo covers `expm1` and `log1p` too,** but since the alignment round it is **off by default** (rule R3) and runs only as the labelled extra `PILOT_HOIST=1`. With it on, MYGA f64 on 1 worker takes 0.70 s instead of 1.01–1.14 s, and DV01 3.19 s instead of 4.55 s, with bit-identical outputs.
 - **Three things to know about .NET's GPU route:**
   1. **libdevice is the default.** The laptop investigation showed ILGPU.Algorithms' software `pow` is 90% of the float64 kernel time, and that libdevice brings ILGPU to CUDA's speed.
      - libNVVM and libdevice come from NVIDIA's `nvidia-nvvm` 13.5.79 wheel: the investigation's wheel, the laptop's CUDA 13. `setup.sh` fetches it with curl, checks its sha256 and unzips it; no Toolkit, no Python.
      - The host refuses to run the default route without libdevice, rather than falling back silently.
-  2. **`pow`, `expm1` and `log1p` are memoised per call site on their last arguments,** generated from the schedule.
+  2. **Optional, off by default (R3): `PILOT_HOIST=1` memoises `pow`, `expm1` and `log1p` per call site on their last arguments,** generated from the schedule.
      - A call on per-policy constants runs once per policy, and one on a yearly argument once a year.
      - It is exact: the same arguments give the same result and the same flags, merged at each use. A zero argument to `expm1`/`log1p` is always recomputed, so −0 and +0 keep their own results.
-     - It reaches 11 / 7 / 5 / 27 call sites (MYGA / ULSG / VA / DV01 both levels). `PILOT_HOIST=0` turns it off for comparison.
+     - It reaches 11 / 7 / 5 / 27 call sites (MYGA / ULSG / VA / DV01 both levels). The default build calls them at every use, as the schedule says.
   3. **FMA contraction is left to ptxas,** the driver's default, which the native-maths rule allows. Kernels load through ILGPU's own API.
 
 ## Tool chain
@@ -64,7 +64,7 @@ runner. Schedules, spec and checkers: lifelib `claude/loop-gpu-pilot` commit **`
 | VA | loop f64 shipped / timing | PASS on both: shipped 338,100 (max abs 3.8e-8), timing 14,700 |
 | dv01 (1 bp, scored) | loop f64 shipped / twins1050 | `reference/dv01_expected/check_outputs.py` PASS on both |
 | dv01_25bp | loop f64 shipped / twins1050 | its checker PASS on both |
-| MYGA, ULSG, VA | GPU kernels on ILGPU's CPU accelerator (shipped book and a 256-policy book), libdevice route | per-policy results, discrete cells and 256-policy totals **bit-identical** to the CPU emulation of the kernels' order. The emulation passes the checkers, shipped and timing |
+| MYGA, ULSG, VA | GPU kernels on ILGPU's CPU accelerator (shipped book and a 256-policy book), libdevice route | per-policy results and 256-policy totals within the checkers' tolerance of the CPU emulation of the kernels' order (decisive), and bit-identical on this machine (information). Discrete cells identical. The emulation passes the checkers, shipped and timing |
 | dv01, dv01_25bp | GPU kernels on the CPU accelerator: shipped (`gpu-check-cpu`) and twins1050 (`gpu-run`, `PILOT_GPU_DEVICE=cpu`) | liability_pv and dv01 **bit-identical** to the loop form (shipped). cs01 within 5.7e-14 (dv01) and 1.8e-12 (25 bp) absolute of the loop: the cash flows are summed in block order. Checker PASS on both books. `dv01_device.bin` is written; the device-order dv01 against the checked one is within 5.4e-8 (dv01) and 1.5e-9 (25 bp) relative |
 
 The bit-equality with modelx's references of earlier rounds ended with the stable forms: the references come from
@@ -141,7 +141,7 @@ For MYGA, ULSG, VA, dv01 and dv01_25bp, in f64 and f32:
 5. The checkers run.
 6. In f32, the precision test runs against own f64, and the float64 count is taken.
 
-All pass. Registers and stack (libdevice route, with the memo; no spills anywhere):
+All pass. Registers and stack (libdevice route, `a01b7a0` round, measured with the memo on; no spills anywhere):
 
 | model | f64 | f32 |
 |---|---|---|
@@ -154,9 +154,13 @@ All pass. Registers and stack (libdevice route, with the memo; no spills anywher
 - running on a CUDA device;
 - GPU timings and chunk sizes;
 - f64 bit-equality on the GPU;
-- whether the memo's extra registers (MYGA f64: 255) cost more on the GPU than the calls they save. `PILOT_HOIST=0` gives the comparison.
+- whether the optional memo (`PILOT_HOIST=1`; MYGA f64: 255 registers) pays on the GPU.
 
 ## Timings (cloud CPU, 4 cores, best of 3 after a warm-up; `a01b7a0`)
+
+**Default build since the alignment round (memo off, R3):** MYGA timing book f64, 1.138 s (1 worker) and 0.313 s
+(4 workers). The same run with `PILOT_HOIST=1` takes 0.705 s and 0.178 s. The table below was measured with the memo
+on, before the alignment round; it is the `PILOT_HOIST=1` extra.
 
 | model | book | f64: 1 worker / 4 workers s | f32: 1 worker / 4 workers s | policies/s, 4 workers (f64 / f32) |
 |---|---|---|---|---|
@@ -178,13 +182,170 @@ All pass. Registers and stack (libdevice route, with the memo; no spills anywher
 | book data per policy (f64 / f32) | 320 / 248 B | 224 / 172 B | 432 / 316 B | 120 B (f64) + 39 liability_pv (312 B) |
 | partials per block of 128 (float64 in both builds) | 61.9 KB | 88.7 KB | 114.8 KB | 4.8 KB per item block (600 months) + 8 B |
 | local memory per thread (f64 / f32) | 424 / 216 B | 840 / 440 B | 3,168 / 1,800 B | item thread 112 / 56 B, policy thread 136 / 72 B |
-| largest chunk | 262,144 policies | 262,144 | 262,144 | 32,768 policies = 1.28 M item threads |
+| largest chunk | 262,144 policies | 262,144 | 262,144 | 65,536 policies = 2.56 M item threads (R5) |
 
 - **DV01 per chunk:** 72 B of captured imports per policy. The book's `esg_P` (41 × 601 float64, 197 KB) is shared by every thread.
 
+## Finding: a stale GPU build on another machine (fixed)
+
+- **What happened.** The runner owner's gate at `2866f537`, on another cloud machine, found `gpu-check-cpu` not OK for MYGA, ULSG and VA: the accelerator was not bit-equal to the emulation.
+- **The cause: a stale GPU build, not the host's instruction set.**
+  - Their MYGA f64 MainKernel had 17 `__nv_pow` references and 238 registers. The `a01b7a0` schedule gives 12 and 255; 238 is the register count of an earlier round's pre-stable-form build.
+  - `run.sh` reused `build/<model>/gpu-<prec>` whenever `Backend.dll` existed. The runner rebuilt the loop forms (`loop-build`) but not the GPU forms, so the kernels still computed the old `pow` forms.
+  - Their output was bit-equal to modelx's references. The mismatch statistics (55,293 of 110,880 bit-equal, 2.352e-8) are exactly the checker's figures for the emulation against those references.
+  - DV01 passed there because its GPU build was new.
+- **It could have affected the real GPU run:** `gpu-run` used the same reuse rule.
+- **Fix:**
+  - Every build now writes a stamp: a hash of the schedule, every source it uses and the generation switches (`PILOT_HOIST`, `PILOT_RED64`, `PILOT_ROUND64`, the route).
+  - A build whose stamp differs is rebuilt by `gpu-check-cpu`, `loop-run` and `gpu-run` before they run, never reused.
+  - The accelerator against emulation comparison is now decisive within tolerance: the checkers' abs 1e-6 + rel 1e-10 in f64, abs 1e-6 + rel 1e-5 in f32. Bit-equality is reported as information.
+
+## Alignment round (rules R1–R5)
+
+- **R1** (replaced by the owner's decision: best settings per platform): see "Settings used for the benchmark" below. No setting changed. .NET has no contraction or LTO option to turn on, and its defaults already target the host.
+- **R2, GPU kernels: contraction on, no fast-math.**
+  - ILGPU emits plain `mul`/`add`/`sub` without `.rn` and no `fma` of its own; ptxas then fuses by its default (`--fmad=true`). So contraction is on, as the device compiler's default.
+  - `MathMode.Default`: division is IEEE `div.rn`, and the kernels' own code has no `.approx` or `.ftz` (checked in the PTX).
+  - The only approximate instructions are inside libdevice's function bodies, part of NVIDIA's documented algorithms for `powf`, `expf` and the like.
+- **R3:** the memo is off by default in both forms; `PILOT_HOIST=1` turns it on, as a labelled extra.
+- **R4, the GPU timing fields** (`gpu-run`):
+  - `best_s`: the timed passes, as before. Every chunk's kernels, the reduce kernel (and DV01's price kernel), synchronised before the clock stops; no transfers, no host report.
+  - `compile_s`: now the `Load*Kernel` calls only: ILGPU's translation to PTX (with libNVVM on the libdevice route), the driver's JIT and module load. It includes no launch. The first one-block launch is reported apart as `first_launch_s`.
+  - `launches`: kernel launches in one timed pass. That is 2 per chunk for the single-level models (main and reduce), and 3 per chunk plus 1 price kernel for DV01.
+  - `peak_device_mb`: the bytes allocated through ILGPU at peak, as before.
+  - `transfer_s` (host to device plus device to host) and, for DV01, `report_s` (the host report) are added.
+- **R5, DV01 chunks:**
+  - A first chunk of 1,024 policies is timed, and C is scaled to about 0.25 s per launch.
+  - C is a multiple of 128 in [128, 65,536], and never more than the book rounded up to 128.
+  - The book is materialised on the device, one row per policy.
+  - On ILGPU's CPU accelerator, a stand-in where one chunk takes minutes, C is fixed at 1,024 without the timing.
+  - `chunk` and `launches` are reported.
+
+## Settings used for the benchmark
+
+CPU loop form (the generator, data preparation and checks use the same SDK):
+- **Release build, `<Optimize>true</Optimize>`:** the highest standard optimisation level of the C# compiler (Roslyn). It has no other level.
+- **Instruction set: the host's, automatically.** RyuJIT compiles at run time for the CPU it runs on and uses the instruction sets it detects (on the cloud machine AVX2, FMA, AVX-512); there is no `-march` to set.
+- **JIT: tiered compilation with dynamic PGO** (`<TieredPGO>true</TieredPGO>`, the .NET 10 default; no training run).
+  - **Speed round:** `<TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>`. Methods with loops (the policy and worker loops) are compiled optimised at once, not through on-stack replacement: ULSG +5%, VA +1 to 7%.
+  - The timed passes follow a warm-up pass, so the hot code is fully optimised.
+  - `TieredCompilation=0` was measured and loses 22–26%: it also drops dynamic PGO.
+- **FMA contraction: not available.** RyuJIT never fuses a multiply and an add, and has no option to do so. Only an explicit `Math.FusedMultiplyAdd` in the source fuses, which the settings-only rule excludes.
+- **No fast-math:** .NET has none. Every float and double operation is IEEE, rounded as written, so `expm1` and `log1p` are evaluated as written.
+- **Link-time optimisation: not applicable** to a JIT. ReadyToRun or Native AOT would compile ahead of time without dynamic PGO; neither is used, because the JIT's own tiers are .NET's normal route to peak speed.
+- **Garbage collector: the default** (workstation, concurrent). The month loop allocates nothing.
+- **`<InvariantGlobalization>true</InvariantGlobalization>`:** no ICU at start-up; no effect on arithmetic.
+- **Memo off** (R3). It is an algorithm change, not a setting, so it stays the labelled extra `PILOT_HOIST=1`.
+- **Speed round, maths:** on Linux the loop form calls glibc's `expm1`/`log1p` (`expm1f`/`log1pf` in f32), one call each, under 1 ulp. This is the C library .NET's own `Math.Exp`, `Math.Log` and `Math.Pow` call. Elsewhere the accurate two-call forms are used.
+- **Speed round, bounds checks:** data tables and rings are read and written without the runtime's bounds check (`R.U`, `Unsafe.Add`). Every index is still checked by `R.Ix`/`R.Hist` as the schedule says, or masked to the ring.
+
+GPU form:
+- **ILGPU O2, `MathMode.Default`:** IEEE division and square root; no fast-math.
+- **Contraction: ptxas's default.** ILGPU emits separate multiplies and adds, which ptxas may fuse (`--fmad=true`).
+- **libdevice through libNVVM** for `pow`, `expm1` and `log1p` (the default route).
+
+MYGA timing book f64 at the alignment round (before the speed round): 1.138 s on 1 worker, 0.313 s on 4 workers. After the speed round: see "Speed round" below.
+
+## Speed round (lifelib `e4f91ce6` owner decision; the model and its caching extent fixed)
+
+Method:
+- Every change was measured A/B on the timing book (DV01: twins1050), with 1 worker unless noted. Runs were interleaved, 5 each, and the best of 5 was taken.
+- A change was kept only if it gained at least 3% on some model and lost on none.
+- After each kept change it was pushed, after a quick gate: the f64 checkers on shipped and the f32 precision tests on shipped. After the first change, `gpu-check-cpu` f64 and f32 also ran for all four models.
+- The cloud machine's run-to-run spread is about ±10%, so doubtful results were repeated with the order reversed.
+- Files: `results-cloud/speed/`.
+
+**CPU loop f64, before (start of the round, `248863ec`, memo off) and after (s, best of 5):**
+
+| model | 1 worker before → after | gain | 4 workers before → after | gain |
+|---|---|---|---|---|
+| MYGA | 1.100 → 0.878 | +20% | 0.297 → 0.247 | +17% |
+| ULSG | 0.894 → 0.625 | +30% | 0.236 → 0.183 | +22% |
+| VA | 1.830 → 1.245 | +32% | 0.498 → 0.415 | +17% |
+| DV01 (twins1050) | 4.892 → 4.198 | +14% | 1.296 → 1.077 | +17% |
+
+(VA's "after" comes from the last step's own interleaved pass, 1.591 → 1.245 and 0.502 → 0.415, because the month split came after the table's pass. MYGA, ULSG and DV01 binaries are identical before and after that step.)
+
+**Changes kept** (gain at 1 worker, f64 unless noted):
+1. **glibc `expm1`/`log1p`** in the loop form (Linux), one call each instead of the accurate forms' exp/log pairs: MYGA +21%, ULSG +22.5%, DV01 +15%, VA +1%. `gpu-check-cpu`'s emulation got its own build (`emu`) with the accurate forms the kernels use on ILGPU's CPU accelerator.
+2. **Unchecked table and ring access** (`R.U`): VA +10%, ULSG +3%, DV01 +3%, MYGA neutral. The schedule's own index checks (`R.Ix`, `R.Hist`) stay.
+3. **`TieredCompilationQuickJitForLoops=false`:** ULSG +5%, VA +1 to 7%, MYGA and DV01 neutral.
+4. **f32: glibc `expm1f`/`log1pf`:** MYGA +7.6%, ULSG +5.6%, DV01 +9.1%, VA neutral. The dv01 f32 precision ratio moves from 0.297 to 0.374 (limit 1).
+5. **A large month split into parts of 24 cells with the cell functions force-inlined** (more than 120 cells: VA only): VA +22% (1 worker), +17% (4 workers).
+
+**Bulletin 3 changes kept** (after the table above; their own table is below):
+
+6. **A guard-free month step** (bulletin item 1), together with **totals without the range test** (item 2).
+   - The generator also writes `MonthFast`: the same cells in the same order, without the per-cell month-range tests.
+   - It also writes `Full(s, t0)`: `t0 >= FMAX && t0 < L` (`t0 >= T0 + FMAX` on DV01's item level), where FMAX is the largest delay of any cell or output.
+   - **Proof that every guard holds when `Full` is true.** Each cell is evaluated at t = t0 − delay with 0 ≤ delay ≤ FMAX, so t ≥ t0 − FMAX ≥ 0 (≥ T0), and t ≤ t0 < L. Each output's month tq = t0 − delay lies in the same range. So every guarded test is true in such a month, and the unguarded statements do exactly what the guarded ones do.
+   - The schedule's own index and history checks (`R.Ix`, `R.Hist`), which set the spec's error flags, stay in both versions.
+   - Outputs are bit-identical. 1 worker: MYGA +3.3%, ULSG +4.0%, VA +4.6%, DV01 +7.0%.
+7. **Finer worker tasks** (item 3): ceil(N/(64W)) clamped to [1, 4096], against ceil(N/(8W)) in [64, 4096]. DV01 twins1050 now has 210 tasks, against 17. 4 workers: DV01 +4.3%, MYGA +7.8%, VA +5.4% on repeat; ULSG favoured it in 3 of 4 passes.
+8. **Month-major worker totals** (item 4): `[month][quantity]`, the order the loop writes them, transposed at the end. Totals are bit-identical. ULSG +5.0%, MYGA +2.6%, VA +2% (on repeats).
+
+**Bulletin 3, before (`dd590f6f`) and after (`d013923d`), f64, s, best of 5:**
+
+| model | 1 worker | gain | 4 workers | gain |
+|---|---|---|---|---|
+| MYGA | 0.901 → 0.808 | +10% | 0.244 → 0.213 | +13% |
+| ULSG | 0.618 → 0.578 | +6% | 0.202 → 0.167 | +17% |
+| VA | 1.246 → 1.140 | +9% | 0.356 → 0.321 | +10% |
+| DV01 | 4.054 → 4.132 | within noise (−1.9%, +6.3%, −1.3% over three passes) | 1.084 → 0.981 | +10% |
+
+**Whole speed round, f64, from `248863ec` (memo off) to `d013923d`, about:** MYGA 1.10 → 0.81 s and 0.297 → 0.213 s; ULSG 0.89 → 0.58 s and 0.236 → 0.167 s; VA 1.83 → 1.14 s and 0.498 → 0.321 s; DV01 4.89 → 4.1 s and 1.296 → 0.981 s (1 and 4 workers). These are products of separate passes on a noisy machine.
+
+**Bulletin 3 dropped:** glibc's `__pow_finite` through a function pointer (item 5): MYGA −0.8%, DV01 +2.0%. glibc 2.39's `pow` wrapper is already light.
+
+**Bulletin 3 not done:**
+- **The Mojo index-check form** (item 7): `R.Ix` is already a short inlined test.
+- **Inlining DV01's keyed-function chain** (item 5, second part): it would be a generator change of the keyed-function calls; there was no time.
+- **f32 float-only maths on the CPU:** .NET's float API (`MathF`) calls glibc's `powf`/`expf`/`logf`, which compute in double internally. .NET has no float-only implementation without leaving the platform, so this stays as it is; CPU f32 is information only. `expm1f` and `log1pf` are glibc's float implementations.
+
+**Tried and dropped:**
+- **`TieredCompilation=0`:** −22 to −26% on MYGA, ULSG and VA. It loses dynamic PGO.
+- **Forced inlining of every cell function without a split:** MYGA −15%, VA −1%, ULSG +5%.
+- **The split (24 or 48) with or without inlining on the smaller months:** MYGA −2 to −7%, DV01 −5%, ULSG −1%. So it is applied only above 120 cells.
+
+**Not tried, with reasons:**
+- **A reused thread pool:** starting 4 threads costs well under 1 ms, against runs of 0.2 to 1 s.
+- **Pinning workers to physical cores:** .NET has no per-thread affinity API on Linux without P/Invoke; this is a candidate for the laptop.
+- **Month-major tables:** only two VA tables are read with a month index, and both fit in cache.
+- **Removing the schedule's index and history checks:** they set the spec's error flags, so that would change the specified outputs.
+- **A faster `pow`:** glibc's `pow` is already what `Math.Pow` calls.
+
+**GPU (no device here):** no GPU change was made in this round. Already in place: no memo (fewer registers, e.g. DV01 f64 ItemKernel 136 against 224), zeroing outside the kernel clock, ptxas contraction. Candidates after the laptop run:
+- move small rings from local memory to registers (VA f64: 3,168 B of stack per thread);
+- launch the reduce kernel once per pass instead of once per chunk;
+- an occupancy-driven block size, if the spec allows.
+
+## Order-free round (owner correction, `66aa99f7`: summation order is free, correctness by tolerance)
+
+- **The GPU book is sorted by projection horizon, now the default.**
+  - How: a small kernel (`HorizonKernel`) computes each policy's horizon (`M.Init`) once, outside the timer (`sort_s`). The host sorts the indices, longest horizon first and then by index, and `MainKernel` reads its policy through that permutation.
+  - Per-policy outputs and the error record are written at the policy's own index, so the shipped per-policy results are unchanged. They are identical to the unsorted run on the CPU accelerator.
+  - Totals are now summed in the sorted order, within tolerance.
+  - `PILOT_GPU_SORT=0` gives the book order, for the laptop's labelled extra; `book_order` reports which order ran.
+  - Why: a warp waits for its longest policy, and the timing books tile the shipped policies, whose horizons differ widely. The gain cannot be measured without a device.
+- **Gate** (`results-cloud/speed/gate-sort/`): `gpu-check-cpu` f64 and f32 for MYGA, ULSG and VA all pass.
+  - The shipped per-policy results are identical to the emulation's, and the checkers and precision tests pass.
+  - The 256-policy totals are within tolerance in f64.
+  - In f32 they are information only, because the float32 block sums are taken in another order: the largest gap from the book-order emulation is 4.7e-5 relative (VA), and the precision test decides there.
+- **DV01 is not sorted yet.** Its item threads would need the item horizon (`proj_len`), which needs the captured imports. It is left as a candidate.
+- **Not done:** one reduce launch per pass instead of one per chunk. That needs the partials of every chunk kept at once, or a different reduction, and its gain cannot be measured here.
+- **The CPU loop is unchanged.** It runs one policy at a time in scalar code, so the order of policies does not change its work.
+
+## Transferable ideas
+
+- **Call the C library's `expm1`/`log1p` directly** instead of an exp/log pair: one call, under 1 ulp. This gave +15 to 22% on the maths-bound models. A platform needs only an FFI or `libm` binding; C/C++ and Rust already have them.
+- **Split a very large month function into parts, each with its own inlining budget, and force-inline the cell functions into the parts.** In .NET this gave VA +22%. It applies to any JIT or compiler whose inliner has a per-method budget. On smaller months it lost here, so use a size threshold.
+- **Compile loop-holding methods fully optimised at once** (.NET: `TieredCompilationQuickJitForLoops=false`) while keeping dynamic PGO. Turning tiering off entirely lost 22–26% here, against the +15 to 17% bulletin 1 reported for the asset step. Measure both.
+- **Unchecked array access where the generator already checks or masks the index:** +3 to 10% here.
+- **A build stamp** (a hash of the schedule, the sources and the generation switches) so that no runner ever reuses a stale build. Our stale-build finding came from exactly that.
+
 ## Differences from BACKEND-TASK.md and why
 
-- **Timing-book outputs in `gpu-check-cpu`** come from a CPU emulation of the kernels' arithmetic and reduction order: on ILGPU's CPU accelerator a block takes seconds. The emulation follows the f32 build's float32 block sums. The kernels themselves run on the accelerator for the shipped and 256-policy books, and their files are bit-identical to the emulation's.
+- **Timing-book outputs in `gpu-check-cpu`** come from a CPU emulation of the kernels' arithmetic and reduction order: on ILGPU's CPU accelerator a block takes seconds. The emulation follows the f32 build's float32 block sums. The kernels themselves run on the accelerator for the shipped and 256-policy books, and their files are compared with the emulation's within tolerance (bit-equality reported as information).
 - **The f32 build's per-thread outputs are float32** (the output buffer between the model's month and the reduction), not only the reduction's value. This takes the per-quantity widening out of the month loop. The values are the same: the model's outputs are float32 values, and ULSG's two integer outputs are small.
 - **DV01's report on the GPU** follows spec 10:
   - the checked dv01 comes from the per-policy liability_pv copied back, summed in index order;
@@ -195,5 +356,5 @@ All pass. Registers and stack (libdevice route, with the memo; no spills anywher
 
 ## Open points for the coordinator
 
-- **Laptop runs:** the libdevice route against `ilgpu-software`, and the memo against `PILOT_HOIST=0`. The memo adds registers on the GPU, so measure it there.
+- **Laptop runs:** the libdevice route against `ilgpu-software`, and the default build against the labelled extra `PILOT_HOIST=1`. The memo adds registers on the GPU, so measure it there.
 - **VA f64 at 242 registers:** if it is slow, splitting the month body is the candidate (not done).

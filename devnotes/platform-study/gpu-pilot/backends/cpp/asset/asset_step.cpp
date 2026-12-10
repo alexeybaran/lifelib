@@ -4,7 +4,9 @@
 //
 // Rolls the asset book forward 600 months from an opening amount: the five trial amounts, then the 40-step
 // bisection solve. Writes asset_months.bin [5][600][NQ], asset_units.bin [5][NINST], asset_solve.json and
-// timing_asset.json. Every sum keeps w6ref.py's order (one accumulator, index order). A port of the incumbent
+// timing_asset.json (a first run, then 25 warm runs in the same process: first_run_s, warm_run_s = the minimum,
+// warm_median_s = the 13th of the 25 sorted, warm_runs_s, load_inputs_s; output writing outside the timed runs).
+// Every sum keeps w6ref.py's order (one accumulator, index order). A port of the incumbent
 // prototype's Cython (pilot/incumbent/asset/asset_step.pyx), line for line.
 #include <algorithm>
 #include <chrono>
@@ -43,7 +45,8 @@ struct AssetStep {
     std::vector<double> fxf, acc, pay, ghs, ge_ratio, wopen;
     std::vector<i64> isdec, dec, date, csa_ccy, csa_rate, gcls, glp, gcash, gdc, gnet, gpk_lo, ge_ccy, ge_der, roff,
         cand, cand_lo, rowmap, legmap;
-    std::vector<double> tpv, tpvc, tpvd, tlv, tR;      // [rows][T + 1]
+    std::vector<double> tpv, tpvc, tpvd, tlv, tR;      // month-major after loading: [T + 1][rows] (speed round)
+    i64 NR = 0, NL = 0;                                  // rows of tpv/tpvc/tpvd, rows of tlv/tR
 
     AssetStep(const std::string& a) {
         JVal m = json_parse(read_text(a + "/meta.json"));
@@ -67,17 +70,27 @@ struct AssetStep {
         tpv = read_bin<double>(a + "/tab_pv.bin"); tpvc = read_bin<double>(a + "/tab_pvc.bin");
         tpvd = read_bin<double>(a + "/tab_pvd.bin"); tlv = read_bin<double>(a + "/tab_lv.bin");
         tR = read_bin<double>(a + "/tab_R.bin");
+        // the files are [rows][T + 1]; the step reads one month across many rows: transpose once, at load time
+        NR = (i64)tpv.size() / (T + 1); NL = (i64)tR.size() / (T + 1);
+        for (auto* v : {&tpv, &tpvc, &tpvd}) *v = month_major(*v, NR);
+        for (auto* v : {&tlv, &tR}) *v = month_major(*v, NL);
         NQ = 12 + 5 * C + 4 * NS;
         int ndec = 0;
         for (int t = 0; t < T; ++t) ndec += isdec[t] ? 1 : 0;
         cap = nopen + G * ndec;
     }
     // the per-unit tables (w6ref's t_pv, t_pvc, t_pvd, t_lv, t_R)
-    inline double pv(i64 g, int t) const { return tpv[rowmap[g] * (T + 1) + t + 1]; }
-    inline double pvc(i64 g, int t) const { return tpvc[rowmap[g] * (T + 1) + t + 1]; }
-    inline double pvd(i64 g, int t) const { return tpvd[rowmap[g] * (T + 1) + t + 1]; }
-    inline double lv(i64 e, int t) const { return tlv[legmap[e] * (T + 1) + t + 1]; }
-    inline double R(i64 e, int t) const { return tR[legmap[e] * (T + 1) + t + 1]; }
+    std::vector<double> month_major(const std::vector<double>& a, i64 rows) const {
+        std::vector<double> b(a.size());
+        for (i64 r = 0; r < rows; ++r)
+            for (i64 t = 0; t <= T; ++t) b[t * rows + r] = a[r * (T + 1) + t];
+        return b;
+    }
+    inline double pv(i64 g, int t) const { return tpv[(t + 1) * NR + rowmap[g]]; }
+    inline double pvc(i64 g, int t) const { return tpvc[(t + 1) * NR + rowmap[g]]; }
+    inline double pvd(i64 g, int t) const { return tpvd[(t + 1) * NR + rowmap[g]]; }
+    inline double lv(i64 e, int t) const { return tlv[(t + 1) * NL + legmap[e]]; }
+    inline double R(i64 e, int t) const { return tR[(t + 1) * NL + legmap[e]]; }
     inline double fx(int t, int k) const { return fxf[(t + 1) * C + k]; }
 
     // Roll forward from opening amount b; M [T][NQ], U [NINST]; returns value(T - 1).
@@ -380,8 +393,8 @@ int main(int argc, char** argv) {
     t0 = now_s();
     const double answer = compute();
     const double first_s = now_s() - t0;
-    std::vector<double> warm;
-    for (int r = 0; r < 3; ++r) {
+    std::vector<double> warm;                          // 25 warm runs in the same process (harmonised measurement)
+    for (int r = 0; r < 25; ++r) {
         std::fill(months.begin(), months.end(), 0.0);
         std::fill(units.begin(), units.end(), 0.0);
         t0 = now_s();
@@ -398,15 +411,26 @@ int main(int argc, char** argv) {
     double rss = 0.0;
     { std::ifstream st("/proc/self/status"); std::string l;
       while (std::getline(st, l)) if (l.rfind("VmHWM", 0) == 0) rss = std::atof(l.c_str() + 6) / 1024.0; }
-    const double best = *std::min_element(warm.begin(), warm.end());
-    char tj[1024];
+    std::vector<double> sorted = warm;
+    std::sort(sorted.begin(), sorted.end());
+    const double best = sorted.front(), median = sorted[12];        // the minimum and the 13th of the 25 sorted
+    std::string runs = "[";
+    for (size_t k = 0; k < warm.size(); ++k) {
+        char b[32];
+        std::snprintf(b, sizeof b, "%s%.6f", k ? ", " : "", warm[k]);
+        runs += b;
+    }
+    runs += "]";
+    char tj[4096];
     std::snprintf(tj, sizeof tj,
         "{\n \"platform\": \"cpp\",\n \"variant\": \"direct\",\n \"task\": \"asset\",\n \"book\": null,\n \"threads\": 1,\n"
         " \"workers_kind\": \"threads\",\n \"cores\": %u,\n \"load_average_at_start\": %.2f,\n \"process_s\": null,\n"
-        " \"load_inputs_s\": %.6f,\n \"first_run_s\": %.6f,\n \"warm_run_s\": %.6f,\n \"peak_rss_mb\": %.1f\n}\n",
-        std::thread::hardware_concurrency(), load_avg, load_s, first_s, best, rss);
+        " \"load_inputs_s\": %.6f,\n \"first_run_s\": %.6f,\n \"warm_run_s\": %.6f,\n \"warm_median_s\": %.6f,\n"
+        " \"warm_runs_s\": %s,\n \"peak_rss_mb\": %.1f\n}\n",
+        std::thread::hardware_concurrency(), load_avg, load_s, first_s, best, median, runs.c_str(), rss);
     { std::ofstream f(out + "/timing_asset.json"); f << tj; }
     std::cout << "{\"task\": \"asset\", \"answer_hex\": \"" << hexf(answer) << "\", \"first_run_s\": " << first_s
-              << ", \"warm_run_s\": " << best << ", \"load_inputs_s\": " << load_s << "}" << std::endl;
+              << ", \"warm_run_s\": " << best << ", \"warm_median_s\": " << median << ", \"load_inputs_s\": " << load_s
+              << "}" << std::endl;
     return 0;
 }

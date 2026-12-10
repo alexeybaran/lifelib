@@ -27,15 +27,17 @@ PILOT_DEV void dv_err(i64* errinfo, i64 n, int err, int cell) {
 }
 
 extern "C" __global__ void __launch_bounds__(DV_BLOCK)
-dv01_policy(const top::Book* __restrict__ B, i64 n0, int count, PILOT_OUT_T* __restrict__ imps, i64* __restrict__ errinfo)
+dv01_policy(const top::Book* __restrict__ B, i64 n0, int count, PILOT_OUT_T* __restrict__ imps, i64* __restrict__ errinfo,
+            const i64* __restrict__ perm, i64* __restrict__ lens)
 {
     const int i = blockIdx.x * DV_BLOCK + threadIdx.x;
     if (i >= count) return;
-    const i64 n = n0 + i;
+    const i64 n = perm != 0 ? perm[n0 + i] : n0 + i;      // the book in horizon order (optional); n = own index
     top::State s;
     s.err = 0; s.err_cell = 0;
     i64 L = top::PolInit(B, n, &s);
     if (L > TOP_T) { s.err |= Py::ERR_HORIZON; L = TOP_T; }
+    if (lens != 0) lens[n] = L;
     s.L = L;
     PILOT_OUT_T o[TOP_NQ];
     PILOT_OUT_T* im = imps + (size_t)i * VAL_NC * VAL_NIMP;
@@ -54,7 +56,7 @@ dv01_policy(const top::Book* __restrict__ B, i64 n0, int count, PILOT_OUT_T* __r
 extern "C" __global__ void __launch_bounds__(DV_BLOCK)
 dv01_items(const val::Book* __restrict__ B, i64 n0, int count, int nblk, const PILOT_OUT_T* __restrict__ imps,
            double* __restrict__ lp, double* __restrict__ lppart, double* __restrict__ cfpart,
-           i64* __restrict__ errinfo, i64* __restrict__ bpe)
+           i64* __restrict__ errinfo, i64* __restrict__ bpe, const i64* __restrict__ perm)
 {
     __shared__ PILOT_OUT_T sh[DV_WARPS];
     __shared__ i64 shL[DV_WARPS], shS[DV_WARPS];
@@ -62,8 +64,8 @@ dv01_items(const val::Book* __restrict__ B, i64 n0, int count, int nblk, const P
     const int item = blockIdx.x / nblk, b = blockIdx.x % nblk;
     const int ci = item / VAL_NK, kk = item % VAL_NK;
     const int i = b * DV_BLOCK + tid;
-    const i64 n = n0 + i;
     const bool in = i < count;
+    const i64 n = (perm != 0 && in) ? perm[n0 + i] : n0 + i;
     val::State s;
     s.err = 0; s.err_cell = 0; s.T0 = 0;
     i64 L = 0;
@@ -109,7 +111,7 @@ dv01_items(const val::Book* __restrict__ B, i64 n0, int count, int nblk, const P
     }
     PILOT_MARK("PILOT_MONTH_LOOP_END");
     const PILOT_OUT_T lpv = -((L - 1 >= T0) ? pv : (PILOT_OUT_T)0);
-    if (in) lp[(size_t)i * VAL_NITEMS + item] = (double)lpv;
+    if (in) lp[(size_t)n * VAL_NITEMS + item] = (double)lpv;
     PILOT_OUT_T v = in ? lpv : (PILOT_OUT_T)0;
     for (int w = 16; w > 0; w >>= 1) v += __shfl_down_sync(0xffffffffu, v, w);
     if (lane == 0) sh[warp] = v;
@@ -139,12 +141,13 @@ extern "C" __global__ void dv01_reduce(const double* __restrict__ lppart, const 
     }
 }
 
-extern "C" __global__ void dv01_price(const val::Book* __restrict__ B, i64 bpe, double* __restrict__ price)
+extern "C" __global__ void dv01_price(const val::Book* __restrict__ B, const i64* __restrict__ bpe_p, double* __restrict__ price)
 {
     const int k = blockIdx.x * blockDim.x + threadIdx.x;
     if (k >= VAL_NC * VAL_NK * VAL_T) return;      // every curve, the base (kk = 0) included: [close][curve][j]
     const int ci = k / (VAL_NK * VAL_T), kk = (k / VAL_T) % VAL_NK, j = k % VAL_T;
     const i64 m = val::CLOSES[ci];
+    const i64 bpe = *bpe_p;                        // the book projection end, left on the device by dv01_items
     double r = 0.0;
     if (j < bpe - m - 1) {
         val::State s;

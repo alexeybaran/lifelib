@@ -2,3 +2,8 @@ build/
 .toolchain/
 .venv/
 build-before/
+build-A/
+build-B/
+build-prof/
+build-C/
+build-base/

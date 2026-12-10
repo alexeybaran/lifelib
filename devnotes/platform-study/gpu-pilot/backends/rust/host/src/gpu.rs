@@ -4,7 +4,7 @@
 //! copies back the totals (and the shipped book's per-policy results and discrete cells).
 #![allow(deprecated)]
 use crate::{book_n, out_name, write_f64, write_i64, Data, Errs, BLOCK};
-use crate::m::{NA, NK, NQ, T};
+use crate::m::{NA, NK, NQ, P, T};
 use cudarc::driver::{CudaContext, CudaSlice, DevicePtr, LaunchConfig, PushKernelArg};
 use cudarc::nvrtc::Ptx;
 use std::time::Instant;
@@ -15,6 +15,23 @@ fn up(stream: &std::sync::Arc<cudarc::driver::CudaStream>, a: &crate::Arr, bytes
     let b = a.bytes();
     *bytes += b.len();
     stream.memcpy_stod(b).expect("upload")
+}
+
+/// R4: compile_s = everything from the generated kernel source to a loaded module: the rustc nvptx build of the
+/// kernel crate (measured by gpu-build, stored beside the PTX as kernel_build_s) plus the driver's JIT and module load.
+fn kernel_build_s(ptx: &str) -> f64 {
+    let p = std::path::Path::new(ptx).with_file_name("kernel_build_s");
+    std::fs::read_to_string(p).ok().and_then(|x| x.trim().parse().ok()).unwrap_or(f64::NAN)
+}
+
+/// the device maths the PTX was built with (libdevice or libm), stored beside it by gpu-build
+fn kernel_maths(ptx: &str) -> String {
+    let p = std::path::Path::new(ptx).with_file_name("kernel_maths");
+    std::fs::read_to_string(p).map(|x| x.trim().to_string()).unwrap_or_else(|_| "unknown".into())
+}
+
+fn json_num(x: f64) -> String {
+    if x.is_finite() { format!("{x:.6}") } else { "null".into() }
 }
 
 pub fn cmd_gpu(book: &str, out: &str, inputs: &str, ptx: &str) -> String {
@@ -30,10 +47,12 @@ fn run(book: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String>
     let shipped = book == "shipped";
     let tl = T as usize;
     let base = crate::load(inputs);
-    let data: Data = base.materialise(n);
+    let perm = crate::device_order(&base, n);
+    let data: Data = match &perm { Some(p) => base.materialise_by(n, &|j| p[j] % P), None => base.materialise(n) };
     let ctx = CudaContext::new(0).map_err(er)?;
     let dev = ctx.name().unwrap_or_default();
     let stream = ctx.default_stream();
+    let free0 = ctx.mem_get_info().map(|x| x.0).unwrap_or(0);
     // compile: the driver JIT-compiles the PTX for this device
     let t = Instant::now();
     let src = std::fs::read_to_string(ptx).map_err(|e| format!("{ptx}: {e}"))?;
@@ -112,6 +131,9 @@ fn run(book: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String>
         (c.clamp(1024, max_chunk) / BLOCK) * BLOCK
     };
     let (part, scr) = alloc(chunk.min(((n + BLOCK - 1) / BLOCK) * BLOCK), &mut bytes)?;
+    // peak device memory of this process: everything is allocated now (book, partials, scratch, totals)
+    let free1 = ctx.mem_get_info().map(|x| x.0).unwrap_or(0);
+    let peak_mb = if free0 > 0 && free1 > 0 { (free0.saturating_sub(free1)) as f64 / 1048576.0 } else { f64::NAN };
     let partp = part.device_ptr(&stream).0 as u64;
     let scrp = scr.device_ptr(&stream).0 as u64;
     let reps: usize = std::env::var("PILOT_REPS").ok().and_then(|x| x.parse().ok()).unwrap_or(3);
@@ -143,9 +165,9 @@ fn run(book: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String>
     std::fs::create_dir_all(out).map_err(|e| e.to_string())?;
     let path = format!("{out}/{}", out_name(book, n));
     if shipped {
-        write_f64(&path, pp.as_ref().unwrap());
+        write_f64(&path, &crate::to_book_order(pp.as_ref().unwrap(), &perm, NQ * tl));
         let dk = dk.unwrap();
-        write_i64(&format!("{out}/discrete_shipped.bin"), &dk[..n * NK * tl]);
+        write_i64(&format!("{out}/discrete_shipped.bin"), &crate::to_book_order(&dk[..n * NK * tl], &perm, NK * tl));
     } else {
         write_f64(&path, &tot);
     }
@@ -155,19 +177,27 @@ fn run(book: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String>
     if ei[0] > 0 {
         errs.first = Some((ei[2] >> 24, (ei[2] & 0xff_ffff) as i64));
     }
+    crate::errs_to_book(&mut errs, &perm);
     let warm = runs[0];
     let rr = &runs[1..];
     let best = rr.iter().cloned().fold(f64::INFINITY, f64::min);
+    let maths = kernel_maths(ptx);
     Ok(format!(
-        "{{\"route\": \"native\", \"book\": \"{book}\", \"policies\": {n}, \"precision\": \"{}\", \"device\": {}, \
-         \"compile_s\": {compile_s:.6}, \"h2d_s\": {h2d_s:.6}, \"warmup_s\": {warm:.6}, \"runs_s\": {}, \"best_s\": {best:.6}, \
-         \"d2h_s\": {d2h_s:.6}, \"peak_device_mb\": {:.3}, \"chunk\": {chunk}, \"launches\": {launches}, \
-         \"policies_per_s\": {:.1}, \"errors\": {}, \"out\": \"{path}\"}}",
+        "{{\"route\": \"native\", \"maths\": \"{maths}\", \"book\": \"{book}\", \"policies\": {n}, \"precision\": \"{}\", \"device\": {}, \
+         \"compile_s\": {}, \"kernel_build_s\": {}, \"jit_load_s\": {compile_s:.6}, \"h2d_s\": {h2d_s:.6}, \
+         \"warmup_s\": {warm:.6}, \"runs_s\": {}, \"best_s\": {best:.6}, \"d2h_s\": {d2h_s:.6}, \"transfer_s\": {:.6}, \
+         \"report_s\": null, \"peak_device_mb\": {}, \"allocated_mb\": {:.3}, \"chunk\": {chunk}, \"launches\": {launches}, \
+         \"policies_per_s\": {:.1}, \"device_order\": \"{}\", \"errors\": {}, \"out\": \"{path}\"}}",
         crate::m::PREC,
         serde_json::to_string(&dev).unwrap(),
+        json_num(kernel_build_s(ptx) + compile_s),
+        json_num(kernel_build_s(ptx)),
         crate::fmt_list(rr),
+        h2d_s + d2h_s,
+        json_num(peak_mb),
         bytes as f64 / 1048576.0,
         n as f64 / best,
+        if perm.is_some() { "horizon" } else { "book" },
         errs.json()
     ))
 }
@@ -189,7 +219,7 @@ fn run_dv(bk: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String
     use crate::dv::{self, v, NC, NIT, VT};
     use crate::m;
     let er = |e: cudarc::driver::DriverError| format!("CUDA driver: {e:?}");
-    let (n, rowf) = dv::book(bk);
+    let (n, rowf, perm) = dv::device_book(inputs, bk);
     let dtop = crate::load_fields(inputs, m::FIELDS).materialise_by(n, &*rowf);
     let dlev = crate::load_fields(inputs, v::FIELDS).materialise_by(n, &*rowf);
     let dshipped = crate::load_fields(inputs, v::FIELDS);
@@ -197,6 +227,7 @@ fn run_dv(bk: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String
     let ctx = CudaContext::new(0).map_err(er)?;
     let dev = ctx.name().unwrap_or_default();
     let stream = ctx.default_stream();
+    let free0 = ctx.mem_get_info().map(|x| x.0).unwrap_or(0);
     let t = Instant::now();
     let src = std::fs::read_to_string(ptx).map_err(|e| format!("{ptx}: {e}"))?;
     let module = ctx.load_module(Ptx::from_src(src)).map_err(er)?;
@@ -258,10 +289,12 @@ fn run_dv(bk: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String
     let ptrs = |v: &Vec<CudaSlice<f64>>| -> [u64; 4] {
         [0, 1, 2, 3].map(|k| v[k].device_ptr(&stream).0 as u64)
     };
-    let chunk = if bk == "shipped" || n <= 8192 {
+    // R5 (BACKEND-TASK rule 6 for DV01): chunks of C policies, a multiple of 128, C from a timed first chunk of 1,024
+    // scaled to about 0.25 s per launch, clamped to [128, 65,536]
+    let chunk = if bk == "shipped" || n <= 1024 {
         ((n + BLOCK - 1) / BLOCK) * BLOCK
     } else {
-        let c0 = 8192;
+        let c0 = 1024;
         let bufs = alloc(c0, &mut 0)?;
         let p = ptrs(&bufs);
         launch(0, c0, &p)?;
@@ -270,9 +303,11 @@ fn run_dv(bk: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String
         launch(0, c0, &p)?;
         stream.synchronize().map_err(er)?;
         let dt = t.elapsed().as_secs_f64().max(1e-6);
-        (((c0 as f64) * 0.25 / dt) as usize).clamp(1024, 262_144) / BLOCK * BLOCK
+        (((c0 as f64) * 0.25 / dt) as usize).clamp(128, 65_536) / BLOCK * BLOCK
     };
     let bufs = alloc(chunk.min(((n + BLOCK - 1) / BLOCK) * BLOCK), &mut bytes)?;
+    let free1 = ctx.mem_get_info().map(|x| x.0).unwrap_or(0);
+    let peak_mb = if free0 > 0 && free1 > 0 { (free0.saturating_sub(free1)) as f64 / 1048576.0 } else { f64::NAN };
     let bp = ptrs(&bufs);
     let reps: usize = std::env::var("PILOT_REPS").ok().and_then(|x| x.parse().ok()).unwrap_or(3);
     let mut runs = Vec::new();
@@ -300,7 +335,8 @@ fn run_dv(bk: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String
     let cf: Vec<f64> = stream.memcpy_dtov(&cfd).map_err(er)?;
     let ei: Vec<u64> = stream.memcpy_dtov(&errinfo).map_err(er)?;
     let d2h_s = t.elapsed().as_secs_f64();
-    // the book's projection end (host, from the distinct rows), then the report
+    // the book's projection end (host, from the distinct rows), then the report (report_s)
+    let t = Instant::now();
     let mut bpe = 0i64;
     let mut sv = Box::new(v::St::new());
     let mut seen = std::collections::BTreeSet::new();
@@ -313,7 +349,9 @@ fn run_dv(bk: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String
         bpe = bpe.max(v::init(&mut sv, &dvh, r));
     }
     let (d1, c1) = dv::report_from_totals(&tot, &cf, bpe, &dvh);
+    let lp = crate::to_book_order(&lp, &perm, NIT);
     let (d2, c2) = dv::report(&lp, n, &cf, bpe, &dvh);
+    let report_s = t.elapsed().as_secs_f64();
     let path = dv::write_outputs(out, &lp, &d2, &c2);
     write_f64(&format!("{out}/dv01_device.bin"), &d1);
     write_f64(&format!("{out}/cs01_device.bin"), &c1);
@@ -323,17 +361,24 @@ fn run_dv(bk: &str, out: &str, inputs: &str, ptx: &str) -> Result<String, String
     if ei[0] > 0 {
         errs.first = Some((ei[2] >> 24, (ei[2] & 0xff_ffff) as i64));
     }
+    crate::errs_to_book(&mut errs, &perm);
     let rr = &runs[1..];
     let best = rr.iter().cloned().fold(f64::INFINITY, f64::min);
+    let maths = kernel_maths(ptx);
     Ok(format!(
-        "{{\"route\": \"native\", \"book\": \"{bk}\", \"policies\": {n}, \"items_per_policy\": {NIT}, \"precision\": \"{}\", \"device\": {}, \
-         \"compile_s\": {compile_s:.6}, \"h2d_s\": {h2d_s:.6}, \"warmup_s\": {:.6}, \"runs_s\": {}, \"best_s\": {best:.6}, \
-         \"d2h_s\": {d2h_s:.6}, \"peak_device_mb\": {:.3}, \"chunk\": {chunk}, \"launches\": {launches}, \
+        "{{\"route\": \"native\", \"maths\": \"{maths}\", \"book\": \"{bk}\", \"policies\": {n}, \"items_per_policy\": {NIT}, \"precision\": \"{}\", \"device\": {}, \
+         \"compile_s\": {}, \"kernel_build_s\": {}, \"jit_load_s\": {compile_s:.6}, \"h2d_s\": {h2d_s:.6}, \
+         \"warmup_s\": {:.6}, \"runs_s\": {}, \"best_s\": {best:.6}, \"d2h_s\": {d2h_s:.6}, \"transfer_s\": {:.6}, \
+         \"report_s\": {report_s:.6}, \"peak_device_mb\": {}, \"allocated_mb\": {:.3}, \"chunk\": {chunk}, \"launches\": {launches}, \
          \"policies_per_s\": {:.1}, \"errors\": {}, \"out\": \"{path}\"}}",
         m::PREC,
         serde_json::to_string(&dev).unwrap(),
+        json_num(kernel_build_s(ptx) + compile_s),
+        json_num(kernel_build_s(ptx)),
         runs[0],
         crate::fmt_list(rr),
+        h2d_s + d2h_s,
+        json_num(peak_mb),
         bytes as f64 / 1048576.0,
         n as f64 / best,
         errs.json()

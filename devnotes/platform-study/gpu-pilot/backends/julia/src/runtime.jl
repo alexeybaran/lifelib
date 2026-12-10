@@ -53,8 +53,28 @@ end
     return unsafe_trunc(Int64, x)
 end
 
+"""The core of pow in the build's precision (spec 2a): binary64 = Julia's `^`; binary32 = the C library's powf
+(Julia's openlibm, computed in float32), not Julia's Float32 `^`, which goes through binary64. In a CUDA.jl kernel
+the binary32 method is overridden by libdevice's __nv_powf (src/gpu.jl)."""
+# The maths library (speed round): the C library's pow, powf and log1p, glibc (libm.so.6) on Linux: the library the
+# reference calls (CPython math.pow and math.log1p, NumPy's powf), and the fastest here (pow 12 ns against Julia's
+# 21.5, powf 7 ns against openlibm's 44, log1p 5.0 against Julia's 6.7). Elsewhere Julia's openlibm.
+# PILOT_LIBM=julia restores the previous choice (Julia's own ^ and log1p, openlibm's powf) for A/B runs.
+const LIBM = Sys.islinux() ? "libm.so.6" : Base.Math.libm
+const CLIB = get(ENV, "PILOT_LIBM", "c") != "julia"
+const CLOG = get(ENV, "PILOT_LIBM", "c") == "c"
+@inline powcore(x::Float64, y::Float64) = CLIB ? ccall((:pow, LIBM), Float64, (Float64, Float64), x, y) : x^y
+@inline powcore(x::Float32, y::Float32) = CLIB ? ccall((:powf, LIBM), Float32, (Float32, Float32), x, y) :
+                                                  ccall((:powf, Base.Math.libm), Float32, (Float32, Float32), x, y)
+"log1p core (x >= -1): the C library's (see LIBM); on the GPU libdevice's (src/gpu.jl)."
+@inline log1pcore(x::Float64) = CLOG ? ccall((:log1p, LIBM), Float64, (Float64,), x) : log1p(x)
+@inline log1pcore(x::Float32) = CLOG ? ccall((:log1pf, LIBM), Float32, (Float32,), x) : log1p(x)
+
 "Python's float ** float special cases (CPython float_pow), then the platform's own pow."
 @inline function pypow(c::Ctx, x::T, y::T) where {T<:AbstractFloat}
+    # the common case first (speed round, bulletin 3 item 7): a positive base other than 1 and a finite non-zero
+    # exponent meet none of the special cases below, so the result is powcore(x, y) either way
+    (x > zero(T)) & (x != one(T)) & (y != zero(T)) & isfinite(y) && return powcore(x, y)
     y == zero(T) && return one(T)
     x != x && return x
     y != y && return x == one(T) ? one(T) : y
@@ -70,7 +90,7 @@ end
         neg = rem(abs(y), T(2)) == one(T)
     end
     x == one(T) && return neg ? -one(T) : one(T)
-    r = x^y
+    r = powcore(x, y)
     return neg ? -r : r
 end
 
@@ -151,7 +171,7 @@ end
 would throw there, so NaN is given directly; a kernel cannot throw)."
 @inline function pylog1p(c::Ctx, x::T) where {T<:AbstractFloat}
     x < -one(T) && return T(NaN)
-    return log1p(x)
+    return log1pcore(x)
 end
 
 "max/min of the schedule: the first argument unless the second is strictly greater (smaller)."

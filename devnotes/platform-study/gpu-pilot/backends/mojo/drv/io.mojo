@@ -55,6 +55,41 @@ def exit_child():
     external_call["_exit", NoneType](Int32(0))
 
 
+def core_cpu(w: Int, W: Int) -> Int:
+    """The logical CPU worker w is pinned to: entry w of PILOT_CPUS (run.sh: the first logical CPU of each physical
+    core, from /sys topology), when there are at least W entries; else -1 (no pinning)."""
+    from std.os import getenv
+    var s = getenv("PILOT_CPUS")
+    if s.byte_length() == 0:
+        return -1
+    var parts = s.split(",")
+    if len(parts) < W:
+        return -1
+    try:
+        return Int(String(parts[w]))
+    except:
+        return -1
+
+
+def pin_to(cpu: Int):
+    """sched_setaffinity(0, 128 bytes, {cpu}); a failure (a CPU outside the allowed set) leaves the worker unpinned."""
+    if cpu < 0 or cpu >= 1024:
+        return
+    var mask = List[UInt8](length=128, fill=0)
+    mask[cpu // 8] = UInt8(1) << UInt8(cpu % 8)
+    _ = external_call["sched_setaffinity", Int32](Int32(0), 128, mask.unsafe_ptr())
+
+
+def pin_note(W: Int) -> String:
+    """For the RESULT line: where the workers run."""
+    if W > 1 and core_cpu(0, W) >= 0:
+        var t = String("one per physical core, CPUs")
+        for w in range(W):
+            t += " " + String(core_cpu(w, W))
+        return t
+    return "left to the scheduler"
+
+
 def wait_pid(pid: Int32) -> Int32:
     var st = List[Int32](length=1, fill=0)
     _ = external_call["waitpid", Int32](pid, st.unsafe_ptr(), Int32(0))

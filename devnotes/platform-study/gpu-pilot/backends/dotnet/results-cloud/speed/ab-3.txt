@@ -1,0 +1,5 @@
+-- kept: TieredCompilationQuickJitForLoops=false (runtimeconfig)
+myga cur2 0.8814 qjl 0.8799 +0.2%
+va   cur2 1.6184 qjl 1.5123 +6.6% (repeat, order reversed: +1.1%)
+ulsg cur2 0.6628 qjl 0.6292 +5.1%
+dv01 cur2 4.4497 qjl 4.4091 +0.9%

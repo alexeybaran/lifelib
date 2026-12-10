@@ -32,7 +32,10 @@ def one_policy(mut st: St, mut vst: V.St, dat: Dat, n: Int, rows: Int, mut res: 
     for k in range(V.NCL * V.TOPNQ):
         imp[k] = RT(0)
     for t0 in range(Int(L) + DMAX):
-        month_step(st, dat, Int64(t0), res, dummy, False)
+        if t0 >= DMAX and t0 < Int(L):
+            month_full(st, dat, Int64(t0), res, dummy, False)   # every cell in range (speed round)
+        else:
+            month_step(st, dat, Int64(t0), res, dummy, False)
         for ci in range(V.NCL):
             if Int64(t0) == V.close_m(ci) + 1:
                 for q in range(NQ):
@@ -47,7 +50,10 @@ def one_policy(mut st: St, mut vst: V.St, dat: Dat, n: Int, rows: Int, mut res: 
         var ci = V.item_ci(it)
         var pv = RT(0)
         for t0 in range(Int(vst.T0), Int(L2) + V.DMAX):
-            V.month_step(vst, dat, Int64(t0), vres, dummy, False)
+            if Int64(t0) >= vst.T0 + V.DMAX and Int64(t0) < L2:
+                V.month_full(vst, dat, Int64(t0), vres, dummy, False)   # every cell in range (speed round)
+            else:
+                V.month_step(vst, dat, Int64(t0), vres, dummy, False)
             if base and Int64(t0) < L2:
                 cf[ci * V.T + t0] += Float64(vres[V.Q_NETCF])
             if Int64(t0) == L2 - 1:
@@ -128,6 +134,7 @@ def main() raises:
             for w in range(W):
                 var pid = fork()
                 if pid == 0:
+                    pin_to(core_cpu(w, W))                  # one worker per physical core (speed round)
                     worker(dat, N, rows, task, ctr, lp, cfw + w * CFS, ep + 8 * w, True)
                     exit_child()
                 pids.append(pid)
@@ -172,5 +179,5 @@ def main() raises:
     write_file(outd + "/liability_pv.bin", lp.bitcast[UInt8](), N * V.NCL * V.NCV * 8)
     write_file(outd + "/dv01.bin", dv.unsafe_ptr().bitcast[UInt8](), V.NCL * (V.NCV - 1) * 8)
     write_file(outd + "/cs01.bin", cs.unsafe_ptr().bitcast[UInt8](), V.NCL * (V.NCV - 1) * 8)
-    print("RESULT {" + result_fields(runs, N, errs[0], errs[1], errs[2], errs[3]) + ", \"task\": " + String(task) +
+    print("RESULT {" + result_fields(runs, N, errs[0], errs[1], errs[2], errs[3]) + ", \"task\": " + String(task) + ", \"placement\": \"" + pin_note(W) + "\"" +
           ", \"book_projection_end\": " + String(bpe) + "}")

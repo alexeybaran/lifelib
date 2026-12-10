@@ -35,8 +35,9 @@ function policies!(MT, MV, L0, ctxT0, ctxV0, w::WOut, lo, hi, rowof::F, lp, qbuf
         ctx = withtid(ctxT0, 1, r + 1)
         k, L = MT.constants(ctx)
         fill!(qbuf, 0.0)
-        for t0 in 0:L+MT.DMAX-1
-            qv, _ = MT.month(ctx, k, t0, L)
+        DM = MT.DMAX
+        for t0 in 0:L+DM-1                        # guard-free month_ng where DMAX <= t0 < L (see Loop)
+            qv, _ = DM <= t0 < L ? MT.month_ng(ctx, k, t0, L) : MT.month(ctx, k, t0, L)
             for q in 1:MT.Q
                 tq = t0 - MT.QDELAY[q]
                 0 <= tq < L && (@inbounds qbuf[tq+1, q] = qv[q])
@@ -55,8 +56,8 @@ function policies!(MT, MV, L0, ctxT0, ctxV0, w::WOut, lo, hi, rowof::F, lp, qbuf
                 kv, LV = MV.constants(cv)
                 T0 = MV.start(kv)
                 pv = 0.0
-                for t0 in T0:LV+MV.DMAX-1
-                    qv, _ = MV.month(cv, kv, t0, LV)
+                for t0 in T0:LV+MV.DMAX-1               # guard-free where T0 + DMAX <= t0 < LV
+                    qv, _ = T0 + MV.DMAX <= t0 < LV ? MV.month_ng(cv, kv, t0, LV) : MV.month(cv, kv, t0, LV)
                     tq = t0 - MV.QDELAY[ipcf]
                     kk == 1 && T0 <= tq < LV && (@inbounds w.cf[tq+1, ci] += Float64(qv[ipcf]))
                     t0 - MV.QDELAY[ippv] == LV - 1 && (pv = Float64(qv[ippv]))
@@ -83,7 +84,7 @@ function run_book(MT, MV, L0, dT, dV, N, W, rowof)
         policies!(MT, MV, L0, cT, cV, w, 0, N - 1, rowof, lp, qb)
         return lp, w.cf, w.bpe, w
     end
-    task = clamp(cld(N, 8 * W), 64, 4096)
+    task = clamp(cld(N, 64 * W), 1, 4096)          # finer tasks (bulletin 3 item 3)
     next = Threads.Atomic{Int}(0)
     outs = [WOut(MV.T, nc) for _ in 1:W]
     @sync for wi in 1:W

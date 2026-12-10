@@ -2,11 +2,11 @@
 
 | platform | source | commit |
 |---|---|---|
-| julia | toolkit pilot/julia:pilot/julia/gpu-backend/julia | 5b4067a2 |
-| rust | toolkit pilot/rust:pilot/rust/gpu-backend/rust | 4701246e |
-| dotnet | toolkit pilot/dotnet:pilot/dotnet/gpu-backend/dotnet | 2866f537 |
-| codon | toolkit pilot/codon:pilot/codon/gpu-backend/codon | 53fa9f39 |
-| mojo | toolkit pilot/mojo:pilot/mojo/gpu-backend/mojo | 8d727a5d |
-| cpp | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/cpp | 26667415 |
-| python | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/python | 26667415 |
-| jax | lifelib claude/gpu-backend-jax | 079e309 |
+| julia | toolkit pilot/julia:pilot/julia/gpu-backend/julia | 6c7a67c2 |
+| rust | toolkit pilot/rust:pilot/rust/gpu-backend/rust | 59e08ce6 |
+| dotnet | toolkit pilot/dotnet:pilot/dotnet/gpu-backend/dotnet | eb7fc26d |
+| codon | toolkit pilot/codon:pilot/codon/gpu-backend/codon | a0571511 |
+| mojo | toolkit pilot/mojo:pilot/mojo/gpu-backend/mojo | 6f81a68f |
+| cpp | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/cpp | 9f78315a |
+| python | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/python | 9f78315a |
+| jax | lifelib claude/gpu-backend-jax | c53abca |

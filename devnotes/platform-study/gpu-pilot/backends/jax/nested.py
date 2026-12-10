@@ -32,7 +32,7 @@ def book_rows(s, book):
 DT = {"f64": np.float64, "f32": np.float32, "i64": np.int64}
 
 
-def make_nested(s, MT, ML, C, pol_keys):
+def make_nested(s, MT, ML, C, pol_keys, form="loop"):
     """The traced function of one chunk of C policies of a nested schedule."""
     import jax.numpy as jnp
     from jax import lax
@@ -45,7 +45,8 @@ def make_nested(s, MT, ML, C, pol_keys):
     B = NK * C                                    # lanes of one close: curve-major
     qtop = {q[0]: i for i, q in enumerate(MT.QUANTITIES)}
     imports = [(im["field"], qtop[im["from_quantity"]]) for im in lv["imports"]]
-    top = make_chunk(MT, C, True)
+    top = make_chunk(MT, C, True, form)
+    agg = rt.f64_sum if form == "loop" else rt.block_sum       # loop form: per policy in float64; GPU form: blocks
     T = ML.T
     qpos = {q[1]: i for i, q in enumerate(ML.QUANTITIES)}
     PV, CF = lv_cell(lv, "liability_pv", "pv_acc"), "net_cf"
@@ -91,19 +92,15 @@ def make_nested(s, MT, ML, C, pol_keys):
                     X.R[name] = rt.ring_write(X.R[name], (t - T0) & (rs - 1), valid, v)
             X.flush()
             last = valid & (t == L - 1)
-            if rt.F32_SUMS:                         # in the build's precision; float64 only per chunk
-                pv = jnp.where(last, X.CUR[PV].astype(pdt), pv)
-                cfb = rt.chunk_sum(X.CUR[CF][:C])
-            else:
-                pv = jnp.where(last, X.CUR[PV].astype(rt.F64), pv)
-                cfb = jnp.sum(X.CUR[CF][:C].astype(rt.F64))             # the base curve's lanes
+            pv = jnp.where(last, X.CUR[PV].astype(pdt), pv)          # captured in the build's precision
+            cfb = agg(X.CUR[CF][:C])                                 # the base curve's lanes
             cf = lax.dynamic_update_index_in_dim(cf, cfb, t, 0)
             return (X.R, X.err, X.ecell, pv, cf)
 
         tmax = jnp.max(L)
-        carry = (R0, X.err, X.ecell, jnp.zeros((B,), pdt if rt.F32_SUMS else rt.F64), jnp.zeros((T,), rt.F64))
+        carry = (R0, X.err, X.ecell, jnp.zeros((B,), pdt), jnp.zeros((T,), rt.F64))
         R, err, ecell, pv, cf = lax.fori_loop(T0, jnp.maximum(tmax, T0), month, carry)
-        lpv = -pv.astype(rt.F64)                                 # -(pv_acc at the last month); -0.0 when the item has no month
+        lpv = -pv                                                   # build's precision                                 # -(pv_acc at the last month); -0.0 when the item has no month
         return lpv, cf, err, ecell, tmax
 
     def chunk(Dt, Dl, n0, N):
@@ -134,8 +131,10 @@ def make_nested(s, MT, ML, C, pol_keys):
                             jnp.where(nfl > 0, n0 + first, -1), jnp.where(nfl > 0, firstcell, 0)])
         stats = combine_stats(perr, lstats)
         stats = stats.at[0].set(jnp.maximum(perr[0], nfl))     # policies with a flag (either level), lower bound
-        dev_sums = jnp.sum(jnp.where(live[:, None, None], lpv, 0.0), axis=0)    # [closes, curves], XLA's order
-        return {"lpv": lpv, "cf": cf, "stats": stats, "dev_sums": dev_sums, "bpe": jnp.max(tmax)}
+        # device-order sums of liability_pv per (close, curve): GPU form blocks of 128 policies in the build's
+        # precision, one float64 conversion per block; loop form each policy in float64
+        dev_sums = agg(jnp.where(live[:, None, None], lpv, jnp.zeros((), lpv.dtype)))
+        return {"lpv": lpv.astype(rt.F64), "cf": cf, "stats": stats, "dev_sums": dev_sums, "bpe": jnp.max(tmax)}
     return chunk
 
 
@@ -145,11 +144,11 @@ def lv_cell(lv, result, default):
 
 
 class NestedProgram:
-    def __init__(self, jax, s, MT, ML, C, ndev, pol_keys):
+    def __init__(self, jax, s, MT, ML, C, ndev, pol_keys, form="loop"):
         import jax.numpy as jnp
         from jax import lax
         self.jax, self.C, self.ndev = jax, C, ndev
-        chunk = make_nested(s, MT, ML, C, set(pol_keys))
+        chunk = make_nested(s, MT, ML, C, set(pol_keys), form)
         self.nc, self.nk = len(s["report"]["closes"]), len(s["report"]["curves"])
         self.T = ML.T
         Cw = C * ndev
@@ -218,14 +217,23 @@ class NestedProgram:
         return t2 - t
 
     def run(self, bt, bl, sh_t, sh_l, N, Npad):
-        acc = self.zero_acc()
-        lpvs = []
-        for n0 in range(0, Npad, self.Cw):
-            acc = self.exe(bt, bl, sh_t, sh_l, acc, np.int64(n0), np.int64(N))
-            lpvs.append(acc.pop("lpv"))
-        self.jax.block_until_ready(acc)
-        lpv = np.concatenate([np.asarray(x) for x in lpvs])[:N]          # copied back: [N, closes, curves]
-        return acc, lpv
+        return run_plan(self.jax, [(self, n0) for n0 in range(0, Npad, self.Cw)], bt, bl, sh_t, sh_l, N)
+
+
+def run_plan(jax, launches, bt, bl, sh_t, sh_l, N):
+    """One timed pass over the launches (program, first policy): kernels only, synchronised; the per-policy
+    liability_pv stays on the device (copied back outside the timer)."""
+    acc = launches[0][0].zero_acc()
+    lpvs = []
+    for prog, n0 in launches:
+        acc = prog.exe(bt, bl, sh_t, sh_l, acc, np.int64(n0), np.int64(N))
+        lpvs.append(acc.pop("lpv"))
+    jax.block_until_ready((acc, lpvs))
+    return acc, lpvs
+
+
+def copy_back(lpvs, N):
+    return np.concatenate([np.asarray(x) for x in lpvs])[:N]          # [N, closes, curves], float64
 
 
 def report(s, ML, X_price, acc, lpv):
@@ -293,20 +301,21 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         jax.block_until_ready((bt, bl))
         return bt, bl, time.perf_counter() - t
 
-    compile_s, calib, prog = 0.0, None, None
+    form = "gpu" if chunk_policy == "gpu" else "loop"
+    compile_s, calib, progs = 0.0, None, {}
     if book == "shipped":
         C = 128
     elif chunk_policy == "gpu":
-        # a first chunk of 1,024 policies (39,936 valuation items), timed and scaled to about 0.25 s per launch
+        # time a first chunk of 1,024 policies (39,936 valuation items) and scale to about 0.25 s per launch:
+        # C a multiple of 128 in [128, 65,536] (the common DV01 rule), capped by device memory
         C0 = 1024
         bt0, bl0, _ = upload(C0, C0)
-        p0 = NestedProgram(jax, s, MT, ML, C0, 1, list(bl0))
+        p0 = NestedProgram(jax, s, MT, ML, C0, 1, list(bl0), form)
         compile_s += p0.compile(bt0, bl0, sh_t, sh_l)
-        p0.run(bt0, bl0, sh_t, sh_l, C0, C0)
-        t = time.perf_counter(); p0.run(bt0, bl0, sh_t, sh_l, C0, C0); t1 = time.perf_counter() - t
+        run_plan(jax, [(p0, 0)], bt0, bl0, sh_t, sh_l, C0)
+        t = time.perf_counter(); run_plan(jax, [(p0, 0)], bt0, bl0, sh_t, sh_l, C0); t1 = time.perf_counter() - t
         want = int(C0 * 0.25 / t1)
-        C = 1 << max(7, min(14, int(round(np.log2(max(want, 1))))))
-        C = min(C, max(128, 1 << int(np.ceil(np.log2(max(N, 1))))))
+        C = min(65536, max(128, (want // 128) * 128))
         try:
             limit = jax.devices()[0].memory_stats().get("bytes_limit")
         except Exception:
@@ -314,30 +323,34 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         limit = limit or float(os.environ.get("PILOT_JAX_DEVICE_BYTES", 8 * 2 ** 30))
         per_pol = (p0.mem["temp_bytes"] / C0) if p0.mem else 65536.0
         room = max(limit - (it.nbytes_per_policy() + il.nbytes_per_policy() + 39 * 8) * N, 0) * 0.5
-        cmem = 1 << max(7, int(np.floor(np.log2(max(room / per_pol, 128)))))
+        cmem = max(128, int(room / per_pol) // 128 * 128)
         calib = {"first_chunk": C0, "first_chunk_s": t1, "target_s": 0.25, "wanted": want,
                  "temp_bytes_per_policy": per_pol, "memory_cap": cmem}
-        C = min(C, cmem)
-        if C == C0:
-            prog = p0
+        C = min(C, cmem, -(-N // 128) * 128)
+        progs[C0] = p0
     else:
-        cmax = int(os.environ.get("PILOT_JAX_DV01_CHUNK", "512"))
-        nch = -(-N // (ndev * cmax))
-        C = -(-N // (ndev * nch))
-        C = -(-C // 16) * 16                       # CPU: little padding (the GPU path uses powers of two)
-    Cw = C * ndev
-    Npad = -(-N // Cw) * Cw
+        # CPU loop form: PILOT_JAX_DV01_CHUNK policies per device (default 128, a multiple of 128), whatever W
+        C = int(os.environ.get("PILOT_JAX_DV01_CHUNK", "128")) // 128 * 128
+    k, Cr, Npad = jaxrun.chunk_plan(N, ndev, C)
     bt, bl, h2d = upload(N, Npad)
-    if prog is None:
-        prog = NestedProgram(jax, s, MT, ML, C, ndev, list(bl))
-        compile_s += prog.compile(bt, bl, sh_t, sh_l)
-    X_price = price_fn(jax, ML, {k: jax.device_put(v) for k, v in il.shared.items()})
-    runs = []
+    for size in ([C] if k else []) + ([Cr] if Cr else []):     # the chunk size and the one remainder size
+        if size not in progs:
+            progs[size] = NestedProgram(jax, s, MT, ML, size, ndev, list(bl), form)
+            compile_s += progs[size].compile(bt, bl, sh_t, sh_l)
+    launches = [(progs[C], i * C * ndev) for i in range(k)] + ([(progs[Cr], k * C * ndev)] if Cr else [])
+    prog = launches[0][0]
+    X_price = price_fn(jax, ML, {k_: jax.device_put(v) for k_, v in il.shared.items()})
+    runs, transfers, reports = [], [], []
     for r in range(jaxrun.REPS + 1):
         t = time.perf_counter()
-        acc, lpv = prog.run(bt, bl, sh_t, sh_l, N, Npad)
-        dv01, cs01, dv01_dev, bpe = report(s, ML, X_price, acc, lpv)
-        runs.append(time.perf_counter() - t)
+        acc, lpvs = run_plan(jax, launches, bt, bl, sh_t, sh_l, N)       # kernels only (R4)
+        t1 = time.perf_counter()
+        lpv = copy_back(lpvs, N)                                         # transfer_s
+        t2 = time.perf_counter()
+        dv01, cs01, dv01_dev, bpe = report(s, ML, X_price, acc, lpv)     # report_s: host report
+        t3 = time.perf_counter()
+        runs.append(t1 - t); transfers.append(t2 - t1); reports.append(t3 - t2)
+    Cw = C * ndev
     os.makedirs(out, exist_ok=True)
     lpv.astype("<f8").tofile(os.path.join(out, "liability_pv.bin"))
     dv01.astype("<f8").tofile(os.path.join(out, "dv01.bin"))
@@ -349,14 +362,18 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
     r = {"book": book, "policies": N, "valuation_items": N * 39, "precision": prec,
          "data_source": s.get("_data_source"), "warmup_s": runs[0],
          "runs_s": runs[1:], "best_s": best, "policies_per_s": N / best,
+         "transfer_s": min(transfers[1:]), "report_s": min(reports[1:]),
          "errors": errs_json(np.asarray(acc["stats"])), "out": os.path.join(out, "dv01.bin"),
          "toolchain": toolchain(jax), "compile_s": compile_s, "trace_s": prog.trace_s, "xla_compile_s": prog.xla_s,
-         "h2d_s": h2d, "d2h_s": None, "chunk": Cw, "launches": Npad // Cw,
+         "h2d_s": h2d, "d2h_s": min(transfers[1:]), "chunk": Cw, "chunk_per_device": C,
+         "remainder_chunk_per_device": Cr or None, "launches": len(launches), "policies_computed": Npad,
+         "programs_compiled": sorted(progs),
          "device": f"{dev.platform}:{getattr(dev, 'device_kind', '')}", "generate_s": g1 + g2,
          "peak_host_mb": peak_host_mb(), "xla_memory": prog.mem, "book_projection_end": bpe,
          "book_bytes_per_policy": it.nbytes_per_policy() + il.nbytes_per_policy(),
          "dv01_device_order_vs_index_order_rel": rel_dev,
-         "timing_note": "best_s covers the device launches over the book and the host report (index-order sums, cs01)"}
+         "timing_note": "best_s: the launches over the book, synchronised (kernels only); transfer_s: copy-back of the "
+                        "per-policy liability_pv; report_s: the host report (index-order sums, dv01, cs01 with mkt_price)"}
     if calib:
         r["calibration"] = calib
     if prog.mem:
@@ -387,7 +404,7 @@ def build(model, prec, C, platform_put=None, lower_only=False):
     bl = {k: put(v) for k, v in il.book(C, C).items()}
     sh_t = {k: put(v) for k, v in it.shared.items()}
     sh_l = {k: put(v) for k, v in il.shared.items()}
-    prog = NestedProgram(jax, s, MT, ML, C, 1, list(bl))
+    prog = NestedProgram(jax, s, MT, ML, C, 1, list(bl), "gpu" if lower_only else "loop")
     lines = sum(sum(1 for _ in open(p)) for p in paths)
     if lower_only:
         t = time.perf_counter()
@@ -439,7 +456,7 @@ def aot_program(jax, model, prec, C, sh):
     bl = {k: S(v) for k, v in il.book(C, C).items()}
     sh_t = {k: S(v) for k, v in it.shared.items()}
     sh_l = {k: S(v) for k, v in il.shared.items()}
-    prog = NestedProgram(jax, s, MT, ML, C, 1, list(bl))
+    prog = NestedProgram(jax, s, MT, ML, C, 1, list(bl), "gpu")
     z = prog.zero_acc()
     acc = {k: jax.ShapeDtypeStruct(np.shape(v), v.dtype, sharding=sh) for k, v in z.items()}
     i64 = jax.ShapeDtypeStruct((), np.int64, sharding=sh)

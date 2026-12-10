@@ -9,11 +9,13 @@ use std::time::Instant;
 #[allow(dead_code, non_snake_case, unused_parens, unused_braces)]
 pub mod v {
     use crate::cpu_pow::*;
+    use crate::unfused::*;
     use rt::*;
     include!(concat!(env!("RB_GEN"), "/level.rs"));
 }
 #[allow(dead_code, non_snake_case, unused_parens, unused_braces)]
 pub mod ve {
+    use crate::fused::*;
     use rt::gpu_pow::*;
     use rt::*;
     include!(concat!(env!("RB_GEN"), "/level.rs"));
@@ -32,6 +34,24 @@ pub fn curve_index(k: i64) -> usize {
 }
 
 /// book: (N, row of policy n)
+/// The device order of a DV01 book (GPU form and its CPU run): sorted by the policy level's projection horizon,
+/// longest first (stable), from init() on each policy's row before any timer; RB_GPU_SORT=0 keeps the book's order.
+/// Returns the row function in device order and the permutation (device index -> book index).
+pub fn device_book(inputs: &str, bk: &str) -> (usize, Box<dyn Fn(usize) -> usize + Sync + Send>, Option<Vec<usize>>) {
+    let (n, rowf) = book(bk);
+    if std::env::var("RB_GPU_SORT").map_or(false, |v| v == "0") {
+        return (n, rowf, None);
+    }
+    let base = load_fields(inputs, m::FIELDS);
+    let d = base.d();
+    let mut st = Box::new(m::St::new());
+    let hz: Vec<i64> = (0..n).map(|k| m::init(&mut st, &d, rowf(k))).collect();
+    let mut perm: Vec<usize> = (0..n).collect();
+    perm.sort_by_key(|&k| std::cmp::Reverse(hz[k]));
+    let p2 = perm.clone();
+    (n, Box::new(move |j| rowf(p2[j])), Some(perm))
+}
+
 pub fn book(b: &str) -> (usize, Box<dyn Fn(usize) -> usize + Sync + Send>) {
     match b {
         "shipped" => (m::P, Box::new(|n| n)),
@@ -100,8 +120,11 @@ pub fn loop_book(dt: &m::D, dv: &v::D, n: usize, rowf: &(dyn Fn(usize) -> usize 
             for c in cap.iter_mut() {
                 *c = [0.0; m::NI];
             }
+            // months with every cell in range run the guard-free step_full (loop structure only), in month order
+            let fa = (st.t0s + m::DMAX).min(l + m::DMAX);
+            let fb = l.max(fa);
             for t0 in st.t0s..l + m::DMAX {
-                m::step(st, dt, t0, &mut vals);
+                if t0 >= fa && t0 < fb { m::step_full(st, dt, t0, &mut vals) } else { m::step(st, dt, t0, &mut vals) }
                 for ci in 0..NC {
                     for j in 0..m::NI {
                         let q = m::IMPORT_Q[j];
@@ -120,8 +143,10 @@ pub fn loop_book(dt: &m::D, dv: &v::D, n: usize, rowf: &(dyn Fn(usize) -> usize 
                 let lv = v::init(sv, dv, r);
                 let s0 = sv.t0s;
                 let mut pv = 0.0f64;
+                let fa = (s0 + v::DMAX).min(lv + v::DMAX);
+                let fb = lv.max(fa);
                 for t0 in s0..lv + v::DMAX {
-                    v::step(sv, dv, t0, &mut vv);
+                    if t0 >= fa && t0 < fb { v::step_full(sv, dv, t0, &mut vv) } else { v::step(sv, dv, t0, &mut vv) }
                     let tq = t0 - v::QDELAY[v::Q_PV];
                     if tq == lv - 1 && tq >= s0 {
                         pv = vv[v::Q_PV] as f64;
@@ -157,7 +182,7 @@ pub fn loop_book(dt: &m::D, dv: &v::D, n: usize, rowf: &(dyn Fn(usize) -> usize 
         work(0, n, &mut st, &mut sv, &mut cf, &mut er);
         (cf, er)
     } else {
-        let task = ((n + 8 * w - 1) / (8 * w)).clamp(64, 4096);
+        let task = ((n + 64 * w - 1) / (64 * w)).clamp(1, 4096);
         let next = AtomicUsize::new(0);
         let parts: Vec<(Vec<f64>, Errs)> = std::thread::scope(|s| {
             let hs: Vec<_> = (0..w)
@@ -392,7 +417,7 @@ pub fn report_from_totals(tot_lp: &[f64], cf: &[f64], bpe: i64, d: &v::D) -> (Ve
 }
 
 pub fn cmd_emu(bk: &str, out: &str, inputs: &str) -> String {
-    let (n, rowf) = book(bk);
+    let (n, rowf, perm) = device_book(inputs, bk);
     let dtop = load_fields(inputs, m::FIELDS).materialise_by(n, &*rowf);
     let dlev = load_fields(inputs, v::FIELDS).materialise_by(n, &*rowf);
     let dt = crate::e::D { a: dtop.addrs().try_into().unwrap(), s: dtop.scalars.clone().try_into().unwrap(), stride: n as u64 };
@@ -452,6 +477,8 @@ pub fn cmd_emu(bk: &str, out: &str, inputs: &str) -> String {
     }
     // dv01.bin / cs01.bin: base and shocked sums of the per-policy liability_pv copied back, in index order (the
     // CPU dv01 of section 10, comparable bit for bit); *_device.bin: from the device reductions (the GPU result)
+    let lp = crate::to_book_order(&lp, &perm, NIT);
+    crate::errs_to_book(&mut er, &perm);
     let (d1, c1) = report_from_totals(&tot_lp, &cf, bpe, &dvv);
     let (d2, c2) = report(&lp, n, &cf, bpe, &dvv);
     let secs = t.elapsed().as_secs_f64();

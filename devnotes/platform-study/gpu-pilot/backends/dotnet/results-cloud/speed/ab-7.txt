@@ -1,0 +1,6 @@
+-- kept (bulletin 3 item 3): worker tasks ceil(N/(64W)) in [1, 4096] instead of ceil(N/(8W)) in [64, 4096]; 4 workers, best of 5
+dv01 gf 1.1059 fine 1.0581 +4.3%
+myga gf 0.2533 fine 0.2337 +7.8%
+va   gf 0.3421 fine 0.3464 -1.3%; repeat: fine 0.3051 gf 0.3216 (+5.4% for fine)
+ulsg gf 0.1815 fine 0.1819 -0.2%; repeats: fine 0.1757 vs gf 0.1688 (-4.1%), fine 0.1773 vs gf 0.1862 (+5.0%), fine 0.1708 vs gf 0.1888 (+9.5%)
+DV01 twins1050 checker at 4 workers: PASS

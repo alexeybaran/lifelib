@@ -10,7 +10,7 @@
 #   gpu_main run PACK_DIR N REPS shipped|totals OUT DISC  on the GPU
 #   gpu_main emu PACK_DIR N REPS shipped|totals OUT DISC  the same per-thread code on the CPU, through the same
 #                                                        blocks of 128, shuffle tree, warp order and block order
-from std.sys import argv
+from std.sys import argv, stderr
 from std.memory import stack_allocation, AddressSpace
 from max.gpu import thread_idx, block_idx, block_dim, barrier, lane_id
 from max.gpu.primitives.warp import shuffle_down
@@ -28,12 +28,13 @@ comptime PI64 = UnsafePointer[Int64, MutUntrackedOrigin]
 
 
 def pilot_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64, part: PF64, perpol: PF64,
-                 disc: PI64, want: Int64, errs: PI64):
+                 disc: PI64, want: Int64, errs: PI64, orig: PI64):
     var tid = Int(thread_idx.x)
     var lane = tid & 31
     var warp = tid >> 5
     var i = Int(block_idx.x) * BLOCK + tid
-    var n = Int(n0) + i
+    var n = Int(n0) + i                              # the device row (book sorted by horizon)
+    var o = Int(orig[n]) if Int64(i) < count else 0  # its book policy index: per-policy outputs and errors
     var dat = Dat(dd, ds, di, Int(R))
     var st = St()
     var L: Int64 = 0
@@ -64,7 +65,7 @@ def pilot_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64
         Lmax = shL[w] if shL[w] > Lmax else Lmax
     var res = Array[RT, NQ](fill=RT(0))
     var wantd = want != 0 and inb
-    var dptr = disc + (i * K * T if wantd else 0)
+    var dptr = disc + (o * K * T if wantd else 0)
     for t0 in range(Int(Lmax) + DMAX):
         var live = inb and t0 < Int(L) + DMAX
         if live:
@@ -74,7 +75,7 @@ def pilot_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64
             var ok = live and tq >= 0 and tq < Int(L)
             var v = res[q] if ok else RT(0)
             if wantd and ok:
-                perpol[(i * NQ + q) * T + tq] = Float64(v)
+                perpol[(o * NQ + q) * T + tq] = Float64(v)
             v += shuffle_down(v, 16)
             v += shuffle_down(v, 8)
             v += shuffle_down(v, 4)
@@ -92,8 +93,8 @@ def pilot_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64
                 pb[tid * T + tq] = Float64(acc)             # once per block, quantity and month
         barrier()
     if inb:
-        errs[2 * n] = st.err
-        errs[2 * n + 1] = st.err_cell
+        errs[2 * o] = st.err
+        errs[2 * o + 1] = st.err_cell
 
 
 def pilot_reduce(part: PF64, nblocks: Int64, tot: PF64):
@@ -108,7 +109,7 @@ def pilot_reduce(part: PF64, nblocks: Int64, tot: PF64):
 
 # ------------------------------------------------------------------------------------------------ CPU execution
 def emu_chunk(dat: Dat, n0: Int, count: Int, part: PF64, perpol: PF64, disc: PI64, want: Bool, errs: PI64,
-              mut states: List[St], vals: PF64):
+              mut states: List[St], vals: PF64, orig: PI64):
     """pilot_kernel for every block of the chunk, on the CPU: the same per-thread code; the same reduction."""
     var nblocks = (count + BLOCK - 1) // BLOCK
     var Ls = List[Int64](length=BLOCK, fill=0)
@@ -134,13 +135,14 @@ def emu_chunk(dat: Dat, n0: Int, count: Int, part: PF64, perpol: PF64, disc: PI6
                 var live = inb and t0 < Int(Ls[tid]) + DMAX
                 var wantd = want and inb
                 if live:
-                    month_step(states[tid], dat, Int64(t0), res, disc + (i * K * T if wantd else 0), wantd)
+                    var o = Int(orig[n0 + i]) if inb else 0
+                    month_step(states[tid], dat, Int64(t0), res, disc + (o * K * T if wantd else 0), wantd)
                 for q in range(NQ):
                     var tq = t0 - q_delay(q)
                     var ok = live and tq >= 0 and tq < Int(Ls[tid])
                     var v = res[q] if ok else RT(0)
                     if wantd and ok:
-                        perpol[(i * NQ + q) * T + tq] = Float64(v)
+                        perpol[(Int(orig[n0 + i]) * NQ + q) * T + tq] = Float64(v)
                     vals[tid * NQ + q] = Float64(v)         # exact; read back as RT below
             for q in range(NQ):
                 for w in range(WARPS):
@@ -163,8 +165,9 @@ def emu_chunk(dat: Dat, n0: Int, count: Int, part: PF64, perpol: PF64, disc: PI6
         for tid in range(BLOCK):
             var i = b * BLOCK + tid
             if i < count:
-                errs[2 * (n0 + i)] = states[tid].err
-                errs[2 * (n0 + i) + 1] = states[tid].err_cell
+                var o = Int(orig[n0 + i])
+                errs[2 * o] = states[tid].err
+                errs[2 * o + 1] = states[tid].err_cell
 
 
 def emu_reduce(part: PF64, nblocks: Int, tot: PF64):
@@ -176,18 +179,70 @@ def emu_reduce(part: PF64, nblocks: Int, tot: PF64):
 
 
 # ------------------------------------------------------------------------------------------------ host
-def load_book(dir: String, N: Int) raises -> Dat:
-    """The shipped rows from the adapter's pack files, materialised to N rows (row n = shipped row n mod P)."""
+# ------------------------------------------------------------------------------------------------ book order
+def book_order(src: Dat, N: Int, rows: Int) -> PI64:
+    """The device order of the book (owner's correction 66aa99f7: summation order is free): policies sorted by
+    projection horizon L, longest first (a stable counting sort), so the lanes of a warp finish together. L of book
+    policy n is that of shipped row n mod rows (init_policy on the host, before the timer). PILOT_GPU_SORT=0: the
+    book order. Returns ordp[device row] = book policy index."""
+    from std.os import getenv
+    var ordp = shared_i64(N + 1)
+    if getenv("PILOT_GPU_SORT") == "0":
+        for n in range(N):
+            ordp[n] = Int64(n)
+        return ordp
+    var Lr = List[Int](length=rows, fill=0)
+    var Lmax = 0
+    for r in range(rows):
+        var st = St()
+        var L = Int(init_policy(st, src, r))
+        L = 0 if L < 0 else L
+        Lr[r] = L
+        Lmax = L if L > Lmax else Lmax
+    var start = List[Int](length=Lmax + 2, fill=0)
+    for n in range(N):
+        start[Lr[n % rows]] += 1
+    var pos = 0
+    for L in range(Lmax, -1, -1):
+        var c = start[L]
+        start[L] = pos
+        pos += c
+    for n in range(N):
+        var L = Lr[n % rows]
+        ordp[start[L]] = Int64(n)
+        start[L] += 1
+    # lane use of the month loop per warp of 32 (sum of L / sum of 32 x the warp's longest L), book vs device order
+    var used = 0.0
+    var span0 = 0.0
+    var span1 = 0.0
+    for w0 in range(0, N, 32):
+        var m0 = 0
+        var m1 = 0
+        for k in range(w0, min(w0 + 32, N)):
+            used += Float64(Lr[k % rows])
+            m0 = max(m0, Lr[k % rows])
+            m1 = max(m1, Lr[Int(ordp[k]) % rows])
+        span0 += 32.0 * Float64(m0)
+        span1 += 32.0 * Float64(m1)
+    print("book_order: warp lane use", used / span0, "(book order) ->", used / span1, "(sorted by horizon)",
+          file=stderr)
+    return ordp
+
+
+def load_book(dir: String, N: Int, mut ordp: PI64) raises -> Dat:
+    """The shipped rows from the adapter's pack files, materialised to N rows in the device order (book_order):
+    device row k = book policy ordp[k] = shipped row ordp[k] mod P."""
     var src = load_fields(dir)
+    ordp = book_order(src, N, P)
     var sd = src.d
     var ss = src.s
     var si = src.i
     var d = shared_f64(size_d(N) + 1)
     var s = shared_f32(size_s(N) + 1)
     var i = shared_i64(size_i(N) + 1)
-    materialise_d(sd, d, N)
-    materialise_s(ss, s, N)
-    materialise_i(si, i, N)
+    materialise_d(sd, d, N, P, ordp)
+    materialise_s(ss, s, N, P, ordp)
+    materialise_i(si, i, N, P, ordp)
     return Dat(d, s, i, N)
 
 
@@ -222,7 +277,8 @@ def ptx(path: String) raises:
 
 
 def emu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: String) raises:
-    var dat = load_book(dir, N)
+    var ordp = shared_i64(1)                         # replaced by load_book
+    var dat = load_book(dir, N, ordp)
     var C = ((N + BLOCK - 1) // BLOCK) * BLOCK if shipped else 8192
     var nbmax = (C + BLOCK - 1) // BLOCK
     var part = shared_f64(nbmax * NQ * T)
@@ -244,7 +300,7 @@ def emu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: Stri
         var n0 = 0
         while n0 < N:
             var cnt = C if n0 + C <= N else N - n0
-            emu_chunk(dat, n0, cnt, part, perpol + n0 * NQ * T, disc + n0 * K * T, shipped, errs, states, vals)
+            emu_chunk(dat, n0, cnt, part, perpol, disc, shipped, errs, states, vals, ordp)
             emu_reduce(part, (cnt + BLOCK - 1) // BLOCK, tot)
             launches += 2
             n0 += cnt
@@ -259,7 +315,8 @@ def emu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: Stri
 
 
 def gpu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: String) raises:
-    var dat = load_book(dir, N)
+    var ordp = shared_i64(1)                         # replaced by load_book
+    var dat = load_book(dir, N, ordp)
     var ctx = DeviceContext()
     var dev = ctx.name()
     var peak = 0
@@ -267,10 +324,12 @@ def gpu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: Stri
     var bd = ctx.enqueue_create_buffer[DType.float64](size_d(N) + 1)
     var bs = ctx.enqueue_create_buffer[DType.float32](size_s(N) + 1)
     var bi = ctx.enqueue_create_buffer[DType.int64](size_i(N) + 1)
-    peak += (size_d(N) + 1) * 8 + (size_s(N) + 1) * 4 + (size_i(N) + 1) * 8
+    peak += (size_d(N) + 1) * 8 + (size_s(N) + 1) * 4 + (size_i(N) + 1) * 8 + (N + 1) * 8
     ctx.enqueue_copy(bd, dat.d)
     ctx.enqueue_copy(bs, dat.s)
     ctx.enqueue_copy(bi, dat.i)
+    var borig = ctx.enqueue_create_buffer[DType.int64](N + 1)    # device row -> book policy (book_order)
+    ctx.enqueue_copy(borig, ordp)
     ctx.synchronize()
     var h2d = now_s() - th
     var CMAX = 262144
@@ -284,19 +343,18 @@ def gpu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: Stri
     peak += nbmax * NQ * T * 8 + NQ * T * 8 + 2 * N * 8 + (N * NQ * T * 8 + N * K * T * 8 if shipped else 16)
     var zero = List[Float64](length=NQ * T, fill=0.0)
     var want: Int64 = 1 if shipped else 0
-    # first launch (module load, PTX JIT): measured apart
+    # compile_s (R4): the kernels' PTX (made by mojo build) to loaded modules (driver JIT, module load), no launch
     var tc = now_s()
-    ctx.enqueue_function[pilot_kernel](bd, bs, bi, Int64(N), Int64(0), Int64(0), part, perpol, disc, want, errs,
-                                       grid_dim=1, block_dim=BLOCK)
-    ctx.enqueue_function[pilot_reduce](part, Int64(0), tot, grid_dim=1, block_dim=128)
+    var fk = ctx.compile_function[pilot_kernel]()
+    var fr = ctx.compile_function[pilot_reduce]()
     ctx.synchronize()
     var compile_s = now_s() - tc
     var C = Cs
     if not shipped:
         var c0 = 8192 if N > 8192 else ((N + BLOCK - 1) // BLOCK) * BLOCK
         var tk = now_s()
-        ctx.enqueue_function[pilot_kernel](bd, bs, bi, Int64(N), Int64(0), Int64(c0 if c0 < N else N), part, perpol,
-                                           disc, want, errs, grid_dim=(c0 + BLOCK - 1) // BLOCK, block_dim=BLOCK)
+        ctx.enqueue_function(fk, bd, bs, bi, Int64(N), Int64(0), Int64(c0 if c0 < N else N), part, perpol,
+                                           disc, want, errs, borig, grid_dim=(c0 + BLOCK - 1) // BLOCK, block_dim=BLOCK)
         ctx.synchronize()
         var dt = now_s() - tk
         var c = Int(Float64(c0) * 0.25 / (dt if dt > 1e-9 else 1e-9))
@@ -313,9 +371,9 @@ def gpu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: Stri
         while n0 < N:
             var cnt = C if n0 + C <= N else N - n0
             var nb = (cnt + BLOCK - 1) // BLOCK
-            ctx.enqueue_function[pilot_kernel](bd, bs, bi, Int64(N), Int64(n0), Int64(cnt), part, perpol, disc, want,
-                                               errs, grid_dim=nb, block_dim=BLOCK)
-            ctx.enqueue_function[pilot_reduce](part, Int64(nb), tot, grid_dim=(NQ * T + 127) // 128, block_dim=128)
+            ctx.enqueue_function(fk, bd, bs, bi, Int64(N), Int64(n0), Int64(cnt), part, perpol, disc, want,
+                                               errs, borig, grid_dim=nb, block_dim=BLOCK)
+            ctx.enqueue_function(fr, part, Int64(nb), tot, grid_dim=(NQ * T + 127) // 128, block_dim=128)
             launches += 2
             n0 += cnt
         ctx.synchronize()
@@ -340,7 +398,8 @@ def gpu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: Stri
         write_file(outf, host_tot.unsafe_ptr().bitcast[UInt8](), NQ * T * 8)
     var ep = host_err.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()
     print("RESULT {" + runs_json(runs, N, err_summary(ep, N)) + ", \"device\": \"" + dev + "\", \"compile_s\": " + fstr(compile_s) +
-          ", \"h2d_s\": " + fstr(h2d) + ", \"d2h_s\": " + fstr(d2h) + ", \"peak_device_mb\": " +
+          ", \"h2d_s\": " + fstr(h2d) + ", \"d2h_s\": " + fstr(d2h) + ", \"transfer_s\": " + fstr(h2d + d2h) +
+          ", \"peak_device_mb\": " +
           fstr(Float64(peak) / 1048576.0) + ", \"chunk\": " + String(C) + ", \"launches\": " + String(launches) + "}")
 
 

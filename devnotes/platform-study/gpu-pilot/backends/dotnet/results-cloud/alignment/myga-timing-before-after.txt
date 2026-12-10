@@ -1,0 +1,3 @@
+MYGA timing book (11,200 policies), loop f64, best of 3 after a warm-up, cloud 4 cores
+before (memo on, PILOT_HOIST=1, as pushed in 2866f537): 1 worker 0.7055 s, 4 workers 0.1784 s
+after (default, memo off, R3):                           1 worker 1.1378 s, 4 workers 0.3127 s

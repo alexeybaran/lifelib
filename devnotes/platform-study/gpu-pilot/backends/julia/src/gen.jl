@@ -581,6 +581,21 @@ function gen_module(S, prec, dbl, modname, path)
     qv = ["ifelse($(g.T0) <= t0 - $(Int(q["delay"])) < L, $QT(u_$(jid(q["cell"]))), zero($QT))" for q in Qs]
     dv = ["Int64(u_$(jid(c["name"])))" for c in disc]
     println(io, "    return ", tup(qv), ", ", tup(dv))
+    println(io, "end\n")
+    # guard-free month step (speed round, bulletin 3 item 1): the same cells in the same order without the month
+    # range test. Valid only for T0 + DMAX <= t0 < L: every delay d is in [0, DMAX], so tc = t0 - d is in [T0, L)
+    # and every guard (and every quantity's ifelse) is true; the drivers call it only there.
+    println(io, "\"`month` for T0 + DMAX <= t0 < L only, where every cell's month is in range: no range tests.\"")
+    println(io, "@inline function month_ng(ctx, k::K, t0::Int64, L::Int64)")
+    for c in cells
+        nm = jid(c["name"]); d = Int(c["delay"])
+        args = join(["ctx", "k", "tc", ["u_$(jid(u))" for u in cargs[c["name"]]]...], ", ")
+        wr = haskey(g.rings, c["name"]) ? (g.T0 == "0" ? "; wr_$nm(ctx, tc, v)" : "; wr_$nm(ctx, tc - $(g.T0), v)") : ""
+        println(io, "    tc = t0 - $d")
+        println(io, "    v = m_$nm($args)$wr; u_$nm = v")
+    end
+    qn = ["$QT(u_$(jid(q["cell"])))" for q in Qs]
+    println(io, "    return ", tup(qn), ", ", tup(dv))
     println(io, "end\n\nend # module")
     meta = Dict("model" => S["model"], "prec" => prec, "T" => T, "P" => P, "Q" => length(Qs),
                 "timing_policies" => Int(S["inputs"]["timing_policies"]), "check" => get(S, "check", nothing),

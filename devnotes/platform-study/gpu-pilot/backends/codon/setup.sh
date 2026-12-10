@@ -89,6 +89,21 @@ if [ ! -x "$HERE/build/tools/gen" ] || [ "$HERE/gen.codon" -nt "$HERE/build/tool
   echo "[codon setup] generator built in $(cat "$HERE/build/tools/gen.build_s") s"
 fi
 
+# 5. the native data layer's recipes (speed round: compiled here, once, instead of on data-prep's first use;
+#    data-prep still rebuilds one whose source is newer). Same command and timing file as run.sh's codon_tool.
+for R in myga_data ulsg_data va_data; do
+  exe="$HERE/build/tools/$R"; newer=0
+  for f in "$HERE/data/$R.codon" "$HERE/data/csvlib.codon" "$HERE/data/pio.codon"; do [ "$f" -nt "$exe" ] && newer=1; done
+  if [ ! -x "$exe" ] || [ $newer = 1 ]; then
+    cp "$HERE/data/$R.codon" "$HERE/data/csvlib.codon" "$HERE/data/pio.codon" "$HERE/build/tools/"
+    t0=$(date +%s.%N)
+    "$TC/$NAME/bin/codon" build -release -exe -o "$exe" "$HERE/build/tools/$R.codon" > "$HERE/build/tools/$R.log" 2>&1 \
+      || { echo "[codon setup] building $R failed: $(tail -c 2000 "$HERE/build/tools/$R.log")" >&2; exit 1; }
+    awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN { printf "%.6f\n", b - a }' > "$HERE/build/tools/$R.build_s"
+    echo "[codon setup] data recipe $R built in $(cat "$HERE/build/tools/$R.build_s") s"
+  fi
+done
+
 if [ -e /usr/lib/wsl/lib/libcuda.so.1 ] || ldconfig -p 2>/dev/null | grep -q libcuda.so.1; then
   echo "[codon setup] libcuda.so.1 found (the GPU runs can use the driver)"
 else

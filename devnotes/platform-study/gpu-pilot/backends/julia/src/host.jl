@@ -5,19 +5,34 @@ module Host
 using JSON
 using ..RT
 
-"Generate (src/gen.jl) and write the model's source; returns (path, meta, generate_s)."
+"""The generated source's identity: the schedule's and the generator's bytes, the precision, the double set, the
+generator's switches and the Julia version. Equal keys give the same source."""
+function gen_key(schedule, prec, double)
+    sw = [get(ENV, v, "") for v in ("PILOT_GEN_INLINE", "PILOT_ROUND_F64", "PILOT_F32_REDUCE")]
+    return string(hash((read(schedule), read(joinpath(@__DIR__, "gen.jl")), prec, double, sw, string(VERSION))); base = 16)
+end
+
+"""Generate (src/gen.jl) and write the model's source; returns (path, meta, generate_s). The source written by an
+earlier build or run is reused when its key (`gen_key`) is unchanged (speed round: generation costs about 5 s of
+JIT each process); PILOT_GEN_CACHE=0 always regenerates."""
 function generate(gen, schedule, prec, dir; double = nothing)
     t = time_ns()
-    src, meta = gen.gen_model(schedule, prec; double = double)
     mkpath(dir)
-    path = joinpath(dir, "model_$(prec).jl")
+    path = joinpath(dir, "model_$(prec).jl"); mpath = joinpath(dir, "meta_$(prec).json")
+    kpath = joinpath(dir, "model_$(prec).key")
+    key = gen_key(schedule, prec, double)
+    if get(ENV, "PILOT_GEN_CACHE", "1") == "1" && isfile(path) && isfile(mpath) && isfile(kpath) && read(kpath, String) == key
+        return path, JSON.parsefile(mpath), (time_ns() - t) / 1e9
+    end
+    src, meta = gen.gen_model(schedule, prec; double = double)
     write(path, src)
-    write(joinpath(dir, "meta_$(prec).json"), JSON.json(meta))
+    write(mpath, JSON.json(meta))
+    write(kpath, key)
     return path, meta, (time_ns() - t) / 1e9
 end
 
 "The generated module's functions and sizes as one value (its type specialises the drivers)."
-model_tuple(GM) = (constants = GM.constants, month = GM.month, Q = GM.Q, T = GM.T, P = GM.P, DMAX = GM.DMAX,
+model_tuple(GM) = (constants = GM.constants, month = GM.month, month_ng = GM.month_ng, Q = GM.Q, T = GM.T, P = GM.P, DMAX = GM.DMAX,
                    NDISC = GM.NDISC, QDELAY = GM.QDELAY, DDELAY = GM.DDELAY, NSLOT_F = GM.NSLOT_F,
                    NSLOT_D = GM.NSLOT_D, NSLOT_I = GM.NSLOT_I)
 

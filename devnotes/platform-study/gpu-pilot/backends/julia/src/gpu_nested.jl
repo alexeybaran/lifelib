@@ -187,9 +187,16 @@ function upload(MT, MV, L0, dT, dV, N, C)
     return d
 end
 
-function run_device!(MT, MV, L0, d::DevNested; nmax = d.N)
-    nc, nk = length(L0.closes), length(L0.curves)
+"Before a timed pass (not timed): zero the device totals and the error counters."
+function reset!(d::DevNested)
     fill!(d.lptot, 0.0); fill!(d.cftot, 0.0); copyto!(d.errs, Int64[0, 0, typemax(Int64), 0])
+    CUDA.synchronize()
+    return nothing
+end
+
+"One pass over the book (R4's best_s): per chunk the policy, item and reduce launches; synchronised at the end."
+function launch_all!(MT, MV, L0, d::DevNested; nmax = d.N)
+    nc, nk = length(L0.closes), length(L0.curves)
     C = d.C; nbpi = C ÷ BLOCK; nitems = nc * nk
     launches = 0; n0 = 0
     while n0 < nmax
@@ -204,6 +211,27 @@ function run_device!(MT, MV, L0, d::DevNested; nmax = d.N)
     end
     CUDA.synchronize()
     return launches
+end
+
+run_device!(MT, MV, L0, d::DevNested; nmax = d.N) = (reset!(d); launch_all!(MT, MV, L0, d; nmax = nmax))
+
+"R4's compile_s: the three kernels compiled to a loaded module (@cuda launch=false), no launch."
+function compile_kernels!(MT, MV, L0, d::DevNested)
+    nc, nk = length(L0.closes), length(L0.curves)
+    @cuda launch = false pol_kernel(MT, d.cT, 0, 1, d.imps, L0.closes, L0.impq, d.errs)
+    @cuda launch = false item_kernel(MV, d.cV, 0, 1, d.C, d.imps, L0.closes, L0.curves, L0.impj, L0.pvm, L0.psh,
+                                     L0.qcf, L0.qpv, d.lp, d.part_lp, d.part_cf, MV.T, d.errs)
+    @cuda launch = false reduce_kernel(d.part_lp, d.part_cf, 1, nc * nk, nk, nc, MV.T, d.lptot, d.cftot)
+    return nothing
+end
+
+"""R5 for DV01: time a first chunk of 1,024 policies and scale C so that one chunk takes about 0.25 s; a multiple
+of 128 in [128, 65,536], at most the book rounded up to 128."""
+function calibrate(MT, MV, L0, d::DevNested)
+    n = min(1024, d.N)
+    t = @elapsed run_device!(MT, MV, L0, d; nmax = n)
+    c = round(Int, n * 0.25 / max(t, 1e-6))
+    return min(clamp(cld(c, BLOCK) * BLOCK, 128, 65536), cld(d.N, BLOCK) * BLOCK)
 end
 
 # ------------------------------------------------------------------------------------------- CPU emulation

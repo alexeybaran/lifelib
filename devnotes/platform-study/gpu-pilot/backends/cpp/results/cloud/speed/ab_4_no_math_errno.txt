@@ -1,0 +1,8 @@
+A = d23466d4, B = + -fno-math-errno (setting); f64 1 worker best of 5
+myga W=1  A 0.5018  B 0.4713  B/A 0.939
+ulsg W=1  A 0.3344  B 0.3193  B/A 0.955
+va W=1  A 0.4302  B 0.4257  B/A 0.989
+dv01 W=1  A 2.8269  B 2.6499  B/A 0.937
+Outputs: ULSG, VA, DV01 bit-equal to A; MYGA 49 of 7920 totals differ by <= 4.4e-14 relative, and with -ffp-contract=off
+on both sides MYGA is bit-equal: the difference is GCC placing FMA contractions differently (default contraction, R1).
+KEPT

@@ -69,9 +69,11 @@ kernel's CPU execution give identical per-policy values:
 | ULSG f32, mixed | 90.5% | 9.0e-6 |
 | VA f32, mixed | 83.8% | 1.3e-5 |
 
-This is wider than the interpreter's 7e-8 against route a's float32 kernel. The likely cause is `pow` in
-binary32: Julia's `Float32 ^ Float32` is computed through binary64 and rounded, while NumPy uses `powf`; on the
-GPU, libdevice's `powf` is used. A smaller cause is the native `round_n`. The precision test's worst values are
+This is wider than the interpreter's 7e-8 against route a's float32 kernel. The likely cause was `pow` in
+binary32: Julia's `Float32 ^ Float32` is computed through binary64 and rounded, while NumPy uses `powf`.
+**Fixed in the alignment round** (see "Alignment round" at the end): the f32 build now calls the C library's
+`powf` on the CPU and libdevice's `__nv_powf` on the GPU. The table above was measured before that fix. A smaller
+cause is the native `round_n`. The precision test's worst values are
 the same as the interpreter's (table below), except test (ii), where the summation and `pow` differences show.
 
 ## Precision test (`backends/precision/precision_check.py`, f32 and mixed against our own f64)
@@ -744,3 +746,306 @@ whole kernel minus the body:
 
 This session's machine (restarted at 11:03) runs about 35% slower than this morning's: the same old MYGA
 schedule took 0.95–0.99 s now against 0.68–0.70 s then. Compare times within this table only.
+
+## Alignment round (frozen list; lifelib spec a01b7a0 unchanged)
+
+**(a) Float32 `^` in Float32 (spec 2a).** `RT.pypow` keeps its special cases and calls `RT.powcore(x, y)`.
+In binary64 that is Julia's `^`. In binary32 it is `ccall(:powf, Base.Math.libm)` (openlibm's `powf`, computed
+in float32). Julia's own `Float32 ^ Float32` widens to binary64, and it is no longer used. In a kernel,
+`CUDA.@device_override RT.powcore(::Float32, ::Float32) = x^y` maps to libdevice's `__nv_powf`. Checks:
+- openlibm `powf` is within 1.0 ulp of the correctly rounded result on a 42-point grid; it differs from the old
+  widened result at one point.
+- The f32 MYGA kernel's float64 count (`f64count.jl`) is 1 for the whole kernel, and that one is the f64
+  partials. The f32 maths count is 0 with the override in place (the probe now calls `RT.powcore`).
+
+Cost: the `powf` call is an opaque C call. The old widened `^` was inlined Julia, and the C call is slower; see
+the MYGA times below. No other change was made (frozen list).
+
+**(b) Flags.**
+- R1, CPU loop form:
+  - The host instruction set is used: `cpu_target` is native and the JIT target is `graniterapids` on the cloud host.
+  - There is no contraction: Julia emits no `contract` flag unless `muladd`, `fma` or `@fastmath` is written, and
+    the generated code has none. `code_native` of `a*b+c` shows no FMA in either Float64 or Float32.
+  - There is no fast-math: there is no `@fastmath`, and `--math-mode` is not used.
+- R2, GPU kernels: contraction is ON, which is CUDA.jl's default (`fma` appears in the PTX). The earlier no-FMA
+  option was removed. There is no fast-math, and no `fastmath=true` in `@cuda`.
+- R3: nothing is hoisted or memoised beyond the schedule. The only cached values are the schedule's
+  `month_cached` cells and functions. Repeated expressions are evaluated as written, and there is no memo option.
+
+**(c) R4, GPU timing fields** (`gpu-run`, `nested_gpu_run`):
+- `best_s`: one pass of kernel launches only. That is every chunk of the policy kernel and the reduce kernel; for
+  DV01 it is also the item kernel. The pass ends with `CUDA.synchronize()` before the clock stops. The totals are
+  reset (`reset!`) outside the clock. Best of the timed passes after a warm-up.
+- `compile_s`: `@cuda launch=false` for every kernel, which covers Julia → LLVM → PTX → cubin → loaded module. No
+  launch is included. The generated Julia source is already loaded at that point, so parsing the source module is
+  not counted (it happens before the GPU path, on the host).
+- `launches`: the kernel launches in one timed pass.
+- `peak_device_mb`: the driver's free device memory before the first allocation, minus the lowest free value seen
+  after each upload, compile and pass. This includes CUDA.jl's memory pool and the module. It is null if
+  `free_memory` is unavailable.
+- `transfer_s`: the timed host → device upload, plus the device → host read of the totals.
+- `report_s`: null for MYGA, ULSG and VA, which have no host report beyond the transfer. For DV01 it is the host
+  report: index-order dv01, one-route CS01 and the device-order totals.
+
+**(d) R5, DV01 on the GPU.**
+- The book is materialised on the device, one row per policy (rule 5); that was unchanged.
+- The chunk C is now calibrated from a first chunk of 1,024 policies (three launches) and scaled to about 0.25 s
+  per launch. It is rounded up to a multiple of 128, clamped to [128, 65,536] and capped at the rounded book size.
+  `chunk` and `launches` are reported.
+
+**Not tested here:** there is no GPU in the cloud. `gpu-run` stops at `CUDA.functional()`, so the new timing
+code has only been loaded and compiled (`gpu-build` ok for MYGA and DV01). The kernels themselves are checked by
+`gpu-check-cpu`, which runs them on the CPU.
+
+**Gate** (`$S/gate.sh`, shipped book, 1 worker):
+
+| model | loop f64 checker | loop f32 precision, worst shipped ratio | gpu-check-cpu f64 | GPU-form f32 precision |
+|---|---|---|---|---|
+| MYGA | PASS | 0.127, all shipped tests pass | ok | PASS |
+| ULSG | PASS | 0.129, all shipped tests pass | ok | PASS |
+| VA | PASS | 0.291, all shipped tests pass | ok | PASS |
+| DV01 | PASS | 0.376, PASS | ok | PASS |
+
+For MYGA, ULSG and VA the loop precision check shows FAIL only because "timing totals: missing in reference": the
+gate ran on the shipped book alone. Every shipped test passes.
+
+**MYGA timing book (11,200), loop, 1 worker, best of 3 after a warm-up:**
+
+| build | before | after |
+|---|---|---|
+| f32 | 0.625 s | 0.979 s |
+| f64 | 0.712 s | 0.699 s |
+
+The f32 slowdown is the cost of computing `pow` in binary32 through the C library's `powf`, which cannot be
+inlined. Ideas for later (not done, frozen list): a pure-Julia binary32 `powf` that can be inlined, or the
+`@ccall` form with a hoisted handle.
+
+## Settings used for the benchmark (final, after the speed round)
+
+| setting | value | why |
+|---|---|---|
+| optimisation level | `-O3` (in `run.sh`) | Julia's highest standard level. |
+| instruction set | the host's: `--cpu-target=native`, the JIT default (`graniterapids`, AVX-512, on the cloud host) | The JIT compiles for the machine it runs on. |
+| tiers | none: Julia compiles each method once, fully optimised. The timed passes follow a warm-up pass, which includes the JIT. | There is no tiered JIT to warm up. |
+| maths library | `pow`, `powf`, `log1p`, `log1pf` from the C library (glibc `libm.so.6` on Linux, openlibm elsewhere). `expm1` is Julia's own (as fast as glibc's). GPU: libdevice. | This is the fastest here, it is the reference's own library, and `powf` is computed in binary32. |
+| inlining | every generated function is `@inline`. Checked: the compiled loop of VA and MYGA has no call left except the maths functions and the error paths. | Bulletin 2, idea 1: already the case. |
+| FP contraction (FMA) | none on the CPU. Julia fuses only where `muladd`, `fma` or `@fastmath` is written. | The model's own arithmetic is under 10% of the time, and other platforms saw no gain. |
+| fast-math | off | The arithmetic is as written. |
+| bounds checks | as written: the hot code has `@inbounds`, and the history and index checks of the spec stay | `--check-bounds=no` gave nothing (MYGA −1%, DV01 +1%). |
+| errno | not applicable: Julia's maths has no errno path, and glibc sets errno only on its error paths | Bulletin 2, idea 3. |
+| link-time optimisation | not applicable: the JIT compiles the whole generated module at once, with no link step | |
+| PGO | not available in Julia | |
+| threads | `-t W`. Tasks of `clamp(cld(N, 8W), 64, 4096)` policies (DV01: `clamp(cld(N, 64W), 1, 4096)`) come from an atomic counter. With SMT, Julia runs under `taskset` on one logical CPU of W distinct physical cores (from /sys topology); `PILOT_PIN=0` turns this off. | Bulletin ideas 8 and 9. There is no SMT on the cloud host, so pinning is a no-op here and unmeasured. |
+| start-up | the generated source is reused when unchanged (`PILOT_GEN_CACHE=0` regenerates) | A MYGA `loop-run` process goes from 11.9 s to 6.5 s. |
+| GPU | CUDA.jl's default, contraction on, no fastmath, libdevice maths | R2. |
+
+## Speed round (owner's decision, PILOT-EVALUATION e4f91ce6): the execution made as fast as Julia allows
+
+The model is fixed: the arithmetic as written, spec 2a, and only the schedule's caching. The changes are to the
+run time, the driver and the build step.
+
+**Profile first** (`Profile`, flat, timing book, 1 worker, f64). Both loops are bound by maths:
+- MYGA: `expm1` 30%, `pow` 19% and `log1p` 17% of the policy loop's samples. Self time is the polynomial arithmetic
+  inside those functions. The model's own code (scratch reads and writes, compares) is about 10%.
+- DV01: `pow` 38%, `expm1` 21% and `log1p` 15%.
+
+The maths libraries were timed on this host (1M calls each, ns per call):
+
+| function | Julia's own | openlibm | glibc (`libm.so.6`) |
+|---|---|---|---|
+| `pow` f64 | 21.5 | 36.3 | **12.0** |
+| `powf` f32 | 11.8 (through binary64: not allowed) | 43.6 | **6.9** |
+| `log1p` f64 | 6.7 | 4.4 | 5.0 |
+| `log1pf` f32 | 6.4 | | 4.6 |
+| `expm1` f64 | 4.3 | 4.6 | 4.2 |
+
+**Changes kept.** Each was measured A/B on the timing book (DV01: twins1050), 1 worker, f64, interleaved,
+best of 5. A change was kept at +3% or more on at least one model and no loss beyond the run-to-run noise. This
+cloud host's noise is ±5% at 1 worker and up to ±15% at 4 workers, so the gains are given as the best of
+several A/B rounds.
+1. **`pow`, `powf` and `log1p` from the C library**: glibc `libm.so.6` on Linux, openlibm elsewhere
+   (`RT.powcore`, `RT.log1pcore`).
+   - glibc is the reference's own library: CPython's `math.pow` and `math.log1p`, and NumPy's `powf`.
+   - Item (a) of the alignment round still holds: `powf` is computed in binary32. glibc's `powf` is the fastest
+     here; openlibm's was the slowest.
+   - The GPU is unchanged: device overrides map both functions to libdevice (`__nv_pow`, `__nv_powf`,
+     `__nv_log1p`, `__nv_log1pf`).
+   - `PILOT_LIBM=julia` restores the old choice; `PILOT_LIBM=pow` takes only `pow` from the C library.
+   - Gain, 1 worker: MYGA +5.0%, ULSG +3.3%, VA ±0, DV01 +10.8%. 4 workers, best of all rounds: MYGA +0.7%,
+     ULSG +10.9%, VA +5.3%, DV01 +2.6%.
+   - f32 gains most: MYGA f32 went from 0.98 s to 0.71 s.
+2. **Worker totals held as [Q, T] while running**, then transposed at the end (`Loop`). One month's 16 adds are
+   now adjacent instead of 495 elements apart.
+   - The 1-worker totals are bit-identical.
+   - The 4-worker totals were never run-to-run identical: tasks come from an atomic counter. Differences are up
+     to 8e-15 relative.
+   - Gain, 1 worker: MYGA +6.6%, VA +12.8%, ULSG −1.7% (noise, under 3%). DV01 is not affected.
+3. **Start-up: the generated source is reused** when its key is unchanged (`Host.gen_key`). The key covers the
+   schedule's and the generator's bytes, the precision, the double set, the generator's switches and the Julia
+   version.
+   - Generation cost about 5 s of JIT in every `loop-run`. A MYGA `loop-run` process went from 11.9 s to 6.5 s
+     of wall time. `best_s` is not affected.
+   - `PILOT_GEN_CACHE=0` always regenerates.
+
+4. **Guard-free month step and totals-only loop** (bulletin 3, items 1 and 2).
+   - The generator also writes `month_ng`: the same cells, in the same order, without the per-cell month-range test
+     and without the quantities' `ifelse`.
+   - The drivers call it only for T0 + DMAX <= t0 < L: `Loop`, and both levels of `Nested`. Elsewhere they call
+     the guarded `month`.
+   - **Proof:** every cell's delay d is in [0, DMAX], so tc = t0 − d lies in [T0 + DMAX − d, L) ⊆ [T0, L). Every
+     guard the skipped tests would evaluate is therefore true, and the same cells run with the same arguments. The
+     history and index checks inside the cells are unchanged.
+   - For the timing books (no per-policy output), the totals are added without the tq range test, which is true
+     there for the same reason.
+   - Timing-book totals are bit-identical (ULSG, VA with DMAX = 11; 1 worker).
+   - A/B, 1 worker, f64, best of rounds: MYGA +6.6%, ULSG +25.3%, VA +9.8%, DV01 +1.5%.
+
+5. **Finer worker tasks for DV01** (bulletin 3, item 3). The nested driver now uses `clamp(cld(N, 64W), 1, 4096)`
+   policies per task. Before, twins1050 had only 17 tasks of 64 policies for 4 workers.
+   - A/B at 4 workers, three rounds: +15.0%, +8.9% and +1.7%. Best against best is +2.9%.
+   - The DV01 shipped book with 4 workers passes its checker.
+   - The single-level loop keeps `clamp(cld(N, 8W), 64, 4096)` (32 tasks for 11,200 policies). The finer rule
+     measured there MYGA −5.0%, ULSG −20.4% and VA −0.7% at 4 workers, so it was dropped for those models.
+
+6. **`pow`'s common case first** (bulletin 3, item 7). A positive base other than 1 with a finite non-zero exponent
+   meets none of CPython's special cases, so it goes straight to `powcore`. The values are identical by
+   construction.
+   - A/B, 1 worker, best of 2 rounds: MYGA +4.5%, DV01 −0.2%.
+
+**Tried and dropped:**
+- glibc's `__pow_finite` (bulletin 3, item 5; through `dlvsym`, GLIBC_2.15): in glibc 2.39 it gives identical values to `pow` and the same speed in a microbenchmark (9.9 to 13.6 ns against 11.8 to 15.0 ns over 3 runs). Not pursued.
+- `--check-bounds=no` (`PILOT_JFLAGS`, now passed by `run.sh`): MYGA −1%, DV01 +1%. The hot code already uses
+  `@inbounds`.
+- `PILOT_LIBM=pow` (Julia's own `log1p`): the same as the full C-library choice on MYGA (0.638 s against
+  0.642 s).
+
+**Not done, with reasons:**
+- **FMA through `muladd` in the generated code.** It is now allowed, but the model's own arithmetic is under 10%
+  of self time, and it would move results. The gain would be under the 3% threshold.
+- **A faster `expm1`.** glibc and Julia are equal at 4.2 ns. A custom polynomial within 1 ulp would need its own
+  accuracy proof; not in this budget.
+- **openlibm's `log1p`** (0.6 ns faster than glibc's). The estimated gain is under 2%, and glibc matches the
+  reference.
+- **Batching or vectorising across policies (SIMD maths on 8 policies).** This is the only large remaining lever,
+  because the loop is maths-bound. It needs a vector maths library and branch-free cells; it is a generator
+  rewrite.
+- **A precompiled image for the JIT of the month function** (about 2 s per process). The model source is
+  generated, so this needs a package image per model and precision. It is not cheap.
+- **PGO:** Julia has none.
+
+**GPU candidates for after the laptop run** (none made: none has a benefit that is clear without measuring):
+- Scratch (rings, caches, flags) in thread-local registers or local memory instead of the thread-strided global
+  buffer. That buffer is coalesced and L1-cached, so the gain must be measured. The spec says thread-local.
+- Register cap (`maxregs`) or launch bounds for the policy and item kernels, against occupancy.
+- DV01: item-major launches; fusing the item and reduce kernels.
+- f32: libdevice `__nv_fast_*` maths is not allowed (fast-math).
+
+The data layout is already structure-of-arrays (`fix + nrows·(base + o) + row`), so the reads are coalesced.
+
+**The coordinator's bulletins, idea by idea:**
+- **Bulletin 1:**
+  1. Month-major tables: the CPU loop reads the shipped rows (P = 14 for MYGA), and all of a policy's tables stay
+     in L1/L2. The materialised GPU book is already structure-of-arrays. Not tried.
+  2. Unchecked reads: `--check-bounds=no` gave nothing.
+  3. Host instruction set: native.
+  4. JIT tiers: Julia has none.
+  5. LTO: not applicable.
+  6. Scalars: already literals.
+  7. Thread pool: Julia threads, started once.
+  8. The DV01 task size rule: already in use.
+  9. Pinning: added.
+  10. GPU resets: already outside the clock since the alignment round.
+- **Bulletin 2:**
+  1. Forced inlining: already complete (checked in the LLVM IR of `Loop.policies!`).
+  2. No history or index range checks: not done. BACKEND-SPEC 6a keeps the history checks and error flags as
+     written, and the profile puts the checks under 10% of the time.
+  3. errno: not applicable.
+  4. Direct `expm1` and `log1p`: already the case.
+
+**Before and after** (the source at the round's start against the final source). Timing book; DV01 uses
+twins1050. Best of 5 after a warm-up, interleaved, seconds, cloud host with 4 cores and no SMT. 4-worker noise on
+this host is up to ±15%.
+
+| model | build | before 1w | after 1w | change | before 4w | after 4w | change |
+|---|---|---|---|---|---|---|---|
+| MYGA | f64 | 0.698 | 0.613 | +12.2% | 0.184 | 0.173 | +6.0% |
+| ULSG | f64 | 0.565 | 0.526 | +7.0% | 0.215 | 0.189 | +12.3% |
+| VA | f64 | 0.777 | 0.733 | +5.7% (best of 5 rounds; 1st round -3.3%) | 0.281 | 0.288 | -2.2% |
+| DV01 | f64 | 4.037 | 3.241 | +19.7% | 1.088 | 0.914 | +16.0% |
+| MYGA | f32 | 1.047 | 0.576 | +45.0% | 0.344 | 0.182 | +47.2% |
+| ULSG | f32 | 0.829 | 0.514 | +37.9% | 0.244 | 0.151 | +38.1% |
+| VA | f32 | 1.025 | 0.750 | +26.8% | 0.338 | 0.238 | +29.5% |
+| DV01 | f32 | 5.297 | 2.697 | +49.1% | 1.764 | 0.826 | +53.2% |
+
+The f32 gains are mostly `powf` (openlibm's 44 ns against glibc's 7 ns) and `log1pf`. VA 4 workers −2.2% is one
+round, inside the noise.
+
+**After bulletin 3** (f64, best of 5; one interleaved round of three source versions; same host and books as
+above):
+
+| model | workers | round start | after d6ec6bd | now (4275dc1) | change from round start |
+|---|---|---|---|---|---|
+| MYGA | 1w | 0.665 | 0.719 | 0.597 | +10.3% |
+| ULSG | 1w | 0.551 | 0.514 | 0.455 | +17.4% |
+| VA | 1w | 0.794 | 0.750 | 0.691 | +12.9% |
+| DV01 | 1w | 3.526 | 3.133 | 2.927 | +17.0% |
+| MYGA | 4w | 0.256 | 0.178 | 0.165 | +35.8% |
+| ULSG | 4w | 0.183 | 0.154 | 0.116 | +36.6% |
+| VA | 4w | 0.228 | 0.187 | 0.183 | +20.0% |
+| DV01 | 4w | 0.931 | 0.915 | 0.770 | +17.3% |
+
+## Transferable ideas
+
+- **Choose the maths library per function by timing it** (kept: DV01 +20%, MYGA +12% at 1 worker f64; f32 +27
+  to +49%). On this host glibc's `pow` is 12 ns, against 21.5 ns for Julia's own and 36 ns for openlibm's. glibc's
+  `powf` is 7 ns, against 44 ns for openlibm's. To copy it, time 1M calls of `pow`, `powf`, `log1p` and `expm1`
+  from each library your platform can call (its own, glibc, openlibm), and call the fastest directly. Using glibc
+  also matches the reference (CPython, NumPy) bit for bit.
+- **Accumulate the totals in the order the loop writes them** (kept: MYGA +6.6%, VA up to +12.8%). With the
+  policy loop outside and the month loop inside, one month's Q quantities should be adjacent ([Q, T]); transpose
+  once at the end. Per-element summation order is unchanged, so the result is bit-identical.
+- **Do not regenerate unchanged source in each run** (kept, start-up only: 11.9 → 6.5 s per MYGA process). Key the
+  generated source on the schedule's and the generator's bytes plus the switches, and reuse it.
+- **Guard-free month step** (kept: ULSG +25%, VA +10%, MYGA +7% at 1 worker): see change 4 for the proof and the
+  driver rule (Rust's idea).
+- **Pin W workers to W distinct physical cores** with `taskset` from /sys topology (kept, unmeasured here: no
+  SMT). This applies to any platform started from a shell script.
+
+## Free summation order (owner's correction 66aa99f7): the GPU book in horizon order
+
+Summation order is no longer fixed; correctness is by tolerance.
+
+**Change: the device book is sorted by projection horizon, longest first** (`horizon_rows` in `src/cli.jl`). This is
+the default for `gpu-run` and `gpu-check-cpu`, single-level and DV01. `PILOT_SORT=0` gives the book's own order,
+for the laptop's labelled extra run.
+- Each shipped data row's horizon is computed once on the CPU with the model's own `constants`, outside the
+  timer. A stable `sortperm` of the book by horizon then gives the device rows. Device row r holds book policy
+  perm[r], with data row `rowof(perm[r])`.
+- Per-policy outputs are mapped back to book order: DV01's `liability_pv`, and the first raising policy of the
+  error summary. The shipped book keeps its own order (14 policies, untimed). Totals are sums, so only their
+  last bits move.
+- **Benefit, without a device:** the threads of a warp step through the months together, so a warp costs 32 × its
+  longest horizon. Warp lane utilisation (sum of horizons / (32 × each warp's longest), timing book):
+
+| model | book order | horizon order | warp month-steps |
+|---|---|---|---|
+| MYGA | 87.5% | 100.0% | 1.14× fewer |
+| ULSG | 68.2% | 99.9% | 1.47× fewer |
+| VA | 85.1% | 99.8% | 1.17× fewer |
+
+  DV01's policy kernel gains the same way. Its item kernel's horizons follow the policy's.
+- **Gate:** `gpu-check-cpu` f64 passes on every model in horizon order.
+  - MYGA, ULSG and VA: the timing totals are within the checker's tolerance (max rel diff 1.9e-13, 3.3e-13 and
+    2.9e-10 against the reference).
+  - DV01 twins1050: the checker passes, including per-policy `liability_pv` at 1e-12 relative, which shows the
+    mapping back.
+  - The f32 precision test passes on the MYGA GPU form, timing book included.
+  - The CPU loop form is unchanged.
+- **CPU loop, multiple workers: policies taken longest horizon first** (the same permutation; `PILOT_CPU_SORT=0`
+  turns it off). The last tasks are then short, which shortens the tail where only some workers are still busy.
+  1 worker and the shipped book are unchanged.
+  - A/B at 4 workers, best of rounds: MYGA 0% (four rounds, best against best), ULSG +2.1%, VA +13.1%.
+  - The f64 checkers pass on the 4-worker timing books (MYGA, ULSG, VA) and on the MYGA shipped book.
+- **Not changed, and why:**
+  - The block size and the reduction tree: their benefit is not clear without a device. They are candidates for
+    after the laptop run, with the thread-local scratch.

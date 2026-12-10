@@ -46,7 +46,7 @@ try:
     else:
         M, _g, _p = jaxrun.generated(model, prec)
         inp = jaxrun.Inputs(s, M)
-        prog = jaxrun.Program(jax, M, B, 1, False, None, None)
+        prog = jaxrun.Program(jax, M, B, 1, False, None, None, "gpu")
         S = lambda a: jax.ShapeDtypeStruct(np.shape(a), np.asarray(a).dtype, sharding=sh)
         book = {k: S(v) for k, v in inp.book(B, B).items()}
         shared = {k: S(v) for k, v in inp.shared.items()}

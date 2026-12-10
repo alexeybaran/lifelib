@@ -106,6 +106,19 @@ run_bin() {  # run_bin KIND(loop|gpu) MODEL BOOK PREC OUT W ; sets FIELDS (the b
   FIELDS="${line#RESULT \{}"; FIELDS="${FIELDS%\}}"
 }
 
+# One logical CPU per physical core (speed round, bulletin idea 9): the first logical CPU of each (package, core) from
+# /sys topology, in CPU order. The loop drivers pin worker w to entry w when W <= the number of cores (else no
+# pinning). PILOT_PIN=0 turns it off; a preset PILOT_CPUS is kept.
+core_cpus() {
+  for c in /sys/devices/system/cpu/cpu[0-9]*; do
+    [ -r "$c/topology/core_id" ] || continue
+    echo "${c##*cpu} $(cat "$c/topology/physical_package_id") $(cat "$c/topology/core_id")"
+  done | sort -n | awk '!seen[$2" "$3]++ { printf "%s%s", (k++ ? "," : ""), $1 }'
+}
+if [ "${PILOT_PIN:-1}" != 0 ] && [ -z "${PILOT_CPUS:-}" ]; then
+  PILOT_CPUS="$(core_cpus 2>/dev/null)"; export PILOT_CPUS
+fi
+
 case "$CMD" in
   data-prep)
     [ $# -eq 3 ] || fail "${2:-}" "usage: run.sh data-prep MODEL OUT"

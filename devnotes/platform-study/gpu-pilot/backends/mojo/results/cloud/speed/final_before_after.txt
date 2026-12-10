@@ -1,0 +1,15 @@
+myga W1 f64: A 0.7093  B 0.7250  gain -2.2%
+ulsg W1 f64: A 0.5269  B 0.5271  gain -0.0%
+va W1 f64: A 0.9950  B 0.9934  gain +0.2%
+dv01 W1 f64: A 4.4106  B 4.2820  gain +2.9%
+myga W4 f64: A 0.1815  B 0.2011  gain -10.8%
+ulsg W4 f64: A 0.1287  B 0.1372  gain -6.6%
+va W4 f64: A 0.2523  B 0.2413  gain +4.4%
+dv01 W4 f64: A 1.0999  B 1.1098  gain -0.9%
+myga W4 f64: A 0.1952  B 0.1893  gain +3.0%
+ulsg W4 f64: A 0.1441  B 0.1516  gain -5.2%
+va W4 f64: A 0.2979  B 0.2487  gain +16.5%
+final (step 3 reverted) myga W4 f64: A 0.1911  B 0.2019  gain -5.7%
+final (step 3 reverted) ulsg W4 f64: A 0.1458  B 0.1423  gain +2.4%
+final (step 3 reverted) va W4 f64: A 0.2642  B 0.2614  gain +1.1%
+final (step 3 reverted) dv01 W4 f64: A 1.1962  B 1.1297  gain +5.6%

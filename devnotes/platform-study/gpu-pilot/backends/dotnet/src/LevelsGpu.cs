@@ -186,6 +186,7 @@ public static class LevelsGpu
         var kitem = acc.LoadStreamKernel<Book, long, int, int, ArrayView<double>, ArrayView<double>, ArrayView<double>, ArrayView<double>, ArrayView<long>>(LKern.ItemKernel);
         var kred = acc.LoadAutoGroupedStreamKernel<Index1D, ArrayView<double>, ArrayView<double>, int, ArrayView<double>, ArrayView<double>>(LKern.ReduceKernel);
         var kprice = acc.LoadAutoGroupedStreamKernel<Index1D, Book, ArrayView<double>>(LKern.PriceKernel);
+        o["compile_s"] = sw.Elapsed.TotalSeconds;     // R4: translation, JIT and module load of the four kernels; no launch
         var d = Data.Load(dir, N, mod);
         sw.Restart();
         object box = new Book { NR = N };
@@ -193,7 +194,7 @@ public static class LevelsGpu
         acc.Synchronize();
         o["h2d_s"] = sw.Elapsed.TotalSeconds;
         var B = (Book)box;
-        long chunkMax = 262144 / 32 * 4;    // item threads = 39 per policy: a chunk of 32,768 policies is 1.3 M threads
+        long chunkMax = 65536;    // R5: C in [128, 65,536]; item threads = 39 per policy (2.6 M at the largest chunk)
         var caps = allocD(acc, chunkMax * NC * LV.NIMP);
         var lpv = allocD(acc, N * NI);
         var cfPart = allocD(acc, NI * (chunkMax / LKern.BLOCK) * VT);
@@ -212,16 +213,19 @@ public static class LevelsGpu
         Launch(0, (int)Math.Min(LKern.BLOCK, N), LKern.BLOCK);
         kprice(NC * NK * VT, B, price.View);
         acc.Synchronize();
-        o["compile_s"] = sw.Elapsed.TotalSeconds;
+        o["first_launch_s"] = sw.Elapsed.TotalSeconds;     // one block: launcher set-up, outside compile_s and the timed passes
+        // R5: a first chunk of 1,024 policies timed and scaled to about 0.25 s per launch, a multiple of 128 in
+        // [128, 65,536]. On ILGPU's CPU accelerator (a stand-in, minutes per chunk) C = 1,024 without the timing.
         long C;
-        if (cpuAcc) C = Math.Min(Math.Max(N, LKern.BLOCK), 1024) / LKern.BLOCK * LKern.BLOCK;
+        if (cpuAcc) C = 1024;
         else
         {
-            int c0 = (int)Math.Min(4096, (N + 127) / 128 * 128);
+            const int c0 = 1024;
             sw.Restart(); Launch(0, (int)Math.Min(c0, N), c0); acc.Synchronize();
             C = (long)(c0 * 0.25 / Math.Max(sw.Elapsed.TotalSeconds, 1e-6));
-            C = Math.Clamp(C / LKern.BLOCK * LKern.BLOCK, 1024, chunkMax);
         }
+        C = Math.Clamp(C / LKern.BLOCK * LKern.BLOCK, LKern.BLOCK, chunkMax);
+        C = Math.Min(C, (N + LKern.BLOCK - 1) / LKern.BLOCK * LKern.BLOCK);     // no chunk beyond the book
         double RunBook()
         {
             cfTot.MemSetToZero(); lpvTot.MemSetToZero(); errinfo.MemSetToZero();
@@ -240,6 +244,8 @@ public static class LevelsGpu
         var lp = lpv.GetAsArray1D(); var cf = cfTot.GetAsArray1D(); var lt = lpvTot.GetAsArray1D(); var pr = price.GetAsArray1D();
         var ei = errinfo.GetAsArray1D();
         o["d2h_s"] = sw.Elapsed.TotalSeconds;
+        o["transfer_s"] = (double)o["h2d_s"] + (double)o["d2h_s"];
+        sw.Restart();
         long bpe = ei[3];
         // the checked report: per-policy liability_pv in policy index order (spec 10), cs01 from the reduced cash flows
         int NKe = NK - 1;
@@ -260,13 +266,14 @@ public static class LevelsGpu
                 cs01[ci * NKe + kk - 1] = c;     // one route (spec 10)
             }
         }
+        o["report_s"] = sw.Elapsed.TotalSeconds;     // the host report (dv01, cs01, device-order dv01)
         Directory.CreateDirectory(outDir);
         string path = Path.Combine(outDir, "liability_pv.bin");
         Data.WriteF64(path, lp); Data.WriteF64(Path.Combine(outDir, "dv01.bin"), dv01); Data.WriteF64(Path.Combine(outDir, "cs01.bin"), cs01);
         Data.WriteF64(Path.Combine(outDir, "dv01_device.bin"), dvDev);
         double best = runs.Count > 0 ? runs.Min() : (double)o["warmup_s"];
         o["book"] = book; o["policies"] = N; o["items_per_policy"] = NI; o["runs_s"] = runs; o["best_s"] = best; o["policies_per_s"] = N / best;
-        o["chunk"] = C; o["launches"] = (N + C - 1) / C; o["book_projection_end"] = bpe;
+        o["chunk"] = C; o["launches"] = 3 * ((N + C - 1) / C) + 1;     // policy, item, reduce per chunk; price once o["book_projection_end"] = bpe;
         double maxRel = 0; for (int k = 0; k < dv01.Length; k++) maxRel = Math.Max(maxRel, Math.Abs(dvDev[k] - dv01[k]) / Math.Max(Math.Abs(dv01[k]), 1e-300));
         o["dv01_device_order_max_rel_diff"] = maxRel;
         o["errors"] = new Dictionary<string, object> { ["policies"] = ei[0], ["flags"] = ei[1],

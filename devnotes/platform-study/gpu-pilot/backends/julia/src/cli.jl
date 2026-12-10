@@ -177,7 +177,14 @@ function loop_run(m, book, workers, prec, out)
     N = Host.book_n(meta, book)
     df, dd, di = Host.layout_data(GM, data_dir(m, meta), GM.P)
     shipped = book == "shipped"
-    run() = Base.invokelatest(Loop.run_book, M, df, dd, di, N, W; shipped = shipped)
+    # multi-worker timing books: policies taken longest horizon first (free summation order, 66aa99f7), so the
+    # last tasks are short; PILOT_CPU_SORT=0 keeps book order. Per-policy outputs are indexed by book policy.
+    ord = nothing
+    if W > 1 && get(ENV, "PILOT_CPU_SORT", "1") == "1"
+        srt = Base.invokelatest(horizon_rows, GM, data_dir(m, meta), N, n -> n % GM.P; book = book)
+        srt === nothing || (ord = srt[2] .- 1)
+    end
+    run() = Base.invokelatest(Loop.run_book, M, df, dd, di, N, W; shipped = shipped, ord = ord)
     t = time_ns(); r = run(); warm = (time_ns() - t) / 1e9
     runs = Float64[]
     for _ in 1:REPS
@@ -215,6 +222,33 @@ function gpu_build(m, prec)
                 "note" => "build = generate + PTX for sm_86 (no device needed); CUDA.jl compiles again at the first launch (compile_s)")
 end
 
+"""Book order on the device (owner's correction 66aa99f7: summation order is free): the book's policies sorted by
+projection horizon, longest first, so that the threads of a warp have equal horizons. Horizons are computed once per
+shipped data row on the CPU with the model's own `constants`, outside the timer. Returns `rowof(r)`, the shipped
+data row of device row r, and `perm` (device row r + 1 holds book policy perm[r + 1] - 1), or nothing for the book's
+own order (the shipped book, or PILOT_SORT=0). Per-policy outputs are mapped back to book order with `perm`."""
+function horizon_rows(GM, ddir, N, rowof; book)
+    (book == "shipped" || get(ENV, "PILOT_SORT", "1") == "0") && return nothing
+    P = GM.P
+    M = Host.model_tuple(GM)
+    df, dd, di = Host.layout_data(GM, ddir, P)
+    ctx0 = Loop.newctx(M, df, dd, di, P)
+    Lrow = [M.constants(RT.withtid(ctx0, 1, r + 1))[2] for r in 0:P-1]
+    perm = sortperm(0:N-1; by = n -> -Lrow[rowof(n) + 1])            # stable: equal horizons keep book order
+    return (r -> rowof(perm[r+1] - 1)), perm
+end
+
+"Per-policy blocks of `w` values from device order back to book order."
+function unpermute(a, perm, w)
+    b = similar(a)
+    for r in eachindex(perm), j in 1:w
+        @inbounds b[(perm[r] - 1) * w + j] = a[(r - 1) * w + j]
+    end
+    return b
+end
+"The first raising policy: device row -> book index."
+bookpol(e3, srt) = (srt === nothing || e3 < 0) ? e3 : srt[2][e3 + 1] - 1
+
 function gpu_run(m, book, prec, out)
     is_nested(m) && return Base.invokelatest(Main.nested_gpu_run, m, book, prec, out)
     load_gpu()
@@ -224,44 +258,53 @@ function gpu_run(m, book, prec, out)
     M = Base.invokelatest(() -> Main.GPU.gpu_model(Host.model_tuple(GM), GM))
     N = Host.book_n(meta, book)
     shipped = book == "shipped"
-    df, dd, di = Host.layout_data(GM, data_dir(m, meta), N)            # materialised: one row per policy
+    srt = Base.invokelatest(horizon_rows, GM, data_dir(m, meta), N, n -> n % GM.P; book = book)
+    df, dd, di = srt === nothing ? Host.layout_data(GM, data_dir(m, meta), N) :      # materialised: one row per policy
+                 Host.layout_data_rows(GM, data_dir(m, meta), N, srt[1])           # in horizon order (default)
     G = Main.GPU
     r = Base.invokelatest() do
         CUDA.reclaim()
-        # compile: first launch on a tiny chunk, measured apart
-        dbs = G.upload(GM, df, dd, di, N, 128; shipped = shipped)
-        tc = @elapsed G.run_device!(M, dbs, GM.T; shipped = shipped, nmax = min(N, 128))
-        dbs = nothing; GC.gc(); CUDA.reclaim()
-        C = 262144
-        th = @elapsed (db = G.upload(GM, df, dd, di, N, min(C, cld(N, 128) * 128); shipped = shipped); CUDA.synchronize())
-        peak = db.bytes
-        C = shipped ? cld(N, 128) * 128 : G.calibrate(M, db, GM.T)
-        if C != db.C
-            db = nothing; GC.gc(); CUDA.reclaim()
-            th = @elapsed (db = G.upload(GM, df, dd, di, N, C; shipped = shipped); CUDA.synchronize())
+        free0 = G.free_mem(); minfree = free0
+        note!() = (f = G.free_mem(); f >= 0 && (minfree = min(minfree, f)); nothing)
+        C = min(262144, cld(N, 128) * 128)
+        th = @elapsed (db = G.upload(GM, df, dd, di, N, C; shipped = shipped); CUDA.synchronize())    # transfer
+        note!()
+        tc = @elapsed G.compile_kernels!(M, db, GM.T; shipped = shipped)       # R4 compile_s: no launch
+        if !shipped
+            C = G.calibrate(M, db, GM.T)                   # time a first chunk of 8,192, scale to about 0.25 s
+            if C != db.C
+                db = nothing; GC.gc(); CUDA.reclaim()
+                th += @elapsed (db = G.upload(GM, df, dd, di, N, C; shipped = shipped); CUDA.synchronize())
+                note!()
+            end
         end
-        warm = @elapsed G.run_device!(M, db, GM.T; shipped = shipped)
+        G.reset!(db)
+        warm = @elapsed G.launch_all!(M, db, GM.T; shipped = shipped)
         runs = Float64[]; launches = 0
         for _ in 1:REPS
-            push!(runs, @elapsed(launches = G.run_device!(M, db, GM.T; shipped = shipped)))
+            G.reset!(db)                                   # not timed
+            push!(runs, @elapsed(launches = G.launch_all!(M, db, GM.T; shipped = shipped)))   # R4 best_s
         end
+        note!()
         td = @elapsed begin
             tot = Array(db.totals)
             pp = shipped ? Array(db.perpol) : Float64[]
             disc = shipped ? Array(db.disc) : Int64[]
         end
         e = Array(db.errs)
-        (tc, th, C, warm, runs, launches, td, tot, pp, disc, e, max(peak, db.bytes), CUDA.name(CUDA.device()))
+        (tc, th, C, warm, runs, launches, td, tot, pp, disc, e, free0 >= 0 ? free0 - minfree : -1, CUDA.name(CUDA.device()))
     end
-    tc, th, C, warm, runs, launches, td, tot, pp, disc, e, bytes, dev = r
+    tc, th, C, warm, runs, launches, td, tot, pp, disc, e, peakb, dev = r
     path = write_outputs(meta, GM, book, out, reshape(tot, GM.T, GM.Q), pp, disc)
     best = minimum(runs)
     return Dict("route" => "native", "book" => book, "policies" => N, "precision" => prec, "device" => dev,
                 "compile_s" => tc, "h2d_s" => th, "warmup_s" => warm, "runs_s" => runs, "best_s" => best,
-                "d2h_s" => td, "peak_device_mb" => bytes / 2^20, "chunk" => C, "launches" => launches,
-                "policies_per_s" => N / best,
-                "errors" => Host.errs_json(e[1], e[2], e[1] == 0 ? -1 : e[3] ÷ 1024, e[1] == 0 ? 0 : e[3] % 1024),
-                "out" => path, "toolchain" => gpu_toolchain())
+                "d2h_s" => td, "transfer_s" => th + td, "report_s" => nothing,
+                "peak_device_mb" => peakb >= 0 ? peakb / 2^20 : nothing, "chunk" => C, "launches" => launches,
+                "policies_per_s" => N / best, "book_order" => srt === nothing ? "book" : "horizon",
+                "errors" => Host.errs_json(e[1], e[2], e[1] == 0 ? -1 : bookpol(e[3] ÷ 1024, srt), e[1] == 0 ? 0 : e[3] % 1024),
+                "out" => path, "toolchain" => gpu_toolchain(),
+                "timing_note" => "best_s: kernel launches of one pass (all chunks, main and reduce kernels), synchronised; compile_s: @cuda launch=false (Julia -> PTX -> cubin -> loaded module); peak_device_mb: driver free memory before allocation minus the lowest seen; report_s: null (no host report for this model)")
 end
 
 function gpu_check_cpu(m, prec)
@@ -285,7 +328,9 @@ function gpu_check_cpu(m, prec)
     mkpath(out)
     for book in ("shipped", "timing")
         N = Host.book_n(meta, book)
-        df, dd, di = Host.layout_data(GM, data_dir(m, meta), N)
+        srt = Base.invokelatest(horizon_rows, GM, data_dir(m, meta), N, n -> n % GM.P; book = book)
+        df, dd, di = srt === nothing ? Host.layout_data(GM, data_dir(m, meta), N) :
+                     Host.layout_data_rows(GM, data_dir(m, meta), N, srt[1])
         C = min(cld(N, 128) * 128, 262144)
         t = time_ns()
         tot, pp, disc, e = Base.invokelatest(Main.GPU.emulate_book, M, GM, df, dd, di, N, C; shipped = book == "shipped")
@@ -297,7 +342,7 @@ function gpu_check_cpu(m, prec)
         d = abs.(a .- ref); okv = (d .<= 1e-6 .+ 1e-10 .* abs.(ref)) .| (a .== ref)
         rel = maximum(d ./ ifelse.(ref .== 0, 1.0, abs.(ref)))
         push!(checks, Dict("what" => "cpu-execution-$book", "ok" => prec == "f64" ? all(okv) : nothing,
-                           "detail" => "kernel per-thread code on the CPU (blocks of 128, warp-shuffle tree, warps and blocks in order), $book book ($N policies, $(round(secs, digits = 1)) s): $(count(okv))/$(length(a)) within the checker's tolerance, $(count(a .== ref)) bit-equal, max rel diff $(round(rel, sigdigits = 3)) against the shipped reference; errors $(e[1])",
+                           "detail" => "kernel per-thread code on the CPU (blocks of 128, warp-shuffle tree, warps and blocks in order), $book book ($N policies, $(srt === nothing ? "book order" : "horizon order"), $(round(secs, digits = 1)) s): $(count(okv))/$(length(a)) within the checker's tolerance, $(count(a .== ref)) bit-equal, max rel diff $(round(rel, sigdigits = 3)) against the shipped reference; errors $(e[1])",
                            "out" => path))
     end
     ok = all(c -> c["ok"] !== false, checks)

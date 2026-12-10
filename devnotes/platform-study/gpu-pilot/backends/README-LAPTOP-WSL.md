@@ -153,12 +153,14 @@ One stage, `full`, in three phases. If it is interrupted, run the same command a
 - **Labelled extras** (not in the main tables), each built with its switch, run, then rebuilt without it: .NET
   `PILOT_HOIST=1` and JAX `PILOT_JAX_MEMO_ALL=1` on MYGA and DV01, loop f64 on 1 worker and GPU f32; Rust
   `RB_GPU_MATHS=libm` on MYGA and DV01, GPU f32; and, per platform, MYGA 1,000,000 f32 on the GPU with the book's
-  horizon order turned off (the switches arrive with the final back ends).
+  horizon order turned off: Julia `PILOT_SORT=0`, Rust `RB_GPU_SORT=0`, .NET, Codon and Mojo `PILOT_GPU_SORT=0`,
+  C/C++ `PILOT_GPU_UNSORTED=1`, JAX `PILOT_JAX_SORT=0` (for JAX set for the GPU run only: it also acts on the CPU
+  loop form). Not run: cpp's `PILOT_PGO=1` (off), Julia's `PILOT_CPU_SORT` (left at its default).
 - **Worker placement**: at the start of phase 2, for each back end with a placement switch, MYGA 100,000 f64 on 8
   workers runs with its default placement and with the alternative (Julia and Mojo `PILOT_PIN=0`, Codon
   `PILOT_BIND_CORES=1`, C/C++ `OMP_PLACES=cores OMP_PROC_BIND=spread`, JAX `PILOT_JAX_CPU_PIN=none`); the faster is
   used for its 8- and 16-worker loop cells, and both times and the choice are reported. .NET and Rust have none. A
-  task size is reported where the back end prints one; no task-size switch was named, so none is tried.
+  task size is reported where the back end prints one; no back end has a task-size switch.
 - **Drift**: a fixed calibration command (cpp, MYGA, timing book, 1 worker, f64) at the start of phase 2, after each
   platform and at its end; in phase 3 its GPU twin (cpp, MYGA, 100,000, f32). A series moving more than 5% is
   flagged.
@@ -180,18 +182,18 @@ column); each precision test 3 s. The seeds predate the converter's stable forms
 
 | platform | 1 recursive builds (all at once)* | 1 data-prep, loop builds | 1 GPU builds* | 1 shipped checks (GPU*) | 2 CPU runs | 3 GPU runs*, precision | total |
 |---|---|---|---|---|---|---|---|
-| julia | 0.6 | 2.3 | 1.8 | 1.6 | 6.6 | 4.5 | 17.3 |
-| rust | 0.4 | 0.5 | 0.5 | 0.8 | 2.2 | 4.8 | 9.2 |
-| dotnet | 0.3 | 0.5 | 0.5 | 0.8 | 3.2 | 5.3 | 10.6 |
-| codon | 0.8 | 2.0 | 1.3 | 0.8 | 2.6 | 4.5 | 12.0 |
-| mojo | 0.7 | 1.8 | 1.7 | 0.8 | 4.2 | 4.5 | 13.8 |
-| cpp | n/a | 0.8 | 0.6 | 0.8 | 1.6 | 4.5 | 8.3 |
-| jax | n/a | 1.5 | 1.5 | 1.6 | 5.9 | 7.2 | 17.6 |
+| julia | 0.6 | 2.3 | 1.8 | 1.6 | 6.6 | 4.9 | 17.7 |
+| rust | 0.4 | 0.5 | 0.5 | 0.8 | 2.2 | 4.9 | 9.4 |
+| dotnet | 0.3 | 0.5 | 0.5 | 0.8 | 3.2 | 5.4 | 10.7 |
+| codon | 0.8 | 2.0 | 1.3 | 0.8 | 2.6 | 4.8 | 12.4 |
+| mojo | 0.7 | 1.8 | 1.7 | 0.8 | 4.2 | 4.9 | 14.2 |
+| cpp | n/a | 0.8 | 0.6 | 0.8 | 1.6 | 4.7 | 8.5 |
+| jax | n/a | 1.5 | 1.5 | 1.6 | 5.9 | 7.5 | 17.9 |
 | incumbent | 3.0 | n/a | n/a | 0.2 | 1.8 | n/a | 5.0 |
 | (calibration) | n/a | n/a | n/a | n/a | 0.7 | 1.3 | 2.0 |
-| **all** | **5.8** | **9.4** | **8.0** | **7.4** | **28.9** | **36.5** | **95.9** |
+| **all** | **5.8** | **9.4** | **8.0** | **7.4** | **28.9** | **38.5** | **97.9** |
 
-Predicted total 95.9 minutes, before the unsorted-order GPU extras, whose switches arrive with the final back ends (about 2 more minutes). The increase over the 83 minutes before the diagnostics: the asset processes, the 16-worker cells, the placement trials, the labelled extras, the calibration commands and the sampled no-change rebuilds. Nothing is skipped by prediction and nothing is cut (the cut order applies above `--budget`, 120 minutes).
+Predicted total 97.9 minutes. The increase over the 83 minutes before the diagnostics: the asset processes, the 16-worker cells, the placement trials, the labelled extras, the calibration commands and the sampled no-change rebuilds. Nothing is skipped by prediction and nothing is cut (the cut order applies above `--budget`, 120 minutes).
 
 **Budget rule.** Before it starts, the runner predicts what is left to run in the folder. If that is over
 `--budget` (120) minutes it cuts, in this order, until it fits: the f32 CPU runs; the 8-worker recursive DV01. It prints and records

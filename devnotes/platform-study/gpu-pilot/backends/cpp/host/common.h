@@ -96,7 +96,8 @@ struct FieldDef { const char* name; int is_int; int is_single; int per_policy; }
 
 // N < 0: the shipped rows (nrows = P). N >= 0: the book materialised, row n = shipped row n mod rowmod (nrows = N).
 template <class F>
-HostBook load_book(const F* fields, int nf, const std::string& dir, i64 P, i64 N = -1, i64 rowmod = 0) {
+HostBook load_book(const F* fields, int nf, const std::string& dir, i64 P, i64 N = -1, i64 rowmod = 0,
+                   const i64* perm = nullptr) {   // perm: device row r holds policy perm[r] (GPU horizon order)
     JVal meta = json_parse(read_text(dir + "/data.json"));
     HostBook hb;
     hb.nrows = N < 0 ? P : N;
@@ -120,12 +121,12 @@ HostBook load_book(const F* fields, int nf, const std::string& dir, i64 P, i64 N
                 if (f.is_int) {
                     std::vector<i64> o((size_t)N * outer);
                     for (size_t j = 0; j < outer; ++j)
-                        for (i64 r = 0; r < N; ++r) o[r + N * j] = iv[(r % rowmod) + P * j];
+                        for (i64 r = 0; r < N; ++r) o[r + N * j] = iv[((perm ? perm[r] : r) % rowmod) + P * j];
                     iv.swap(o);
                 } else {
                     std::vector<double> o((size_t)N * outer);
                     for (size_t j = 0; j < outer; ++j)
-                        for (i64 r = 0; r < N; ++r) o[r + N * j] = d[(r % rowmod) + P * j];
+                        for (i64 r = 0; r < N; ++r) o[r + N * j] = d[((perm ? perm[r] : r) % rowmod) + P * j];
                     d.swap(o);
                 }
             }

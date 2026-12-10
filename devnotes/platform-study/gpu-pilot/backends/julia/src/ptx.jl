@@ -147,7 +147,7 @@ end
 
 function maths_probe(o, x, y)
     i = threadIdx().x
-    @inbounds o[i] = x[i]^y[i] + expm1(x[i]) + log1p(y[i])
+    @inbounds o[i] = Main.RT.powcore(x[i], y[i]) + expm1(x[i]) + log1p(y[i])
     return nothing
 end
 

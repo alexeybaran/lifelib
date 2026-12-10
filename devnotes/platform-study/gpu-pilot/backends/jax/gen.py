@@ -341,7 +341,8 @@ class Gen:
             else:
                 tt, fn = "t", f"K_{nm}"
             args = [self.ex(a, pc)[0] for a in n["args"]]
-            r = self.tmp(f"X.call({fn}, {tt}, ({''.join(a + ', ' for a in args)}))")
+            cached = bool(n.get("cached")) if op == "call_pure" else False
+            r = self.tmp(f"X.call({fn}, {tt}, ({''.join(a + ', ' for a in args)}), {cached})")
             self.emit(f"EV.extend(under({pc}, {r}[1]))")
             return self.tmp(f"{r}[0]"), P
         raise ValueError(f"node {op}")

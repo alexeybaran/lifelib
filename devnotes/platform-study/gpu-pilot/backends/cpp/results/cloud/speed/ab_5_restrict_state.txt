@@ -1,0 +1,10 @@
+A = 7122a5f2, B = + __restrict__ on the generated functions State* (and Month outputs), CPU; f64 1 worker best of 5
+myga W=1  A 0.4658  B 0.4662  B/A 1.001
+ulsg W=1  A 0.3428  B 0.3169  B/A 0.924
+va W=1  A 0.4310  B 0.4380  B/A 1.016
+dv01 W=1  A 2.6461  B 2.7290  B/A 1.031
+repeat:
+ulsg W=1  A 0.3186  B 0.3176  B/A 0.997
+dv01 W=1  A 2.9087  B 2.7138  B/A 0.933
+va W=1  A 0.4287  B 0.4250  B/A 0.991
+DROPPED: no gain that repeats (noise +-7%)

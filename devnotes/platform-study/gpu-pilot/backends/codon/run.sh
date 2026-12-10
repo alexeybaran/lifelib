@@ -25,7 +25,10 @@ CMD="${1:-}"
 F32_REDUCE="${PILOT_F32_REDUCE:-1}"
 export PILOT_ROUND_F64="${PILOT_ROUND_F64:-0}"
 GXX_FLAGS=(-O2 -std=c++17 -ffp-contract=off -fno-fast-math -shared -fPIC)
-TOOLCHAIN='{"codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)", "generator": "gen.codon (Codon-compiled)", "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)", "flags": {"codon": "build -release (LLVM default: no FP contraction, no fast-math)", "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17", "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"}, "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"}'
+# CPU loop form (owner's R1, best settings): -release (LLVM O3), host-native target (default), FMA contraction on.
+# --fp-contract=fast lets the LLVM back end fuse a*b+c; it sets no reassoc/nnan/ninf/nsz/afn flags (no fast-math).
+LOOP_CODON_FLAGS=(-release --fp-contract=fast)
+TOOLCHAIN='{"codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)", "generator": "gen.codon (Codon-compiled)", "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)", "flags": {"codon_loop": "build -release --fp-contract=fast (host-native target; FMA contraction on; no fast-math flags; owner R1)", "codon_hosts_and_tools": "build -release", "nvrtc": "--gpu-architecture=compute_86 -default-device --std=c++17 (--fmad default true: FMA contraction on, R2; no --use_fast_math)", "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"}, "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"}'
 
 # ---------------------------------------------------------------------------------------------------- helpers
 jesc() {   # a JSON string body: ANSI colours removed, backslashes and quotes escaped, control characters as spaces
@@ -181,6 +184,19 @@ ptxas_json() {   # the ptxas -v log: {kernel: {registers, stack_bytes, spill_sto
 }
 
 # ---------------------------------------------------------------------------------------------------- builds
+build_stamp() {   # loop|gpu: a hash of every input of that build (schedule, generator, runtime, drivers, kernels, run.sh,
+  # switches); a build records it in DIR/stamp and gpu-check-cpu, loop-run and gpu-run compare against it, so a build
+  # left from older sources is never reused (it was: a stale pre-stable-forms ULSG f32 GPU build in a later gate)
+  { printf '%s\n' "$1" "$MODEL" "$PREC" "$F32_REDUCE" "${PILOT_ROUND_F64:-0}" "${PILOT_INLINE_KEYED:-1}"
+    cat "$BACKENDS/schedule/$MODEL.json" "$HERE/gen.codon" "$HERE/rt.codon" "$HERE/run.sh"
+    if [ "$1" = loop ]; then cat "$HERE/loop.codon" "$HERE/loop_dv01.codon"
+    else cat "$HERE/gpu.codon" "$HERE/gpu_dv01.codon" "$HERE"/gpu/*; fi
+  } | sha256sum | cut -c1-16
+}
+stamp_ok() {   # loop|gpu DIR
+  [ -f "$2/stamp" ] && [ "$(cat "$2/stamp")" = "$(build_stamp "$1")" ]
+}
+
 loop_build() {
   local d="$BUILD/loop_${MODEL}_${PREC}"
   mkdir -p "$d"; LOG="$d/build.log"; : > "$LOG"
@@ -195,9 +211,12 @@ loop_build() {
   cp "$HERE/rt.codon" "$d/"
   GEN_S=$(since "$t0")
   t0=$(now)
-  step "$CODON" build -release -exe -o "$d/loop" "$d/loop_main.codon"
+  # speed round: a model with an item level (DV01) inlines deeper: its item month code calls chains of keyed functions
+  local xf=(); [ "$S_NESTED" = 1 ] && xf=(--inline-threshold=1000)
+  step "$CODON" build "${LOOP_CODON_FLAGS[@]}" "${xf[@]}" -exe -o "$d/loop" "$d/loop_main.codon"
   BUILD_S=$(since "$t0")
   write_env "$d"
+  build_stamp loop > "$d/stamp"
 }
 
 gpu_build() {
@@ -235,6 +254,7 @@ gpu_build() {
   BUILD_S=$(since "$t0")
   local nvs; nvs="$(printf '%s' "$nv" | sed -n 's/.*"ptx_compile_s": \([0-9.e+-]*\).*/\1/p')"
   write_env "$d" "${nvs:-null}"
+  build_stamp gpu > "$d/stamp"
 }
 
 # ---------------------------------------------------------------------------------------------------- checks
@@ -271,10 +291,12 @@ okflag() {   # strict (1|0), rc: true / false / null (information)
 gpu_check() {
   local d="$BUILD/gpu_${MODEL}_${PREC}" base="$BUILD/check/${MODEL}_${PREC}" strict=0 j
   [ "$PREC" = f64 ] && strict=1
-  [ -x "$d/gpuhost" ] && [ -f "$d/nvrtc.json" ] || gpu_build
+  [ -x "$d/gpuhost" ] && [ -f "$d/nvrtc.json" ] && stamp_ok gpu "$d" || gpu_build    # rebuilt when stale
   mkdir -p "$base"; : > "$BUILD/check/${MODEL}_${PREC}.log"
   check_python
-  add_check true "NVRTC compile for the device without a device: PTX compute_86 and CUBIN sm_86 (--fmad=false), ptxas -v" "$(cat "$d/nvrtc.json")"
+  add_check true "NVRTC compile for the device without a device: PTX compute_86 and CUBIN sm_86 (NVRTC defaults: FMA contraction on, no fast-math), ptxas -v; the PTX is kept as kernel.ptx in this check's folder" "$(cat "$d/nvrtc.json")"
+  cp "$d/kernel.ptx" "$base/kernel.ptx"
+  rm -f "$base/stamp"        # set again once this build's runs are in (the f64 outputs are a later f32 check's reference)
   local books=(shipped timing) outs=()
   [ "$S_NESTED" = 1 ] && books=(shipped twins1050)
   for book in "${books[@]}"; do
@@ -292,6 +314,7 @@ gpu_check() {
       add_check "$( [ $CK_RC = 0 ] && echo true || echo null)" "$(basename "$S_CHECK") $book, dv01/cs01 from the device reductions (information; judged by the precision test)" "$(jstr "$CK_OUT")"
     fi
   done
+  [ "$PREC" = f64 ] && cp "$d/stamp" "$base/stamp"     # these outputs are the reference of a later f32/mixed check
   if [ "$S_NESTED" = 0 ]; then
     codon_tool cmpbin "$HERE/tools/cmpbin.codon" "$HERE/rt.codon"
     add_check null "shipped book per policy against the inputs' float64 references" \
@@ -300,10 +323,16 @@ gpu_check() {
   # precision test: this PREC's CPU-run kernel against the f64 CPU-run kernel (and the device sums for DV01)
   if [ "$PREC" != f64 ] || [ "$S_NESTED" = 1 ]; then
     local refbase="$BUILD/check/${MODEL}_f64"
-    if [ "$PREC" != f64 ] && { [ ! -f "$refbase/${books[0]}/$S_SHIPPED_OUT" ] || [ ! -f "$refbase/${books[1]}/$S_SHIPPED_OUT" ]; }; then
-      local keep="$PREC"; PREC=f64
-      [ -x "$BUILD/gpu_${MODEL}_f64/gpuhost" ] || gpu_build
-      for book in "${books[@]}"; do hostrun cpu "$BUILD/gpu_${MODEL}_f64/shim.so" "$book" "$refbase/$book" >/dev/null; done
+    if [ "$PREC" != f64 ]; then
+      # the f64 reference: a current f64 build (rebuilt when stale) and outputs made by that build (its stamp)
+      local keep="$PREC" d64="$BUILD/gpu_${MODEL}_f64"; PREC=f64
+      { [ -x "$d64/gpuhost" ] && stamp_ok gpu "$d64"; } || gpu_build
+      if [ "$(cat "$refbase/stamp" 2>/dev/null)" != "$(cat "$d64/stamp")" ] \
+         || [ ! -f "$refbase/${books[0]}/$S_SHIPPED_OUT" ] || [ ! -f "$refbase/${books[1]}/$S_SHIPPED_OUT" ]; then
+        rm -rf "$refbase"; mkdir -p "$refbase"
+        for book in "${books[@]}"; do hostrun cpu "$d64/shim.so" "$book" "$refbase/$book" >/dev/null; done
+        cp "$d64/stamp" "$refbase/stamp"
+      fi
       PREC="$keep"
     fi
     if [ "$S_NESTED" = 0 ]; then   # one folder with both books' files, as precision_check expects
@@ -333,8 +362,12 @@ gpu_check() {
     if [ -z "$j" ]; then add_check false "gpu-run's CUDA host path against a mock libcuda.so.1" "$(jstr "$(tail -c 2000 "$BUILD/check/${MODEL}_${PREC}.log")")"
     else
       checker shipped "$mout"
-      local ok=$same; [ $strict = 1 ] && [ $CK_RC != 0 ] && ok=false
-      add_check "$ok" "gpu-run's CUDA host path (driver API, PTX load, chunked launches) against a mock libcuda.so.1 on the CPU: outputs bit-equal to the shim run$([ $strict = 1 ] && echo ", checker")" \
+      # owner ruling (66aa99f7): correctness by tolerance; bit-equality with the shim run is information only.
+      # f64: the checker; f32/mixed: an error-free run (its precision is judged on the shim run above)
+      local ok=true
+      if [ $strict = 1 ]; then [ $CK_RC = 0 ] || ok=false
+      else printf '%s' "$j" | grep -q '"errors": {"policies": 0,' || ok=false; fi
+      add_check "$ok" "gpu-run's CUDA host path (driver API, PTX load, chunked launches) against a mock libcuda.so.1 on the CPU: $([ $strict = 1 ] && echo "checker" || echo "error-free run") (bit-equality with the shim run as information)" \
         "{\"run\": $j, \"bit_equal_to_shim_run\": $same, \"checker\": $(jstr "$CK_OUT")}"
     fi
   else
@@ -379,6 +412,7 @@ case "$CMD" in
     check_prec "$PREC" || fail "$MODEL" "PREC must be f64|f32|mixed, not '$PREC'"
     D="$BUILD/loop_${MODEL}_${PREC}"
     [ -x "$D/loop" ] && [ -f "$D/run.env" ] || fail "$MODEL" "not built: ./run.sh loop-build $MODEL $PREC"
+    stamp_ok loop "$D" || fail "$MODEL" "stale build (its sources or switches changed since): ./run.sh loop-build $MODEL $PREC"
     # shellcheck disable=SC1091
     . "$D/run.env"          # INPUTS, NESTED (written by loop-build)
     resolve_inputs "$MODEL"
@@ -386,6 +420,9 @@ case "$CMD" in
     mkdir -p "$OUT" || fail "$MODEL" "cannot create $OUT"
     OUT="$(cd "$OUT" && pwd)"
     export OMP_NUM_THREADS="$W"
+    # opt-in (speed round, ideas bulletin 1 #9): one worker per physical core through libomp's places. Off by default:
+    # on the 4-vCPU cloud machine (no SMT) it was 8% slower at 4 workers; meant for an SMT machine such as the laptop
+    if [ "${PILOT_BIND_CORES:-0}" = 1 ]; then export OMP_PLACES="${OMP_PLACES:-cores}" OMP_PROC_BIND="${OMP_PROC_BIND:-spread}"; fi
     run_bin "$MODEL" "\"book\": \"$BOOK\", \"workers\": $W, \"precision\": \"$PREC\", \"inputs\": $(jstr "$INPUTS")" \
       "$D/loop" "$INPUTS" "$BOOK" "$W" "$OUT" "$REPS"
     ;;
@@ -398,6 +435,7 @@ case "$CMD" in
     check_prec "$PREC" || fail "$MODEL" "PREC must be f64|f32|mixed, not '$PREC'"
     D="$BUILD/gpu_${MODEL}_${PREC}"
     [ -x "$D/gpuhost" ] && [ -f "$D/run.env" ] || fail "$MODEL" "not built: ./run.sh gpu-build $MODEL $PREC"
+    stamp_ok gpu "$D" || fail "$MODEL" "stale build (its sources or switches changed since): ./run.sh gpu-build $MODEL $PREC"
     # shellcheck disable=SC1091
     . "$D/run.env"          # INPUTS, NESTED, NVRTC_S (written by gpu-build)
     resolve_inputs "$MODEL"
@@ -406,7 +444,9 @@ case "$CMD" in
     OUT="$(cd "$OUT" && pwd)"
     if [ "${PILOT_DEVICE_ROUTE:-}" = sim ]; then DEV=cpu; IMG="$D/shim.so"; RT="cuda-cpp-hosted (CPU shim)"
     else DEV=cuda; IMG="$D/kernel.ptx"; RT="cuda-cpp-hosted"; fi
-    run_bin "$MODEL" "\"route\": \"$RT\", \"book\": \"$BOOK\", \"precision\": \"$PREC\", \"nvrtc_s\": $NVRTC_S, \"inputs\": $(jstr "$INPUTS")" \
+    cp "$D/kernel.ptx" "$OUT/kernel.ptx" 2>/dev/null || true     # (e) the PTX run, kept with the results
+    export PILOT_NVRTC_S="$NVRTC_S"
+    run_bin "$MODEL" "\"route\": \"$RT\", \"book\": \"$BOOK\", \"precision\": \"$PREC\", \"ptx\": $(jstr "$OUT/kernel.ptx"), \"inputs\": $(jstr "$INPUTS")" \
       "$D/gpuhost" "$DEV" "$IMG" "$INPUTS" "$BOOK" "$OUT" "$REPS"
     ;;
   *)

@@ -801,3 +801,248 @@ So f32 against f64 on the CPU is not resolved here. The laptop runner's times ar
   - f32 precision tests in the GPU form PASS for all four;
   - float64 instructions in the f32 month loops as before: MYGA 34, ULSG 32, VA 42, dv01_item 4 (8 outside),
     dv01_policy 6.
+
+# Alignment round before the laptop benchmark (frozen list)
+
+Evidence: `review/REVIEW-CPU-LOOP.md` and `REVIEW-GPU.md` (lifelib 7a821ece). The specification is unchanged
+(a01b7a0). Gate results are in `results/cloud/alignment/`.
+
+| item | done | what |
+|---|---|---|
+| (a) R1, CPU loop: native target, contraction OFF, no fast-math | yes | `run.sh`: `-std=gnu++17 -O3 -march=native -ffp-contract=off -fno-fast-math -fopenmp`. `asset/build.sh`: `-ffp-contract=off` is the default (`PILOT_ASSET_CONTRACT=fast` gives GCC's default). The GPU kernels keep NVRTC's default contraction (`--fmad=true`, R2) |
+| (b) DV01 CPU task size | yes | `host/nested.h`: task = clamp(ceil(N / 8W), 64, 4096), as the spec says; the floor of 64 was missing |
+| (c) R5, DV01 GPU | yes | **Book materialised on the device**: both levels' Books hold one row per policy (row n = shipped row n mod 7 for twins1050, mod 14 otherwise), and the kernels read row n, with no `n mod 14`. The GPU-order CPU check uses the same materialised book. **Chunk calibrated:** a first chunk of min(N, 1,024) policies (policy, item and reduce kernels) is timed, scaled to about 0.25 s per launch, clamped to [128, 65,536] and rounded to a multiple of 128. `chunk`, `calibration_chunk`, `calibration_s` and `launches` are reported; `PILOT_DV01_CHUNK` overrides the chunk, for experiments |
+| (d) R4, GPU timing fields | yes | `best_s` is kernel execution only: every chunk's kernels including the reduce kernel, synchronised before the clock stops; the resets of the device accumulators run before the clock starts. `compile_s`: NVRTC to the device's cubin plus module load and function lookup. `launches`: kernel launches in one timed pass; the flat models counted one per chunk and now count both kernels (2 per chunk), DV01 counts 3 per chunk. `peak_device_mb`: the largest sum of this process's device allocations. Added: `transfer_s` (h2d + d2h) and `report_s` (DV01's host report; null for the flat models, which have none) |
+| (e) R3, no memoising or hoisting beyond the schedule | confirmed | The only memoising is the per-month cache of `call_pure` nodes the schedule marks `cached: true` (spec 6, `month_cached` in the schedule). No hoisting of maths calls, no other cache. Nothing to switch off |
+
+**Gate (cloud):**
+- f64 shipped checker PASS on the loop form:
+  - MYGA, 55,375/110,880 bit-equal;
+  - ULSG, 90,570/102,195;
+  - VA, 236,288/338,100;
+  - dv01 (1 bp).
+- DV01 GPU form, CPU run in GPU order with the materialised book: shipped and twins1050 PASS. NVRTC → PTX and the
+  sm_86 cubin pass.
+- f32 precision tests PASS for all four. DV01 total DV01 at time 0 is 1.87e-3 (0.374); with contraction off the loop
+  lands next to the reference interpreter's 0.368.
+- Asset checker PASS, now all bit-equal by default: months 102,000/102,000, units 1,125/1,125, solve bit-equal.
+- MYGA timing book, f64, before → after: 1 worker 0.675 s → 0.605 s, 4 workers 0.199 s → 0.181 s. That is within
+  this machine's run-to-run spread, so contraction off costs nothing visible here.
+
+**Ideas, not done (frozen list):** none needed for these items.
+
+# Settings used for the benchmark (the owner's R1: optimal settings; replaces item (a) above)
+
+**CPU loop form** (`run.sh`; compile and link; updated by the speed round, see "Speed round" below):
+`-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp`, and in the code (CPU only):
+the generated and built-in functions `always_inline`, no index / history-window range checks.
+- `-O3`: GCC's highest standard optimisation level.
+- `-march=native`: the host's instruction set (AVX2/FMA on the laptop's CPU).
+- Floating-point contraction ON, as GCC's default in the GNU dialect (`-ffp-contract=fast`): multiply–add pairs may
+  fuse into FMA. This is what a competent GCC user gets, and it is allowed.
+- `-flto=auto`: link-time optimisation, the tool chain's normal option. One translation unit, so its effect is small;
+  it is set because it is the standard choice.
+- `-fno-fast-math` (GCC's default, written out): no reassociation, no simplification, finite-math rules kept. The
+  stable forms (`expm1`, `log1p`) are evaluated as written.
+- `-fno-math-errno` (speed round): the maths library calls need not set `errno`, so GCC inlines `floor`, `fmod`,
+  `rint` and the like as instructions. No value changes: with `-ffp-contract=off` on both sides every output is
+  bit-equal; with contraction on, only GCC's FMA placement moves (MYGA: 49 of 7,920 totals, at most 4.4e-14 relative).
+- `-fopenmp`: the workers (OpenMP, dynamic schedule, chunk 1).
+- Code (speed round, CPU only; the GPU kernel is unchanged): generated and built-in functions always inlined
+  (`PILOT_CPU_NOFORCEINLINE=1` restores plain `static inline`); a guard-free month function `MonthG` for months of
+  at most 120 cells (`PILOT_NO_MONTHG=1` turns it off); glibc's pow core without the errno wrapper
+  (`PILOT_CPU_LIBM_POW=1`: plain `pow`). The index and history-window checks are ON (coordinator's ruling);
+  `PILOT_NO_BOUNDS=1` drops them, for analysis only.
+- **PGO: an option, off by default** (`PILOT_PGO=1`; the owner allows it for the candidates). It was measured once and
+  lost on both models (below), so it stays off. No other flags; no tuning search.
+
+**Asset step** (`asset/build.sh`): `-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math`, for the same reasons.
+`PILOT_ASSET_CONTRACT=off` stays as an option: with `-ffp-contract=off` every value is bit-equal to the reference.
+
+**GPU kernels** (R2): NVRTC `--gpu-architecture=sm_<device>` (compute_86 for the check), `-std=c++17`, contraction at
+NVRTC's default (`--fmad=true`), no `--use_fast_math`.
+
+**Unchanged:** R3 (only the schedule's `cached: true` per-month cache), R4 (timing fields) and R5 (DV01 GPU book
+materialised, chunk calibrated), as delivered at 8fb2e5e0.
+
+**Quick gate with these settings** (`results/cloud/settings/`):
+- f64 checkers PASS: MYGA, ULSG and VA on shipped and on timing with 4 workers; dv01 (1 bp) on shipped and on
+  twins1050 with 4 workers.
+- DV01 GPU form (CPU run in GPU order) PASS.
+- f32 precision tests PASS for all four; dv01 total DV01 at t0 is 1.33e-3 (0.266).
+- Asset checker PASS, solve bit-equal (56,598/102,000 months bit-equal with contraction on).
+
+**MYGA timing book, f64, 1 worker:** before (contraction off) 0.615 s, after 0.689 s (runs 0.79, 0.79, 0.69 s). The
+difference is within this cloud machine's run-to-run spread; as rule (5) says, there is no tuning and no repeat. The
+laptop runner's times decide.
+
+## Profile-guided optimisation (owner's correction to limit 3): an option, off
+
+`PILOT_PGO=1 ./run.sh loop-build MODEL PREC`, CPU loop form only (the GPU kernels are untouched):
+1. GCC's `-fprofile-generate` build;
+2. a training run on the **shipped book only** (1 worker, one pass);
+3. a `-fprofile-use -fprofile-partial-training` rebuild.
+
+`loop-build` reports `build_s` (compile and link including every PGO step and the training) and `wall_s` (from
+generation), plus `pgo` (on/off) and `pgo_train_s`.
+
+**Measured once (cloud, f64, 1 worker, best of 3; `results/cloud/pgo/`):**
+
+| model, book | without PGO | with PGO | build_s without / with (training) |
+|---|---|---|---|
+| MYGA, timing | 0.738 s | 0.960 s (+30%, slower) | 3.96 s / 9.67 s (0.03 s) |
+| DV01, twins1050 | 3.362 s | 3.444 s (+2%, slower) | 5.11 s / 12.65 s (0.64 s) |
+
+There is no gain of 5% on either model; both are slower, so PGO stays an option and is off. The shipped book's 14
+policies are a poor profile for the timing books' paths. The PGO builds' outputs still pass the checkers (MYGA
+timing, DV01 twins1050). The default build (PGO off) was rebuilt and passes the shipped checkers.
+
+## Asset step: harmonised measurement (toolkit eval/harmonised a2302972)
+
+`asset/asset_step.cpp` now does a first run and then 25 warm runs in the same process. `timing_asset.json` carries:
+- `first_run_s`;
+- `warm_run_s` (the minimum);
+- `warm_median_s` (the 13th of the 25 sorted);
+- `warm_runs_s` (all 25);
+- `load_inputs_s`.
+
+Inputs and outputs are unchanged, and output writing stays outside the timed runs. Checker PASS (solve bit-equal).
+Cloud, 1 worker, default flags: first 0.0406 s, warm minimum 0.0396 s, warm median 0.0479 s, inputs 0.0331 s
+(`results/cloud/asset/timing_asset.json`).
+
+## Speed round (owner's decision: the execution is free, the model fixed)
+
+Method: callgrind profile first (valgrind needs an AVX2 build of the same code, `-march=haswell`: it has no AVX-512);
+each change A/B on the timing book (twins1050 for DV01), f64, 1 worker, interleaved runs, best of 5
+(`speed_ab.sh`); kept only with >= 3% on some model and no loss; quick gate after each kept change (`speed_gate.sh`:
+f64 checkers on shipped and timing / twins1050, f32 precision test on shipped, all four models). Every A/B is in
+`results/cloud/speed/`. This cloud machine's run-to-run noise is about +-3% to +-7%: a single A/B within that is not
+a result, so marginal changes were repeated and dropped when the gain did not repeat.
+
+**Before / after** (f64, best of 5 interleaved; before = the 6aa8f095 code, built with the switches that restore it):
+
+| Model (book) | 1 worker before | 1 worker after | after/before | 4 workers before | 4 workers after | after/before |
+|---|---|---|---|---|---|---|
+| MYGA (timing) | 0.608 s | 0.467 s | 0.767 | 0.164 s | 0.130 s | 0.791 |
+| ULSG (timing) | 0.382 s | 0.318 s | 0.834 | 0.100 s | 0.081 s | 0.814 |
+| VA (timing) | 0.968 s | 0.426 s | 0.440 | 0.263 s | 0.123 s | 0.468 |
+| DV01 (twins1050) | 3.079 s | 2.662 s | 0.865 | 0.795 s | 0.714 s | 0.899 |
+
+**Kept** (commits on pilot/incumbent):
+1. Generated and built-in functions always inlined on the CPU (940e4340). The profile showed VA's Month calling 46
+   helpers out of line (GCC's inliner gave up on the large generated file). A/B: VA 0.978 -> 0.549 s, ULSG 0.444 ->
+   0.342, MYGA 0.608 -> 0.530, DV01 3.222 -> 2.902.
+2. No index / history-window range checks on the CPU (d23466d4; Python's negative-index wrap kept). ULSG 0.337 ->
+   0.313, VA 0.461 -> 0.429; MYGA, DV01 within noise (repeated).
+3. `-fno-math-errno` (7122a5f2). MYGA 0.502 -> 0.471, ULSG 0.334 -> 0.319, DV01 2.827 -> 2.650; VA within noise.
+
+**Tried and dropped:** branch-free accumulation in the driver (no gain); `__restrict__` on the generated functions'
+State (gain did not repeat); data scalars as compile-time literals (3 to 6 scalars per model, 1 to 6 uses each; gain
+did not repeat at 7 rounds); `-O2` (MYGA +13%, VA +7%); `-fno-plt`; `-fno-trapping-math`; OpenMP pinning at 4
+workers (`OMP_PROC_BIND=close OMP_PLACES=cores`); PGO stays off (it lost before the round). Asset step:
+`-fno-math-errno` (-2.4%, below 3%) and a branch-free held-unit scan (-0.6%, outputs bit-equal). Pinning one
+worker per core (`OMP_PLACES=cores OMP_PROC_BIND=spread`, bulletin idea 9): MYGA +9% at 2 workers, repeated, so not a
+default (this machine has no SMT; see below).
+
+**Asset step, kept (bulletin idea 1):** the per-unit tables (`tab_pv`, `tab_pvc`, `tab_pvd`, `tab_lv`, `tab_R`) are
+transposed at load time, outside the run timer, to month-major `[T + 1][rows]`: each month's loop over the held units
+reads one month's row of values instead of one value per unit row. Outputs bit-equal, checker PASS. warm_run_s best
+of 7 processes 0.0329 -> 0.0299 s (-9%), warm_median_s 0.0391 -> 0.0309 s (-21%); load_inputs_s +1 to 3 ms.
+
+## Transferable ideas (for the coordinator's second bulletin)
+
+| Idea | Gain here | What another platform needs to copy it |
+|---|---|---|
+| Force inlining of every generated helper into the month body | VA -44%, ULSG -23%, MYGA -13%, DV01 -10% (1 worker) | Check that the compiler really inlined the generated functions: with a large generated file GCC's inliner stopped and left 46 VA helpers as calls. Mark them always-inline (`__attribute__((always_inline))`, Rust `#[inline(always)]`, Julia `@inline`, .NET `AggressiveInlining`, Mojo `@always_inline`) and confirm with a profile or symbol list. |
+| No range checks on index and history-window reads | ULSG, VA -7% | Unchecked reads in the hot loop (bulletin idea 2); keep the language's negative-index wrap where the schedule has it. |
+| `-fno-math-errno` | MYGA -6%, ULSG -4.5%, DV01 -6% | C/C++/LLVM: maths calls need not set errno, so floor, fmod and rint become instructions. No value changes (check: bit-equal with contraction off). LLVM languages may get this by default. |
+| Month-major per-unit tables (asset step) | warm min -9%, median -21% | Bulletin idea 1, confirmed for C++. |
+
+Not transferable from here: thread pinning (it lost on a machine without SMT; worth one laptop trial with
+`OMP_PLACES=cores OMP_PROC_BIND=spread` before run.sh) and the dropped trials above.
+
+
+**Not changed, by the fixed rules:** DV01's remaining time is mostly glibc `pow` (about a third of its instructions:
+discount factors per item and month) and `log1p`/`expm1`; no caching or tabulation is allowed, and a faster `pow`
+within the last-bit accuracy was not attempted in the budget.
+
+**GPU candidates (not done; no GPU here, benefit not clear without measuring):**
+- the same range-check removal in the kernel (fewer branches and registers);
+- `__restrict__` on the State pointer in the kernel;
+- MYGA f64 at 255 registers with a spill: `__launch_bounds__` / `--maxrregcount` trials, or splitting Month's
+  live ranges;
+- VA's 4.9 kB stack frame: State rings in shared memory or a smaller ring layout;
+- block size and reduction order stay as specified.
+CPU f32 gets the three kept changes with no separate work.
+
+## Bulletin 3 and the ruling on checks
+
+**Ruling: the removed checks are restored.** Speed-round change 2 (d23466d4) dropped the index range check (INDEX)
+and the history-window check (HIST) everywhere on the CPU. Nothing proves either cannot fire: the indices come from
+data (fund, sub-account, scenario, table ages) and the generator does not prove the history windows. Both checks are
+back on every path (`PILOT_NO_BOUNDS=1` keeps the drop for analysis only). The gain of change 2 (ULSG, VA -7%) is
+given up.
+
+**Kept: guard-free month step (bulletin item 1).** gen.py also writes `MonthG`: the same cells in the same order
+without the per-cell month-range test `t >= T0 && t < L`. The CPU drivers call it only for `T0 + DMAX <= t0 < L`.
+Proof that the dropped test cannot fail there: each cell's month is `t = t0 - delay` with `0 <= delay <= DMAX`
+(asserted by gen.py), so `T0 <= t0 - DMAX <= t <= t0 < L`. The index and history checks inside the cells are
+unchanged. Emitted only for month functions of at most 120 cells: VA's 175-cell month lost 3 to 12% with two inlined
+copies, and making Month / MonthG separate functions lost more (ULSG +11%, VA +26%); MYGA, ULSG and DV01 have
+DMAX 0, so MonthG covers all their months. Outputs bit-equal to the build without it, all four models.
+
+**Kept: glibc's pow core (bulletin item 5).** `__pow_finite@GLIBC_2.15` (an alias of `__ieee754_pow`), looked up
+once with `dlvsym`, `pow` as fallback; CPython's special cases stay in `pow_d_`. Outputs bit-equal.
+
+**Instruction counts** (callgrind, x86-64-v3 builds, loop function only, per policy and pass; base = checks on,
+no MonthG, plain pow): MYGA 645,663 -> 595,180 (-7.8%), ULSG 516,479 -> 509,555 (-1.3%), VA 1,274,427 ->
+1,278,997 (+0.4%), DV01 26.75M -> 25.17M (-5.9%). Wall time, best of 5: MYGA -3 to -6%, DV01 -6% (one run),
+VA and ULSG within noise. Gate PASS (f64 checkers, f32 precision, all four; GPU form DV01 and VA PASS).
+
+**Not tried, budget:** totals-only loop (item 2; the similar branch-free accumulation gave no gain here), finer
+worker tasks (item 3), worker totals layout (item 4), DV01 item-level inline depth (item 5b), month split into parts
+(item 6), single unsigned index compare and pow's common case first (item 7).
+
+**Before / after the whole round** (f64, best of 5 interleaved; this machine was slower and noisier in this last
+run than in the first table: the same "before" binary measured MYGA 0.714 s here and 0.608 s there):
+
+| Model | 1 worker before | after | ratio | 4 workers before | after | ratio |
+|---|---|---|---|---|---|---|
+| MYGA | 0.714 s | 0.525 s | 0.735 | 0.178 s | 0.170 s | 0.951 |
+| ULSG | 0.386 s | 0.326 s | 0.845 | 0.112 s | 0.112 s | 0.999 |
+| VA | 0.968 s | 0.470 s | 0.486 | 0.276 s | 0.139 s | 0.501 |
+| DV01 | 2.994 s | 2.979 s | 0.995 | 0.944 s | 0.814 s | 0.862 |
+
+## GPU book in horizon order (owner's correction: summation order is free)
+
+The flat models' GPU form (MYGA, ULSG, VA) now runs the book sorted by projection horizon, longest first (stable),
+so the 32 threads of a warp, and the 128 of a block, step through similar month counts.
+- **Order:** the host computes each shipped policy's horizon once with the CPU `PolInit`, outside the timer. Device row
+  r holds policy perm[r] (`load_book` materialises the rows in that order).
+- **Mapping back:** per-policy results and the discrete outputs are mapped back to policy order after the copy back.
+  The error report's first policy becomes the policy index of the lowest device row with an error.
+- **Totals:** summed in device order: equal within the checkers' tolerance, not bit-equal to the index order (MYGA
+  timing totals: largest relative difference 1.8e-13, f64 checker PASS).
+- **Switch:** `PILOT_GPU_UNSORTED=1` at run time gives the index order; `gpu-run` reports `book_order`.
+- **The CPU check of the GPU form** uses the same order and reports the warp lane use (the share of lane-months that
+  do work when each warp runs to its longest policy + DMAX). Timing books, horizon order (index order):
+
+| Model | warp lane use, horizon order | index order | idle lane work removed |
+|---|---|---|---|
+| MYGA | 1.000 | 0.875 | 12.5% |
+| ULSG | 0.999 | 0.682 | 31.7% |
+| VA | 0.998 | 0.853 | 14.5% |
+
+The shipped books are one warp (no change). **Not done:** DV01's GPU form (policy and item kernels; its book is
+materialised the same way, and the item-level per-policy outputs would need the same mapping); no other reduction or
+block-size change (nothing measurable without a device). The CPU loop is unchanged (each worker runs one policy at a
+time, so the order gives it nothing to gain).
+
+Gate: f64 checkers PASS on shipped and timing / twins1050, all four (loop form); GPU form (CPU check) f64 PASS for
+MYGA, ULSG, VA (shipped and timing, horizon order) and DV01; f32 precision PASS, loop and GPU form.
+
+**DV01's GPU form: not sorted (measured, below 3%).** The CPU check of the GPU form now reports the warp lane use of
+both DV01 kernels on twins1050, from the CPU code's horizons (policy kernel: L + DMAX months per thread; item kernel:
+Lv + V_DMAX - T0 per item and thread): policy kernel 0.994 in index order and 0.994 in horizon order, item kernel
+0.994 and 0.994. The seven twin policies have nearly equal horizons, so only 0.6% idle work exists; by the
+coordinator's rule (under 3%) the order change is skipped and DV01 runs in index order.

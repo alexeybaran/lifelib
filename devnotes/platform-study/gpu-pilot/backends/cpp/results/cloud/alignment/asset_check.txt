@@ -1,0 +1,6 @@
+{"task": "asset", "answer_hex": "0x1.09a8bd5f80fa2p+19", "first_run_s": 0.0746512, "warm_run_s": 0.0690469, "load_inputs_s": 0.0366477}
+asset_months.bin: 102000 of 102000 within tolerance (abs 1e-06 + rel 1e-10); 102000 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS
+asset_units.bin: 1125 of 1125 within tolerance (abs 1e-06 + rel 1e-10); 1125 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS
+asset_solve.json: answer 544069.9179081807, reference 544069.9179081807, bit-equal True: PASS
+timing_asset.json: all fields present (information)
+asset: PASS

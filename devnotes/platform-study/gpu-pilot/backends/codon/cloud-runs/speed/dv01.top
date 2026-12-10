@@ -1,0 +1,16 @@
+Ir file:function 
+4,732,954,748 (35.37%) ???:0x000000000040dea0
+2,924,663,880 (21.86%) ./math/../sysdeps/ieee754/dbl-64/e_pow.c:__ieee754_pow_fma
+1,327,955,610 ( 9.92%)
+910,809,900 ( 6.81%)
+859,011,174 ( 6.42%)
+830,116,080 ( 6.20%)
+699,185,460 ( 5.23%)
+641,120,340 ( 4.79%)
+144,889,740 ( 1.08%)
+  
+The following files
+./math/../sysdeps/ieee754/dbl-64/e_pow.c  
+./math/../sysdeps/ieee754/dbl-64/math_config.h  
+./math/../sysdeps/ieee754/dbl-64/s_expm1.c  
+./math/../sysdeps/ieee754/dbl-64/s_log1p.c  

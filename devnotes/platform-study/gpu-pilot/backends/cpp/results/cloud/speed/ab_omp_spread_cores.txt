@@ -1,0 +1,9 @@
+Bulletin 1 idea 9: OMP_PLACES=cores OMP_PROC_BIND=spread vs default (this machine: 4 cores, 1 thread per core), f64 timing, best of 5
+myga W=2  A 0.2401  B 0.2639  B/A 1.099
+va W=2  A 0.2171  B 0.2179  B/A 1.004
+repeat:
+myga W=2  A 0.2427  B 0.2648  B/A 1.091
+myga W=4  A 0.1209  B 0.1224  B/A 1.013
+ulsg W=2  A 0.1688  B 0.1716  B/A 1.016
+ulsg W=4  A 0.0925  B 0.0974  B/A 1.053
+NOT DEFAULT (loses here); an option for the laptop (8 cores, 16 logical): export both variables before run.sh

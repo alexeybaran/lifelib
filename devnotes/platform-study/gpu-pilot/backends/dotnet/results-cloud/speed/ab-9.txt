@@ -1,0 +1,4 @@
+-- kept (bulletin 3 item 4): worker totals month-major [month][quantity], transposed at the end (timing totals bit-identical)
+va   fine 1.1121 tmaj 1.1302 -1.6%; repeats: tmaj 1.1177 vs fine 1.1391 (+1.9%), tmaj 1.1419 vs fine 1.1650 (+2.0%)
+myga fine 0.8326 tmaj 0.8114 +2.6%
+ulsg fine 0.6110 tmaj 0.5807 +5.0%

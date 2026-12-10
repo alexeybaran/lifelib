@@ -17,19 +17,22 @@
 
 extern "C" __global__ void __launch_bounds__(PILOT_BLOCK)
 pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int T, double* __restrict__ partials,
-             double* __restrict__ perpol, i64* __restrict__ disc, i64* __restrict__ errinfo)
+             double* __restrict__ perpol, i64* __restrict__ disc, i64* __restrict__ errinfo,
+             const i64* __restrict__ perm, i64* __restrict__ lens)
 {
     __shared__ PILOT_OUT_T sh[PILOT_NQ][PILOT_WARPS];
     __shared__ i64 shL[PILOT_WARPS];
     const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
     const int i = blockIdx.x * PILOT_BLOCK + tid;
-    const i64 n = n0 + i;
+    // perm (optional): the book in horizon order; n is the policy's own index, used for its rows and its outputs
+    const i64 n = (perm != 0 && i < count) ? perm[n0 + i] : n0 + i;
     State s;
     s.err = 0; s.err_cell = 0;
     i64 L = 0;
     if (i < count) {
         L = PolInit(B, n, &s);
         if (L > T) { s.err |= Py::ERR_HORIZON; L = T; }
+        if (lens != 0) lens[n] = L;
     }
     s.L = L;
     i64 Lw = L;
@@ -41,7 +44,7 @@ pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int T, double* __res
     i64 Lmax = 0;
     for (int w = 0; w < PILOT_WARPS; ++w) Lmax = shL[w] > Lmax ? shL[w] : Lmax;
     PILOT_OUT_T o[PILOT_NQ];
-    i64* dsc = (disc != 0 && i < count) ? disc + (size_t)i * PILOT_NDISC * T : (i64*)0;
+    i64* dsc = (disc != 0 && i < count) ? disc + (size_t)n * PILOT_NDISC * T : (i64*)0;
     PILOT_MARK("PILOT_MONTH_LOOP_BEGIN");
     for (i64 t0 = 0; t0 < Lmax + PILOT_DMAX; ++t0) {
         bool live = i < count && t0 < L + PILOT_DMAX;
@@ -49,7 +52,7 @@ pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int T, double* __res
         for (int q = 0; q < PILOT_NQ; ++q) {
             i64 tq = t0 - QDELAY[q];
             PILOT_OUT_T v = (live && tq >= 0 && tq < L) ? o[q] : (PILOT_OUT_T)0;
-            if (perpol != 0 && i < count && tq >= 0 && tq < L) perpol[((size_t)i * PILOT_NQ + q) * T + tq] = (double)v;
+            if (perpol != 0 && i < count && tq >= 0 && tq < L) perpol[((size_t)n * PILOT_NQ + q) * T + tq] = (double)v;
             for (int w = 16; w > 0; w >>= 1) v += __shfl_down_sync(0xffffffffu, v, w);
             if (lane == 0) sh[q][warp] = v;
         }

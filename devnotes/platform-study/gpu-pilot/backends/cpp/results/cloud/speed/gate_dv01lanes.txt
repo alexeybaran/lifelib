@@ -1,0 +1,4 @@
+check dv01 f64 shipped: rc=0 | shipped: PASS
+check dv01 f64 twins1050: rc=0 | twins1050: PASS
+precision dv01 f32 shipped: rc=0 | precision dv01: PASS
+gpu-check-cpu dv01 f64: True None

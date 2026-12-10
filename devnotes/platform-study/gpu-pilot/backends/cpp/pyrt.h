@@ -13,7 +13,13 @@ typedef unsigned long long u64;
 #else
 #include <math.h>
 #include <stdint.h>
+// PILOT_NO_BOUNDS (analysis only, off: the coordinator's ruling): no index / history-window range checks. The checks
+// set the specification's INDEX and HIST flags, which are outputs; they stay on every path where they could fire.
+#ifdef PILOT_CPU_NOFORCEINLINE  // speed round: the built-ins and generated functions are always inlined on the CPU
 #define PILOT_DEV static inline
+#else
+#define PILOT_DEV static inline __attribute__((always_inline))
+#endif
 #define PILOT_CONST static const
 typedef long long i64;
 typedef unsigned long long u64;
@@ -66,7 +72,11 @@ PILOT_DEV i64 abs_i(i64 x) { return x < 0 ? (i64)(0ULL - (u64)x) : x; }
 #define ix(s, i, n) ix_((&(s)->err), (i), (n))
 PILOT_DEV i64 ix_(i64* err, i64 i, i64 n) {
     if (i < 0) i += n;
+#ifndef PILOT_NO_BOUNDS
     if (i < 0 || i >= n) { *err |= PY_INDEX; return 0; }
+#else
+    (void)err;
+#endif
     return i;
 }
 
@@ -127,6 +137,20 @@ PILOT_DEV i64 mod_i_(i64* err, i64 a, i64 b) {
 }
 
 // float ** float: CPython float_pow's special cases, then the maths library's pow / powf
+#if !defined(PILOT_GPU) && !defined(PILOT_CPU_LIBM_POW) && defined(__GLIBC__)
+// speed round: glibc's pow core without the errno wrapper (__pow_finite@GLIBC_2.15 is an alias of __ieee754_pow: the
+// same values; the special cases are handled above it, CPython's in pow_d_). PILOT_CPU_LIBM_POW=1: plain pow.
+#include <dlfcn.h>
+typedef double (*pilot_pow_fn)(double, double);
+static pilot_pow_fn pilot_pow_resolve() {   // once, at start-up; plain pow if the symbol is absent
+    void* p = dlvsym(RTLD_DEFAULT, "__pow_finite", "GLIBC_2.15");
+    return p ? (pilot_pow_fn)p : (pilot_pow_fn)&pow;
+}
+static const pilot_pow_fn pilot_pow_core = pilot_pow_resolve();
+#define PILOT_POW_CORE pilot_pow_core
+#else
+#define PILOT_POW_CORE pow
+#endif
 #define pow_d(s, a, b) pow_d_((&(s)->err), (a), (b))
 #define pow_r(s, a, b) pow_r_((&(s)->err), (a), (b))
 #define ipow_i(s, a, b) ipow_i_((&(s)->err), (a), (b))
@@ -142,7 +166,7 @@ PILOT_DEV double pow_d_(i64* err, double iv, double iw) {
         neg = fmod(fabs(iw), 2.0) == 1.0;
     }
     if (iv == 1.0) return neg ? -1.0 : 1.0;
-    double r = pow(iv, iw);
+    double r = PILOT_POW_CORE(iv, iw);
     return neg ? -r : r;
 }
 PILOT_DEV float pow_r_(i64* err, float iv, float iw) {

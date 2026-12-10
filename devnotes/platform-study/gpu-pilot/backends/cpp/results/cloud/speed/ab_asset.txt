@@ -1,0 +1,3 @@
+Asset step, warm_run_s (min of 25) per process, 5 interleaved processes each
+1) -fno-math-errno: A best 0.03311, B best 0.03233 (-2.4%): DROPPED (< 3%)
+2) branch-free held-unit scan (outputs bit-equal): A best 0.03357, B best 0.03336 (-0.6%): DROPPED

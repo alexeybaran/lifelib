@@ -6,7 +6,7 @@
   gpu-run MODEL BOOK PREC OUT           the GPU form on device 0 (cudarc host, driver JIT of the PTX)
   gpu-check-cpu MODEL PREC              without a GPU: PTX for sm_86, ptxas if present, the kernel's driver and body
                                         run on the CPU (shipped and timing books, checked), precision test vs f64
-  gpu-routes                            the GPU routes: native (Rust kernel)
+  gpu-routes                            the GPU routes: native (Rust kernel); device maths libdevice or libm
 
 Only the standard library is used here; numpy is needed only by the existing checkers and precision_check.py.
 """
@@ -18,8 +18,15 @@ BUILD = os.environ.get("PILOT_BUILD_DIR", os.path.join(HERE, "build"))
 PLATFORM = "rust"
 STABLE = "1.97.0"
 NIGHTLY = "nightly-2026-11-20"
-PTX_RUSTFLAGS = "-C target-cpu=sm_86 -C llvm-args=-nvptx-fma-level=0"
-HOST_RUSTFLAGS = ""          # x86-64 baseline; LLVM does not contract a*b+c without fast-math flags
+# R2 (alignment round): GPU kernels with floating-point contraction ON, as a device compiler's default (nvcc
+# --fmad=true): LLVM's NVPTX back end fuses a*b+c into fma only when asked (rustc sets no fast-math or contract flags),
+# so the level is set explicitly; no fast-math.
+PTX_RUSTFLAGS = "-C target-cpu=sm_86 -C llvm-args=-nvptx-fma-level=2"
+# R1 (owner's decision: each platform at its optimal settings): the host's instruction set and floating-point
+# contraction ON (LLVM's -fp-contract=fast: a*b+c may be fused into an FMA; no reassociation, no fast-math); with
+# opt-level 3, fat LTO and one codegen unit (host/Cargo.toml [profile.release]).
+HOST_RUSTFLAGS = os.environ.get("RB_HOST_RUSTFLAGS", "-C target-cpu=native -C llvm-args=-fp-contract=fast")
+PGO_DEFAULT = False          # decided by measurement (REPORT.md, "Settings used for the benchmark")
 
 
 def env():
@@ -70,18 +77,54 @@ def cargo(args, cwd, extra_env):
     return p
 
 
-def build_host(model, prec):
+def pgo_on():
+    """Profile-guided optimisation of the CPU loop form (rustc -C profile-generate / profile-use with the tool
+    chain's llvm-profdata, rustup component llvm-tools): RB_PGO=1 turns it on, RB_PGO=0 off; default PGO_DEFAULT."""
+    v = os.environ.get("RB_PGO")
+    return PGO_DEFAULT if v is None else v == "1"
+
+
+def build_host(model, prec, pgo=None):
+    """The host binary (CPU loop form, GPU host, CPU run of the kernels). With PGO: an instrumented build, a training
+    run of the CPU loop form on the shipped book only (1 worker, one pass), then the optimised build; the time
+    returned covers all three."""
     s, d, gs = gen(model, prec)
+    pgo = pgo_on() if pgo is None else pgo
+    feats = "gpu,levels" if "levels" in s else "gpu"
+    base_env = {"RB_GEN": d, "RB_CHECK": json.dumps(s["check"])}
     t = time.perf_counter()
-    cargo([f"+{STABLE}", "build", "--release", "--features", "gpu,levels" if "levels" in s else "gpu"],
-          os.path.join(HERE, "host"),
-          {"RB_GEN": d, "RB_CHECK": json.dumps(s["check"]), "CARGO_TARGET_DIR": os.path.join(BUILD, "target"),
-           "RUSTFLAGS": HOST_RUSTFLAGS})
+    train_s = None
+    flags = HOST_RUSTFLAGS
+    if pgo:
+        prof = os.path.join(BUILD, "pgo", model, prec)
+        shutil.rmtree(prof, ignore_errors=True)
+        os.makedirs(prof)
+        cargo([f"+{STABLE}", "build", "--release", "--features", feats], os.path.join(HERE, "host"),
+              dict(base_env, CARGO_TARGET_DIR=os.path.join(BUILD, "target-pgo-gen"),
+                   RUSTFLAGS=f"{HOST_RUSTFLAGS} -C profile-generate={prof}"))
+        t1 = time.perf_counter()
+        p = subprocess.run([os.path.join(BUILD, "target-pgo-gen", "release", "rbk"), "loop", "shipped", "1",
+                            os.path.join(prof, "train-out"), data_dir(model)], capture_output=True, text=True,
+                           env=dict(env(), PILOT_REPS="1"))
+        if p.returncode != 0:
+            raise RuntimeError("PGO training run failed: " + (p.stdout + p.stderr)[-2000:])
+        train_s = time.perf_counter() - t1
+        sysroot = subprocess.run(["rustc", f"+{STABLE}", "--print", "sysroot"], capture_output=True, text=True,
+                                 env=env()).stdout.strip()
+        profdata = os.path.join(sysroot, "lib", "rustlib", "x86_64-unknown-linux-gnu", "bin", "llvm-profdata")
+        raws = [os.path.join(prof, f) for f in os.listdir(prof) if f.endswith(".profraw")]
+        subprocess.run([profdata, "merge", "-o", os.path.join(prof, "merged.profdata")] + raws, check=True,
+                       capture_output=True)
+        flags = f"{HOST_RUSTFLAGS} -C profile-use={os.path.join(prof, 'merged.profdata')}"
+    cargo([f"+{STABLE}", "build", "--release", "--features", feats], os.path.join(HERE, "host"),
+          dict(base_env, CARGO_TARGET_DIR=os.path.join(BUILD, "target"), RUSTFLAGS=flags))
     shutil.copy2(os.path.join(BUILD, "target", "release", "rbk"), os.path.join(d, "rbk"))
     data = data_dir(model)
     with open(os.path.join(d, "run.env"), "w") as f:                    # for run.sh's Python-free run commands
         f.write(f"RB_INPUTS='{data}'\nRB_TOOLCHAIN='{toolchain()}'\n")
-    return s, d, gs, time.perf_counter() - t
+    el = time.perf_counter() - t
+    build_host.last = {"pgo": "on" if pgo else "off", "pgo_train_s": train_s}
+    return s, d, gs, el
 
 
 def data_dir(model):
@@ -97,15 +140,40 @@ def data_dir(model):
     return out
 
 
+# device maths: libdevice (default; the bitcode from the nvidia-cuda-nvcc wheel, put there by setup.sh) or the libm
+# crate's fdlibm ports (RB_GPU_MATHS=libm, the route before the speed round)
+LIBDEVICE = os.path.join(HERE, ".toolchain", "libdevice", "libdevice.10.bc")
+
+
+def gpu_maths():
+    v = os.environ.get("RB_GPU_MATHS", "libdevice")
+    if v not in ("libdevice", "libm"):
+        raise RuntimeError(f"RB_GPU_MATHS={v}: libdevice or libm")
+    return v
+
+
 def build_ptx(model, prec, d):
     t = time.perf_counter()
-    lv = ["--features", "levels"] if os.path.isfile(os.path.join(d, "level.rs")) and "levels" in sched(model) else []
+    feats = ["levels"] if os.path.isfile(os.path.join(d, "level.rs")) and "levels" in sched(model) else []
+    flags = PTX_RUSTFLAGS
+    if gpu_maths() == "libm":
+        feats.append("libm_maths")
+    else:
+        if not os.path.isfile(LIBDEVICE):
+            raise RuntimeError(f"no libdevice at {LIBDEVICE}: run ./setup.sh (or RB_GPU_MATHS=libm for the libm route)")
+        flags += f" -C link-arg={LIBDEVICE}"
+    lv = ["--features", ",".join(feats)] if feats else []
     cargo([f"+{NIGHTLY}", "build", "--release", "--target", "nvptx64-nvidia-cuda", "-Z", "build-std=core"] + lv,
           os.path.join(HERE, "kernel"),
-          {"RB_GEN": d, "CARGO_TARGET_DIR": os.path.join(BUILD, "target-ptx"), "RUSTFLAGS": PTX_RUSTFLAGS})
-    shutil.copy2(os.path.join(BUILD, "target-ptx", "nvptx64-nvidia-cuda", "release", "rbkernel.ptx"),
+          {"RB_GEN": d, "CARGO_TARGET_DIR": os.path.join(BUILD, "target-ptx-" + gpu_maths()), "RUSTFLAGS": flags})
+    shutil.copy2(os.path.join(BUILD, "target-ptx-" + gpu_maths(), "nvptx64-nvidia-cuda", "release", "rbkernel.ptx"),
                  os.path.join(d, "kernel.ptx"))
-    return time.perf_counter() - t
+    with open(os.path.join(d, "kernel_maths"), "w") as f:      # gpu-run reports it
+        f.write(gpu_maths() + "\n")
+    el = time.perf_counter() - t
+    with open(os.path.join(d, "kernel_build_s"), "w") as f:        # gpu-run's compile_s includes it (rule R4)
+        f.write(f"{el:.6f}\n")
+    return el
 
 
 def binary(model, prec):
@@ -128,8 +196,10 @@ def run_bin(args):
 
 # ------------------------------------------------------------------------------------------------ commands
 def loop_build(model, prec):
+    t = time.perf_counter()
     _s, _d, gs, bs = build_host(model, prec)
-    return {"precision": prec, "generate_s": gs, "build_s": bs, "toolchain": toolchain()}
+    return {"precision": prec, "generate_s": gs, "build_s": bs, "wall_s": time.perf_counter() - t,
+            **build_host.last, "toolchain": toolchain()}
 
 
 def loop_run(model, book, workers, prec, out):
@@ -142,7 +212,7 @@ def loop_run(model, book, workers, prec, out):
 def gpu_build(model, prec):
     _s, d, gs, bs = build_host(model, prec)
     ps = build_ptx(model, prec, d)
-    return {"route": "native", "precision": prec, "generate_s": gs, "build_s": bs + ps, "build_host_s": bs,
+    return {"route": "native", "maths": gpu_maths(), "precision": prec, "generate_s": gs, "build_s": bs + ps, "build_host_s": bs,
             "build_kernel_s": ps, "toolchain": toolchain()}
 
 
@@ -252,8 +322,8 @@ def gpu_check_cpu(model, prec):
         f64ops = len(re.findall(r"\.f64\b", txt))
         checks.append({"what": "ptx-sm_86", "ok": ".target sm_86" in txt and ".entry rb_main" in txt,
                        "detail": f"rustc {NIGHTLY} nvptx64 -> {len(txt)} bytes of PTX in {ps:.1f} s; .target sm_86; "
-                                 f"{f64ops} f64 instructions; {fma} fma (contraction off: -nvptx-fma-level=0; "
-                                 f"arithmetic is .rn, which ptxas does not fuse)"})
+                                 f"{f64ops} f64 instructions; {fma} fma (contraction on, rule R2: a multiply feeding an "
+                                 f"add or subtract is LLVM fmuladd, fused by the NVPTX back end)"})
     except Exception as e:
         checks.append({"what": "ptx-sm_86", "ok": False, "detail": str(e)[-2000:]})
         return {"precision": prec, "checks": checks, "ok": False}
@@ -315,7 +385,8 @@ def main():
         elif cmd == "gpu-build": r = gpu_build(*args[:2])
         elif cmd == "gpu-run": r = gpu_run(*args[:4])
         elif cmd == "gpu-check-cpu": r = gpu_check_cpu(*args[:2])
-        elif cmd == "gpu-routes": r = {"routes": ["native"]}
+        elif cmd == "gpu-routes": r = {"routes": ["native"], "maths": gpu_maths(), "maths_routes": ["libdevice", "libm"],
+                                          "maths_switch": "RB_GPU_MATHS=libm (default libdevice)"}
         else: raise SystemExit(f"unknown command {cmd!r}")
         base.update({"ok": True, "error": None})
         base.update(r)

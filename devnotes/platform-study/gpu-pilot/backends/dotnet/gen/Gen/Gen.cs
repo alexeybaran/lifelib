@@ -216,7 +216,7 @@ public sealed class Gen
                     return R($"({JInt(v)}L)", ct, null);
                 }
             case "data_policy":
-                return R($"B.f_{Str(n, "name")}[s.row]", ct, ty == "f64" ? VarFp(Str(n, "name")) : null);
+                return R(At($"B.f_{Str(n, "name")}", "s.row"), ct, ty == "f64" ? VarFp(Str(n, "name")) : null);
             case "data_table":
                 {
                     var f = fields[Str(n, "name")]; var shape = Arr(f, "shape").Select(x => x.GetInt64()).ToList();
@@ -231,7 +231,7 @@ public sealed class Gen
                     }
                     string off = terms.Count > 0 ? string.Join(" + ", terms) : "0L";
                     string idx = pp ? $"s.row + B.NR * ({off})" : off;
-                    return R($"B.f_{Str(n, "name")}[{idx}]", ct, ty == "f64" ? VarFp(Str(n, "name")) : null);
+                    return R(At($"B.f_{Str(n, "name")}", idx), ct, ty == "f64" ? VarFp(Str(n, "name")) : null);
                 }
             case "const_ref":
                 {
@@ -248,7 +248,7 @@ public sealed class Gen
                     var c = rings[Str(n, "name")];
                     string hm = E(n.GetProperty("t")).c, hl = $"t + ({Int(n, "shift")}L)";
                     if (Start) { hm = $"({hm}) - s.T0"; hl = $"{hl} - s.T0"; }
-                    return R($"s.r_{Str(n, "name")}[R.Hist({hm}, {hl}, {Int(c, "ring_depth")}L, {Int(c, "ring_size") - 1}L, ref s.err)]",
+                    return R(At($"s.r_{Str(n, "name")}", $"R.Hist({hm}, {hl}, {Int(c, "ring_depth")}L, {Int(c, "ring_size") - 1}L, ref s.err)"),
                              BType(c), Str(c, "type") == "f64" ? VarFp(Str(c, "name"), c) : null);
                 }
             case "call_pure":
@@ -273,10 +273,11 @@ public sealed class Gen
     // generalised): a pow of per-policy constants is computed once per policy, one of a yearly argument (t // 12)
     // once a year. Exact: the same arguments give the same result and the same flags, which are merged at each use;
     // NaN arguments never match and are recomputed. Constants (run once per policy) call R.Pow directly.
-    // PILOT_HOIST=0 turns it off (the plain R.Pow at every call).
+    // OFF by default (alignment rule R3: no memoising of maths calls beyond the schedule); PILOT_HOIST=1 turns it
+    // on, as a labelled extra.
     readonly List<string> hoists = new();
     bool inConst;
-    public bool Hoist = true;
+    public bool Hoist = false;
     public static readonly bool Round64 = Environment.GetEnvironmentVariable("PILOT_ROUND64") == "1";
     // f32 build: the GPU reduction (per-thread value, warp tree, warp-order adds) in float32, the block sum widened
     // to float64 once per block, quantity and month (BACKEND-TASK 5a); PILOT_RED64=1: in float64 (the earlier rule)
@@ -325,7 +326,17 @@ public sealed class Gen
         return o;
     }
 
-    string Inl => form == "gpu" ? "[MethodImpl(MethodImplOptions.AggressiveInlining)] " : "";
+    // an element of a data table or ring: the loop form reads and writes without the runtime's bounds check (the
+    // index is already checked by R.Ix / R.Hist or masked to the ring; s.row < NR), the gpu form indexes the view
+    string At(string arr, string idx) => form == "gpu" ? $"{arr}[{idx}]" : $"R.U({arr}, {idx})";
+    // CPU loop form, a large month (more than 120 cells; VA's 175): the month in parts of 24 cells, each part its own
+    // method with its own inlining budget, and the cell functions force-inlined into the parts. Measured (1 worker,
+    // best of 5): VA +20%; on the smaller months (MYGA 79, ULSG 95, DV01 38 cells) it gained nothing or lost, so they
+    // stay one method with the JIT's own inlining. PILOT_MONTH_SPLIT=K and PILOT_CPU_INLINE=0/1 override.
+    bool BigMonth => form != "gpu" && Arr(S.GetProperty("month"), "cells").Count() > 120;
+    int MonthSplit => int.TryParse(Environment.GetEnvironmentVariable("PILOT_MONTH_SPLIT"), out int ms) ? ms : BigMonth ? 24 : 0;
+    bool CpuInline => Environment.GetEnvironmentVariable("PILOT_CPU_INLINE") is string ci && ci.Length > 0 ? ci == "1" : BigMonth;
+    string Inl => form == "gpu" || CpuInline ? "[MethodImpl(MethodImplOptions.AggressiveInlining)] " : "";
 
     List<string> Method(string name, JsonElement body, string pars)
     {
@@ -496,33 +507,62 @@ public sealed class Gen
         if (Start) w.Add($"        s.T0 = s.k_{Str(S.GetProperty("month").GetProperty("start"), "constant")};");
         w.Add("        s.L = L; return L;"); w.Add("    }");
         string oty = arr(form == "gpu" ? "OT" : "double"), dty = arr("long");
-        w.Add($"    {Inl}public static void Month(Book B, ref {St} s, long t0, {oty} o, {dty} disc, long dbase, bool wdisc)"); w.Add("    {");
-        w.Add("        long L = s.L, t;");
         var dpos = discrete.Select((nm, j) => (nm, j)).ToDictionary(x => x.nm, x => x.j);
+        // each cell as a guarded statement (Month) and, for the loop form, unguarded (MonthFast): the same cells in the
+        // same order without the month-range tests, called only for months where every cell and output is in range
+        var gl = new List<string>(); var fl = new List<string>(); long fmax = 0;
         foreach (var c in Arr(S.GetProperty("month"), "cells"))
         {
-            string nm = Str(c, "name"), ct = BType(c); long delay = Int(c, "delay");
-            w.Add($"        t = t0 - {delay}L;");
+            string nm = Str(c, "name"), ct = BType(c); long delay = Int(c, "delay"); fmax = Math.Max(fmax, delay);
             string body = $"s.c_{nm} = C_{nm}(B, ref s, t);";
-            if (Has(c, "ring_size")) body += Start ? $" s.r_{nm}[(t - s.T0) & {Int(c, "ring_size") - 1}L] = s.c_{nm};" : $" s.r_{nm}[t & {Int(c, "ring_size") - 1}L] = s.c_{nm};";
+            if (Has(c, "ring_size")) body += " " + At($"s.r_{nm}", Start ? $"(t - s.T0) & {Int(c, "ring_size") - 1}L" : $"t & {Int(c, "ring_size") - 1}L") + $" = s.c_{nm};";
             if (dpos.TryGetValue(nm, out int jj))
             {
                 string v = ct == "bool" ? $"(s.c_{nm} ? 1L : 0L)" : $"s.c_{nm}";
                 body += $" if (wdisc) disc[(dbase + {jj}L) * T + t] = {v};";
             }
             string cond = Start ? "t >= s.T0 && t < L" : delay == 0 ? "t < L" : "t >= 0 && t < L";
-            w.Add($"        if ({cond}) {{ {body} }} else s.c_{nm} = {Zero(ct)};");
+            gl.Add($"        t = t0 - {delay}L; if ({cond}) {{ {body} }} else s.c_{nm} = {Zero(ct)};");
+            fl.Add($"        t = t0 - {delay}L; {body}");
         }
+        var go = new List<string>(); var fo = new List<string>();
         foreach (var q in Q)
         {
             var c = cells[Str(q, "cell")]; string ct = BType(c);
             string v = ct == "bool" ? $"(s.c_{Str(c, "name")} ? 1.0 : 0.0)" : $"(double)s.c_{Str(c, "name")}", z = "0.0";
             if (form == "gpu") { v = ct == "bool" ? $"(s.c_{Str(c, "name")} ? (OT)1 : (OT)0)" : $"(OT)s.c_{Str(c, "name")}"; z = "(OT)0"; }
-            long d = Int(q, "delay");
+            long d = Int(q, "delay"); fmax = Math.Max(fmax, d);
             string cond = Start ? $"t0 - {d}L >= s.T0 && t0 - {d}L < L" : d == 0 ? "t0 < L" : $"t0 - {d}L >= 0 && t0 - {d}L < L";
-            w.Add($"        o[{Int(q, "index")}] = ({cond}) ? {v} : {z};");
+            go.Add($"        o[{Int(q, "index")}] = ({cond}) ? {v} : {z};");
+            fo.Add($"        o[{Int(q, "index")}] = {v};");
         }
-        w.Add("    }");
+        void EmitMonth(string name, List<string> cl, List<string> ol)
+        {
+            // loop form: the cells in parts of MonthSplit, each its own method (its own inlining budget), in order
+            w.Add($"    {Inl}public static void {name}(Book B, ref {St} s, long t0, {oty} o, {dty} disc, long dbase, bool wdisc)"); w.Add("    {");
+            w.Add("        long L = s.L, t;");
+            var parts = new List<List<string>>();
+            if (MonthSplit > 0 && form != "gpu")
+            {
+                for (int i = 0; i < cl.Count; i += MonthSplit) { parts.Add(cl.Skip(i).Take(MonthSplit).ToList()); w.Add($"        {name}Part{parts.Count - 1}(B, ref s, t0, disc, dbase, wdisc);"); }
+            }
+            else w.AddRange(cl);
+            w.AddRange(ol);
+            w.Add("    }");
+            for (int i = 0; i < parts.Count; i++)
+            {
+                w.Add($"    [MethodImpl(MethodImplOptions.NoInlining)] static void {name}Part{i}(Book B, ref {St} s, long t0, {dty} disc, long dbase, bool wdisc)");
+                w.Add("    {"); w.Add("        long L = s.L, t;"); w.AddRange(parts[i]); w.Add("    }");
+            }
+        }
+        EmitMonth("Month", gl, go);
+        if (form != "gpu")
+        {
+            EmitMonth("MonthFast", fl, fo);
+            // every cell (t = t0 - delay, delay <= FMAX) and every output is in range when this holds: t >= T0 (or 0)
+            // because t0 >= T0 + FMAX, and t < L because t <= t0 < L
+            w.Add($"    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool Full(ref {St} s, long t0) => t0 >= {(Start ? "s.T0 + " : "")}{fmax}L && t0 < s.L;");
+        }
         w.AddRange(bodies);
         w.Add("}");
         return string.Join("\n", w) + "\n";
@@ -534,7 +574,7 @@ public sealed class Gen
         if (a[0] == "data-prep") return DataPrep.Run(a[1..]);
         var doc = JsonDocument.Parse(File.ReadAllText(a[0]));
         var S = doc.RootElement;
-        bool hoist = Environment.GetEnvironmentVariable("PILOT_HOIST") != "0";
+        bool hoist = Environment.GetEnvironmentVariable("PILOT_HOIST") == "1";     // R3: off by default
         var g = new Gen(S, a[1], a[2]) { Hoist = hoist };
         string text; int memo;
         if (S.TryGetProperty("levels", out var lv) && lv.ValueKind == JsonValueKind.Array && lv.GetArrayLength() > 0)

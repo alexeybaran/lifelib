@@ -1,0 +1,7 @@
+myga loop f64 shipped: shipped: PASS
+myga loop f32 precision shipped: precision myga: FAIL
+ulsg loop f64 shipped: shipped: PASS
+ulsg loop f32 precision shipped: precision ulsg: FAIL
+va loop f64 shipped: shipped: PASS
+va loop f32 precision shipped: precision va: FAIL
+done

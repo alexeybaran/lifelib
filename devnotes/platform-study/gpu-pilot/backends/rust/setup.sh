@@ -35,12 +35,32 @@ if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
   chmod +x "$tmp"
   "$tmp" -y --no-modify-path --profile minimal --default-toolchain none >&2
 fi
-rustup toolchain install "$STABLE" --profile minimal >&2
+rustup toolchain install "$STABLE" --profile minimal -c llvm-tools >&2   # llvm-tools: llvm-profdata for the PGO option
 rustup toolchain install "$NIGHTLY" --profile minimal -c rust-src,llvm-tools,llvm-bitcode-linker \
   -t nvptx64-nvidia-cuda >&2
 (cd "$HERE/host" && cargo "+$STABLE" fetch --locked >&2)
 (cd "$HERE/kernel" && cargo "+$NIGHTLY" fetch --locked >&2)
 (cd "$HERE/prep" && cargo "+$STABLE" fetch --locked >&2)
+
+# libdevice (the GPU's maths, default device route since the speed round): libdevice.10.bc from the
+# nvidia-nvvm 13.5.79 wheel (a dependency of nvidia-cuda-nvcc; no CUDA Toolkit), into .toolchain/libdevice; RB_GPU_MATHS=libm builds without it
+LIBDEVICE_SHA256=a0def0db510a71abc0ebea12dfd24acfc489cdc51643154a7b261dc6b32f4208
+LD="$HERE/.toolchain/libdevice/libdevice.10.bc"
+if ! echo "$LIBDEVICE_SHA256  $LD" | sha256sum -c - >/dev/null 2>&1; then
+  mkdir -p "$HERE/.toolchain/libdevice" "$HERE/.toolchain/wheels"
+  [ -x "$HERE/.toolchain/pyenv/bin/pip" ] || python3 -m venv "$HERE/.toolchain/pyenv" >&2
+  "$HERE/.toolchain/pyenv/bin/pip" download -q --no-deps --only-binary=:all: -d "$HERE/.toolchain/wheels" \
+    nvidia-nvvm==13.5.79 >&2
+  whl=$(ls "$HERE"/.toolchain/wheels/nvidia_nvvm-13.5.79-*.whl | head -n 1)
+  python3 - "$whl" "$LD" <<'PY'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+name = [n for n in z.namelist() if n.endswith("nvvm/libdevice/libdevice.10.bc")][0]
+open(sys.argv[2], "wb").write(z.read(name))
+PY
+  echo "$LIBDEVICE_SHA256  $LD" | sha256sum -c - >&2
+  rm -f "$whl"
+fi
 
 if [ "${1:-}" = "--ptxas" ]; then
   [ -x "$HERE/.venv/bin/pip" ] || python3 -m venv "$HERE/.venv"

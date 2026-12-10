@@ -1,0 +1,5 @@
+A = always_inline (940e4340), B = + branch-free accumulation for months DMAX <= t0 < L; f64 1 worker best of 5
+myga W=1  A 0.4951  B 0.5129  B/A 1.036
+ulsg W=1  A 0.3443  B 0.3428  B/A 0.995
+va W=1  A 0.4634  B 0.4674  B/A 1.009
+DROPPED

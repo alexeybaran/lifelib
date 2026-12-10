@@ -51,7 +51,7 @@ from the runner.
 |---|---|
 | language and version | Python 3.13 (cloud) / the laptop's Python 3.12, JAX 0.12.1, jaxlib 0.12.1, numpy 2.3.5 |
 | CPU compiler / JIT and flags | XLA CPU backend (LLVM), JIT at first call, measured apart (`compile_s`). No flag set beyond the thread control below: **XLA's defaults**. **FMA contraction: XLA's CPU backend contracts** a multiply and an add into an FMA by default, measured here: `a*b + c` with a = 1 + 2⁻²⁷, c = −(1 + 2⁻²⁶) gives 2⁻⁵⁴ (the FMA result) and not 0, in f64; the f32 analogue gives 2⁻²⁴. The owner's rule 1 accepts XLA's default, so it is left on. **No fast-math**: NaN tests (`isnan`, `x != x`, comparisons) behave as IEEE says under `jit` (measured); `pow`'s special cases rely on them |
-| parallel mechanism for W workers | W XLA CPU devices (`--xla_force_host_platform_device_count=W`), each running the same chunk program on its slice of the chunk through `jax.shard_map`; Eigen pool single-threaded (`--xla_cpu_multi_thread_eigen=false`); the process pinned to W cores with `sched_setaffinity`. Worker totals are added in worker order. There is no shared task counter: chunks are split statically between the devices |
+| parallel mechanism for W workers | W XLA CPU devices (`--xla_force_host_platform_device_count=W`), each running the same chunk program on its own chunk through `jax.shard_map`; Eigen pool single-threaded (`--xla_cpu_multi_thread_eigen=false`); the process confined to W logical CPUs on distinct physical cores (see "Alignment round"). Worker totals are added in worker order. There is no shared task counter: chunks are split statically between the devices |
 | GPU route | **native**: the same JAX program compiled by XLA for the CUDA device. One source for CPU and GPU is JAX's point; there is no other JAX GPU route |
 | GPU compiler and FMA setting | XLA GPU (LLVM NVPTX → PTX → ptxas 13.5 from the `nvidia-cuda-nvcc` wheel). XLA's default FMA behaviour, not forbidden; LLVM's NVPTX back end contracts by default, so FMAs are expected on the GPU too (not measured: no GPU) |
 | CUDA version needed | `jax[cuda13]==0.12.1`: CUDA 13.5 user-space libraries from pip wheels (cuDNN 9.29, cuBLAS 13.11, ptxas 13.5). Driver only, no CUDA Toolkit. A CUDA 13 driver (R580 or later) is needed; minor-version compatibility lets 13.5 wheels run on a 13.0 driver. If that fails on the laptop's driver, `PILOT_JAX_CUDA=cuda12 ./setup.sh` installs `jax[cuda12]==0.12.1` (CUDA 12.9 wheels), which a CUDA 13 driver also runs |
@@ -584,6 +584,174 @@ On the CPU, 5a halves the f32 time of MYGA, ULSG and VA: the per-policy float64 
 of the month body's cost there. DV01's valuation level has two quantities only, so it barely moves. MYGA and ULSG
 f64 are also faster than before (1.7 s against 2.6 s for MYGA): the stable forms replace float `pow` with
 `expm1`/`log1p`.
+
+## Alignment round before the laptop benchmark (frozen list)
+
+| item | done | what |
+|---|---|---|
+| (a) CPU chunk independent of W | yes | `PILOT_JAX_CPU_CHUNK` policies per device (default 4,096; DV01 `PILOT_JAX_DV01_CHUNK`, 512) whatever the worker count; each of the W devices runs one such chunk per launch |
+| (b) no pinning to the first W logical CPUs | **partly** | the pin to CPUs 0..W−1 is gone. But XLA's CPU runtime sizes its intra-op pool from the CPUs the process may run on, and no XLA flag, `OMP_NUM_THREADS`, the legacy runtime or synchronous dispatch caps it (measured: unconfined, one worker keeps 1.74–1.86 threads busy and runs slower). So the process is confined to **W logical CPUs on distinct physical cores** (from `/sys/.../topology`: one per core before any SMT sibling); the operating system places the threads within that set. `PILOT_JAX_CPU_PIN=none` removes the mask (XLA then uses more than W threads). Each run reports `threads_busy_best_run` (CPU time ÷ wall time): 1.00 with one worker, about 3.5 with four |
+| (c) R4 for DV01 | yes | `best_s` = the launches over the book, synchronised; the copy-back of the per-policy liability_pv is `transfer_s`, the host report (index-order sums, dv01, one-route cs01 with `mkt_price`) is `report_s`. The other models: `transfer_s` = the copy-back of totals or per-policy results, outside the timer as before; `report_s` null (no report) |
+| (d) padding | yes | chunks a multiple of 128; full chunks of C, then one remainder chunk padded only to a multiple of 128, each size compiled once (`programs_compiled`); `policies_computed` against `policies` in the JSON (MYGA timing: 11,264 for 11,200; DV01 twins1050 at 512: 1,152 for 1,050). The GPU calibration's C is now a multiple of 128 in [1,024, 262,144] (DV01: first chunk 1,024, C in [128, 65,536]), not a power of two |
+| (e) single-precision sums | yes | **GPU form** (`gpu-run`, `gpu-check-cpu`): every per-month sum over policies (quantities, DV01's base net_cf) and DV01's device-order liability_pv sums are taken in **blocks of 128 policies** in the build's precision, one float64 conversion per block, the block sums added in float64. **CPU loop form** (`loop-run`): each policy's value is added in float64 (BACKEND-TASK section 2) |
+| (f) R1 contraction off (since replaced by the owner's rule: contraction on, see "Settings used for the benchmark") | **not possible with the host ISA**; now not wanted | XLA has no CPU contraction flag (`xla_cpu_enable_fast_math` is already off; LLVM's `fp-contract` is not accepted through `xla_backend_extra_options`). Only `--xla_cpu_max_isa=AVX` removes the FMA (verified with the a·b + c probe), at the cost of AVX2 / AVX-512: available as `PILOT_JAX_CPU_NO_FMA=1`, off by default. MYGA f64 timing book, 1 worker: 2.84 s with it (checker PASS) against 1.4–1.8 s without |
+| R5 DV01 GPU chunking | yes, within static shapes | first chunk 1,024 timed, C scaled to 0.25 s per launch, a multiple of 128 clamped to [128, 65,536], capped by device memory; the remainder compiled separately; C and launches reported |
+| R3 no memo beyond the schedule | yes | the trace-time memo now covers only the schedule's month-cached pure functions; `PILOT_JAX_MEMO_ALL=1` restores the memo of every call (an option, off). Its cost on MYGA f64, 1 worker: 1.78 s without against 1.41 s with, compile 10.8 s against 6.6 s |
+
+The algorithm itself (vectorised chunks, both sides of every branch, every month to the chunk's longest horizon)
+is unchanged, as agreed.
+
+**Gate (cloud CPU):** f64 checkers on the shipped book PASS for MYGA, ULSG, VA and dv01 in the loop form, and in the
+GPU form run on the CPU device (one pass, shipped book); dv01 twins1050 with a remainder chunk PASS; f32 precision
+test on the shipped books: MYGA (i) 1.27e-4, (ii) 5.6e-7, (iii) 1.4e-5, (iv) 0; ULSG (i) 4.3e-5, (ii) 1.8e-7, (iii)
+1.29e-4, (iv) 0; VA (i) 1.0e-4, (ii) 2.95e-6, (iii) 1.4e-5, (iv) 0; dv01 total DV01 at t0 1.21e-3 (ratio 0.241), total
+CS01 5.4e-5 (0.011): all pass, unchanged.
+
+**MYGA timing book before / after** (best of 3; this VM's run-to-run noise is about ±30%: the same after-setting
+measured 2.62 s and 1.78 s for f64 on one worker):
+
+| | f64, 1 worker | f64, 4 workers | f32, 1 worker | f32, 4 workers |
+|---|---|---|---|---|
+| before (pinned to CPUs 0..W−1, W-dependent chunks, memo of every call, f32 chunk sums in the loop form) | 1.340 s | 0.501 s | 0.907 s | 0.284 s |
+| after (distinct-core mask, 4,096 per device + remainder, memo only where the schedule caches, float64 per policy in the loop form) | 1.78–2.62 s | 0.387 s | 1.680 s | 0.483 s |
+
+After, one worker runs on one thread (`threads_busy` 1.00) and four on about 3.5. The f32 loop form is slower than
+before because each policy's value is again converted and added in float64 every month (the CPU loop rule), and the
+memo is off (R3).
+
+## Settings used for the benchmark
+
+Owner's rule (replacing R1): each platform at the settings a competent user would choose; contraction on where the
+compiler does it; no fast-math; no PGO; settings only. For JAX nothing had to change: these are the defaults of
+`run.sh`.
+
+| setting | value | why |
+|---|---|---|
+| compiler | XLA (jaxlib 0.12.1), JIT at the first launch, measured apart as `compile_s` | JAX's only compiler |
+| target ISA (CPU) | XLA's default: the host CPU's features (AVX-512 here); `xla_cpu_max_isa` not set | the host instruction set |
+| optimisation level | XLA's default backend optimisation (no flag changed) | XLA's standard, highest supported pipeline; no tuning |
+| FMA contraction | on (XLA's default on CPU and GPU; measured on the CPU with an a·b + c probe) | the owner's rule; `PILOT_JAX_CPU_NO_FMA=1` (off) would cap the ISA at AVX to remove it |
+| fast-math | off (`xla_cpu_enable_fast_math` false, XLA's default); NaN semantics verified | forbidden; `expm1`/`log1p` evaluated as written |
+| float64 / int64 | `jax_enable_x64` on; the f32 build's floating types written explicitly | int64 months and indices, float64 totals |
+| CPU workers | W XLA CPU devices (`--xla_force_host_platform_device_count=W`), one chunk each per launch via `shard_map` | JAX's way to run W independent workers in one process |
+| CPU threads | Eigen pool single-threaded (`--xla_cpu_multi_thread_eigen=false`); process confined to W logical CPUs on distinct physical cores | XLA otherwise sizes its pool to the machine; one thread per worker, no SMT sharing |
+| CPU chunk | 512 policies per device (DV01: 128), remainder padded to 128 (`PILOT_JAX_CPU_CHUNK`, `PILOT_JAX_DV01_CHUNK`) | independent of W; speed round: chosen by interleaved A/B on the timing books (was 4,096 and 512) |
+| book order (both forms) | policies run in order of decreasing horizon (stable sort; outputs mapped back to book order; `PILOT_JAX_SORT=0` turns it off) | speed round: chunks of similar horizon, so the month loop below wastes few months; layout only, every policy's arithmetic unchanged; the policies' order of addition into the totals changes (float64, within tolerance, as with W > 1). GPU form too since the owner's correction (66aa99f7: summation order free); the laptop runs `PILOT_JAX_SORT=0` once as a labelled extra |
+| month loop (CPU loop form, totals) | runs each chunk to its own longest horizon (`fori_loop` to max L + DMAX, not to T + DMAX; `PILOT_JAX_DYN_MONTHS=0` restores the full scan) | speed round: the months past every policy's horizon were all masked; same values, same summation order |
+| GPU chunk | calibrated: first chunk 8,192 (DV01 1,024) timed, scaled to about 0.25 s per launch, multiple of 128, capped by device memory | BACKEND-TASK section 3 rule 6, R5 |
+| GPU memory | `XLA_PYTHON_CLIENT_PREALLOCATE=false` | so that `peak_device_mb` is the real use |
+| GPU kernels | XLA's defaults (command buffers / CUDA graphs for the month body, libdevice maths, contraction on) | R2 |
+| memoisation | only the schedule's month-cached pure functions (`PILOT_JAX_MEMO_ALL` off) | R3 |
+| compilation cache | off (`PILOT_JAX_CACHE` unset) | so that `compile_s` is the real compile per process |
+| async dispatch | JAX's default (on); every timed pass ends with `block_until_ready` | standard; the timer covers completed work |
+| PGO, tuning | none | not available in XLA's CPU JIT; no tuning search |
+
+For the owner's rule (contraction on, no fast-math, no PGO) nothing had to change. The speed round (next section)
+changed three rows: CPU chunk, book order and month loop. The book order applies to both forms (after the owner's
+correction that summation order is free); the chunk sizes and the month loop stop are CPU loop form only.
+
+## Speed round (owner decision, PILOT-EVALUATION.md at e4f91ce6)
+
+Fixed and unchanged: the arithmetic as written (stable forms included, no fast-math), caching only where the schedule
+declares it (`PILOT_JAX_MEMO_ALL` off), the outputs, the GPU form's blocks of 128 and its reduction order, and the
+R4/R5 fields. Method: profile first, then A/B on the timing book (twins1050 for DV01): 1 worker, f64, interleaved,
+best of 5. A change is kept if it gains at least 3% on some model and loses on none.
+
+**Profile.** The CPU loop form ran every chunk for all T + DMAX months. Policies past their horizon are masked but
+still computed. The mean share of useful months, L / (T + DMAX), over the timing book: MYGA 0.87, ULSG 0.68,
+VA 0.84. With a book in its own order, a chunk of 4,096 nearly always holds one long-horizon policy, so masking
+saved nothing.
+
+**Before / after** (f64, best of 5, one interleaved round per cell; "before" is the same commit with
+`PILOT_JAX_SORT=0 PILOT_JAX_DYN_MONTHS=0 PILOT_JAX_CPU_CHUNK=4096 PILOT_JAX_DV01_CHUNK=512`, which is the code path
+of b34b754; this VM's noise is about ±10–30% between runs):
+
+| model (book) | 1 worker before | 1 worker after | gain | 4 workers before | 4 workers after | gain |
+|---|---|---|---|---|---|---|
+| MYGA (timing) | 2.457 s | 1.459 s | 41% | 0.470 s | 0.295 s | 37% |
+| ULSG (timing) | 2.063 s | 0.788 s | 62% | 0.451 s | 0.298 s | 34% |
+| VA (timing) | 6.958 s | 4.110 s | 41% | 1.754 s | 0.874 s | 50% |
+| DV01 (twins1050) | 15.92 s | 15.05 s (13.67 in the chunk A/B) | 5–14% | 5.467 s | 5.481 s | 0% |
+
+CPU f32, 1 worker (same method, one interleaved round; VA twice):
+
+| model | before | after | gain |
+|---|---|---|---|
+| MYGA | 1.874 s | 1.503 s | 20% |
+| ULSG | 1.396 s | 0.875 s | 37% |
+| VA | 6.248 / 6.576 s | 6.067 / 6.419 s | 2–3% |
+| DV01 | 12.352 s | 10.918 s | 12% |
+
+VA f32 is the exception. The month-loop stop does not help it (sorted, chunk 512: 5.99 s with it, 5.58 s with
+the full scan; one run each), and VA f32 is slower than VA f64 (about 6 s against 4 s). The f32 VA program spends
+its time elsewhere: each quantity's value is converted to float64 and added per policy every month (the CPU loop
+rule); its compile takes 38 s. Not investigated further within the budget.
+
+**Kept** (each pushed after the f64 shipped checkers and the f32 precision test on the shipped books passed):
+
+| change | commit | gain in its A/B (f64, 1 worker, best) |
+|---|---|---|
+| book ordered by horizon, longest first (stable `argsort` of −L, computed once outside the timer; outputs and the first flagged policy mapped back) **and** the month loop of a chunk runs to that chunk's longest horizon + DMAX (`fori_loop` instead of a full-length `scan`), CPU loop form only | c0877dc | MYGA 1.943 → 1.639 s (16%), ULSG 1.947 → 1.367 s (30%), at chunk 4,096; VA together with the chunk below |
+| CPU chunk 4,096 → 512 policies per device (sweep 256 / 512 / 1,024 / 4,096 with the change above) | c0877dc | VA 7.70 → 3.82–4.27 s; MYGA 1.48 → 1.23–1.26 s; ULSG 1.15 → 0.82 s |
+| DV01 CPU chunk 512 → 128 policies per device (its level loop already stopped at the chunk's longest horizon) | b0c6e46 | 15.92 → 13.67 s (14%); compile 25 → 14 s |
+
+Both are layout and loop-structure changes. Each policy's arithmetic is unchanged; the totals add the same values
+in float64, in another policy order (as with W > 1). The timing checkers pass (MYGA, ULSG and VA timing totals within
+tolerance).
+
+**Tried and dropped:**
+
+| change | result |
+|---|---|
+| CPU chunk 256 | ULSG 0.83 s (as 512), MYGA 1.255 s (as 512), VA 4.91 s (worse than 512) |
+| CPU chunk 1,024 | MYGA 1.33 vs 1.23 s, ULSG 1.15 vs 0.82 s against 512 (interleaved) |
+| DV01 chunk 256 | 16.40 s against 15.60 s at 128 |
+| gather index mode `promise_in_bounds` instead of `clip` (offsets are in range by construction: `ix()`-clamped indices, masked ring slots); bulletins 1 and 2 | MYGA 1.261 → 1.241 s (2%), ULSG 0.799 → 0.819 s (−2.5%), VA 3.545 → 3.510 s (1%), DV01 13.83 → 14.16 s (−2%): no gain; kept as the option `PILOT_JAX_GATHER_MODE`, default `clip` |
+| guard-free month step (bulletin 3, lead 1): for months DMAX ≤ t0 < min L of the chunk, every lane's every cell is in range (td = t0 − d ∈ [0, L) for all d ≤ DMAX), so the cells' `where(valid, v, 0)` and the masked ring write are dropped; the error-flag events keep their masks. Three `fori_loop`s per chunk (guarded, free, guarded) | MYGA 1.227 → 1.117 s (9%), ULSG 0.791 → 0.774 s (2%), VA 3.702 → 3.978 s (−7%); compile about 3 times longer (VA 62 s). Loses on VA: dropped. Kept as the option `PILOT_JAX_GUARD_FREE=1`, default off; timing checkers PASS with it |
+| month loop to the chunk's horizon **without** the sort (VA) | 7.23 s against 7.70 s; with chunk 1,024 5.93 s: most of the gain needs the sort |
+
+**Checked, nothing to change:** the host ISA is used (XLA targets the host CPU's features, AVX-512 here); the timed
+passes run fully compiled code (XLA compiles once, before the timer); the thread pool is reused (one process, no
+threads started in the timer); data scalars are literals in the generated code; one fused program per chunk, with
+no host round trip inside the month loop. **Maths calls** (bulletin 2): in the compiled CPU code `exp`, `log`,
+`expm1` and `log1p` are XLA's inline vectorised polynomials, while f64 `pow` is a call to the C library's scalar
+`pow`, once per element (`nm -u` on XLA's object files). pow is the largest open cost (DV01 especially). A
+vectorised pow within last-bit accuracy would need a custom call. Not done.
+
+**GPU candidates not done** (no device here; only clear-benefit changes were allowed, and none of these is clear
+without a measurement):
+- (done after the owner's correction, 66aa99f7) the horizon sort for the GPU form: now on by default,
+  `PILOT_JAX_SORT=0` turns it off. Gate (GPU form on the CPU device): f64 checkers PASS on shipped and timing for
+  MYGA, ULSG and VA, f32 precision PASS for all three. **On its own it does not reduce the GPU form's work**: the
+  month loop is still the fixed-length scan, and branch-free lanes compute every month either way. It pays only
+  with the next item;
+- the month loop to each chunk's horizon on the GPU: **still a fixed-length scan.** A data-dependent trip count
+  makes the month loop an XLA while loop. I cannot show from the compiled program that this adds no
+  device-to-host sync of the loop predicate per month, so it stays a candidate. A sync-free alternative for the
+  laptop: the host knows each sorted chunk's longest horizon before the launch (`row_horizons`), so the scan length
+  can be static per chunk, with lengths rounded up to a few buckets (for example multiples of 60 months) and one
+  program compiled per bucket;
+- `promise_in_bounds` gathers on the GPU (fewer clamps; no gain on the CPU);
+- the GPU chunk calibration after the sort (smaller chunks of similar horizon), and DV01's first GPU chunk (1,024)
+  against the CPU optimum of 128;
+- f32 `pow` / int64 index arithmetic on the RTX 3070 (int64 is emulated): 32-bit indices where the converter proves
+  the range.
+
+### Transferable ideas
+
+- **Order the book by horizon and stop each chunk at its own longest horizon** (kept; 16–30% at chunk 4,096, more
+  with smaller chunks). Any vectorised or SIMT platform that runs a chunk of policies in step to the chunk's longest
+  horizon gains from it. Sort policy indices by −L (stable) once, outside the timer. Run chunks in that order.
+  Map per-policy outputs and the first flagged policy back to book order. The totals are then added in another policy
+  order (float64, within tolerance; the owner made summation order free). Scalar
+  per-policy loops (C/C++, Rust, .NET loop form) already stop at each policy's own L and gain nothing.
+- **Smaller chunks once the loop stops early** (kept; 512 for the three models, 128 for DV01). The best chunk size
+  moves down when chunks end at their own horizon, so retune it after the sort.
+- **Gather index modes** gave nothing on XLA's CPU backend (the clamp is cheap next to the gather itself).
+- **Bulletin 3, checked:** totals-only timing runs (lead 2) are already the JAX path (per-policy outputs only for the
+  shipped book). The worker totals (lead 4) are one `[NT, Q]` float64 accumulator per device, written once per
+  month. Finer tasks at 4 workers (lead 3) come with the 512 (DV01 128) chunk. pow (leads 4, 5, 7) is the C
+  library's `pow`, called per element by XLA; it cannot be swapped without a custom call.
 
 ## Open points for the coordinator
 

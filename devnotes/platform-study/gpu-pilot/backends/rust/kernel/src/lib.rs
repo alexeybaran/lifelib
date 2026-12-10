@@ -6,15 +6,58 @@
 //! The warp sums and the block's horizons pass through a per-block scratch area in global memory between
 //! `bar.sync` barriers (Rust has no `__shared__` variables on this target).
 #![no_std]
-#![feature(abi_gpu_kernel, asm_experimental_arch, stdarch_nvptx)]
+#![feature(abi_gpu_kernel, asm_experimental_arch, stdarch_nvptx, float_mul_add_relaxed)]
+#![allow(internal_features)]
+
 #![allow(clippy::all)]
+
+/// a * b + c in the kernel, contraction on (rule R2): LLVM's fmuladd (Rust's mul_add_relaxed), which the NVPTX back
+/// end turns into the device's fused multiply-add fma.rn, as a device compiler's default contraction does
+mod fused {
+    #[inline(always)]
+    pub fn cfma_f64(a: f64, b: f64, c: f64) -> f64 { a.mul_add_relaxed(b, c) }
+    #[inline(always)]
+    pub fn cfma_f32(a: f32, b: f32, c: f32) -> f32 { a.mul_add_relaxed(b, c) }
+}
 
 use core::arch::nvptx::*;
 use core::sync::atomic::{AtomicU64, Ordering};
 
+/// Device maths. Default: NVIDIA's libdevice (__nv_pow, __nv_expm1, __nv_log1p and the f variants), linked as
+/// bitcode by rb.py; the Python special cases of ** are the same wrapper as before. Switch (feature libm_maths,
+/// RB_GPU_MATHS=libm): the libm crate's fdlibm ports, the route before the speed round.
+#[cfg(not(feature = "libm_maths"))]
+mod dev_maths {
+    extern "C" {
+        fn __nv_pow(x: f64, y: f64) -> f64;
+        fn __nv_powf(x: f32, y: f32) -> f32;
+        fn __nv_expm1(x: f64) -> f64;
+        fn __nv_expm1f(x: f32) -> f32;
+        fn __nv_log1p(x: f64) -> f64;
+        fn __nv_log1pf(x: f32) -> f32;
+    }
+    #[inline]
+    fn nv_pow(x: f64, y: f64) -> f64 { unsafe { __nv_pow(x, y) } }
+    #[inline]
+    fn nv_powf(x: f32, y: f32) -> f32 { unsafe { __nv_powf(x, y) } }
+    rt::py_pow!(pypow_f64, f64, nv_pow, libm::floor, libm::fmod);
+    rt::py_pow!(pypow_f32, f32, nv_powf, libm::floorf, libm::fmodf);
+    #[inline]
+    pub fn expm1_f64(x: f64) -> f64 { unsafe { __nv_expm1(x) } }
+    #[inline]
+    pub fn expm1_f32(x: f32) -> f32 { unsafe { __nv_expm1f(x) } }
+    #[inline]
+    pub fn log1p_f64(x: f64) -> f64 { unsafe { __nv_log1p(x) } }
+    #[inline]
+    pub fn log1p_f32(x: f32) -> f32 { unsafe { __nv_log1pf(x) } }
+}
+#[cfg(feature = "libm_maths")]
+use rt::gpu_pow as dev_maths;
+
 #[allow(dead_code, non_snake_case, unused_parens, unused_braces)]
 mod m {
-    use rt::gpu_pow::*;
+    use crate::fused::*;
+    use crate::dev_maths::*;
     use rt::*;
     include!(concat!(env!("RB_GEN"), "/model.rs"));
 }
@@ -183,7 +226,8 @@ pub unsafe extern "gpu-kernel" fn rb_reduce(partials: *const f64, nblocks: u32, 
 #[cfg(feature = "levels")]
 #[allow(dead_code, non_snake_case, unused_parens, unused_braces)]
 mod v {
-    use rt::gpu_pow::*;
+    use crate::fused::*;
+    use crate::dev_maths::*;
     use rt::*;
     include!(concat!(env!("RB_GEN"), "/level.rs"));
 }

@@ -1,0 +1,5 @@
+A = before (PILOT_DEV static inline), B = always_inline on the CPU; f64, 1 worker, timing book (twins1050 for DV01), best of 5 interleaved
+myga W=1  A 0.6081  B 0.5297  B/A 0.871
+ulsg W=1  A 0.4443  B 0.3424  B/A 0.771
+va W=1  A 0.9777  B 0.5491  B/A 0.562
+dv01 W=1  A 3.2219  B 2.9024  B/A 0.901

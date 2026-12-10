@@ -1,0 +1,5 @@
+Bulletin 1 idea 1: month-major per-unit tables in the asset step (tab_pv, pvc, pvd, lv, R transposed to [T+1][rows] at load,
+outside the run timer); outputs bit-equal, checker PASS. warm_run_s (min of 25) / warm_median_s, per process:
+best of 5: A 0.03327 / best median 0.03428, B 0.02873 / 0.0294 (-13.6% min)
+best of 7: A 0.03289 / 0.03911, B 0.02993 / 0.03087 (-9% min, -21% median); load_inputs_s +1 to 3 ms
+KEPT

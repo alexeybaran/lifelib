@@ -1,0 +1,9 @@
+A = before the speed round (6aa8f095 code: switches PILOT_CPU_NOFORCEINLINE PILOT_CPU_BOUNDS, -fmath-errno), B = after (7122a5f2 defaults); f64, timing book (twins1050 for DV01), best of 5 interleaved
+myga W=1  A 0.6084  B 0.4665  B/A 0.767
+ulsg W=1  A 0.3817  B 0.3184  B/A 0.834
+va W=1  A 0.9678  B 0.4255  B/A 0.440
+dv01 W=1  A 3.0785  B 2.6620  B/A 0.865
+myga W=4  A 0.1640  B 0.1297  B/A 0.791
+ulsg W=4  A 0.0996  B 0.0811  B/A 0.814
+va W=4  A 0.2631  B 0.1231  B/A 0.468
+dv01 W=4  A 0.7945  B 0.7140  B/A 0.899

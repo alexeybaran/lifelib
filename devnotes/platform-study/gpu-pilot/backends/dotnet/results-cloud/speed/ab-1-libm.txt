@@ -1,0 +1,5 @@
+A/B, timing book (DV01 twins1050), 1 worker, interleaved, best of 5 (s)
+myga base 1.1251 libm 0.8878 +21.1%
+ulsg base 0.8455 libm 0.6554 +22.5%
+va   base 1.7285 libm 1.7139 +0.8%
+dv01 base 4.9567 libm 4.2047 +15.2%

@@ -25,6 +25,16 @@ def one_policy(mut st: St, dat: Dat, n: Int, mut res: Array[RT, NQ],
     var L = init_policy(st, dat, n % P)
     var dptr = dp + n * K * T if shipped else dp
     for t0 in range(Int(L) + DMAX):
+        if t0 >= DMAX and t0 < Int(L):
+            # every cell and quantity in range (0 <= delay <= DMAX): the guard-free month and unchecked totals
+            # (speed round, bulletin 3 items 1 and 2); same cells, same order, same values
+            month_full(st, dat, Int64(t0), res, dptr, shipped)
+            comptime for q in range(NQ):
+                var tq = t0 - q_delay(q)
+                tot[q * T + tq] += Float64(res[q])
+                if shipped:
+                    pp[(n * NQ + q) * T + tq] = Float64(res[q])
+            continue
         month_step(st, dat, Int64(t0), res, dptr, shipped)
         comptime for q in range(NQ):
             var tq = t0 - q_delay(q)
@@ -96,6 +106,7 @@ def main() raises:
             for w in range(W):
                 var pid = fork()
                 if pid == 0:
+                    pin_to(core_cpu(w, W))                  # one worker per physical core (speed round)
                     worker(dat, N, task, ctr, tot + w * TS, shipped, pp, dp, ep + 8 * w, True)
                     exit_child()
                 pids.append(pid)
@@ -124,4 +135,4 @@ def main() raises:
         write_file(String(a[7]), dp.bitcast[UInt8](), N * K * T * 8)
     else:
         write_file(outf, final.unsafe_ptr().bitcast[UInt8](), NQ * T * 8)
-    print("RESULT {" + result_fields(runs, N, errs[0], errs[1], errs[2], errs[3]) + ", \"task\": " + String(task) + "}")
+    print("RESULT {" + result_fields(runs, N, errs[0], errs[1], errs[2], errs[3]) + ", \"task\": " + String(task) + ", \"placement\": \"" + pin_note(W) + "\"" + "}")

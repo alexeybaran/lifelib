@@ -10,6 +10,8 @@
     <Optimize>true</Optimize>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TieredPGO>true</TieredPGO>
+    <!-- methods with loops (the policy and worker loops) compiled optimised at once, not via on-stack replacement -->
+    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
     <NoWarn>CS8981;CS0162;CS0164;CS0219;CS0168;IDE0059;CS0108;CS8632;CS0649;CS1717</NoWarn>
     <StartupObject>@MAIN@</StartupObject>
     <DefineConstants>$(DefineConstants);@DEFS@</DefineConstants>

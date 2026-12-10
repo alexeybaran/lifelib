@@ -1,0 +1,9 @@
+A = before the speed round (6aa8f095 code), B = after bulletin 3 (checks restored, MonthG <= 120 cells, glibc pow core); f64, best of 5 interleaved
+myga W=1  A 0.7143  B 0.5251  B/A 0.735
+ulsg W=1  A 0.3861  B 0.3262  B/A 0.845
+va W=1  A 0.9678  B 0.4699  B/A 0.486
+dv01 W=1  A 2.9941  B 2.9789  B/A 0.995
+myga W=4  A 0.1782  B 0.1695  B/A 0.951
+ulsg W=4  A 0.1117  B 0.1116  B/A 0.999
+va W=4  A 0.2763  B 0.1385  B/A 0.501
+dv01 W=4  A 0.9435  B 0.8135  B/A 0.862

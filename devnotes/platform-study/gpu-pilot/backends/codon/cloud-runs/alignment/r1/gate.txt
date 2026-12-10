@@ -1,0 +1,22 @@
+build myga f64 "ok": true
+check myga shipped: shipped: PASS
+check myga timing: timing: PASS
+build myga f32 "ok": true
+precision myga rc=0 
+build ulsg f64 "ok": true
+check ulsg shipped: shipped: PASS
+check ulsg timing: timing: PASS
+build ulsg f32 "ok": true
+precision ulsg rc=0 
+build va f64 "ok": true
+check va shipped: shipped: PASS
+check va timing: timing: PASS
+build va f32 "ok": true
+precision va rc=0 
+build dv01 f64 "ok": true
+check dv01 shipped: shipped: PASS
+check dv01 twins1050: twins1050: PASS
+build dv01 f32 "ok": true
+precision dv01 shipped: total CS01 at time 0 (relative): PASS  5.35e-05, limit 0.005 (ratio 0.011) precision dv01: PASS  rc=0
+precision dv01 twins1050: total CS01 at time 0 (relative): PASS  2.63e-05, limit 0.005 (ratio 0.005) precision dv01: PASS  rc=0
+R1GATE-DONE

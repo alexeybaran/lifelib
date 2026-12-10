@@ -14,7 +14,7 @@ typedef unsigned long long CUdeviceptr;
 #define EXPORT extern "C" __attribute__((visibility("default")))
 
 static void* shim = nullptr;
-typedef int (*kfn)(const void*, i64, int, int, double*, double*, i64*, i64*);
+typedef int (*kfn)(const void*, i64, int, int, double*, double*, i64*, i64*, const i64*, i64*);
 typedef int (*rfn)(const double*, int, int, double*);
 typedef int (*nqfn)();
 static kfn K; static rfn R; static nqfn NQ;
@@ -69,9 +69,11 @@ EXPORT CUresult cuLaunchKernel(void* f, unsigned gx, unsigned gy, unsigned gz, u
         double* perpol = *(double**)args[5];
         i64* disc = *(i64**)args[6];
         i64* errinfo = *(i64**)args[7];
+        const i64* perm = *(i64**)args[8];
+        i64* lens = *(i64**)args[9];
         if (bx != 128) die("pilot_kernel block is not 128");
         if ((i64)gx * 128 < count || (i64)(gx - 1) * 128 >= count) die("pilot_kernel grid does not match the chunk");
-        return K(B, n0, count, T, partials, perpol, disc, errinfo);
+        return K(B, n0, count, T, partials, perpol, disc, errinfo, perm, lens);
     }
     if (f == (void*)0x20) {
         const double* partials = *(double**)args[0];

@@ -10,8 +10,9 @@
 from gen_host import *
 from rt import *
 from gpu_main import Dev, dev_open, chk, sym, cstr, iptr, pint, dalloc, dfree, h2d, d2h, dzero, dsync, read_text, \
-    materialise_fields, Book, nvrtc_compile
+    materialise_fields, Book, nvrtc_compile, compile_fields, lane_use
 import sys
+import os
 
 from C import dlopen(cobj, i32) -> cobj
 from C import dlerror() -> cobj
@@ -74,7 +75,8 @@ class Bufs:
 NC = len(CLOSES)
 NK = len(CURVES)
 
-def run_book(K: Kern, B: Bufs, dbA: int, dbV: int, N: int, C: int) -> int:
+def reset(K: Kern, B: Bufs):
+    # before each pass, outside the timed region (R4): zero the device totals, initialise the error record
     d = K.d
     dzero(d, B.lptot, NITEMS * 8)
     dzero(d, B.cftot, NC * T_V * 8)
@@ -85,24 +87,30 @@ def run_book(K: Kern, B: Bufs, dbA: int, dbV: int, N: int, C: int) -> int:
     e0[2] = 9223372036854775807
     e0[3] = 0
     h2d(d, B.errinfo, Ptr[byte](e0.as_byte()), 32)
+    dsync(d)
+
+def run_book(K: Kern, B: Bufs, dbA: int, dbV: int, N: int, C: int, perm: int = 0, lens: int = 0) -> tuple[int, float]:
+    # one pass: kernel launches only (R4), synchronised before the clock stops; returns (launches, kernel seconds)
+    d = K.d
+    reset(K, B)
+    a = now()
     launches = 0
     n0 = 0
     while n0 < N:
         cnt = min(C, N - n0)
         nblk = (cnt + 127) // 128
-        launch(K, 0, nblk, 128, Args().add(dbA).add(n0).add(cnt).add(B.imps).add(B.errinfo))
+        # liability_pv is written at each policy's own index (base pointer), so the book order is free
+        launch(K, 0, nblk, 128, Args().add(dbA).add(n0).add(cnt).add(B.imps).add(B.errinfo).add(perm).add(lens))
         launch(K, 1, NITEMS * nblk, 128, Args().add(dbV).add(n0).add(cnt).add(nblk).add(B.imps)
-               .add(B.lp + n0 * NITEMS * 8).add(B.lppart).add(B.cfpart).add(B.errinfo).add(B.bpe))
+               .add(B.lp).add(B.lppart).add(B.cfpart).add(B.errinfo).add(B.bpe).add(perm))
         nr = NITEMS + NC * T_V
         launch(K, 2, (nr + 255) // 256, 256, Args().add(B.lppart).add(B.cfpart).add(nblk).add(B.lptot).add(B.cftot))
         launches += 3
         n0 += cnt
-    bp = Ptr[int](1)
-    d2h(d, Ptr[byte](bp.as_byte()), B.bpe, 8)
-    np_ = NC * NK * T_V          # every curve, the base included (one-route cs01)
-    launch(K, 3, (np_ + 255) // 256, 256, Args().add(dbV).add(bp[0]).add(B.price))
+    np_ = NC * NK * T_V          # every curve, the base included (one-route cs01); bpe read on the device
+    launch(K, 3, (np_ + 255) // 256, 256, Args().add(dbV).add(B.bpe).add(B.price))
     dsync(d)
-    return launches + 1
+    return (launches + 1, now() - a)
 
 def upload(d: Dev, bk: Book, N: int) -> int:
     daddr: list[int] = []
@@ -159,30 +167,54 @@ def main():
     h2d_s = now() - a
     B = Bufs(0, dalloc(d, N * NITEMS * 8), 0, 0, dalloc(d, NITEMS * 8), dalloc(d, NC * T_V * 8), dalloc(d, 32),
              dalloc(d, 8), dalloc(d, NC * NK * T_V * 8))
-    # chunk: a first chunk of 8,192 (run once untimed, then timed) scaled to about 0.25 s, clamped, multiple of 128
-    C = 262144
-    if d.kind == "cuda":
-        c0 = min(8192, N)
-        alloc_chunk(d, B, c0)
-        run_book(K, B, dbA, dbV, c0, c0)
+    # chunk (R5, BACKEND-TASK rule 6): a first chunk of 1,024 (run once untimed, then timed, kernels only) scaled to
+    # about 0.25 s per launch, a multiple of 128, clamped to [128, 65,536]
+    # book order (owner: summation order is free): descending top-level projection horizon, from one untimed pass
+    # that records each policy's horizon; a stable sort by (-L, index). PILOT_GPU_SORT=0: the book as given.
+    perm = 0
+    sort_s = 0.0
+    order = "as given"
+    lanes = "null"
+    if os.getenv("PILOT_GPU_SORT", "1") != "0" and N > 1:
         a = now()
-        run_book(K, B, dbA, dbV, c0, c0)
-        dt = now() - a
+        lens = dalloc(d, N * 8)
+        cp = min(2048, ((N + 127) // 128) * 128)
+        alloc_chunk(d, B, cp)
+        run_book(K, B, dbA, dbV, N, cp, 0, lens)
+        free_chunk(d, B, cp)
+        hl = Ptr[int](N)
+        d2h(d, Ptr[byte](hl.as_byte()), lens, N * 8)
+        keys = [(-hl[k], k) for k in range(N)]
+        keys.sort()
+        hp = Ptr[int](N)
+        for k in range(N):
+            hp[k] = keys[k][1]
+        lanes = ('{"as_given": ' + str(lane_use(hl, Ptr[int](), N)) + ', "sorted": '
+                 + str(lane_use(hl, hp, N)) + '}')
+        perm = dalloc(d, N * 8)
+        h2d(d, perm, Ptr[byte](hp.as_byte()), N * 8)
+        dfree(d, lens, N * 8)
+        dsync(d)
+        sort_s = now() - a
+        order = "descending projection horizon"
+    C = 65536
+    if d.kind == "cuda":
+        c0 = min(1024, N)
+        alloc_chunk(d, B, c0)
+        run_book(K, B, dbA, dbV, c0, c0, perm)
+        lc, dt = run_book(K, B, dbA, dbV, c0, c0, perm)
         free_chunk(d, B, c0)
-        C = int(float(c0) * 0.25 / dt) if dt > 0 else 262144
+        C = int(float(c0) * 0.25 / dt) if dt > 0 else 65536
     else:
         C = 2048
-    C = max(1024, min(262144, (C // 128) * 128))
+    C = max(128, min(65536, (C // 128) * 128))
     C = min(C, ((N + 127) // 128) * 128)
     alloc_chunk(d, B, C)
-    a = now()
-    launches = run_book(K, B, dbA, dbV, N, C)
-    warm = now() - a
+    launches, warm = run_book(K, B, dbA, dbV, N, C, perm)
     runs: list[float] = []
     for k in range(reps):
-        a = now()
-        run_book(K, B, dbA, dbV, N, C)
-        runs.append(now() - a)
+        lk, dt = run_book(K, B, dbA, dbV, N, C, perm)
+        runs.append(dt)
     best = min(runs) if runs else warm
     a = now()
     lp = Ptr[float](N * NITEMS)
@@ -198,7 +230,8 @@ def main():
     bp = Ptr[int](1)
     d2h(d, Ptr[byte](bp.as_byte()), B.bpe, 8)
     d2h_s = now() - a
-    # the report (spec section 10): GPU = from the device reductions; CPU = index-order sums of liability_pv
+    # the report (spec section 10): GPU = from the device reductions; CPU = index-order sums of liability_pv (report_s)
+    ra = now()
     bpe = bp[0]
     dv_g = Ptr[float](NC * (NK - 1))
     cs_g = Ptr[float](NC * (NK - 1))
@@ -228,12 +261,15 @@ def main():
     write_bytes(out + "/cs01.bin", Ptr[byte](cs_c.as_byte()), NC * (NK - 1) * 8)
     write_bytes(out + "/dv01_device.bin", Ptr[byte](dv_g.as_byte()), NC * (NK - 1) * 8)
     write_bytes(out + "/cs01_device.bin", Ptr[byte](cs_g.as_byte()), NC * (NK - 1) * 8)
+    report_s = now() - ra
     first = "null" if ei[0] == 0 else str(ei[2])
     cell = "null" if ei[0] == 0 else str(ei[3])
     print('{"device": "' + d.name + '", "policies": ' + str(N) + ', "items_per_policy": ' + str(NITEMS)
           + ', "threads_per_policy": ' + str(NITEMS + 1) + ', "book_projection_end": ' + str(bpe)
-          + ', "compile_s": ' + str(compile_s) + ', "h2d_s": ' + str(h2d_s) + ', "warmup_s": ' + str(warm)
+          + ', ' + compile_fields(d, compile_s) + ', "h2d_s": ' + str(h2d_s) + ', "warmup_s": ' + str(warm)
           + ', "runs_s": [' + ", ".join(str(x) for x in runs) + '], "best_s": ' + str(best) + ', "d2h_s": ' + str(d2h_s)
+          + ', "transfer_s": ' + str(h2d_s + d2h_s) + ', "report_s": ' + str(report_s) + ', "best_s_is": "kernels only (R4)"'
+          + ', "book_order": "' + order + '", "sort_s": ' + str(sort_s) + ', "warp_lane_use": ' + lanes
           + ', "peak_device_mb": ' + str(float(d.peak) / 1048576.0) + ', "chunk": ' + str(C) + ', "launches": '
           + str(launches) + ', "policies_per_s": ' + str(float(N) / best if best > 0 else 0.0)
           + ', "errors": {"policies": ' + str(ei[0]) + ', "flags": ' + str(ei[1]) + ', "first_policy": ' + first

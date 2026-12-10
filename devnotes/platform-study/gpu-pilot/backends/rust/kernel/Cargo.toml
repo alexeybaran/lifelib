@@ -12,6 +12,8 @@ libm = "=0.2.15"
 
 [features]
 levels = []
+# the device maths from the libm crate (fdlibm ports) instead of libdevice: RB_GPU_MATHS=libm
+libm_maths = []
 
 [profile.release]
 opt-level = 3

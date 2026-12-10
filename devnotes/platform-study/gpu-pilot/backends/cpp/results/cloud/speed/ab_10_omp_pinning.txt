@@ -1,0 +1,6 @@
+OpenMP pinning (OMP_PROC_BIND=close OMP_PLACES=cores) vs default, 7122a5f2, f64 4 workers best of 5
+myga W=4  A 0.1181  B 0.1196  B/A 1.013
+ulsg W=4  A 0.0868  B 0.0872  B/A 1.004
+va W=4  A 0.1201  B 0.1192  B/A 0.992
+dv01 W=4  A 0.7147  B 0.7101  B/A 0.994
+DROPPED (no gain; 4 cores, 1 thread per core)

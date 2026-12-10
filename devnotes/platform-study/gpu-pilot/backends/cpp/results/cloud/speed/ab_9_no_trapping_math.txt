@@ -1,0 +1,6 @@
+A = 7122a5f2, B = + -fno-trapping-math; f64 1 worker best of 5
+myga W=1  A 0.4652  B 0.4712  B/A 1.013
+ulsg W=1  A 0.3169  B 0.3164  B/A 0.998
+va W=1  A 0.4291  B 0.4306  B/A 1.003
+dv01 W=1  A 2.7074  B 2.6766  B/A 0.989
+DROPPED (no gain)
