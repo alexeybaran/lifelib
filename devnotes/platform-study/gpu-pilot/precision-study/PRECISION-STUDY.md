@@ -1,15 +1,14 @@
 # Single precision without double variables
 
-Measured with a copy of the reference interpreter (`xinterp.py`; nothing under `backends/` or `looptool/` changed),
-on both books of every model. **Measured** = produced by a script here; **estimate** = a GPU cost or an argument.
+Measured with a copy of the reference interpreter (`xinterp.py`), both books of every model. **Measured** = produced by a script here; **estimate** = a GPU cost or an argument.
 Tests: the unchanged four (`checks/`, a snapshot) for MYGA, ULSG, VA; for DV01 the owner's new target, **total DV01
 and total CS01 at the first close, each within 0.5% of float64** (`runlib.dv01_scored`). A **score** is the largest
 worst/limit over all tests and both books: below 1 passes, below 0.5 keeps a factor 2 of margin.
 
 ## Summary
 
-Single precision (float32) holds about 7 digits: each operation may be off by up to 6e-8 of its result (u). That is
-enough for almost everything in these models. Double was needed only where **four mechanisms magnify** that error:
+Float32 holds about 7 digits: each operation may be off by up to 6e-8 of its result (u). That suffices almost
+everywhere. Double was needed only where **four mechanisms magnify** that error:
 
 1. **A number near 1, then the 1 removed.** `(1 + 3%) ** (1/12) - 1` computes 1.00247 and keeps 0.00247; the
    rounding of the large number lands on the small one, 400 times larger (measured 2.1e-5 instead of 6e-8). The
@@ -61,7 +60,7 @@ Its relative error is 8.8e-6 (×150 cancellation), 3.9e-8 of the shadow account 
 months, in an account that is premiums net of charges: 4.8e-3 of the policy's largest value at the end (the factor
 of about 150 beyond 731 × 3.9e-8 is the netting, inferred from the measured ends).
 
-**VA** passes (0.439); largest injections again `lapse_rate_mth` (3.9e-6) and `mort_rate_mth`.
+**VA** passes (0.439); largest injections again in `lapse_rate_mth` and `mort_rate_mth`.
 
 **DV01, bump and revalue** (close −1, 25 bp, `out/part1_dv01_25bp.json`). Error of a difference = unshared error of
 each level × (level / difference):
@@ -75,13 +74,15 @@ each level × (level / difference):
 | `pv_acc` | 1.8e-5 | 1,600 | 13% | 7.4e-4 |
 | mortality, premiums, expenses | — | shock-independent | 100% | 0 |
 
-Why a **whole chain**: the shock moves the market rate, so the renewal credited rate and the dynamic lapse, so the
-account, the in-force, every claim, the net cash flow. From the first difference on, base and shocked items are
-rounded independently (13 to 30% of values still bitwise equal). A variable the shock does not reach costs nothing:
-its rounding is identical in both and cancels. The in-force moves by 1/45,000 of itself, so its ordinary 1e-6 rounding
-is 2% of its change. Doubling one link does not help while its neighbours stay single: hence 21 names at 1 bp.
-The 1 bp site scan shows no single culprit: `av_pp` 2.3e-3, `credit_rate_mth` 2.0e-3, `pols_if_at_BEF_NB` 1.5e-3 of
-total DV01, everything else ≤ 1e-4, [SITES1BP].
+Why a **whole chain**: the shock moves the market rate, hence the renewal credited rate and the dynamic lapse, the
+account, the in-force, every claim, the net cash flow. From the first difference on, base and shocked items round
+independently; a variable the shock does not reach is rounded identically in both and costs nothing. The in-force
+moves by 1/45,000 of itself, so its ordinary 1e-6 rounding is 2% of its change. Doubling one link does not help while
+its neighbours stay single: hence 21 names at 1 bp.
+The 1 bp site scan (`out/exp_dv01_sites_1bp.json`, 77 sites) shows no single culprit for total DV01: `av_pp`
+2.3e-3, `credit_rate_mth` 2.0e-3, `pols_if_at_BEF_NB` 1.5e-3, `pv_acc` 2.7e-4, the rest ≤ 1.3e-4. For CS01 one
+site decides: `pv_acc` alone gives 1.4% (score 2.87). After the rewrites of §2.1 the all-single 1 bp DV01 error stays
+at 1.7e-3 to 2.8e-3: the floor is the many independent roundings along the chain, removed only by §2.3.
 
 **Under the new target** only the time-0 totals count: total DV01 is 8.4e-4 of PV at 1 bp and 2.1% at 25 bp, so the
 unshared PV error (about 1e-6 of the book PV) is magnified about 1,200 and 48 times. Measured float32 total DV01
@@ -147,8 +148,7 @@ chain rule (`xinterp.Dual`). DV01_k = h·Σ dPV/ds_k, CS01_k = h·Σ cf·dP_k/ds
 | bump and revalue float64, 1 bp | 3.3e-4 / 3.5e-4 | 2.8e-4 / 2.8e-4 |
 | bump and revalue float64, 25 bp | 0.83% / 0.87% | 0.70% / 0.71% |
 
-Precision is no longer the issue (key rates to 1e-5 too); what remains is derivative versus finite difference
-(§2.6). Cost (measured counts per projection-month): bump and revalue 1,562 operations, 93.5 transcendental; tangent
+Precision is no longer the issue (key rates to 1e-5 too); what remains is curvature (§2.6). Cost (measured counts per projection-month): bump and revalue 1,562 operations, 93.5 transcendental; tangent
 98 value + 832 tangent-element operations, 6.2 transcendental: 0.6× the operations, 1/15 of the `pow`s. Risks: kinks
 (floors, `max`, lapse branches) take the branch at the base; 12 extra registers per live shock-dependent value
 (estimate: GPU register pressure).
@@ -164,16 +164,16 @@ rate); moving it later would change the model, hence §2.3.
 
 ### 2.5 Double-single (float-float)
 
-hi + lo, two float32 (`ff_study.py`; Joldes–Muller–Popescu 2017; FMA emulated exactly). Measured: add 5.9e-15,
-multiply 1.0e-14 (46.5 to 47.3 bits); an account in float-float: 1e-14 after 495 months. Cost in float32
+hi + lo, two float32 (`ff_study.py`; Joldes–Muller–Popescu 2017). Measured: add 5.9e-15, multiply 1.0e-14 (46.5 to
+47.3 bits); an account in float-float: 1e-14 after 495 months. Cost in float32
 operations: add 20 (10 with a float32 operand), multiply 9 with FMA (6), exp/log/pow 100+. On the RTX 3070 a float64
 operation costs about 64 float32 slots, so float-float is about 3 to 7× cheaper per add or multiply when
 throughput-bound (estimate). After 2.1 no variable here needs it; keep it for a genuine >24-bit need.
 
 ### 2.6 Re-centring and the shock size
 
-Re-centring is what 2.1 and 2.4 do (carry r, `A·r`, `P_k − P_base`). Integer or fixed-point money is unnecessary:
-no discrete outcome changed in any float32 run. Shock size, float32 bump against float64 at the same shock, and the
+Re-centring is what 2.1 and 2.4 do. Integer or fixed-point money is unnecessary: no discrete outcome changed in any
+float32 run. Shock size, float32 bump against float64 at the same shock, and the
 curvature (float64 derivative against float64 bump), time-0 totals, worse book:
 
 | bp | f32 DV01 | f32 CS01 | f32 CS01 one-route | curvature DV01 | curvature CS01 |
@@ -193,8 +193,9 @@ the derivative.
 ### 2.7 Hoisting and tabulation
 
 Market prices and rates depend on (close, curve, maturity), not the policy. Tabulating them in float64 and reading
-float32 (measured as "every formula float32 except the market's"): [TABULATE]: the market arithmetic is not where the
-error is. Hoisting `credit_rate_mth` into double outside the loop is not enough for MYGA: `av_pp`'s `1 + r` alone still
+float32 (measured as "every formula float32 except the market's"): total DV01 and plain CS01 unchanged (1 bp score
+3.44, 25 bp 0.138), so the market arithmetic is not where the error is; but with one-route CS01 the CS01 error falls
+to 1.6e-6 (exact price differences). Hoisting `credit_rate_mth` into double outside the loop is not enough for MYGA: `av_pp`'s `1 + r` alone still
 scores 0.826. Tabulating monthly decrement rates in float64 at data preparation removes the transcendental calls
 (estimate) and their cancellation.
 
@@ -234,17 +235,15 @@ and differences of two market yields (MYGA `mva_rate`, now the binding 1.3e-4).
 
 ### Not verified here
 
-No GPU. Float32 ran in NumPy on the CPU (IEEE binary32, bit-equal to the interpreter's f32 build); a device's
-`expm1f`, `log1pf`, `powf` and FMA contraction may differ in the last bit, and DV01 bump totals move by about 2×
-between formulations, so each platform must rerun the tests. Device costs (64× for float64, 3 to 7× for float-float,
+No GPU. Float32 ran in NumPy on the CPU (IEEE binary32, bit-equal to the interpreter's f32 build; FMA emulated
+exactly in float-float); a device's `expm1f`, `log1pf`, `powf` and FMA contraction may differ in the last bit, and DV01
+bump totals move by about 2× between formulations, so each platform must rerun the tests. Device costs (64× for float64, 3 to 7× for float-float,
 transcendental parity, tangent register pressure) are estimates from operation counts. Tangent mode exists only in
 this interpreter, not in the converter.
 
 ## Files
 
-`xinterp.py` (body-level precision, replay, `expm1`/`log1p`/`exp`/`log`/`add_comp` nodes, tangent mode),
-`runlib.py`, `transforms.py`, `experiments.py` (all groups → `out/exp_*.json`, logs in `logs/`), `part1_trace.py` and
-`show_part1.py` (`out/part1_*.json`), `show_sites.py`, `show_dv01.py`, `cs01_mechanism.py`, `ff_study.py`,
-`dv01_ops.py`, `make_fragments.py` → `fragments/<model>/<body>.json` (original and rewritten schedule bodies) and
-`fragments/dv01_25bp/pv_acc_and_report.py`; `rewrites/*.json` (every rewrite site); `checks/`;
-`make_dv01_inputs.py` → `dv01-inputs/`.
+Scripts: `xinterp.py` (the interpreter extensions), `runlib.py`, `transforms.py`, `experiments.py` (all groups), `part1_trace.py`,
+`cs01_mechanism.py`, `ff_study.py`, `dv01_ops.py`, `show_*.py`. Raw outputs: `out/`, `logs/`. Changed formulas: `fragments/`
+(original and rewritten schedule bodies), `rewrites/` (every site). `exp_dv01_sites.json` (25 bp site scan) is partial: stopped,
+not needed.
