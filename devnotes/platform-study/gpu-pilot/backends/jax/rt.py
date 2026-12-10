@@ -18,6 +18,9 @@ F64, F32, I64, BOOL = jnp.float64, jnp.float32, jnp.int64, jnp.bool_
 INDEX, DIV0, POW, RAISE, HIST, HORIZON, ROUND = 1, 2, 4, 8, 16, 32, 64
 
 where = jnp.where
+# measurement only (never for results): PILOT_JAX_NOFLAGS=1 drops the error flags, to measure what they cost
+import os as _os
+NOFLAGS = _os.environ.get("PILOT_JAX_NOFLAGS") == "1"
 
 
 def cvt(x, dt):
@@ -195,6 +198,8 @@ class Ctx:
         that share the mask (one delay group). Flag bits are accumulated per bit as the OR of the conditions and
         masked once at flush. RAISE events are kept in order; at flush the first raising cell of the run of events
         is chosen by a select chain, so err_cell stays the first raising cell in evaluation order."""
+        if NOFLAGS:
+            return
         if self.acc and self.group != group:
             self.flush()
         self.group, self.mask = group, mask

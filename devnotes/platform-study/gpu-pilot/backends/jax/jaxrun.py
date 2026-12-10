@@ -359,7 +359,21 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         want = int(B0 * 0.25 / t8)
         B = 1 << max(10, min(18, int(round(np.log2(max(want, 1))))))   # power of two: few distinct compiles
         B = min(B, max(1024, 1 << int(np.ceil(np.log2(max(N, 1))))))  # no chunk much larger than the book
-        calib = {"first_chunk": B0, "first_chunk_s": t8, "target_s": 0.25, "wanted": want}
+        # device memory: the whole book stays resident; a chunk's temporaries (XLA's memory analysis of the
+        # 8,192-policy launch, per policy) must fit in half of what is left
+        try:
+            limit = jax.devices()[0].memory_stats().get("bytes_limit")
+        except Exception:
+            limit = None
+        limit = limit or float(os.environ.get("PILOT_JAX_DEVICE_BYTES", 8 * 2 ** 30))
+        per_pol_temp = (prog0.mem["temp_bytes"] / B0) if prog0.mem else 4096.0
+        book_bytes = inp.nbytes_per_policy() * N
+        room = max(limit - book_bytes, 0) * 0.5
+        bmem = 1 << max(10, int(np.floor(np.log2(max(room / per_pol_temp, 1024)))))
+        calib = {"first_chunk": B0, "first_chunk_s": t8, "target_s": 0.25, "wanted": want,
+                 "device_bytes_limit": limit, "temp_bytes_per_policy": per_pol_temp,
+                 "book_bytes": book_bytes, "memory_cap": bmem}
+        B = min(B, bmem)
         if B == B0 and N == B0:
             prog = prog0
         del bk0
@@ -543,9 +557,33 @@ def cmd_gpu_check_cpu(model, prec):
                                  f"{dict(cnt)}; by origin {dict(where_)}"})
     except Exception as e:
         checks.append({"what": "float64-ops-in-month-body", "ok": None, "detail": f"{type(e).__name__}: {e}"})
-    checks.append({"what": "ptx-sm_86", "ok": None,
-                   "detail": "not checked: XLA compiles for CUDA only with the CUDA plugin and a device; "
-                             "no GPU execution was done in the cloud"})
+    # compile for sm_86 without a device (XLA deviceless compilation through the CUDA plugin), when installed
+    import subprocess
+    aot_py = os.environ.get("PILOT_JAX_AOT_PYTHON", sys.executable)
+    has = subprocess.run([aot_py, "-c", "import jax_plugins.xla_cuda13"], capture_output=True).returncode == 0 or \
+        subprocess.run([aot_py, "-c", "import jax_plugins.xla_cuda12"], capture_output=True).returncode == 0
+    if has:
+        try:
+            p = subprocess.run([aot_py, os.path.join(HERE, "aot_sm86.py"), model, prec], capture_output=True,
+                               text=True, timeout=3600)
+            a = json.loads(p.stdout.strip().splitlines()[-1])
+            pt = a.get("ptxas") if isinstance(a.get("ptxas"), dict) else {}
+            checks.append({"what": "xla-gpu-compile-sm_86", "ok": bool(a.get("ok")),
+                           "detail": (f"compiled without a device for {a.get('device')}, chunk {a.get('chunk')}: "
+                                      f"XLA GPU compile {a.get('xla_gpu_compile_s', 0):.1f} s, "
+                                      f"{a.get('kernel_launches_per_month')} kernel launches per month in "
+                                      f"{a.get('command_buffers')} command buffers, {pt.get('kernels')} PTX kernels "
+                                      f"assembled by ptxas for sm_86: max {pt.get('max_registers')} registers, max stack "
+                                      f"{pt.get('max_stack_bytes')} B, spill stores {pt.get('spill_store_bytes_total')} B; "
+                                      f"temporaries {a.get('memory', {}).get('temp_bytes_per_policy', 0):.0f} B/policy")
+                                     if a.get("ok") else a.get("error")})
+        except Exception as e:
+            checks.append({"what": "xla-gpu-compile-sm_86", "ok": False, "detail": f"{type(e).__name__}: {e}"})
+    else:
+        checks.append({"what": "xla-gpu-compile-sm_86", "ok": None,
+                       "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; "
+                                 "set PILOT_JAX_AOT_PYTHON to a Python that has it"})
+    checks.append({"what": "gpu-execution", "ok": None, "detail": "no GPU execution was done in the cloud"})
     return {"precision": prec, "checks": checks, "ok": all(c["ok"] is not False for c in checks),
             "runs": {"shipped": {k: r[k] for k in ("compile_s", "best_s", "chunk", "launches", "errors")},
                      "timing": {k: r2[k] for k in ("compile_s", "best_s", "chunk", "launches", "errors",
