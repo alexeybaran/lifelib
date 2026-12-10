@@ -29,19 +29,52 @@ def log(*a):
 
 
 # ------------------------------------------------------------------------------------------------ JAX set-up
+def cpus_on_distinct_cores(avail, n):
+    """n logical CPUs, one per physical core first (then second SMT siblings), from /sys topology."""
+    by_core = {}
+    for c in avail:
+        base = f"/sys/devices/system/cpu/cpu{c}/topology/"
+        try:
+            key = (open(base + "physical_package_id").read().strip(), open(base + "core_id").read().strip())
+        except OSError:
+            key = ("?", str(c))
+        by_core.setdefault(key, []).append(c)
+    order = []
+    rank = 0
+    while len(order) < len(avail):
+        for k in sorted(by_core, key=lambda k: by_core[k][0]):
+            if rank < len(by_core[k]):
+                order.append(by_core[k][rank])
+        rank += 1
+    return order[:n]
+
+
 def setup_jax(platform, workers=1):
-    """Must run before jax is imported. CPU: W devices of one core each (XLA's Eigen pool single-threaded, the
-    process pinned to W cores); GPU: the CUDA device, float64 enabled explicitly."""
+    """Must run before jax is imported. CPU: W devices, the process confined to W logical CPUs on distinct physical
+    cores (placement within them left to the OS); GPU: the CUDA device, float64 enabled explicitly."""
     if platform == "cpu":
         flags = os.environ.get("XLA_FLAGS", "")
         flags += f" --xla_force_host_platform_device_count={workers}"
         flags += " --xla_cpu_multi_thread_eigen=false"
+        if os.environ.get("PILOT_JAX_CPU_NO_FMA") == "1":
+            # an option (R1): XLA has no flag for contraction; capping the instruction set below FMA3 removes it,
+            # at the cost of AVX2 / AVX-512
+            flags += " --xla_cpu_max_isa=AVX"
         os.environ["XLA_FLAGS"] = flags.strip()
         os.environ["JAX_PLATFORMS"] = "cpu"
+        # Thread control. XLA's CPU runtime sizes its intra-op pool from the CPUs the process may run on, and no
+        # flag caps it: unconfined, one worker keeps ~1.8 threads busy (measured). So the process is confined to W
+        # logical CPUs, one per physical core (from the CPU topology, never two SMT siblings while a free core
+        # remains); within that set the operating system places the threads. PILOT_JAX_CPU_PIN=none: no mask at
+        # all (XLA then uses more than W threads); PILOT_JAX_CPU_OFFSET=k: test aid, CPUs k .. k+W-1.
+        mode = os.environ.get("PILOT_JAX_CPU_PIN", "cores")
         try:
-            cpus = sorted(os.sched_getaffinity(0))
-            off = int(os.environ.get("PILOT_JAX_CPU_OFFSET", "0"))       # first core (parallel test runs)
-            os.sched_setaffinity(0, cpus[off:off + workers] if off + workers <= len(cpus) else cpus)
+            avail = sorted(os.sched_getaffinity(0))
+            if os.environ.get("PILOT_JAX_CPU_OFFSET"):
+                off = int(os.environ["PILOT_JAX_CPU_OFFSET"])
+                os.sched_setaffinity(0, avail[off:off + workers] if off + workers <= len(avail) else avail)
+            elif mode != "none" and workers < len(avail):
+                os.sched_setaffinity(0, cpus_on_distinct_cores(avail, workers))
         except (AttributeError, OSError):
             pass
     else:
@@ -159,7 +192,7 @@ class Inputs:
 
 
 # ------------------------------------------------------------------------------------------------ the program
-def make_chunk(M, B, perpol):
+def make_chunk(M, B, perpol, form="loop"):
     """The traced function of one chunk of B policies: (data of the chunk, n of its first policy, N) ->
     totals [Q][T] f64, flag stats, and for the shipped book the per-policy results and discrete cells."""
     import numpy as np
@@ -206,13 +239,10 @@ def make_chunk(M, B, perpol):
                 if rs:
                     X.R[name] = rt.ring_write(X.R[name], t & (rs - 1), valid, v)
             X.flush()
-            if rt.F32_SUMS:
-                # each quantity summed over the chunk in its own precision (JAX's reduction), integers exactly in
-                # int64; only the chunk's sum is converted to float64 (no float64 work per policy in an f32 build)
-                ys = [jnp.stack([rt.chunk_sum(X.CUR[c]) for _, c, _ in M.QUANTITIES])]
-            else:
-                # before (PILOT_JAX_F32_SUMS=0): every policy's value converted to float64, summed in float64
-                ys = [jnp.sum(jnp.stack([X.CUR[c].astype(rt.F64) for _, c, _ in M.QUANTITIES]), axis=1)]
+            # the loop form adds each policy's value in float64 (BACKEND-TASK section 2); the GPU form sums blocks of
+            # 128 in the value's precision with one float64 conversion per block (section 3 rule 3)
+            agg = rt.f64_sum if form == "loop" else rt.block_sum
+            ys = [jnp.stack([agg(X.CUR[c]) for _, c, _ in M.QUANTITIES])]
             if perpol:
                 vals = jnp.stack([X.CUR[c].astype(rt.F64) for _, c, _ in M.QUANTITIES])     # [Q, B]: shipped book only
                 ys.append(vals)
@@ -252,11 +282,11 @@ class Program:
     """The compiled launch: (book on the device, shared tables, accumulators, n0) -> accumulators, for chunks of
     B policies per device on `ndev` devices (ndev > 1: CPU workers via shard_map)."""
 
-    def __init__(self, jax, M, B, ndev, perpol, book_keys, pp_keys):
+    def __init__(self, jax, M, B, ndev, perpol, book_keys, pp_keys, form="loop"):
         import jax.numpy as jnp
         from jax import lax
         self.jax, self.M, self.B, self.ndev, self.perpol = jax, M, B, ndev, perpol
-        chunk = make_chunk(M, B, perpol)
+        chunk = make_chunk(M, B, perpol, form)
         C = B * ndev
         self.C = C
 
@@ -318,6 +348,9 @@ class Program:
             self.mem = None
         return t2 - t
 
+    def run_at(self, book, shared, acc, n0, N):
+        return self.exe(book, shared, acc, np_i64(n0), np_i64(N))
+
     def run(self, book, shared, N, Npad):
         """The whole book: one launch per chunk, accumulators on the device; synchronised at the end."""
         import numpy as np
@@ -336,6 +369,35 @@ class Program:
         M = self.M
         return {"tot": jnp.zeros((len(M.QUANTITIES), M.T), jnp.float64),
                 "stats": jnp.asarray([0, 0, -1, 0], jnp.int64)}
+
+
+def np_i64(x):
+    import numpy as np
+    return np.int64(x)
+
+
+def chunk_plan(N, ndev, B):
+    """Launches of B policies per device (B a multiple of 128), then one remainder launch of Br policies per device,
+    the remainder padded only to a multiple of 128 (BACKEND-TASK section 3 rule 6). Returns (full launches, Br,
+    padded book size)."""
+    C = B * ndev
+    k = N // C
+    rem = N - k * C
+    Br = -(-rem // (ndev * 128)) * 128 if rem else 0
+    return k, Br, k * C + Br * ndev
+
+
+def run_plan(jax, launches, book, shared, N):
+    """One timed pass: the launches (program, first policy) in book order, accumulators on the device; synchronised
+    before return. Per-policy outputs stay on the device."""
+    acc = launches[0][0].zero_acc()
+    outs = []
+    for prog, n0 in launches:
+        acc = prog.run_at(book, shared, acc, n0, N)
+        if prog.perpol:
+            outs.append((acc.pop("pp"), acc.pop("disc")))
+    jax.block_until_ready((acc, outs))
+    return acc, outs
 
 
 def errs_json(stats):
@@ -383,8 +445,10 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
     info = {"generate_s": gen_s}
     keys = list(inp.policy) + list(inp.pp)
 
+    form = "gpu" if chunk_policy == "gpu" else "loop"
+
     def build(B, book_dev):
-        prog = Program(jax, M, B, ndev, perpol, keys, list(inp.pp))
+        prog = Program(jax, M, B, ndev, perpol, keys, list(inp.pp), form)
         cs = prog.compile(book_dev, shared, prog.zero_acc())
         return prog, cs
 
@@ -396,20 +460,19 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
 
     compile_s = 0.0
     calib = None
-    prog = None
+    progs = {}
     if perpol:
         B = 128
     elif chunk_policy == "gpu":
-        # time a first chunk of 8,192 and scale to about 0.25 s per launch, clamped to [1,024, 262,144]
+        # time a first chunk of 8,192 and scale to about 0.25 s per launch: a multiple of 128 in [1,024, 262,144]
         B0 = 8192
         bk0, _ = upload(B0, B0)
         prog0, cs = build(B0, bk0)
         compile_s += cs
-        prog0.run(bk0, shared, B0, B0)                     # first launch (warm)
-        t = time.perf_counter(); prog0.run(bk0, shared, B0, B0); t8 = time.perf_counter() - t
+        run_plan(jax, [(prog0, 0)], bk0, shared, B0)          # first launch (warm)
+        t = time.perf_counter(); run_plan(jax, [(prog0, 0)], bk0, shared, B0); t8 = time.perf_counter() - t
         want = int(B0 * 0.25 / t8)
-        B = 1 << max(10, min(18, int(round(np.log2(max(want, 1))))))   # power of two: few distinct compiles
-        B = min(B, max(1024, 1 << int(np.ceil(np.log2(max(N, 1))))))  # no chunk much larger than the book
+        B = min(262144, max(1024, (want // 128) * 128))
         # device memory: the whole book stays resident; a chunk's temporaries (XLA's memory analysis of the
         # 8,192-policy launch, per policy) must fit in half of what is left
         try:
@@ -420,31 +483,33 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         per_pol_temp = (prog0.mem["temp_bytes"] / B0) if prog0.mem else 4096.0
         book_bytes = inp.nbytes_per_policy() * N
         room = max(limit - book_bytes, 0) * 0.5
-        bmem = 1 << max(10, int(np.floor(np.log2(max(room / per_pol_temp, 1024)))))
+        bmem = max(1024, int(room / per_pol_temp) // 128 * 128)
         calib = {"first_chunk": B0, "first_chunk_s": t8, "target_s": 0.25, "wanted": want,
                  "device_bytes_limit": limit, "temp_bytes_per_policy": per_pol_temp,
                  "book_bytes": book_bytes, "memory_cap": bmem}
-        B = min(B, bmem)
-        if B == B0 and N == B0:
-            prog = prog0
+        B = min(B, bmem, -(-N // 128) * 128)                     # no chunk larger than the book
+        progs[B0] = prog0
         del bk0
     else:
-        # CPU loop form: chunks of at most PILOT_JAX_CPU_CHUNK policies per worker, balanced
-        bmax = int(os.environ.get("PILOT_JAX_CPU_CHUNK", "4096"))
-        nch = -(-N // (ndev * bmax))
-        B = -(-N // (ndev * nch))
-        B = -(-B // 128) * 128
-    C = B * ndev
-    Npad = -(-N // C) * C
+        # CPU loop form: chunks of PILOT_JAX_CPU_CHUNK policies per device (default 4,096, a multiple of 128),
+        # the same whatever the worker count
+        B = int(os.environ.get("PILOT_JAX_CPU_CHUNK", "4096")) // 128 * 128
+    k, Br, Npad = chunk_plan(N, ndev, B)
     bk, h2d = upload(N, Npad)
-    if prog is None:
-        prog, cs = build(B, bk)
-        compile_s += cs
-    runs = []
+    for size in ([B] if k else []) + ([Br] if Br else []):     # the chunk size and the one remainder size
+        if size not in progs:
+            progs[size], cs = build(size, bk)
+            compile_s += cs
+    launches = [(progs[B], i * B * ndev) for i in range(k)] + ([(progs[Br], k * B * ndev)] if Br else [])
+    prog = launches[0][0]
+    runs, cpu = [], []
     for r in range(REPS + 1):
+        c0 = resource.getrusage(resource.RUSAGE_SELF)
         t = time.perf_counter()
-        acc, outs = prog.run(bk, shared, N, Npad)
+        acc, outs = run_plan(jax, launches, bk, shared, N)
         runs.append(time.perf_counter() - t)
+        c1 = resource.getrusage(resource.RUSAGE_SELF)
+        cpu.append((c1.ru_utime + c1.ru_stime) - (c0.ru_utime + c0.ru_stime))
     t = time.perf_counter()
     tot = np.asarray(acc["tot"])
     stats = np.asarray(acc["stats"])
@@ -452,6 +517,8 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
         pp = np.concatenate([np.asarray(o[0]) for o in outs])[:N]
         dd = np.concatenate([np.asarray(o[1]) for o in outs])[:N]
     d2h = time.perf_counter() - t
+    C = B * ndev
+    ibest = 1 + int(np.argmin(runs[1:]))
     path = out_file(s, book, out)
     if perpol:
         pp.astype("<f8").tofile(path)
@@ -464,7 +531,12 @@ def run_book(model, book, prec, out, platform, workers, chunk_policy):
          "warmup_s": runs[0], "runs_s": runs[1:], "best_s": best,
          "policies_per_s": N / best, "errors": errs_json(stats), "out": path, "toolchain": toolchain(jax),
          "compile_s": compile_s, "trace_s": prog.trace_s, "xla_compile_s": prog.xla_s, "h2d_s": h2d, "d2h_s": d2h,
-         "chunk": C, "launches": Npad // C, "device": f"{dev.platform}:{getattr(dev, 'device_kind', '')}",
+         "transfer_s": d2h, "report_s": None,
+         "chunk": C, "chunk_per_device": B, "remainder_chunk_per_device": Br or None, "launches": len(launches),
+         "policies_computed": Npad, "programs_compiled": sorted(progs),
+         "cpu_time_s_best_run": cpu[ibest], "threads_busy_best_run": cpu[ibest] / runs[ibest],
+         "sums": "each policy's value added in float64 (loop form)" if form == "loop" else
+                 "blocks of 128 in the value's precision, one float64 conversion per block (GPU form)", "device": f"{dev.platform}:{getattr(dev, 'device_kind', '')}",
          "generate_s": gen_s, "peak_host_mb": peak_host_mb(), "xla_memory": prog.mem,
          "book_bytes_per_policy": inp.nbytes_per_policy()}
     if calib:
@@ -530,7 +602,7 @@ def cmd_gpu_build(model, prec):
     M, gs, path = generated(model, prec)
     inp = Inputs(s, M)
     B = 8192
-    prog = Program(jax, M, B, 1, False, None, None)
+    prog = Program(jax, M, B, 1, False, None, None, "gpu")
     shared = {k: jax.device_put(v) for k, v in inp.shared.items()}
     bk = {k: jax.device_put(v) for k, v in inp.book(B, B).items()}
     import numpy as np
