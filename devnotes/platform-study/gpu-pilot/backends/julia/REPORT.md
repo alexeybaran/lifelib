@@ -644,3 +644,103 @@ This back end gives 0.30, 0.35, 0.40, 0.32: the same margins within the `pow` an
 | precision, mixed (main variant) | 4/4 pass |
 | precision, f32 | 6/6 pass |
 | total | 10.9 min |
+
+---
+
+# Prepared: `expm1` and `log1p` node kinds (coordinator's heads-up, 10:49 UTC)
+
+- **Generator:** `{"op": "expm1"|"log1p", "x": ...}` → `pyexpm1(x)` / `pylog1p(x)` at the node's precision. They
+  are added to the annotation's arithmetic operations, so precision is taken from the operand. The report is not
+  changed yet.
+- **CPU:** Julia's own `Base.expm1` / `Base.log1p`, stable near 0. Checked against BigFloat
+  (`tools/check_expm1_log1p.jl`): at 247 points from ±1e-30 to 30, both are correctly rounded in Float64 and
+  Float32.
+- **GPU:** CUDA.jl overrides them with libdevice's `__nv_expm1` / `__nv_expm1f` and `__nv_log1p` / `__nv_log1pf`.
+  NVIDIA documents these as accurate to 1 ulp (an expm1 and log1p, not exp − 1). A kernel using both compiles to
+  PTX and assembles with ptxas for sm_86, in both precisions. Accuracy on the device is not measured: no GPU.
+- **Domain:** `log1p(x)` for x < −1 returns NaN instead of throwing (a kernel cannot throw). The spec text will
+  say whether a flag is wanted.
+
+---
+
+# After the precision study (lifelib 8bd26eb)
+
+**1. Regenerated** from the new schedules: the converter's stable forms (`expm1`, `log1p`, `A + A*r`, `A - A*q`).
+- `expm1` and `log1p` give the native result and set no flag (a01b7a0): `log1p(−1)` = −infinity,
+  `log1p(x < −1)` = NaN, `expm1` overflow = +infinity.
+- The subtree `A` of `A + A*r` is evaluated twice, as the schedule writes it. This was not optimised: the old
+  and new MYGA schedules take the same time side by side (0.95–0.99 s, 1 worker).
+
+**2. CS01 by one route** in both the loop report and the device-totals report:
+`cs01 = Σ_j cf[m][j] · (P_k − P_base)`, with the prices in the build's precision and the difference and the sum in
+binary64.
+
+**3. Scored DV01 = `dv01` (1 bp)**, checked with `reference/dv01_expected/check_outputs.py`. `dv01_25bp` keeps
+working.
+
+**4. f64 and f32 only.** Every published set is empty, so a `mixed` command builds the f32 code.
+
+**5. Float64 work out of the f32 kernels.** Both are the rule since a01b7a0. The switches remain only for comparison (`PILOT_F32_REDUCE=0`, `PILOT_ROUND_F64=1` restore the earlier behaviour).
+- **(a) `PILOT_F32_REDUCE=1`:** in the f32 build, the month step returns its quantities in binary32. Integer
+  quantities are exact up to 2^24; the models' are small statuses and flags. The per-thread value, the warp tree
+  and the four warp-order adds are float32. The block sum becomes float64 once per block, quantity and month,
+  when its partial is written. Partials, the reduce kernel and the totals stay float64. The same applies to
+  DV01's per-item liability_pv block sums and net_cf partials. The CPU loop widens each value to float64 when it
+  adds it to the totals.
+- **(b) `PILOT_ROUND_F64=0`:** `round(x, n)` and `round(x)` compute in the build's precision. In f32 that is
+  `rint(x·10ⁿ)/10ⁿ` in binary32, with 10ⁿ exact up to n = 10.
+
+Float64 instructions in the f32 kernels' PTX (`src/ptx.jl` `PTXCount`). "Month body" is a probe kernel holding
+exactly one iteration of the month loop: the month step, the warp tree and the partial write. "Outside" is the
+whole kernel minus the body:
+
+| model | before (5a off, 5b off): whole / month body / outside | after (defaults): whole / month body / outside |
+|---|---|---|
+| MYGA policy kernel | 40 / 40 / 0 | **1 / 1 / 0** (the one `cvt.f64.f32` of the partial) |
+| ULSG policy kernel | 71 / 71 / 0 | **1 / 1 / 0** |
+| VA policy kernel | 43 / 43 / 0 | **1 / 1 / 0** |
+| DV01 item kernel | 26 | 9 (imports set from float64 once per thread, the item's liability_pv written as float64, the two partial conversions) |
+| DV01 policy kernel | 5 | 9 (the captured imports widened from binary32 once per close) |
+
+- The reduce kernels are float64 by design (10 instructions).
+- **The f32 maths functions** (`powf`, `expm1f`, `log1pf`, from libdevice) use no float64 instruction (probe
+  kernel: 0).
+- Before the change, the remaining float64 in the month body was each quantity's float64 widening and its
+  masking select (MYGA: 17 `cvt.f64.f32` and 15 `selp.f64`).
+
+**6. Results** (`results/precision_study/`):
+- **f64 checkers:** all **PASS**, loop and GPU form (CPU execution), for MYGA, ULSG and VA (shipped and timing)
+  and for dv01 (shipped and twins1050).
+- **f32 precision tests:** all **PASS**. The worst scored ratio is identical for the loop and for the GPU form
+  with 5a on or off; the reference interpreter's is in brackets:
+  - MYGA **0.127** (0.127);
+  - ULSG **0.129** (0.129);
+  - VA **0.291** (0.291);
+  - dv01 total DV01 at time 0: **0.374** shipped (0.368), **0.406** twins1050;
+  - dv01 total CS01 at time 0: 0.011 / 0.005.
+- **5a's effect:** within the scored tests it is visible only in the timing-book totals.
+  - MYGA (ii): 5.98e-7 → 5.83e-7.
+  - ULSG (i): 3.48e-5 → 3.59e-5.
+  - DV01's checked values come from the per-policy liability_pv summed on the host, which 5a does not touch.
+- **DV01's device-order totals** (`dv01_device.bin`, `cs01_device.bin`, written by `gpu-check-cpu` and
+  `gpu-run`), f32 against the f64 index-order reference:
+  - total DV01 at time 0: 0.429 (shipped) and 0.411 (twins1050) of the 0.5% limit with 5a on; 0.374 and 0.406
+    with 5a off;
+  - total CS01: 0.011 and 0.005.
+  - With 5a off the f32 device order equals the index order exactly, because float32 values summed in float64
+    are exact here. With 5a on the device total moves by 2.8e-4 (shipped) and 2.6e-5 (twins1050) relative to
+    the index order.
+- **Information line (c), per-policy key-rate dv01,** is 1152× its earlier limit on shipped at 1 bp: a policy
+  with a tiny total DV01. Information only.
+
+**Loop times** (cloud, best of 3; timing books, dv01 twins1050):
+
+| model | f64 1w | f64 4w | f32 1w | f32 4w |
+|---|---|---|---|---|
+| MYGA | 0.937 | 0.252 | 0.849 | 0.237 |
+| ULSG | 0.769 | 0.194 | 0.708 | 0.194 |
+| VA | 1.122 | 0.260 | 1.072 | 0.279 |
+| dv01 | 4.454 | 1.217 | 4.056 | 1.100 |
+
+This session's machine (restarted at 11:03) runs about 35% slower than this morning's: the same old MYGA
+schedule took 0.95–0.99 s now against 0.68–0.70 s then. Compare times within this table only.

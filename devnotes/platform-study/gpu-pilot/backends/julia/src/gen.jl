@@ -70,7 +70,8 @@ function flit(v, b)
 end
 
 # ---- precision annotation (port of backends/reference/precision.py) ----------------------------------------
-const ARITH = ("add", "sub", "mul", "div", "div_checked", "floordiv", "mod", "pow", "min", "max", "neg", "abs", "round_n")
+const ARITH = ("add", "sub", "mul", "div", "div_checked", "floordiv", "mod", "pow", "min", "max", "neg", "abs", "round_n",
+               "expm1", "log1p")
 const CMP = ("eq", "ne", "lt", "le", "gt", "ge")
 const ORD = Dict{Any,Int}(nothing => 0, "x" => 1, "r" => 2, "d" => 3)
 pjoin(a, b) = ORD[a] >= ORD[b] ? a : b
@@ -273,12 +274,19 @@ function ex(g::G, n, b::B)
         return "py$op($a, $bb)", P
     elseif op == "abs"
         return "abs($(P === nothing ? E("x") : F("x")))", P
+    elseif op in ("expm1", "log1p")
+        # native, stable: exp(x) - 1 and log(1 + x) without cancellation near 0 (CPU: Julia's Base.Math; GPU:
+        # libdevice __nv_expm1(f) / __nv_log1p(f) through CUDA.jl); log1p below -1 gives NaN (no exception)
+        return op == "log1p" ? "pylog1p(ctx, $(F("x")))" : "pyexpm1($(F("x")))", P
     elseif op == "round_n"
+        # in the build's own precision (default), or in binary64 with PILOT_ROUND_F64=1 (the earlier rule)
         x, px = ex(g, n["x"], b)
-        return conv("round_n(ctx, $(conv(x, px, 64)), $(E("n")))", 64, P), P
+        get(ENV, "PILOT_ROUND_F64", "0") == "1" && return conv("round_n(ctx, $(conv(x, px, 64)), $(E("n")))", 64, P), P
+        return "round_n(ctx, $(conv(x, px, P)), $(E("n")))", P
     elseif op == "round_i"
         x, px = ex(g, n["x"], b)
-        return "round_i(ctx, $(conv(x, px, 64)))", nothing
+        get(ENV, "PILOT_ROUND_F64", "0") == "1" && return "round_i(ctx, $(conv(x, px, 64)))", nothing
+        return "round_i(ctx, $x)", nothing
     elseif op == "data_scalar" && haskey(g.itemp, n["name"])
         return "(@inbounds ctx.ri[slot(ctx, $(g.itemp[n["name"]]))])", nothing
     elseif op == "data_policy" && haskey(g.imps, n["name"])
@@ -440,6 +448,7 @@ function gen_module(S, prec, dbl, modname, path)
     println(io, "const MODEL = \"$(S["model"])\"; const PREC = \"$prec\"")
     println(io, "const T = $T; const P = $P; const Q = $(length(Qs)); const DMAX = $(Int(S["month"]["max_delay"])); const NDISC = $(length(disc))")
     println(io, "const QDELAY = ", tup([string(Int(q["delay"])) for q in Qs]))
+    println(io, "const QT = ", (prec == "f32" && get(ENV, "PILOT_F32_REDUCE", "1") == "1") ? "Float32" : "Float64")
     println(io, "const QNAMES = ", tup(["\"$(q["name"])\"" for q in Qs]))
     println(io, "const DDELAY = ", tup([string(Int(c["delay"])) for c in disc]))
     println(io, "const NSLOT_F = $(g.nslots[:rf]); const NSLOT_D = $(g.nslots[:rd]); const NSLOT_I = $(g.nslots[:ri])")
@@ -566,7 +575,10 @@ function gen_module(S, prec, dbl, modname, path)
         println(io, "    tc = t0 - $d")
         println(io, "    u_$nm = if $(g.T0) <= tc < L\n        v = m_$nm($args)$wr; v\n    else\n        $(zero_of(ty))\n    end")
     end
-    qv = ["ifelse($(g.T0) <= t0 - $(Int(q["delay"])) < L, Float64(u_$(jid(q["cell"]))), 0.0)" for q in Qs]
+    # quantity values in QT: binary32 in the f32 build (PILOT_F32_REDUCE=1, default: no float64 work in the month
+    # step; integer quantities are exact up to 2^24), else binary64. Callers widen to Float64 where they store.
+    QT = (prec == "f32" && get(ENV, "PILOT_F32_REDUCE", "1") == "1") ? "Float32" : "Float64"
+    qv = ["ifelse($(g.T0) <= t0 - $(Int(q["delay"])) < L, $QT(u_$(jid(q["cell"]))), zero($QT))" for q in Qs]
     dv = ["Int64(u_$(jid(c["name"])))" for c in disc]
     println(io, "    return ", tup(qv), ", ", tup(dv))
     println(io, "end\n\nend # module")

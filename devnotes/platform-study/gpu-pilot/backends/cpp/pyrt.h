@@ -23,6 +23,19 @@ typedef unsigned long long u64;
 #define PY_POW 4
 #define PY_ROUND 64
 
+// ---- 5a and 5b are the rule (BACKEND-TASK 3 rule 3, spec 2a); the switches stay for analysis only -------------
+// PILOT_RED_F64:   5a off: the f32 build's per-thread value, warp tree and warp-order adds in binary64
+// PILOT_ROUND_F64: 5b off: the f32 build's round(x, n), round(x) and float-to-int casts through binary64
+// pilot_out_t: a month's quantity as Month hands it to a driver; pilot_red_t: the in-block reduction's type. Both
+// are binary32 in an all-binary32 build with 5a on: the per-thread value is exact either way.
+#if defined(PILOT_PREC_F32) && !defined(PILOT_RED_F64)
+typedef float pilot_out_t;
+typedef float pilot_red_t;
+#else
+typedef double pilot_out_t;
+typedef double pilot_red_t;
+#endif
+
 // the State is generated per model; the built-ins only touch its flags through these macros
 #define PY_FLAG(s, f) ((s)->err |= (f))
 
@@ -40,6 +53,13 @@ PILOT_DEV i64 max_i(i64 a, i64 b) { return b > a ? b : a; }
 PILOT_DEV i64 min_i(i64 a, i64 b) { return b < a ? b : a; }
 PILOT_DEV double fabs_d(double x) { return fabs(x); }
 PILOT_DEV float fabs_r(float x) { return fabsf(x); }
+// exp(x) - 1 and log(1 + x) without cancellation (the converter's stable forms, BACKEND-SPEC 6 and 6b): native
+// functions, libm on the CPU, CUDA's expm1/log1p and expm1f/log1pf on the GPU. Domain error and overflow give the
+// native result and set no flag (log1p(-1) = -inf, log1p(x < -1) = NaN, expm1 overflow = +inf).
+PILOT_DEV double expm1_d(double x) { return expm1(x); }
+PILOT_DEV float expm1_r(float x) { return expm1f(x); }
+#define log1p_d(s, x) log1p((double)(x))
+#define log1p_r(s, x) log1pf((float)(x))
 PILOT_DEV i64 abs_i(i64 x) { return x < 0 ? (i64)(0ULL - (u64)x) : x; }
 
 // table index with Python's negative-index rule, checked
@@ -163,4 +183,39 @@ PILOT_DEV double round_n_(i64* err, double x, i64 n) {
 PILOT_DEV i64 round_i_(i64* err, double x) {
     if (x != x || isinf(x)) { *err |= PY_ROUND; return 0; }
     return f2i(nearbyint(x));
+}
+// 5b: the same in binary32 (rintf(x * 10^n) / 10^n; 10^n exact in binary32 up to n = 10)
+#define round_n_r(s, x, n) round_n_r_((&(s)->err), (x), (n))
+#define round_i_r(s, x) round_i_r_((&(s)->err), (x))
+PILOT_DEV i64 f2i_r(float x) {
+#ifdef PILOT_ROUND_F64
+    return f2i((double)x);
+#else
+    if (x != x) return 0;
+    if (x >= 9.223372036854775807e18f) return (i64)0x7fffffffffffffffLL;
+    if (x <= -9.223372036854775808e18f) return (i64)(-0x7fffffffffffffffLL - 1);
+    return (i64)x;
+#endif
+}
+PILOT_DEV float round_n_r_(i64* err, float x, i64 n) {
+#ifdef PILOT_ROUND_F64
+    return (float)round_n_(err, (double)x, n);
+#else
+    if (x != x || isinf(x) || n > 323) return x;
+    if (n < 0) { *err |= PY_ROUND; return x; }
+    if (n > 22) return x;
+    float p = 1.0f;
+    for (i64 k = 0; k < n; ++k) p *= 10.0f;
+    const float y = x * p;
+    if (isinf(y)) return x;
+    return rintf(y) / p;
+#endif
+}
+PILOT_DEV i64 round_i_r_(i64* err, float x) {
+#ifdef PILOT_ROUND_F64
+    return round_i_(err, (double)x);
+#else
+    if (x != x || isinf(x)) { *err |= PY_ROUND; return 0; }
+    return f2i_r(rintf(x));
+#endif
 }

@@ -1,0 +1,25 @@
+data-prep myga True None 3.86
+data-prep ulsg True None 3.18
+data-prep va True None 5.09
+data-prep dv01 True None 3.93
+check loop myga f64 shipped: shipped: PASS
+check loop myga f64 timing: timing: PASS
+check loop ulsg f64 shipped: shipped: PASS
+check loop ulsg f64 timing: timing: PASS
+check loop va f64 shipped: shipped: PASS
+check loop va f64 timing: timing: PASS
+check loop dv01 f64 shipped: shipped: PASS
+check loop dv01 f64 twins1050: twins1050: PASS
+gpu-check-cpu myga f64: True None cpu-execution-shipped True  tolerance, 55355 bit-equal, max rel diff 7.57e-14 against the shipped reference; errors 0 | cpu-execution-timing True s tolerance, 2954 bit-equal, max rel diff 1.87e-13 against the shipped reference; errors 0
+gpu-check-cpu myga f32: True None cpu-execution-shipped None  tolerance, 54971 bit-equal, max rel diff 0.000127 against the shipped reference; errors 0 | cpu-execution-timing None s tolerance, 2952 bit-equal, max rel diff 0.000127 against the shipped reference; errors 0
+gpu-check-cpu myga f32 (5a off): True None
+gpu-check-cpu ulsg f64: True None cpu-execution-shipped True  tolerance, 90571 bit-equal, max rel diff 9.19e-12 against the shipped reference; errors 0 | cpu-execution-timing True s tolerance, 6199 bit-equal, max rel diff 1.54e-13 against the shipped reference; errors 0
+gpu-check-cpu ulsg f32: True None cpu-execution-shipped None  tolerance, 81834 bit-equal, max rel diff 0.000692 against the shipped reference; errors 0 | cpu-execution-timing None s tolerance, 6184 bit-equal, max rel diff 0.000616 against the shipped reference; errors 0
+gpu-check-cpu ulsg f32 (5a off): True None
+gpu-check-cpu va f64: True None cpu-execution-shipped True tolerance, 236304 bit-equal, max rel diff 3.18e-10 against the shipped reference; errors 0 | cpu-execution-timing True s tolerance, 3425 bit-equal, max rel diff 2.91e-10 against the shipped reference; errors 0
+gpu-check-cpu va f32: True None cpu-execution-shipped None 's tolerance, 226058 bit-equal, max rel diff 0.024 against the shipped reference; errors 0 | cpu-execution-timing None er's tolerance, 3385 bit-equal, max rel diff 0.024 against the shipped reference; errors 0
+gpu-check-cpu va f32 (5a off): True None
+gpu-check-cpu dv01 f64: True None cpu-execution-shipped True shipped: PASS | cpu-execution-twins1050 True twins1050: PASS
+gpu-check-cpu dv01 f32: True None cpu-execution-shipped None shipped: FAIL | cpu-execution-twins1050 None twins1050: FAIL
+gpu-check-cpu dv01 f32 (5a off): True None
+ALL-DONE

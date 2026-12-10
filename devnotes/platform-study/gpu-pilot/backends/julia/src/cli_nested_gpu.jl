@@ -28,7 +28,7 @@ function nested_check_cpu(m, prec)
         push!(checks, Dict("what" => "ptx-sm_86", "ok" => true,
                            "detail" => "policy, item and reduce kernels to PTX for sm_86 ($(info["ptx_bytes"]) bytes), ptxas cubin: $(info["ptxas"])"))
         push!(checks, Dict("what" => "fma-contraction", "ok" => nothing,
-                           "detail" => "information (CUDA.jl's default contraction): $(info["ptx_fma"]) fma.rn, $(info["fusable"]) mul/add/sub without a rounding modifier"))
+                           "detail" => "information (CUDA.jl's default contraction): $(info["ptx_fma"]) fma.rn, $(info["fusable"]) mul/add/sub without a rounding modifier; float64 instructions per kernel: $(info["f64_instructions"])"))
     catch e
         push!(checks, Dict("what" => "ptx-sm_86", "ok" => false, "detail" => sprint(showerror, e)[1:min(end, 2000)]))
     end

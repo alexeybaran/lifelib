@@ -18,6 +18,18 @@ F64, F32, I64, BOOL = jnp.float64, jnp.float32, jnp.int64, jnp.bool_
 INDEX, DIV0, POW, RAISE, HIST, HORIZON, ROUND = 1, 2, 4, 8, 16, 32, 64
 
 where = jnp.where
+# PILOT_JAX_F32_SUMS=1 (default): per-month sums over a chunk in the value's own precision, then float64; 0: every
+# value converted to float64 first (BACKEND-TASK, after the precision study, item 5a)
+F32_SUMS = __import__("os").environ.get("PILOT_JAX_F32_SUMS", "1") == "1"
+
+
+def chunk_sum(v):
+    """The sum over the chunk's policies of one month's values, as float64."""
+    if v.dtype == jnp.float32 or v.dtype == jnp.float64:
+        return jnp.sum(v).astype(jnp.float64)
+    return jnp.sum(v.astype(jnp.int64)).astype(jnp.float64)
+
+
 # measurement only (never for results): PILOT_JAX_NOFLAGS=1 drops the error flags, to measure what they cost
 import os as _os
 NOFLAGS = _os.environ.get("PILOT_JAX_NOFLAGS") == "1"
@@ -125,7 +137,7 @@ _P10 = np.array([10.0 ** k for k in range(0, 309)], dtype=np.float64)
 def round_n(x, n):
     """round(x, n) in binary64 with XLA's round-half-to-even of x * 10**n (the owner's rule: no exact decimal
     rounding emulation). NaN/inf and n > 323 give x; n < 0 is an error (value x)."""
-    p10 = jnp.asarray(_P10)[jnp.clip(n, 0, 308)]
+    p10 = jnp.asarray(_P10.astype(jnp.result_type(x)))[jnp.clip(n, 0, 308)]   # in x's precision
     y = jnp.round(x * p10) / p10
     fin = jnp.isfinite(x)
     bad = fin & (n < 0)

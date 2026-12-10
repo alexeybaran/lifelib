@@ -1,0 +1,29 @@
+Float64 instructions in the f32 GPU kernels' PTX (tests/ptx_f64_count.py; per function; opcodes with .f64)
+
+MYGA f32      rb_main 25: cvt.f64.f32 16, add.rn.f64 9            | rb_reduce 10 (add.rn.f64)
+ULSG f32      rb_main 70: cvt.f64.f32 14, mul.rn.f64 20, div.rn.f64 2, abs.f64 2, setp.eq.f64 4, selp.f64 7,
+                          add.rn.f64 17, cvt.rn.f32.f64 2, cvt.rn.f64.u64 1, cvt.rn.f64.s64 1 | rb_reduce 10
+VA f32        rb_main 29: cvt.f64.f32 20, add.rn.f64 9            | rb_reduce 10
+dv01_25bp f32 rb_top 3 (cvt.f64.f32: captured imports); rb_item 26: cvt.rn.f32.f64 3 (imports in), cvt.f64.f32 2,
+              selp.f64 2, neg.f64 1 (liability_pv), add.rn.f64 18 (block sums of liability_pv and net_cf)
+              | rb_reduce_dv 20 (add.rn.f64)
+
+Where they come from:
+- none from the maths library: the libm crate's powf, expm1f, log1pf, fmodf, floorf, rintf are FreeBSD fdlibm
+  single-precision ports (e_powf.c, s_expm1f.c, s_log1pf.c, ...) and compile to f32 instructions only
+- cvt.f64.f32 / cvt.rn.f64.s64|u64 / selp.f64: each quantity's value entering the reduction as float64 (BACKEND-TASK
+  section 3 rule 3: results enter the reduction as float64), one per quantity per month
+- add.rn.f64: the prescribed float64 block reduction (warp tree 16-8-4-2-1, then warps in order) and the reduce kernel
+- ULSG only: mul/div/abs/setp/selp .f64 = round(x, n), computed in binary64 as BACKEND-SPEC section 2a prescribes
+  ("round_n and round_i compute in binary64 whatever the precision"); 2 calls
+
+Experiment RB_ROUND_F32=1 (round_n in binary32 for the f32 build; default stays the spec's binary64):
+ULSG f32 rb_main 70 -> 24 f64 instructions (cvt.f64.f32 12, cvt.rn.f64.u64 1, cvt.rn.f64.s64 1, selp.f64 1,
+add.rn.f64 9): no float64 arithmetic left except the reduction. Precision test (loop, f32 vs f64) identical in every
+test with either rounding: (i) 4.95e-4, (ii) 3.50e-6, (iii) 4.82e-3 FAIL (sg_pp: sg_rate_mth's cancellation, not the
+rounding), (iv) 0 differ.
+
+Accuracy of the GPU's single-precision functions against glibc's on the CPU (tests/ulpcheck, 2,000,000 arguments):
+powf (base 0..3, exponent -40..40): 1,806,810 identical, 193,190 at 1 ulp, none at 2 or more
+expm1f: 1,999,995 identical, 5 at 1 ulp; log1pf: 1,999,680 identical, 320 at 1 ulp
+(f64: expm1 1,999,389 / 611; log1p 1,999,477 / 523; all within 1 ulp)

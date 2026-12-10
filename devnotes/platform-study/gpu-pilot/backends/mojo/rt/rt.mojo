@@ -39,12 +39,11 @@ def f2i[dt: DType](x: Scalar[dt]) -> Int64:
     """float -> i64: truncation toward zero; NaN -> 0; out of range saturates."""
     if x != x:
         return 0
-    var y = Float64(x)
-    if y >= 9.223372036854775807e18:
+    if x >= Scalar[dt](9.223372036854775807e18):
         return Int64.MAX
-    if y <= -9.223372036854775808e18:
+    if x <= Scalar[dt](-9.223372036854775808e18):
         return Int64.MIN
-    return Int64(y)
+    return Int64(x)
 
 
 @always_inline
@@ -360,7 +359,7 @@ def pow_core[dt: DType](a: Scalar[dt], b: Scalar[dt]) -> Scalar[dt]:
             return Scalar[dt](external_call["powf", Float32](Float32(a), Float32(b)))
     else:
         comptime if dt == DType.float32:
-            return Scalar[dt](pow_r(Float64(a), Float64(b)))
+            return Scalar[dt](powf_ff(Float32(a), Float32(b)))
         else:
             return Scalar[dt](pow_dd(Float64(a), Float64(b)))
 
@@ -394,15 +393,15 @@ def py_pow[dt: DType](mut err: Int64, iv0: Scalar[dt], iw: Scalar[dt]) -> Scalar
 
 # ------------------------------------------------------------------------------------------------ rounding
 @always_inline
-def roundeven(y: Float64) -> Float64:
+def roundeven[dt: DType](y: Scalar[dt]) -> Scalar[dt]:
     var f = floor(y)
     var d = y - f
-    if d > 0.5:
-        return f + 1.0
-    if d < 0.5:
+    if d > Scalar[dt](0.5):
+        return f + Scalar[dt](1)
+    if d < Scalar[dt](0.5):
         return f
-    var h = f * 0.5
-    return f if floor(h) == h else f + 1.0
+    var h = f * Scalar[dt](0.5)
+    return f if floor(h) == h else f + Scalar[dt](1)
 
 
 @always_inline
@@ -448,6 +447,103 @@ def round_i(mut err: Int64, x: Float64) -> Int64:
     return f2i(roundeven(x))
 
 
+# Rounding in the build's own precision (BACKEND-SPEC 2a, lifelib a01b7a0). binary64: round_n / round_i above.
+# binary32: rint(x * 10**n) / 10**n in float32 (10**n in float32: pow10_32), half to even; the integer round as rint
+# of the float32 value. -D ROUND64 (diagnostic only, not the rule) restores the binary64 forms.
+@always_inline
+def round_nb[dt: DType](mut err: Int64, x: Scalar[dt], n: Int64) -> Scalar[dt]:
+    comptime if dt == DType.float64 or is_defined["ROUND64"]():
+        return Scalar[dt](round_n(err, Float64(x), n))
+    else:
+        if not finite(x) or n > 38:
+            return x
+        if n < 0:
+            err |= ROUND
+            return x
+        var p = Scalar[dt](pow10_32(n))
+        var y = x * p
+        return roundeven(y) / p                       # rint(x * 10**n) / 10**n, as the reference interpreter
+
+
+@always_inline
+def round_ib[dt: DType](mut err: Int64, x: Scalar[dt]) -> Int64:
+    comptime if dt == DType.float64 or is_defined["ROUND64"]():
+        return round_i(err, Float64(x))
+    else:
+        if not finite(x):
+            err |= ROUND
+            return 0
+        return f2i(roundeven(x))
+
+
+@always_inline
+def pow10_32(n: Int64) -> Float32:
+    """10**n in float32 for 0 <= n <= 38: exact to n = 10 (10**10 = 5**10 * 2**10, 5**10 < 2**24), then the literal
+    rounded once at compile time; no binary64 in the code."""
+    if n <= 10:
+        var p: Float32 = 1
+        for _ in range(Int(n)):
+            p = p * Float32(10)
+        return p
+    if n == 11:
+        return Float32(1e11)
+    if n == 12:
+        return Float32(1e12)
+    if n == 13:
+        return Float32(1e13)
+    if n == 14:
+        return Float32(1e14)
+    if n == 15:
+        return Float32(1e15)
+    if n == 16:
+        return Float32(1e16)
+    if n == 17:
+        return Float32(1e17)
+    if n == 18:
+        return Float32(1e18)
+    if n == 19:
+        return Float32(1e19)
+    if n == 20:
+        return Float32(1e20)
+    if n == 21:
+        return Float32(1e21)
+    if n == 22:
+        return Float32(1e22)
+    if n == 23:
+        return Float32(1e23)
+    if n == 24:
+        return Float32(1e24)
+    if n == 25:
+        return Float32(1e25)
+    if n == 26:
+        return Float32(1e26)
+    if n == 27:
+        return Float32(1e27)
+    if n == 28:
+        return Float32(1e28)
+    if n == 29:
+        return Float32(1e29)
+    if n == 30:
+        return Float32(1e30)
+    if n == 31:
+        return Float32(1e31)
+    if n == 32:
+        return Float32(1e32)
+    if n == 33:
+        return Float32(1e33)
+    if n == 34:
+        return Float32(1e34)
+    if n == 35:
+        return Float32(1e35)
+    if n == 36:
+        return Float32(1e36)
+    if n == 37:
+        return Float32(1e37)
+    if n == 38:
+        return Float32(1e38)
+    return Float32(1e38)
+
+
 @always_inline
 def inf_64() -> Float64:
     return Float64(1e308) * 10.0
@@ -466,3 +562,348 @@ def nan_64() -> Float64:
 @always_inline
 def nan_32() -> Float32:
     return inf_32() - inf_32()
+
+
+# ------------------------------------------------------------------------------------------------ expm1, log1p
+# The stable forms the converter writes for cancellation-prone shapes. CPU loop form (POW_LIBM): the C library's
+# expm1/log1p (expm1f/log1pf in binary32). GPU form and its CPU execution: the Mojo code below (double-double, no FMA;
+# binary32 = binary64 result rounded once), the same on CPU and GPU, never exp(x) - 1 or log(1 + x).
+
+
+def _log_dd(u: Float64) -> Tuple[Float64, Float64]:
+    """log(u) for finite u > 0 as a double-double (hi, lo), relative error about 2**-70 (pow_dd's method)."""
+    var x = u
+    var k = 0
+    if x < 2.2250738585072014e-308:
+        x = x * 18014398509481984.0
+        k = -54
+    var bits = bitcast[DType.uint64](x)
+    k += Int((bits >> 52) & 0x7FF) - 1023
+    var m = bitcast[DType.float64]((bits & 0xFFFFFFFFFFFFF) | 0x3FF0000000000000)
+    if m > 1.4142135623730951:
+        m = m * 0.5
+        k += 1
+    var f = m - 1.0
+    var a = _two_sum(m, 1.0)
+    var s_hi = f / a[0]
+    var p = _two_prod(s_hi, a[0])
+    var s_lo = (((f - p[0]) - p[1]) - s_hi * a[1]) / a[0]
+    var z = s_hi * s_hi
+    var P = 0.08
+    P = P * z + 0.08695652173913043
+    P = P * z + 0.09523809523809523
+    P = P * z + 0.10526315789473684
+    P = P * z + 0.11764705882352941
+    P = P * z + 0.13333333333333333
+    P = P * z + 0.15384615384615385
+    P = P * z + 0.18181818181818182
+    P = P * z + 0.2222222222222222
+    P = P * z + 0.2857142857142857
+    P = P * z + 0.4
+    P = P * z + 0.6666666666666666
+    var tail = s_hi * z * P
+    var lm = _fast_two_sum(2.0 * s_hi, 2.0 * s_lo + tail)
+    var kf = Float64(k)
+    var L = _two_sum(kf * LN2_HI, lm[0])
+    return _fast_two_sum(L[0], L[1] + (lm[1] + kf * LN2_LO))
+
+
+def log1p_dd(x: Float64) -> Float64:
+    """log(1 + x): x and 1 + x carried exactly (two-sum) into the double-double log; for 1 + x near 1 the
+    correction lo / hi keeps the bits that 1 + x lost."""
+    if x != x:
+        return x
+    if x == -1.0:
+        return -inf_64()
+    if x < -1.0:
+        return nan_64()
+    if not finite(x):
+        return x
+    if abs(x) < 1e-300:
+        return x
+    var u = _two_sum(1.0, x)                         # 1 + x = u0 + u1 exactly
+    var L = _log_dd(u[0])
+    # log(u0 + u1) = log(u0) + log(1 + u1/u0), and log(1 + e) = e - e*e/2 for |e| <= 2**-53
+    var e = u[1] / u[0]
+    var corr = e - 0.5 * e * e
+    return L[0] + (L[1] + corr)
+
+
+def expm1_dd(x: Float64) -> Float64:
+    """exp(x) - 1 without cancellation: |x| <= 0.25 by the series x + x*x*Q(x), else exp(x) = 2**n exp(r) in
+    double-double (pow_dd's exp) and the subtraction of 1 done on the double-double."""
+    if x != x:
+        return x
+    if x > 709.782712893384:
+        return inf_64()
+    if x < -40.0:
+        return -1.0
+    if abs(x) <= 0.25:
+        var Q = 1.6059043836821613e-10                     # 1/13!
+        Q = Q * x + 2.08767569878681e-09
+        Q = Q * x + 2.505210838544172e-08
+        Q = Q * x + 2.755731922398589e-07
+        Q = Q * x + 2.7557319223985893e-06
+        Q = Q * x + 2.48015873015873e-05
+        Q = Q * x + 0.0001984126984126984
+        Q = Q * x + 0.001388888888888889
+        Q = Q * x + 0.008333333333333333
+        Q = Q * x + 0.041666666666666664
+        Q = Q * x + 0.16666666666666666
+        Q = Q * x + 0.5
+        var x2 = _two_prod(x, x)
+        var t = _two_prod(x2[0], Q)
+        var tl = t[1] + x2[1] * Q
+        var s = _two_sum(x, t[0])
+        return s[0] + (s[1] + tl)
+    var nf = floor(x * INV_LN2 + 0.5)
+    var r_hi = x - nf * LN2_HI
+    var r_lo = -(nf * LN2_LO)
+    var r2 = _fast_two_sum(r_hi, r_lo)
+    var r = r2[0]
+    var rl = r2[1]
+    var Q = 1.6059043836821613e-10
+    Q = Q * r + 2.08767569878681e-09
+    Q = Q * r + 2.505210838544172e-08
+    Q = Q * r + 2.755731922398589e-07
+    Q = Q * r + 2.7557319223985893e-06
+    Q = Q * r + 2.48015873015873e-05
+    Q = Q * r + 0.0001984126984126984
+    Q = Q * r + 0.001388888888888889
+    Q = Q * r + 0.008333333333333333
+    Q = Q * r + 0.041666666666666664
+    Q = Q * r + 0.16666666666666666
+    Q = Q * r + 0.5
+    # exp(r) = 1 + em, em = r + r*r*Q + rl*(1 + r) as a double-double
+    var rr = _two_prod(r, r)
+    var t = _two_prod(rr[0], Q)
+    var em = _two_sum(r, t[0])
+    var em_lo = em[1] + (t[1] + rr[1] * Q + rl * (1.0 + r))
+    # exp(x) - 1 = 2**n (1 + em) - 1 = (2**n - 1) + 2**n em
+    var n = Int(nf)
+    var p2 = _pow2(n) if n >= -1022 and n <= 1023 else (_pow2(n - 1) * 2.0 if n > 1023 else 0.0)
+    var a = _two_sum(p2 - 1.0, p2 * em[0])           # p2 - 1 is exact for -53 <= n <= 53
+    return a[0] + (a[1] + p2 * em_lo)
+
+
+@always_inline
+def expm1_x[dt: DType](x: Scalar[dt]) -> Scalar[dt]:
+    comptime if is_defined["POW_LIBM"]():
+        comptime if dt == DType.float64:
+            return Scalar[dt](external_call["expm1", Float64](Float64(x)))
+        else:
+            return Scalar[dt](external_call["expm1f", Float32](Float32(x)))
+    else:
+        comptime if dt == DType.float32:
+            return Scalar[dt](expm1f_ff(Float32(x)))
+        else:
+            return Scalar[dt](expm1_dd(Float64(x)))
+
+
+@always_inline
+def log1p_x[dt: DType](x: Scalar[dt]) -> Scalar[dt]:
+    """BACKEND-SPEC 6 (a01b7a0): the native result on domain error, no flag: x = -1 gives -infinity, x < -1 NaN
+    (the C library's log1p/log1pf; log1p_dd and log1pf_ff return the same)."""
+    comptime if is_defined["POW_LIBM"]():
+        comptime if dt == DType.float64:
+            return Scalar[dt](external_call["log1p", Float64](Float64(x)))
+        else:
+            return Scalar[dt](external_call["log1pf", Float32](Float32(x)))
+    else:
+        comptime if dt == DType.float32:
+            return Scalar[dt](log1pf_ff(Float32(x)))
+        else:
+            return Scalar[dt](log1p_dd(Float64(x)))
+
+
+# ------------------------------------------------------------------------------------------------ float32-only
+# powf, expm1f, log1pf for the f32 build of the GPU form: float32 arithmetic only (no float64 instruction), with
+# float-float pairs (Dekker, split 4097) where more bits are needed. About 1 ulp of float32 (measured against glibc
+# in tools/acc_f32.mojo). The CPU loop form keeps the C library's powf/expm1f/log1pf.
+
+comptime F32_LN2_HI: Float32 = 0.693145751953125           # 0x3f317200: 9 trailing zero bits, n * hi exact
+comptime F32_LN2_LO: Float32 = 1.428606765330187e-06       # 0x35bfbe8e
+comptime F32_INV_LN2: Float32 = 1.4426950216293335
+
+
+@always_inline
+def _ts32(a: Float32, b: Float32) -> Tuple[Float32, Float32]:
+    var s = a + b
+    var bb = s - a
+    return (s, (a - (s - bb)) + (b - bb))
+
+
+@always_inline
+def _fts32(a: Float32, b: Float32) -> Tuple[Float32, Float32]:
+    var s = a + b
+    return (s, b - (s - a))
+
+
+@always_inline
+def _split32(a: Float32) -> Tuple[Float32, Float32]:
+    var c = Float32(4097.0) * a
+    var hi = c - (c - a)
+    return (hi, a - hi)
+
+
+@always_inline
+def _tp32(a: Float32, b: Float32) -> Tuple[Float32, Float32]:
+    var p = a * b
+    var A = _split32(a)
+    var B = _split32(b)
+    return (p, ((A[0] * B[0] - p) + A[0] * B[1] + A[1] * B[0]) + A[1] * B[1])
+
+
+@always_inline
+def _pow2f(n: Int) -> Float32:
+    """2**n for -126 <= n <= 127."""
+    return bitcast[DType.float32](UInt32(n + 127) << 23)
+
+
+def _logf_ff(u: Float32) -> Tuple[Float32, Float32]:
+    """log(u) for finite u > 0 as a float-float pair, relative error about 2**-40."""
+    var x = u
+    var k = 0
+    if x < Float32(1.1754943508222875e-38):
+        x = x * Float32(16777216.0)
+        k = -24
+    var bits = bitcast[DType.uint32](x)
+    k += Int((bits >> 23) & 0xFF) - 127
+    var m = bitcast[DType.float32]((bits & 0x7FFFFF) | 0x3F800000)
+    if m > Float32(1.4142135381698608):
+        m = m * Float32(0.5)
+        k += 1
+    var f = m - Float32(1.0)
+    var a = _ts32(m, Float32(1.0))
+    var s_hi = f / a[0]
+    var p = _tp32(s_hi, a[0])
+    var s_lo = (((f - p[0]) - p[1]) - s_hi * a[1]) / a[0]
+    var z = s_hi * s_hi
+    var P = Float32(0.11764705882352941)            # 2/17
+    P = P * z + Float32(0.13333333333333333)        # 2/15
+    P = P * z + Float32(0.15384615384615385)        # 2/13
+    P = P * z + Float32(0.18181818181818182)        # 2/11
+    P = P * z + Float32(0.2222222222222222)         # 2/9
+    P = P * z + Float32(0.2857142857142857)         # 2/7
+    P = P * z + Float32(0.4)                        # 2/5
+    # 2/3 z in float-float: the largest tail term carries more bits
+    var t3 = _tp32(Float32(0.6666666865348816), z)
+    var t3l = t3[1] + Float32(-1.9868215517249155e-08) * z
+    var tail_hi = s_hi * (t3[0] + (t3l + z * z * P))
+    var lm = _fts32(Float32(2.0) * s_hi, Float32(2.0) * s_lo + tail_hi)
+    var kf = Float32(k)
+    var kh = _tp32(kf, F32_LN2_HI)
+    var L = _ts32(kh[0], lm[0])
+    return _fts32(L[0], L[1] + (lm[1] + kh[1] + kf * F32_LN2_LO))
+
+
+def _expf_ff(w_hi: Float32, w_lo: Float32) -> Float32:
+    """exp(w_hi + w_lo) in float32."""
+    if w_hi > Float32(88.72283935546875):
+        return inf_32()
+    if w_hi < Float32(-103.97207641601562):
+        return Float32(0.0)
+    var nf = floor(w_hi * F32_INV_LN2 + Float32(0.5))
+    var r_hi = w_hi - nf * F32_LN2_HI
+    var r_lo = w_lo - nf * F32_LN2_LO
+    var r2 = _fts32(r_hi, r_lo)
+    var r = r2[0]
+    var rl = r2[1]
+    var Q = Float32(2.4801587301587302e-05)          # 1/8!
+    Q = Q * r + Float32(0.0001984126984126984)
+    Q = Q * r + Float32(0.001388888888888889)
+    Q = Q * r + Float32(0.008333333333333333)
+    Q = Q * r + Float32(0.041666666666666664)
+    Q = Q * r + Float32(0.16666666666666666)
+    Q = Q * r + Float32(0.5)
+    var rest = r * r * Q + rl * (Float32(1.0) + r)
+    var e1 = _ts32(Float32(1.0), r)
+    var ex = e1[0] + (e1[1] + rest)
+    var n = Int(nf)
+    if n > 127:
+        return ex * _pow2f(n - 1) * Float32(2.0)
+    if n < -126:
+        return ex * _pow2f(n + 60) * _pow2f(-60)
+    return ex * _pow2f(n)
+
+
+def powf_ff(x0: Float32, y: Float32) -> Float32:
+    """x ** y for x > 0 (x != 1, y != 0, neither NaN), float32 only: float-float log, y * log, exp."""
+    if not finite(x0) or not finite(y):
+        if not finite(x0):
+            return x0 if y > Float32(0.0) else Float32(0.0)
+        if y > Float32(0.0):
+            return y if x0 > Float32(1.0) else Float32(0.0)
+        return Float32(0.0) if x0 > Float32(1.0) else -y
+    if x0 == Float32(0.0):
+        return Float32(0.0)
+    if y == Float32(1.0):
+        return x0
+    var L = _logf_ff(x0)
+    var w = _tp32(y, L[0])
+    var W = _fts32(w[0], w[1] + y * L[1])
+    return _expf_ff(W[0], W[1])
+
+
+def log1pf_ff(x: Float32) -> Float32:
+    """log(1 + x), float32 only: 1 + x exactly as a pair, its float-float log, the lost bits restored."""
+    if x != x:
+        return x
+    if x == Float32(-1.0):
+        return -inf_32()
+    if x < Float32(-1.0):
+        return nan_32()
+    if not finite(x):
+        return x
+    if abs(x) < Float32(1e-30):
+        return x
+    var u = _ts32(Float32(1.0), x)
+    var L = _logf_ff(u[0])
+    var e = u[1] / u[0]
+    return L[0] + (L[1] + (e - Float32(0.5) * e * e))
+
+
+def expm1f_ff(x: Float32) -> Float32:
+    """exp(x) - 1, float32 only: |x| <= 0.25 by the series x + x*x*Q(x) (float-float), else 2**n exp(r) and the
+    subtraction of 1 on the pair."""
+    if x != x:
+        return x
+    if x > Float32(88.72283935546875):
+        return inf_32()
+    if x < Float32(-18.0):
+        return Float32(-1.0)
+    if abs(x) <= Float32(0.25):
+        var Q = Float32(2.7557319223985893e-06)          # 1/9!
+        Q = Q * x + Float32(2.48015873015873e-05)
+        Q = Q * x + Float32(0.0001984126984126984)
+        Q = Q * x + Float32(0.001388888888888889)
+        Q = Q * x + Float32(0.008333333333333333)
+        Q = Q * x + Float32(0.041666666666666664)
+        Q = Q * x + Float32(0.16666666666666666)
+        Q = Q * x + Float32(0.5)
+        var x2 = _tp32(x, x)
+        var t = _tp32(x2[0], Q)
+        var tl = t[1] + x2[1] * Q
+        var s = _ts32(x, t[0])
+        return s[0] + (s[1] + tl)
+    var nf = floor(x * F32_INV_LN2 + Float32(0.5))
+    var r_hi = x - nf * F32_LN2_HI
+    var r_lo = -(nf * F32_LN2_LO)
+    var r2 = _fts32(r_hi, r_lo)
+    var r = r2[0]
+    var rl = r2[1]
+    var Q = Float32(2.4801587301587302e-05)
+    Q = Q * r + Float32(0.0001984126984126984)
+    Q = Q * r + Float32(0.001388888888888889)
+    Q = Q * r + Float32(0.008333333333333333)
+    Q = Q * r + Float32(0.041666666666666664)
+    Q = Q * r + Float32(0.16666666666666666)
+    Q = Q * r + Float32(0.5)
+    var rr = _tp32(r, r)
+    var t = _tp32(rr[0], Q)
+    var em = _ts32(r, t[0])
+    var em_lo = em[1] + (t[1] + rr[1] * Q + rl * (Float32(1.0) + r))
+    var n = Int(nf)
+    var p2 = _pow2f(n) if n <= 127 else _pow2f(127) * Float32(2.0)
+    var a = _ts32(p2 - Float32(1.0), p2 * em[0])
+    return a[0] + (a[1] + p2 * em_lo)

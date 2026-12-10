@@ -1,0 +1,8 @@
+# Mojo built-in std.math expm1/log1p on the CPU (they call the C library there) against glibc, |x| 1e-6..0.1, both signs, 230,272 points:
+f64 expm1 worst rel 1.68e-16, log1p 2.12e-16 | f32 expm1 0.0, log1p 9.85e-8
+# On sm_86 the built-ins compile to Mojo's own fdlibm-style code (no externs, 16 fma.rn); not runnable here.
+# The back end's own expm1_dd/log1p_dd (rt/rt.mojo), measured against glibc:
+1e-6..0.1 both signs: n 767540 | f64 expm1 worst rel 2.2201979457675913e-16 (differ 1838) log1p 2.2168910730216847e-16 (differ 1831) | f32 expm1 1.191081935303373e-07 log1p 1.1919965459128434e-07
+1e-300..700 both signs: n 1993060 | f64 expm1 worst rel 2.212964775020271e-16 (differ 1856) log1p 2.2195608455100241e-16 (differ 1667) | f32 expm1 1.191170753145343e-07 log1p 1.1916176134718626e-07
+log1p up to 1e300 (x>0): n 70117 | f64 expm1 worst rel 2.1413837657334012e-16 (differ 95) log1p 2.2158001627836284e-16 (differ 89) | f32 expm1 1.1849116532403059e-07 log1p 1.1671735933305172e-07
+PTX sm_86 of expm1_x/log1p_x (f64 and f32): unresolved externs: none; fma.rn: 0

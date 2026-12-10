@@ -44,7 +44,11 @@ function pol_kernel(MT, ctx0, n0::Int, cnt::Int, imps, closes, impq, errs)
     return nothing
 end
 
-@inline function warpsum(v::Float64)
+"The reduction's type: Float32 in the f32 build (PILOT_F32_REDUCE=1, the default), else Float64."
+reduce_type(prec) = (prec == "f32" && get(ENV, "PILOT_F32_REDUCE", "1") == "1") ? Float32 : Float64
+rtype(::Val{R}) where {R} = R
+
+@inline function warpsum(v::T) where {T}
     v += shfl_down_sync(0xffffffff, v, 16); v += shfl_down_sync(0xffffffff, v, 8)
     v += shfl_down_sync(0xffffffff, v, 4); v += shfl_down_sync(0xffffffff, v, 2)
     v += shfl_down_sync(0xffffffff, v, 1)
@@ -53,7 +57,8 @@ end
 
 function item_kernel(MV, ctx0, n0::Int, cnt::Int, C::Int, imps, closes, curves, impj, pvm::Int, psh::Int, qcf::Int, qpv::Int,
                      lp, part_lp, part_cf, TV::Int, errs)
-    sh = CuStaticSharedArray(Float64, WARPS)
+    RT = rtype(MV.red)                       # block sums of net_cf and liability_pv in RT; partials Float64
+    sh = CuStaticSharedArray(RT, WARPS)
     shL = CuStaticSharedArray(Int64, (2, WARPS))
     tid = threadIdx().x - 1; lane = tid & 31; warp = tid >> 5
     b = blockIdx().x - 1
@@ -93,19 +98,19 @@ function item_kernel(MV, ctx0, n0::Int, cnt::Int, C::Int, imps, closes, curves, 
         for t0 in T0b:Lb+MV.DMAX-1
             live = live0 && T0 <= t0 < L + MV.DMAX
             qv, _ = live ? MV.month(ctx, k, t0, L) : (MV.qzero, MV.dzero)
-            (live && t0 - MV.QDELAY[qpv] == L - 1) && (pv = qv[qpv])
+            (live && t0 - MV.QDELAY[qpv] == L - 1) && (pv = Float64(qv[qpv]))
             if base                                     # block-uniform
                 tq = t0 - MV.QDELAY[qcf]
-                v = (live && T0 <= tq < L) ? qv[qcf] : 0.0
+                v = (live && T0 <= tq < L) ? RT(qv[qcf]) : zero(RT)
                 v = warpsum(v)
                 lane == 0 && (@inbounds sh[warp+1] = v)
                 sync_threads()
                 if tid == 0 && 0 <= tq < TV
-                    acc = 0.0
+                    acc = zero(RT)
                     for w in 1:WARPS
                         @inbounds acc += sh[w]
                     end
-                    @inbounds part_cf[b * TV + tq + 1] = acc
+                    @inbounds part_cf[b * TV + tq + 1] = Float64(acc)
                 end
                 sync_threads()
             end
@@ -113,15 +118,15 @@ function item_kernel(MV, ctx0, n0::Int, cnt::Int, C::Int, imps, closes, curves, 
     end
     lpv = live0 ? (L - 1 >= T0 ? -pv : -0.0) : 0.0
     live0 && (@inbounds lp[((n * nc + ci - 1) * nk) + kk] = lpv)
-    v = warpsum(lpv)
+    v = warpsum(RT(lpv))
     lane == 0 && (@inbounds sh[warp+1] = v)
     sync_threads()
     if tid == 0
-        acc = 0.0
+        acc = zero(RT)
         for w in 1:WARPS
             @inbounds acc += sh[w]
         end
-        @inbounds part_lp[b + 1] = acc
+        @inbounds part_lp[b + 1] = Float64(acc)
     end
     if live0
         L > 0 && CUDA.atomic_max!(pointer(errs, 4), L)
@@ -156,7 +161,8 @@ function reduce_kernel(part_lp, part_cf, nbpi::Int, nitems::Int, nk::Int, nc::In
 end
 
 gpu_models(MT, MV, GM, GV) = (merge(MT, (k0 = GM.k0,)),
-                              merge(MV, (qzero = ntuple(_ -> 0.0, GV.Q), dzero = ntuple(_ -> 0, GV.NDISC))))
+                              merge(MV, (qzero = ntuple(_ -> zero(GV.QT), GV.Q), dzero = ntuple(_ -> 0, GV.NDISC),
+                                         red = Val(reduce_type(GV.PREC)))))
 
 # ------------------------------------------------------------------------------------------- host driver
 mutable struct DevNested
@@ -253,22 +259,22 @@ function emulate_nested(MT, MV, L0, dT, dV, N, C)
             end
             T0b = minimum(T0s); Lb = maximum(Ls)
             if T0b != typemax(Int)
-                vals = zeros(BLOCK)
+                vals = zeros(rtype(MV.red), BLOCK)
                 for t0 in T0b:Lb+MV.DMAX-1
                     tq = t0 - MV.QDELAY[L0.qcf]
                     for tid in 0:BLOCK-1
                         L = Ls[tid+1]; T0 = T0s[tid+1]
                         live = lives[tid+1] && T0 <= t0 < L + MV.DMAX
                         qv = live ? MV.month(ctxs[tid+1], ks[tid+1], t0, L)[1] : MV.qzero
-                        (live && t0 - MV.QDELAY[L0.qpv] == L - 1) && (pvs[tid+1] = qv[L0.qpv])
-                        vals[tid+1] = (live && T0 <= tq < L) ? qv[L0.qcf] : 0.0
+                        (live && t0 - MV.QDELAY[L0.qpv] == L - 1) && (pvs[tid+1] = Float64(qv[L0.qpv]))
+                        vals[tid+1] = (live && T0 <= tq < L) ? qv[L0.qcf] : 0.0   # converted to the reduction type
                     end
                     if kk == 1 && 0 <= tq < TV
-                        acc = 0.0
+                        acc = zero(rtype(MV.red))
                         for w in 0:WARPS-1
                             acc += tree(vals[w*32+1:w*32+32])
                         end
-                        part_cf[b * TV + tq + 1] = acc
+                        part_cf[b * TV + tq + 1] = Float64(acc)
                     end
                 end
             end
@@ -282,11 +288,12 @@ function emulate_nested(MT, MV, L0, dT, dV, N, C)
                 errs[4] = max(errs[4], L)
                 note(ctxs[tid+1], n)
             end
-            acc = 0.0
+            acc = zero(rtype(MV.red))
+            lpr = rtype(MV.red).(lpvs)
             for w in 0:WARPS-1
-                acc += tree(lpvs[w*32+1:w*32+32])
+                acc += tree(lpr[w*32+1:w*32+32])
             end
-            part_lp[b+1] = acc
+            part_lp[b+1] = Float64(acc)
         end
         for x in 1:nitems                                        # reduce kernel
             acc = 0.0
@@ -318,9 +325,12 @@ function report_totals(MV, L0, lptot, cf, bpe, ctxV)
             dv01[(ci - 1) * (nk - 1) + kk - 1] = base - lptot[(ci - 1) * nk + kk]
             c = 0.0
             for j in 0:max(0, bpe - m - 1)-1
-                c += cf[m+1+j+1, ci] * Float64(MV.price(ctxV, k0, 0, m + 1, curves[kk], m + j + 2))
+                # one route (spec section 10): cf · (P_k − P_base), prices in the build's precision, the
+                # difference and the sum in binary64
+                c += cf[m+1+j+1, ci] * (Float64(MV.price(ctxV, k0, 0, m + 1, curves[kk], m + j + 2)) -
+                                         Float64(MV.price(ctxV, k0, 0, m + 1, curves[1], m + j + 2)))
             end
-            cs01[(ci - 1) * (nk - 1) + kk - 1] = base + c
+            cs01[(ci - 1) * (nk - 1) + kk - 1] = c
         end
     end
     return dv01, cs01

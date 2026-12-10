@@ -1,0 +1,10 @@
+myga loop f64 shipped: shipped: PASS
+myga loop f64 timing: timing: PASS
+ulsg loop f64 shipped: shipped: PASS
+ulsg loop f64 timing: timing: PASS
+va loop f64 shipped: shipped: PASS
+va loop f64 timing: timing: PASS
+dv01 loop f64 shipped: shipped: PASS
+dv01 loop f64 twins1050: twins1050: PASS
+dv01_25bp loop f64 shipped: shipped: PASS
+dv01_25bp loop f64 twins1050: twins1050: PASS

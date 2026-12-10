@@ -1,4 +1,4 @@
-  pols_if: 735 of 735 within tolerance, 735 bit-equal, max abs difference 0.000e+00
-va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 14700 bit-equal; max abs difference 0.000e+00
+  pols_if: 735 of 735 within tolerance, 37 bit-equal, max abs difference 6.821e-11
+va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 4652 bit-equal; max abs difference 2.491e-05
 timing_va.json: missing (information)
 timing: PASS

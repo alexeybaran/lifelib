@@ -10,6 +10,12 @@
 //   dv01_price  : mkt_price(close + 1, curve, close + j + 2) for the report's cs01, in the level's precision
 // Every kernel takes its arguments as cuLaunchKernel passes them, so the CPU shim (shim_dv01.cpp) has the same
 // entry points.
+// Reduction type PILOT_OUT_T (model.cuh): binary32 in the f32 build (PILOT_F32_REDUCE, default 1): the per-thread
+// liability_pv and net_cf, the warp trees and the warp-order adds; each block's sum goes to binary64 once.
+// dv01_price prices every curve, the base included: cs01 is formed on the host by one route (spec section 10).
+#ifndef PILOT_MARK
+#define PILOT_MARK(s) asm volatile("// " s)
+#endif
 #define DV_BLOCK 128
 #define DV_WARPS (DV_BLOCK / 32)
 
@@ -21,7 +27,7 @@ PILOT_DEV void dv_err(i64* errinfo, i64 n, int err, int cell) {
 }
 
 extern "C" __global__ void __launch_bounds__(DV_BLOCK)
-dv01_policy(const top::Book* __restrict__ B, i64 n0, int count, double* __restrict__ imps, i64* __restrict__ errinfo)
+dv01_policy(const top::Book* __restrict__ B, i64 n0, int count, PILOT_OUT_T* __restrict__ imps, i64* __restrict__ errinfo)
 {
     const int i = blockIdx.x * DV_BLOCK + threadIdx.x;
     if (i >= count) return;
@@ -31,24 +37,26 @@ dv01_policy(const top::Book* __restrict__ B, i64 n0, int count, double* __restri
     i64 L = top::PolInit(B, n, &s);
     if (L > TOP_T) { s.err |= Py::ERR_HORIZON; L = TOP_T; }
     s.L = L;
-    double o[TOP_NQ];
-    double* im = imps + (size_t)i * VAL_NC * VAL_NIMP;
-    for (int k = 0; k < VAL_NC * VAL_NIMP; ++k) im[k] = 0.0;
+    PILOT_OUT_T o[TOP_NQ];
+    PILOT_OUT_T* im = imps + (size_t)i * VAL_NC * VAL_NIMP;
+    for (int k = 0; k < VAL_NC * VAL_NIMP; ++k) im[k] = (PILOT_OUT_T)0;
+    PILOT_MARK("PILOT_MONTH_LOOP_BEGIN");
     for (i64 t0 = s.T0; t0 < L + TOP_DMAX; ++t0) {
         top::Month(B, n, &s, t0, o, (i64*)0);
         for (int c = 0; c < VAL_NC; ++c)
             if (t0 == val::CLOSES[c] + 1 && t0 < L)
                 for (int j = 0; j < VAL_NIMP; ++j) im[c * VAL_NIMP + j] = o[val::IMP_FROM[j]];
     }
+    PILOT_MARK("PILOT_MONTH_LOOP_END");
     if (s.err) dv_err(errinfo, n, s.err, s.err_cell);
 }
 
 extern "C" __global__ void __launch_bounds__(DV_BLOCK)
-dv01_items(const val::Book* __restrict__ B, i64 n0, int count, int nblk, const double* __restrict__ imps,
+dv01_items(const val::Book* __restrict__ B, i64 n0, int count, int nblk, const PILOT_OUT_T* __restrict__ imps,
            double* __restrict__ lp, double* __restrict__ lppart, double* __restrict__ cfpart,
            i64* __restrict__ errinfo, i64* __restrict__ bpe)
 {
-    __shared__ double sh[DV_WARPS];
+    __shared__ PILOT_OUT_T sh[DV_WARPS];
     __shared__ i64 shL[DV_WARPS], shS[DV_WARPS];
     const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
     const int item = blockIdx.x / nblk, b = blockIdx.x % nblk;
@@ -79,35 +87,37 @@ dv01_items(const val::Book* __restrict__ B, i64 n0, int count, int nblk, const d
     __syncthreads();
     i64 Lmax = 0, Smin = (i64)1 << 62;
     for (int w = 0; w < DV_WARPS; ++w) { Lmax = shL[w] > Lmax ? shL[w] : Lmax; Smin = shS[w] < Smin ? shS[w] : Smin; }
-    double pv = 0.0;
-    double o[VAL_NQ];
+    PILOT_OUT_T pv = (PILOT_OUT_T)0;
+    PILOT_OUT_T o[VAL_NQ];
+    PILOT_MARK("PILOT_MONTH_LOOP_BEGIN");
     for (i64 t0 = Smin; t0 < Lmax + VAL_DMAX; ++t0) {
         const bool live = in && t0 >= T0 && t0 < L + VAL_DMAX;
         if (live) val::Month(B, n, &s, t0, o, (i64*)0);
         if (live && t0 == L - 1) pv = o[VAL_Q_PV];
         if (base) {                                  // block-uniform: one item per block
-            double v = (live && t0 < L) ? o[VAL_Q_CF] : 0.0;
+            PILOT_OUT_T v = (live && t0 < L) ? o[VAL_Q_CF] : (PILOT_OUT_T)0;
             for (int w = 16; w > 0; w >>= 1) v += __shfl_down_sync(0xffffffffu, v, w);
             if (lane == 0) sh[warp] = v;
             __syncthreads();
             if (tid == 0 && t0 >= 0 && t0 < VAL_T) {
-                double acc = 0.0;
+                PILOT_OUT_T acc = (PILOT_OUT_T)0;
                 for (int w = 0; w < DV_WARPS; ++w) acc += sh[w];
-                cfp[t0] = acc;
+                cfp[t0] = (double)acc;
             }
             __syncthreads();
         }
     }
-    const double lpv = -((L - 1 >= T0) ? pv : 0.0);
-    if (in) lp[(size_t)i * VAL_NITEMS + item] = lpv;
-    double v = in ? lpv : 0.0;
+    PILOT_MARK("PILOT_MONTH_LOOP_END");
+    const PILOT_OUT_T lpv = -((L - 1 >= T0) ? pv : (PILOT_OUT_T)0);
+    if (in) lp[(size_t)i * VAL_NITEMS + item] = (double)lpv;
+    PILOT_OUT_T v = in ? lpv : (PILOT_OUT_T)0;
     for (int w = 16; w > 0; w >>= 1) v += __shfl_down_sync(0xffffffffu, v, w);
     if (lane == 0) sh[warp] = v;
     __syncthreads();
     if (tid == 0) {
-        double acc = 0.0;
+        PILOT_OUT_T acc = (PILOT_OUT_T)0;
         for (int w = 0; w < DV_WARPS; ++w) acc += sh[w];
-        lppart[(size_t)item * nblk + b] = acc;
+        lppart[(size_t)item * nblk + b] = (double)acc;
     }
     if (in && item == VAL_NITEMS - 1) atomicMax((long long*)bpe, (long long)L);
     if (in && s.err) dv_err(errinfo, n, s.err, s.err_cell);
@@ -132,8 +142,8 @@ extern "C" __global__ void dv01_reduce(const double* __restrict__ lppart, const 
 extern "C" __global__ void dv01_price(const val::Book* __restrict__ B, i64 bpe, double* __restrict__ price)
 {
     const int k = blockIdx.x * blockDim.x + threadIdx.x;
-    if (k >= VAL_NC * (VAL_NK - 1) * VAL_T) return;
-    const int ci = k / ((VAL_NK - 1) * VAL_T), kk = (k / VAL_T) % (VAL_NK - 1) + 1, j = k % VAL_T;
+    if (k >= VAL_NC * VAL_NK * VAL_T) return;      // every curve, the base (kk = 0) included: [close][curve][j]
+    const int ci = k / (VAL_NK * VAL_T), kk = (k / VAL_T) % VAL_NK, j = k % VAL_T;
     const i64 m = val::CLOSES[ci];
     double r = 0.0;
     if (j < bpe - m - 1) {

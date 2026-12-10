@@ -100,6 +100,9 @@ def generate(model, prec, kind):
 
 
 def mojo_build(src, d, out, defines=(), extra=()):
+    # PILOT_DEFINES (comma list) switches the 8bd26eb changes off for comparison: RED64 (float64 per-thread values
+    # and warp reductions in the f32 build, step 5a) and ROUND64 (binary64 round, step 5b). Default: both on.
+    defines = list(defines) + [x for x in os.environ.get("PILOT_DEFINES", "").split(",") if x]
     cmd = [MOJO, "build"] + MOJO_FLAGS + [f"-D{x}" for x in defines] + list(extra) + \
           ["-I", os.path.join(HERE, "rt"), "-I", os.path.join(HERE, "drv"), "-I", os.path.join(HERE, "datalayer"), "-I", d,
            src, "-o", out]
@@ -122,7 +125,7 @@ def prep_build(model):
     program from the product's Data module and the schedule's input fields; mojo builds it. For dv01: MYGA's program,
     and the list of DV01 fields taken from it (equal values) or kept as shipped files."""
     t = time.perf_counter()
-    key = "myga" if model.startswith("dv01") else model
+    key = "myga" if model.startswith("dv01") else (model if model in PRODUCTS else model.split("_")[0])
     prod, mname = PRODUCTS[key]
     mdir = os.path.join(REPO, "lifelib", "libraries", "uslib", "products", prod, mname)
     work = os.path.join(BUILD, "prep", key)
@@ -317,7 +320,7 @@ def nested_check_cpu(s, model, prec, checks):
         try:
             x = run_bin([exe, "emu", data_dir(model), str(n), str(rows), "0", o])
             ck = subprocess.run([sys.executable, script, book, o, idir], capture_output=True, text=True)
-            g = np.fromfile(os.path.join(o, "dv01_gpu.bin")); c = np.fromfile(os.path.join(o, "dv01.bin"))
+            g = np.fromfile(os.path.join(o, "dv01_device.bin")); c = np.fromfile(os.path.join(o, "dv01.bin"))
             checks.append({"what": f"cpu-execution {book}", "ok": (ck.returncode == 0) if prec == "f64" else None,
                            "detail": f"policy, item (item-major) and reduce kernels' code on the CPU, chunk "
                                      f"{x['chunk']}, errors {x['errors']}; device-order dv01 against index-order "

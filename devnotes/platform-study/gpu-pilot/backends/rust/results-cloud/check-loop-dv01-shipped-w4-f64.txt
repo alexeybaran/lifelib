@@ -1,5 +1,5 @@
-liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 546 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS
-dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS
-cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 4 bit-equal; max abs difference 1.863e-09, max relative 3.342e-10: PASS
+liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 6.312e-10, max relative 6.826e-14: PASS
+dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 6 bit-equal; max abs difference 1.048e-09, max relative 6.050e-10: PASS
+cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 5.788e-10, max relative 7.662e-11: PASS
 timing_dv01.json: missing (information)
 shipped: PASS

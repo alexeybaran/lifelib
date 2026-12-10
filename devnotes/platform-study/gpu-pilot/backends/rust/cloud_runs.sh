@@ -5,12 +5,12 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 R="$HERE/results-cloud"; mkdir -p "$R"
 O="$HERE/build/out"
-MODELS="${MODELS:-myga ulsg va dv01_25bp}"
+MODELS="${MODELS:-myga ulsg va dv01 dv01_25bp}"
 for m in $MODELS; do
   if [ "${m%%_*}" = dv01 ]; then
     CK=$(python3 -c "import json,os;s=json.load(open('$HERE/../schedule/$m.json'));print(os.path.normpath(os.path.join('$HERE/../schedule',s['check']['script'])))")
     CI=$(python3 -c "import json,os;s=json.load(open('$HERE/../schedule/$m.json'));print(os.path.normpath(os.path.join('$HERE/../schedule',s['check']['inputs_dir'])))")
-    for p in f64 f32 mixed; do
+    for p in f64 f32; do
       "$HERE/run.sh" loop-build $m $p > "$R/loop-build-$m-$p.json"
       for b in shipped twins1050; do
         for w in 1 4; do
@@ -22,7 +22,7 @@ for m in $MODELS; do
         fi
       done
     done
-    for p in f64 f32 mixed; do
+    for p in f64 f32; do
       "$HERE/run.sh" gpu-build $m $p > "$R/gpu-build-$m-$p.json"
       "$HERE/run.sh" gpu-check-cpu $m $p > "$R/gpu-check-cpu-$m-$p.json"
     done
@@ -30,7 +30,7 @@ for m in $MODELS; do
   fi
   IN=$(python3 -c "import json,os;s=json.load(open('$HERE/../schedule/$m.json'));print(os.path.normpath(os.path.join('$HERE/../schedule',s['inputs']['dir'])))")
   CK=$(python3 -c "import json;print(json.load(open('$HERE/../schedule/$m.json'))['check']['script'])")
-  for p in f64 f32 mixed; do
+  for p in f64 f32; do
     "$HERE/run.sh" loop-build $m $p > "$R/loop-build-$m-$p.json"
     for b in shipped timing; do
       for w in 1 4; do
@@ -45,7 +45,7 @@ for m in $MODELS; do
       python3 "$HERE/../precision/precision_check.py" $m "$O/loop/$m/f64/w1" "$O/loop/$m/$p/w1" > "$R/precision-loop-$m-$p.txt" 2>&1
     fi
   done
-  for p in f64 f32 mixed; do
+  for p in f64 f32; do
     "$HERE/run.sh" gpu-build $m $p > "$R/gpu-build-$m-$p.json"
     "$HERE/run.sh" gpu-check-cpu $m $p > "$R/gpu-check-cpu-$m-$p.json"
   done

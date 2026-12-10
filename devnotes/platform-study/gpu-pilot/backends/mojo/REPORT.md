@@ -6,6 +6,7 @@
 
 - **No GPU execution was done in the cloud.** Every GPU number in this report comes from the kernel's code run on
   the CPU, or from the compiler and `ptxas`. None comes from a device.
+- **Latest:** lifelib a01b7a0, see "Current state" below.
 - **What is delivered.** All priority steps 1 to 7 are done for MYGA, ULSG and VA. Stage 2 (DV01) is done
   too: its own section at the end, "Stage 2: DV01".
   - **CPU loop form** (`loop-build`, `loop-run`), generated from `schedule/<model>.json`:
@@ -36,6 +37,116 @@
        - `pow_r`: plain float64, then rounded once to float32; within 1 ulp of glibc's `powf`.
   3. **FMA contraction is controllable.** With `--fp-mode contract=off`, the PTX has 0 `fma.rn` instructions; all
      arithmetic is `mul.rn`/`add.rn`, which `ptxas` does not fuse. Mojo's default is `contract=fast`.
+
+## Current state: lifelib a01b7a0 (stable forms, one-route CS01, float32-only f32 build)
+
+This section supersedes the older sections where they differ: variants are f64 and f32 only, and every published
+double set is empty. The scored DV01 is `MODEL=dv01` (1 bp); `dv01_25bp` is an optional extra and still builds and
+passes. Evidence: `results/cloud/ra01b7a0/`, made by `round_a01b7a0.sh`.
+
+**What changed in the back end**
+- **New node kinds `expm1` and `log1p`.** The generator emits these from the schedules.
+  - CPU loop form: the C library's `expm1`/`log1p`, and `expm1f`/`log1pf` in f32.
+  - GPU form: own Mojo code with no externs and no FMA. f64 uses double-double (`expm1_dd`, `log1p_dd`), within
+    2.2e-16 relative of glibc. f32 uses float32 only (`expm1f_ff`, `log1pf_ff`), within 1 ulp.
+  - Domain error gives the native result and sets no flag (a01b7a0): log1p(-1) = -inf, log1p(x < -1) = NaN,
+    expm1 overflow = +inf.
+  - `A + A*r` is generated as written; its subtree is evaluated twice.
+- **The f32 maths is float32-only.** `powf_ff` (float-float log/exp, 1.0 ulp over 5.2 M points) replaces the
+  float64-then-round pow in the f32 GPU form.
+- **Rounding is in the build's own precision** (BACKEND-SPEC 2a). In f32, `round_n` is `rint(x * 10^n) / 10^n` in
+  float32, with 10^n formed in float32: exact to n = 10, then compile-time literals. `round_i` is `rint` of the
+  float32 value. `-D ROUND64` restores binary64, for diagnosis only.
+- **The f32 reduction is float32 within a block** (BACKEND-TASK section 3, rule 3). The per-thread value, the
+  shuffle tree and the four warp-order adds are float32 (`RT` in the generated model). The thread that writes the
+  partial converts the block's sum to float64 once. Partials, the block-order reduce kernel and the totals stay
+  float64. The f64 build is unchanged. `-D RED64` restores float64, for diagnosis only.
+  - In DV01, the same applies to the per-item liability_pv block sums and the net_cf partials.
+  - DV01's captured imports (the device buffer `imp`) and the liability_pv negation are float32 in the f32 build.
+  - The copied-back per-policy liability_pv is float64, converted from float32.
+  - The CPU emulation (`emu`) follows the same types.
+- **DV01 report: one-route CS01.** `cs01[m][k]` is the sum over j = 0 .. bpe-m-2, in order, of
+  `cf[m][j] * (mkt_price(m+1, k, m+j+2) - mkt_price(m+1, -1, m+j+2))`.
+  - The prices come from the valuation level's keyed function in the build's precision. The difference and the
+    sum are in binary64.
+  - The loop form uses its index-order cash flows; the GPU report uses the reduced cash flows.
+  - The device-order DV01 is now written as `dv01_device.bin` (it was `dv01_gpu.bin`).
+
+**Float64 instructions in each f32 kernel's PTX** (`tools/ptx_f64.py`; "loop" is the month loop; before = the
+8bd26eb schedules with the float32-only maths but float64 reduction and rounding)
+
+| model | kernel | before: in loop / outside | after: in loop / outside |
+|---|---|---|---|
+| MYGA | main | 113 / 0 | 17 / 0 |
+| ULSG | main | 186 / 0 | 16 / 0 |
+| VA | main | 160 / 0 | 21 / 0 |
+| DV01 | policy | 6 / 0 | 0 / 0 |
+| DV01 | item | 13 / 11 | 1 / 2 |
+| all | reduce (block order, float64 by rule) | 1 / 1 (DV01: 1 / 3) | unchanged |
+
+- Every float64 instruction left in an f32 month loop is a `cvt.f64.f32`. Each is either one of the allowed
+  conversions (once per block, quantity and month, into the partial) or the shipped book's per-policy float64
+  output store.
+- ULSG's two `mul.rn.f64` from 10^n were removed by the float32 powers of ten.
+- No `fma.rn`, no externs. `ptxas` reports no spills.
+
+**Checkers in f64 (all PASS)**
+- MYGA, ULSG, VA: the loop form and the GPU form on the CPU (`gpu-check-cpu`) pass on the shipped and timing
+  books (`checker_loop_<model>_f64.txt`, `gpu-check-cpu_<model>_f64.json`).
+  - The results are **no longer all bit-equal** to the shipped references. The stable forms change the formulas
+    (expm1, log1p, folded literals), so this is expected.
+  - Shipped book, bit-equal cells: MYGA 55,375 of 110,880; ULSG 90,570 of 102,195; VA 236,288 of 338,100.
+  - Largest absolute difference: shipped 2.4e-8 / 5.8e-10 / 3.8e-8, timing totals 8.2e-4 / 7.6e-6 / 2.5e-5; all
+    within the checkers' abs 1e-6 + rel 1e-10.
+- DV01 (1 bp), with `reference/dv01_expected/check_outputs.py` (dv01/cs01 relative tolerance 1e-7):
+
+  | book | form | liability_pv max rel | dv01 max rel | cs01 max rel |
+  |---|---|---|---|---|
+  | shipped | loop | 6.8e-14 | 6.1e-10 | 7.7e-11 |
+  | twins1050 | loop | 6.8e-14 | 2.8e-8 | 9.6e-9 |
+
+  The GPU form on the CPU passes both books too. `dv01_25bp` (optional) passes loop and GPU form on the CPU with its
+  own checker.
+
+**f32 precision tests** (`precision_check.py`, f32 against our own f64; worst value and ratio to the limit; the
+reference interpreter's values in brackets)
+
+| model | form | worst test | value | ratio | interpreter |
+|---|---|---|---|---|---|
+| MYGA | loop | (i) monthly totals | 1.27e-4 | 0.13 | 0.127 |
+| MYGA | GPU (CPU) | (i) monthly totals | 1.27e-4 | 0.13 | 0.127 |
+| ULSG | loop | (iii) state per policy | 1.29e-4 | 0.13 | 0.129 |
+| ULSG | GPU (CPU) | (iii) state per policy | 1.29e-4 | 0.13 | 0.129 |
+| VA | loop | (ii) cash-flow sums | 2.91e-6 | 0.29 | 0.291 |
+| VA | GPU (CPU) | (ii) cash-flow sums | 2.91e-6 | 0.29 | 0.291 |
+| DV01 shipped | loop and GPU | total DV01 at t = 0 | 1.87e-3 | 0.37 | 0.368 |
+| DV01 twins1050 | loop and GPU | total DV01 at t = 0 | 2.03e-3 | 0.41 | |
+
+- Total CS01 at t = 0: 5.4e-5 on shipped and 2.6e-5 on twins1050 (ratio 0.01). There are no discrete differences
+  anywhere.
+- The float32 block reduction shows where expected:
+  - MYGA (ii): 9.08e-7 in the loop form, 5.98e-7 in the GPU form;
+  - ULSG (i) timing: 3.48e-5 vs 3.59e-5;
+  - no ratio changes.
+- Per the coordinator, the precision tests with the f32 reduction on and off were not rerun (measured centrally:
+  no ratio changes).
+- **`dv01_device.bin`** (GPU form on the CPU, f32; `results/cloud/ra01b7a0/dv01_device_check.txt`), total DV01 at
+  t = 0:
+  - device order vs the index-order total: 2.8e-4 (shipped), 2.6e-5 (twins1050);
+  - device order vs f64: 2.1e-3 and 2.05e-3 (ratios 0.43 and 0.41);
+  - in f64, device and index order agree to 5e-13 and 2e-11.
+
+**Loop times** (cloud, 4 cores; best of 3 runs after a warm-up; `results/cloud/ra01b7a0/loop_times.txt`)
+
+| model | book (policies) | f64 W1 us/policy | f64 W4 | f32 W1 | f32 W4 |
+|---|---|---|---|---|---|
+| MYGA | timing (11,200) | 67.2 | 20.5 | 67.8 | 19.9 |
+| ULSG | timing (9,000) | 63.8 | 19.1 | 62.5 | 18.4 |
+| VA | timing (6,647) | 163.6 | 42.8 | 168.2 | 48.5 |
+| DV01 1 bp | twins1050 (1,050; 39 items each) | 3793 | 1168 | 3431 | 949 |
+
+The loop form keeps the C library's maths in f32 (`-D POW_LIBM`), so f32 and f64 cost about the same on this CPU.
+`data-prep`, `loop-run` and `gpu-run` are unchanged and need no Python.
 
 ## Tool chain
 

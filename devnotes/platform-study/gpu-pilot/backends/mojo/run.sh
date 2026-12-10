@@ -22,7 +22,8 @@ export MODULAR_TELEMETRY_ENABLED="${MODULAR_TELEMETRY_ENABLED:-false}"
 
 data_prep() {  # data_prep MODEL OUT : the native data layer -> OUT/data/NAME.bin, OUT/data.kv (and data.json); sets PREP_S, NF
   local model=$1 out=$2 key=$1 log t0 t1 kind nm f
-  case "$model" in dv01*) key=myga;; esac
+  local nested=no
+  case "$model" in dv01*) key=myga; nested=yes;; *_*) key=${model%%_*};; esac
   [ -f "$BUILD/prep/$key/prep.env" ] || fail "$model" "data preparation not built: run.sh loop-build $model f64 builds it"
   # shellcheck disable=SC1090
   . "$BUILD/prep/$key/prep.env"
@@ -31,7 +32,7 @@ data_prep() {  # data_prep MODEL OUT : the native data layer -> OUT/data/NAME.bi
   rm -rf "$out/data" "$out/data.kv" "$out/data.json" "$out/.layer"; mkdir -p "$out/data"
   log="$(mktemp)"
   t0=$(date +%s.%N)
-  if [ "$key" = "$model" ]; then
+  if [ "$nested" = no ]; then
     "$PREP_EXE" "$CSV_DIR" "$out" > "$log" 2>&1 || fail "$model" "data preparation failed: $(tail -c 1500 "$log")"
   else
     [ -f "$BUILD/prep/$model/sources.txt" ] || fail "$model" "field sources missing: run.sh loop-build $model f64"

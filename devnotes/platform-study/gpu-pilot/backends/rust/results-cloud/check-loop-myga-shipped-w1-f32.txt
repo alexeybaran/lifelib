@@ -1,15 +1,15 @@
-  pols_if: 6930 of 6930 within tolerance, 890 bit-equal, max abs difference 3.430e-07
-  withdrawals: 6926 of 6930 within tolerance, 6926 bit-equal, max abs difference 1.052e-02
-  claims_death: 3479 of 6930 within tolerance, 882 bit-equal, max abs difference 1.443e-03
-  claims_lapse: 3676 of 6930 within tolerance, 882 bit-equal, max abs difference 4.605e-02
-  claims_annuitization: 6879 of 6930 within tolerance, 6852 bit-equal, max abs difference 2.420e-03
-  claims_maturity: 6927 of 6930 within tolerance, 6916 bit-equal, max abs difference 8.654e-03
-  expenses: 6911 of 6930 within tolerance, 882 bit-equal, max abs difference 1.132e-06
-  net_cf: 3459 of 6930 within tolerance, 882 bit-equal, max abs difference 4.958e-02
-  av_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 7.953e+00
-  mgsv_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 5.465e+00
-  mva_pp: 5541 of 6930 within tolerance, 5541 bit-equal, max abs difference 1.170e-01
-  surr_value_pp: 883 of 6930 within tolerance, 882 bit-equal, max abs difference 7.953e+00
-myga_results.bin: 81095 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 54971 bit-equal; max abs difference 7.953e+00
+  pols_if: 6930 of 6930 within tolerance, 890 bit-equal, max abs difference 2.453e-07
+  withdrawals: 6926 of 6930 within tolerance, 6926 bit-equal, max abs difference 1.197e-03
+  claims_death: 4549 of 6930 within tolerance, 882 bit-equal, max abs difference 5.559e-05
+  claims_lapse: 4425 of 6930 within tolerance, 882 bit-equal, max abs difference 7.040e-03
+  claims_annuitization: 6892 of 6930 within tolerance, 6852 bit-equal, max abs difference 2.738e-04
+  claims_maturity: 6927 of 6930 within tolerance, 6916 bit-equal, max abs difference 9.633e-04
+  expenses: 6845 of 6930 within tolerance, 882 bit-equal, max abs difference 2.072e-06
+  net_cf: 4107 of 6930 within tolerance, 882 bit-equal, max abs difference 6.544e-03
+  av_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 4.948e-01
+  mgsv_pp: 890 of 6930 within tolerance, 882 bit-equal, max abs difference 1.034e-01
+  mva_pp: 5541 of 6930 within tolerance, 5541 bit-equal, max abs difference 1.590e-01
+  surr_value_pp: 884 of 6930 within tolerance, 882 bit-equal, max abs difference 4.948e-01
+myga_results.bin: 83518 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 54971 bit-equal; max abs difference 4.948e-01
 timing_myga.json: missing (information)
 shipped: FAIL

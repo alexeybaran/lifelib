@@ -34,17 +34,24 @@ build() {   # build MODEL PREC -> prints the JSON of loop-build
     cp "$HERE/pyrt.h" "$d/"
     local drv=kernel_driver.cuh
     grep -q '^#define META_NESTED 1' "$d/meta.h" && drv=kernel_dv01.cuh
-    { echo '#define PILOT_GPU 1'; cat "$HERE/pyrt.h"; grep -v '#include "pyrt.h"' "$d/model.h"; cat "$HERE/$drv"; } > "$d/kernel.cu"
+    # switches, both on by default (BACKEND-TASK, after the precision study): PILOT_RED_F64=1 turns 5a off (the f32
+    # build's in-block reduction in binary64), PILOT_ROUND_F64=1 turns 5b off (f32 rounding through binary64)
+    local defs=""
+    [ -n "${PILOT_RED_F64:-}" ] && defs="$defs -DPILOT_RED_F64"
+    [ -n "${PILOT_ROUND_F64:-}" ] && defs="$defs -DPILOT_ROUND_F64"
+    { echo '#define PILOT_GPU 1'; for x in $defs; do echo "#define ${x#-D} 1"; done
+      grep '^#define PILOT_PREC_' "$d/model.h"; cat "$HERE/pyrt.h"; grep -v '#include "pyrt.h"' "$d/model.h"
+      cat "$HERE/$drv"; } > "$d/kernel.cu"
     t1=$(now)
-    if ! $CXX $CXXFLAGS -DPILOT_CFLAGS="\"$CXXFLAGS\"" -I"$d" -I"$HERE/host" -c "$HERE/host/pilot.cpp" -o "$d/pilot.o" >"$d/build.log" 2>&1; then
+    if ! $CXX $CXXFLAGS $defs -DPILOT_CFLAGS="\"$CXXFLAGS$defs\"" -I"$d" -I"$HERE/host" -c "$HERE/host/pilot.cpp" -o "$d/pilot.o" >"$d/build.log" 2>&1; then
         json_err loop-build "$model" "compile failed: $(grep -m3 error "$d/build.log" | tr '\n"' '  ')"; return 1; fi
     t2=$(now)
     if ! $CXX -fopenmp "$d/pilot.o" -ldl -o "$d/pilot" >>"$d/build.log" 2>&1; then
         json_err loop-build "$model" "link failed"; return 1; fi
     t3=$(now)
-    printf '{"platform": "cpp", "command": "loop-build", "model": "%s", "ok": true, "error": null, "precision": "%s", "generate_s": %s, "compile_s": %s, "link_s": %s, "build_s": %s, "toolchain": {"cxx": "%s", "cxxflags": "%s"}}\n' \
+    printf '{"platform": "cpp", "command": "loop-build", "model": "%s", "ok": true, "error": null, "precision": "%s", "generate_s": %s, "compile_s": %s, "link_s": %s, "build_s": %s, "switches": "%s", "toolchain": {"cxx": "%s", "cxxflags": "%s"}}\n' \
         "$model" "$prec" "$(sub "$t1" "$t0")" "$(sub "$t2" "$t1")" "$(sub "$t3" "$t2")" \
-        "$(sub "$t3" "$t1")" "$($CXX --version | head -1)" "$CXXFLAGS"
+        "$(sub "$t3" "$t1")" "${defs:- (defaults: 5a on, 5b on)}" "$($CXX --version | head -1)" "$CXXFLAGS"
 }
 
 ensure() { [ -x "$BUILD/$1/$2/bin/pilot" ] || build "$1" "$2" >/dev/null; data "$1"; }
@@ -79,6 +86,7 @@ case "$cmd" in
     gpu-build) ensure "$1" "$2" && exec "$BUILD/$1/$2/bin/pilot" gpu-build ;;
     gpu-run) ensure "$1" "$3" && exec "$BUILD/$1/$3/bin/pilot" gpu-run "$2" "$4" ;;
     gpu-check-cpu) ensure "$1" "$2" && exec "$BUILD/$1/$2/bin/pilot" gpu-check-cpu ;;
+    gpu-ptx-f64) ensure "$1" "$2" && exec "$BUILD/$1/$2/bin/pilot" gpu-ptx-f64 ;;      # analysis: f64 in the PTX
     gpu-routes) echo '{"platform": "cpp", "command": "gpu-routes", "ok": true, "error": null, "routes": [{"route": "cuda-cpp-native", "library": "NVRTC C API + CUDA driver API, from C++ (loaded with dlopen)", "default": true, "native": true}]}' ;;
     *) json_err "$cmd" "" "unknown command"; exit 2 ;;
 esac

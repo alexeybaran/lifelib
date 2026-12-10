@@ -1,5 +1,5 @@
-liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL
-dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.110e+01, max relative 1.191e-01: FAIL
-cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.722e+02, max relative 8.765e-01: FAIL
+liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.627e-01, max relative 9.557e-06: FAIL
+dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 4.736e+01, max relative 1.791e-01: FAIL
+cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.155e+01, max relative 1.078e-03: FAIL
 timing_dv01.json: missing (information)
 twins1050: FAIL

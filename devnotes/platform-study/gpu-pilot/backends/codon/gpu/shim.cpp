@@ -29,8 +29,8 @@ SHIM_EXPORT int shim_kernel(const Book* B, i64 n0, int count, int T, double* par
     int nblocks = (count + PILOT_BLOCK - 1) / PILOT_BLOCK;
     std::vector<State> st(PILOT_BLOCK);
     std::vector<i64> L(PILOT_BLOCK);
-    std::vector<double> out((size_t)PILOT_BLOCK * PILOT_NQ);
-    double v[32], sh[PILOT_NQ][PILOT_WARPS];
+    std::vector<PILOT_OUT_T> out((size_t)PILOT_BLOCK * PILOT_NQ);
+    PILOT_OUT_T v[32], sh[PILOT_NQ][PILOT_WARPS];
     for (int b = 0; b < nblocks; ++b) {
         i64 Lmax = 0;
         for (int tid = 0; tid < PILOT_BLOCK; ++tid) {
@@ -59,7 +59,7 @@ SHIM_EXPORT int shim_kernel(const Book* B, i64 n0, int count, int T, double* par
                     for (int l = 0; l < 32; ++l) {
                         int tid = w * 32 + l, i = b * PILOT_BLOCK + tid;
                         bool live = i < count && t0 < L[tid] + PILOT_DMAX;
-                        v[l] = (live && tq >= 0 && tq < L[tid]) ? out[(size_t)tid * PILOT_NQ + q] : 0.0;
+                        v[l] = (live && tq >= 0 && tq < L[tid]) ? out[(size_t)tid * PILOT_NQ + q] : (PILOT_OUT_T)0;
                         if (perpol && i < count && tq >= 0 && tq < L[tid])
                             perpol[((size_t)i * PILOT_NQ + q) * T + tq] = v[l];
                     }
@@ -68,9 +68,9 @@ SHIM_EXPORT int shim_kernel(const Book* B, i64 n0, int count, int T, double* par
                     sh[q][w] = v[0];
                 }
                 if (tq >= 0 && tq < T) {
-                    double acc = 0.0;
+                    PILOT_OUT_T acc = (PILOT_OUT_T)0;
                     for (int w = 0; w < PILOT_WARPS; ++w) acc += sh[q][w];
-                    part[(size_t)q * T + tq] = acc;
+                    part[(size_t)q * T + tq] = (double)acc;
                 }
             }
         }

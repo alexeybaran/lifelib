@@ -18,7 +18,7 @@ def load_pack(dir: String) raises -> Dat:
 
 
 @always_inline
-def one_policy(mut st: St, dat: Dat, n: Int, mut res: Array[Float64, NQ],
+def one_policy(mut st: St, dat: Dat, n: Int, mut res: Array[RT, NQ],
                tot: UnsafePointer[Float64, MutUntrackedOrigin], shipped: Bool,
                pp: UnsafePointer[Float64, MutUntrackedOrigin], dp: UnsafePointer[Int64, MutUntrackedOrigin],
                ep: UnsafePointer[Int64, MutUntrackedOrigin]):
@@ -29,9 +29,9 @@ def one_policy(mut st: St, dat: Dat, n: Int, mut res: Array[Float64, NQ],
         comptime for q in range(NQ):
             var tq = t0 - q_delay(q)
             if tq >= 0 and tq < Int(L):
-                tot[q * T + tq] += res[q]
+                tot[q * T + tq] += Float64(res[q])
                 if shipped:
-                    pp[(n * NQ + q) * T + tq] = res[q]
+                    pp[(n * NQ + q) * T + tq] = Float64(res[q])
     if st.err != 0:
         ep[0] += 1
         ep[1] |= st.err
@@ -44,7 +44,7 @@ def worker(dat: Dat, N: Int, task: Int, ctr: UnsafePointer[Int64, MutUntrackedOr
            shipped: Bool, pp: UnsafePointer[Float64, MutUntrackedOrigin], dp: UnsafePointer[Int64, MutUntrackedOrigin],
            ep: UnsafePointer[Int64, MutUntrackedOrigin], parallel: Bool):
     var st = St()                                   # the worker's state record: allocated once, reused
-    var res = Array[Float64, NQ](fill=0.0)
+    var res = Array[RT, NQ](fill=RT(0))
     if not parallel:
         for n in range(N):
             one_policy(st, dat, n, res, tot, shipped, pp, dp, ep)

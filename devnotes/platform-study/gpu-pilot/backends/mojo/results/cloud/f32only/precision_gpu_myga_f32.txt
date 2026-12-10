@@ -1,0 +1,7 @@
+(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 9.98e-06, at claims_maturity, limit 1e-05
+(ii) cash-flow sums, timing book: PASS  worst rel 9.98e-06, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS

@@ -644,3 +644,123 @@ Values (shipped): total DV01 11946.5924 against 11947.3138; total CS01 14713.516
   (`policy_floor_of_book_max` 1e-3) does not catch it. twins1050 (rows 0 to 6) does not contain that policy: 0.145.
 - **Total CS01 over all closes:** 2.0e-3 (shipped) and 1.8e-3 (twins1050), above the earlier 1e-3, while time 0
   is 6.6e-4 and 9.2e-5. The later closes lose more in f32. Information only under the new target.
+
+# Prepared: `expm1` and `log1p` nodes (ahead of the published spec)
+
+**Assumed node form:** the other unary floating nodes' shape, `{"op": "expm1" | "log1p", "type": "f64", "p": …, "x":
+…}`, evaluated in the node's precision. If the published form differs, the change is one line in `gen.codon`.
+
+**How each route provides them (never `exp(x) - 1`):**
+
+| route | f64 | f32 | accuracy |
+|---|---|---|---|
+| CPU loop (Codon, `rt.codon`: `expm1_`, `log1p_`) | glibc `expm1`, `log1p` (by `from C import`) | glibc `expm1f`, `log1pf` | measured 0 to 1.0 ulp at x = 1e-12 … 2 (f32 0.01 to 0.79 ulp, including the rounding of x); naive `exp(x) - 1` in f64 is 24 ulp off at x = 0.03 and 4.4e11 ulp at 1e-12 |
+| GPU (`gpu/codon_rt.cuh`: `Py::Expm1`, `Py::Log1p`) | CUDA `expm1`, `log1p` (libdevice) | CUDA `expm1f`, `log1pf` | CUDA's documented maximum error: 1 ulp (`expm1`, `log1p`, `expm1f`), 2 ulp (`log1pf`) |
+| CPU shim (g++) | glibc `expm1`, `log1p` | glibc `expm1f`, `log1pf` | as the CPU loop |
+
+**Checked end to end** with a test copy of `myga.json`, kept only in `build/`: the returns of `mort_rate_mth` and
+`lapse_rate_mth` are rewritten as `expm1(log1p(x))`, an identity for these small rates. Through the Codon generator,
+then:
+- **f64 loop and shim:** `check_myga.py` shipped and timing PASS (110,622 of 110,880 bit-equal; max difference
+  1.4e-14).
+- **f32:** the precision test against that f64 passes, with the same values as before.
+- **Loop against shim:** identical in value in both precisions (110,880 of 110,880).
+- **NVRTC:** PTX for compute_86 and CUBIN for sm_86 compile in both precisions. The f64 PTX has no approximate
+  instruction; the f32 PTX's `rcp.approx` belong to CUDA's `expm1f` and `log1pf`.
+
+There are no error flags for these nodes yet: the result is native (overflow gives inf; `log1p(x ≤ −1)` gives −inf or
+NaN), pending the spec. Per the coordinator, only `gen.codon` is extended; `proof/gen_reference.py` stays as the
+proof for the published schedules.
+
+# After the precision study (lifelib 8bd26eb and a01b7a0)
+
+**What changed in this back end:**
+1. **Node kinds `expm1`, `log1p`** (spec 6, 6b), in `gen.codon` and the runtimes:
+   - CPU: glibc `expm1`/`log1p` and `expm1f`/`log1pf`;
+   - GPU: CUDA's same four functions;
+   - CPU shim: glibc.
+
+   The native result on domain error or overflow, with no flag, as corrected (`log1p(-1)` = −inf, `log1p(x < −1)` =
+   NaN). `A + A*r` is evaluated as written (`A` twice).
+2. **DV01 report, CS01 by one route** (spec 10): cs01[m][k] = Σ_j cf[m][j] · (P_k − P_base). Both prices come from
+   the valuation level's keyed `mkt_price` in the build's precision; the difference and the sum are binary64.
+   - **Loop:** `loop_dv01.codon`.
+   - **GPU:** `dv01_price` now prices every curve, the base included, and the host forms cs01 from the
+     device-reduced cash flows.
+   - **Output files:** the device-order totals are written as `dv01_device.bin` and `cs01_device.bin`, the names the
+     runner reads.
+3. **Scored DV01 = `dv01` (1 bp)**, with the checker `reference/dv01_expected/check_outputs.py`. `dv01_25bp` keeps
+   working (f64 loop, checker PASS on both books).
+4. **Variants f64 and f32.** Every published set is empty, so `mixed` builds the same code as f32.
+5. **No float64 work in the f32 month loop** (BACKEND-TASK section 3, rules 3 and 7; spec 2a):
+   - **(a)** f32 build: the per-thread value, the shuffle tree and the four warp-order adds are float32 (the month
+     function's outputs are float32, `PILOT_OUT_T`). The block's sum is converted to float64 once per block,
+     quantity and month by the writing thread. Partials, the reduce kernel and the totals stay float64. The same
+     applies to DV01's per-item liability_pv block sums and net_cf partials.
+   - **(b)** `round_n` in f32 is `rintf(x · 10ⁿ) / 10ⁿ` with 10ⁿ formed in binary32. `round_i` is `rint` of the value
+     in its own precision. This holds in both the loop and the GPU form.
+   - Both are now the rule (the default). The build switches `PILOT_F32_REDUCE=0` and `PILOT_ROUND_F64=1` remain
+     only to reproduce the earlier code for comparison.
+
+**Float64 instructions in each f32 kernel's PTX** (static counts; "loop" = between markers placed around the month
+loop; called device functions are all inlined):
+
+| model | kernel | after: in month loop / outside | 5a off | before (5a and 5b off) |
+|---|---|---|---|---|
+| MYGA | `pilot_kernel` | **46** / 0 | 207 / 0 | 207 / 0 |
+| ULSG | `pilot_kernel` | **44** / 0 | 198 / 0 | 278 / 0 (5b: the 2 `round_n` sites) |
+| VA | `pilot_kernel` | **54** / 0 | 243 / 0 | 243 / 0 |
+| DV01 | `dv01_policy` | **0** / 0 | 12 / 0 | 12 / 0 |
+| DV01 | `dv01_items` | **2** / 4 | 21 / 25 | 21 / 25 |
+| all | reduce kernels (`pilot_reduce` 16, `dv01_reduce` 32), `dv01_price` 3 | outside, float64 by design | | |
+
+- **What remains in the loop is no float64 arithmetic,** only result conversions and stores (`cvt.f64.f32` and
+  `st.global.f64` in pairs):
+  - the per-policy results of the shipped book (written only when `perpol` is set);
+  - the one conversion per block, quantity and month of the partials.
+
+  MYGA's 46 are 23 such pairs.
+- **ptxas, f32:** MYGA `pilot_kernel` 159 registers (was 168), 896 B stack, no spills; ULSG 128 registers and 4 B of
+  spills; VA 72 registers, 2,928 B stack and 196 B of spills (was 128 registers and 112 B). The compiler chose fewer
+  registers and more spills for VA with the float32 reduction. That is a point to watch on the laptop.
+
+**Precision tests, f32 against our own f64** (the loop form, the GPU form run on the CPU, and the GPU form with 5a off;
+worst value and ratio to the limit; full listing in `cloud-runs/stable_forms/summary_table.txt`):
+
+| model | max ratio, loop | GPU on the CPU | GPU 5a off | reference | worst test |
+|---|---|---|---|---|---|
+| MYGA | 0.127 | 0.127 | 0.127 | 0.127 | (i) monthly totals 1.27e-4 / 1e-3; (ii) 9.08e-7 (0.091); (iii) 0.014 |
+| ULSG | 0.129 | 0.129 | 0.129 | 0.129 | (iii) state per policy 1.29e-4 / 1e-3; (i) 0.035; (ii) 0.014 |
+| VA | 0.291 | 0.291 | 0.291 | 0.291 | (ii) cash-flow sums 2.91e-6 / 1e-5; (i) 0.095; (iii) 0.013 |
+| DV01 1 bp, shipped | 0.374 | 0.374 | 0.374 | 0.368 | total DV01 at t0 1.87e-3 / 5e-3; total CS01 5.35e-5 (0.011) |
+| DV01 1 bp, twins1050 | 0.406 | 0.406 | 0.406 | | total DV01 at t0 2.03e-3; total CS01 2.63e-5 (0.005) |
+| DV01 device-order totals, shipped / twins1050 | | 0.429 / 0.411 | | | total DV01 2.14e-3 / 2.05e-3 |
+
+All pass. The float32 reduction (5a) changes no test's ratio, only a few last digits of the GPU form's (ii) values.
+The `(iv)` discrete outcomes are 0 everywhere.
+
+**Checkers, f64** (no Python on PATH; the inputs from `data-prep`):
+- Loop and GPU form on the CPU: MYGA, ULSG and VA shipped and timing PASS.
+- DV01 1 bp shipped and twins1050 PASS with the new checker copy (rel 1e-7). Loop dv01 max rel 6.1e-10 (shipped) and
+  2.8e-8 (twins1050); cs01 7.7e-11 and 9.6e-9.
+- The mock-libcuda path: PASS.
+- `dv01_25bp` f64 loop: PASS on both books.
+- `dv01_device.bin` and `cs01_device.bin` are written by every DV01 GPU run. In f64 they pass the precision test
+  against the index-order outputs.
+
+**Loop times** (cloud, 4 vCPUs, timing book, best of 3, seconds):
+
+| model | f64 1 w | f64 4 w | f32 1 w | f32 4 w |
+|---|---|---|---|---|
+| MYGA | 0.530 | 0.149 | 0.568 | 0.181 |
+| ULSG | 0.402 | 0.183 | 0.434 | 0.149 |
+| VA | 0.561 | 0.171 | 0.582 | 0.209 |
+| DV01 1 bp (twins1050) | 3.014 | 0.813 | 2.850 | 0.773 |
+
+**f32 no longer gains on the CPU.** MYGA f32 took 0.394 s before the stable forms. The stable forms put `expm1`/`log1p`
+library calls in the month loop, which cost about 4 ns each in either precision (glibc, measured). MYGA makes about 44
+million of them on the timing book (8 per month), about 0.18 s, which accounts for the change. The 4-worker figures on
+this shared 4-vCPU machine vary by ±20% between runs.
+
+The precision-study changes were verified again after the `log1p` correction: every loop and GPU output is
+bit-identical to the run above.

@@ -19,6 +19,11 @@ TC="$HERE/.toolchain"
 CODON="${PILOT_CODON:-$TC/codon-0.20.8-linux-x86_64/bin/codon}"
 NVRTC="${PILOT_NVRTC:-$TC/nvrtc/nvidia/cu13/lib/libnvrtc.so.13}"
 CMD="${1:-}"
+# switches (coordinator, items 5a and 5b; the new behaviour is the default):
+#   PILOT_F32_REDUCE=1|0  f32 build: binary32 per-thread values, warp tree and warp-order adds (1) or binary64 (0)
+#   PILOT_ROUND_F64=0|1   round(x, n) and round(x) in the build's precision (0) or in binary64 (1), at generation
+F32_REDUCE="${PILOT_F32_REDUCE:-1}"
+export PILOT_ROUND_F64="${PILOT_ROUND_F64:-0}"
 GXX_FLAGS=(-O2 -std=c++17 -ffp-contract=off -fno-fast-math -shared -fPIC)
 TOOLCHAIN='{"codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)", "generator": "gen.codon (Codon-compiled)", "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)", "flags": {"codon": "build -release (LLVM default: no FP contraction, no fast-math)", "nvrtc": "--gpu-architecture=compute_86 --fmad=false -default-device --std=c++17", "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"}, "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"}'
 
@@ -142,6 +147,22 @@ run_bin() {   # MODEL, leading keys, command...: on success the wrapped JSON, el
     "$CMD" "$model" "$head" "$TOOLCHAIN" "${j#\{}"
 }
 
+ptx_f64_json() {   # PTX: float64 instructions (any opcode with a .f64 type) per kernel, inside the month loop (between
+  # the PILOT_MONTH_LOOP markers) and outside, and in the device functions the kernels call. Static counts.
+  awk '
+    /^\.visible \.entry/ { s = $0; sub(/^.*\.entry[ \t]+/, "", s); sub(/\(.*$/, "", s); cur = s; kind = "k"; order[++n] = s; inl = 0; next }
+    /^\.(visible |extern |weak )*\.func/ { s = $0; sub(/^.*\.func[ \t]+(\([^)]*\)[ \t]*)?/, "", s); sub(/\(.*$/, "", s); cur = s; kind = "f"; next }
+    /PILOT_MONTH_LOOP_BEGIN/ { inl = 1; next }
+    /PILOT_MONTH_LOOP_END/ { inl = 0; next }
+    /\.f64/ && $0 !~ /^[ \t]*(\/\/|\.reg|\.param|\.local|\.shared|\.global|\.const)/ {
+        if (kind == "k") { if (inl) li[cur]++; else lo[cur]++ } else if (kind == "f") fx[cur]++ }
+    END { printf "{"; for (k = 1; k <= n; k++) { f = order[k]
+            printf "%s\"%s\": {\"in_month_loop\": %d, \"outside\": %d}", (k > 1 ? ", " : ""), f, li[f] + 0, lo[f] + 0 }
+          printf ", \"called_functions\": {"; c = 0
+          for (f in fx) { printf "%s\"%s\": %d", (c++ ? ", " : ""), f, fx[f] }
+          printf "}}" }' "$1"
+}
+
 ptxas_json() {   # the ptxas -v log: {kernel: {registers, stack_bytes, spill_stores_bytes, spill_loads_bytes, cmem0_bytes}}
   awk '
     /Compiling entry function/ { s = $0; sub(/^[^'\'']*'\''/, "", s); sub(/'\''.*$/, "", s); fn = s; order[++n] = fn }
@@ -193,22 +214,23 @@ gpu_build() {
     step "$GEN" "$SCHED" "$PREC" cuda "$d/model.cuh"
     step "$GEN" "$SCHED" "$PREC" gpuhost "$d/gen_host.codon"
   fi
-  # one source for NVRTC (no include paths needed): py.cuh + codon_rt.cuh + model.cuh + the kernel driver
-  { for f in "$HERE/gpu/py.cuh" "$HERE/gpu/codon_rt.cuh" "$d/model.cuh" "$kern"; do
+  # one source for NVRTC (no include paths needed): the switches, py.cuh + codon_rt.cuh + model.cuh + the driver
+  { printf '#define PILOT_F32_REDUCE %s\n' "$F32_REDUCE"
+    for f in "$HERE/gpu/py.cuh" "$HERE/gpu/codon_rt.cuh" "$d/model.cuh" "$kern"; do
       printf '// ---- %s\n' "$(basename "$f")"; cat "$f"; printf '\n'; done; } > "$d/kernel.cu"
   GEN_S=$(since "$t0")
   t0=$(now)
   cp "$HERE/rt.codon" "$d/"
   sed 's/^from GENHOST import \*/from gen_host import */' "$HERE/gpu.codon" > "$d/gpu_main.codon"
   step "$CODON" build -release -exe -o "$d/gpuhost" "$d/$main"
-  step g++ "${GXX_FLAGS[@]}" -I"$HERE/gpu" -I"$d" "$shim" -o "$d/shim.so"
+  step g++ "${GXX_FLAGS[@]}" -DPILOT_F32_REDUCE="$F32_REDUCE" -I"$HERE/gpu" -I"$d" "$shim" -o "$d/shim.so"
   [ -f "$NVRTC" ] || fail "$MODEL" "NVRTC not found at $NVRTC: run setup.sh (or set PILOT_NVRTC)"
   local nv
   nv="$(LD_LIBRARY_PATH="$(dirname "$NVRTC")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
         "$d/gpuhost" compile "$d/kernel.cu" "$d" "$NVRTC" 2>>"$LOG")" \
     || fail "$MODEL" "NVRTC compile failed: $(tail -c 3000 "$LOG")"
   nv="$(printf '%s\n' "$nv" | grep '^{' | tail -1)"
-  NVRTC_JSON="${nv%\}}, \"ptxas\": $(ptxas_json "$d/nvrtc_log_sm_86.txt")}"
+  NVRTC_JSON="${nv%\}}, \"ptxas\": $(ptxas_json "$d/nvrtc_log_sm_86.txt"), \"ptx_f64_instructions\": $(ptx_f64_json "$d/kernel.ptx")}"
   printf '%s\n' "$NVRTC_JSON" > "$d/nvrtc.json"
   BUILD_S=$(since "$t0")
   local nvs; nvs="$(printf '%s' "$nv" | sed -n 's/.*"ptx_compile_s": \([0-9.e+-]*\).*/\1/p')"
@@ -265,7 +287,7 @@ gpu_check() {
     add_check "$(okflag $strict $CK_RC)" "$(basename "$S_CHECK") $book on the CPU-run kernel$([ $strict = 1 ] || echo " (float64 tolerance; information for $PREC)")" "$(jstr "$CK_OUT")"
     if [ "$S_NESTED" = 1 ]; then   # the device-reduction dv01/cs01, as information
       mkdir -p "${out}_devicesums"
-      cp "$out/liability_pv.bin" "${out}_devicesums/"; cp "$out/dv01_gpu.bin" "${out}_devicesums/dv01.bin"; cp "$out/cs01_gpu.bin" "${out}_devicesums/cs01.bin"
+      cp "$out/liability_pv.bin" "${out}_devicesums/"; cp "$out/dv01_device.bin" "${out}_devicesums/dv01.bin"; cp "$out/cs01_device.bin" "${out}_devicesums/cs01.bin"
       checker "$book" "${out}_devicesums"
       add_check "$( [ $CK_RC = 0 ] && echo true || echo null)" "$(basename "$S_CHECK") $book, dv01/cs01 from the device reductions (information; judged by the precision test)" "$(jstr "$CK_OUT")"
     fi
@@ -334,7 +356,7 @@ case "$CMD" in
       loop-build) loop_build
         ok_json "$MODEL" "\"precision\": \"$PREC\", \"generate_s\": $GEN_S, \"build_s\": $BUILD_S, \"generator_build_s\": $(cat "$BUILD/tools/gen.build_s" 2>/dev/null || echo null)$DOUBLE_KEY" ;;
       gpu-build) gpu_build
-        ok_json "$MODEL" "\"route\": \"cuda-cpp-hosted\", \"precision\": \"$PREC\", \"generate_s\": $GEN_S, \"build_s\": $BUILD_S, \"nvrtc\": $NVRTC_JSON$DOUBLE_KEY" ;;
+        ok_json "$MODEL" "\"route\": \"cuda-cpp-hosted\", \"precision\": \"$PREC\", \"switches\": {\"PILOT_F32_REDUCE\": $F32_REDUCE, \"PILOT_ROUND_F64\": $PILOT_ROUND_F64}, \"generate_s\": $GEN_S, \"build_s\": $BUILD_S, \"nvrtc\": $NVRTC_JSON$DOUBLE_KEY" ;;
       gpu-check-cpu) gpu_check
         ok_json "$MODEL" "\"precision\": \"$PREC\", \"checks\": $CHECKS_JSON, \"out\": $(jstr "$BUILD/check/${MODEL}_${PREC}"), \"note\": \"No GPU execution was done in the cloud: the real driver path of gpu-run is unexercised without a GPU (a mock libcuda.so.1 runs it on the CPU).\"" ;;
     esac

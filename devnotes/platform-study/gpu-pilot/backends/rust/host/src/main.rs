@@ -15,6 +15,15 @@ use std::time::Instant;
 mod cpu_pow {
     rt::py_pow!(pypow_f64, f64, f64::powf, libm::floor, libm::fmod);
     rt::py_pow!(pypow_f32, f32, f32::powf, libm::floorf, libm::fmodf);
+    /// exp(x) - 1 and log(1 + x): glibc's expm1/log1p (std's exp_m1, ln_1p)
+    #[inline]
+    pub fn expm1_f64(x: f64) -> f64 { x.exp_m1() }
+    #[inline]
+    pub fn expm1_f32(x: f32) -> f32 { x.exp_m1() }
+    #[inline]
+    pub fn log1p_f64(x: f64) -> f64 { x.ln_1p() }
+    #[inline]
+    pub fn log1p_f32(x: f32) -> f32 { x.ln_1p() }
 }
 
 #[allow(dead_code, non_snake_case, unused_parens, unused_braces)]
@@ -253,7 +262,7 @@ fn loop_book(d: &m::D, n: usize, w: usize, pp: Option<&mut [f64]>, dk: Option<&m
     let ppp = SendPtr(pp.map_or(std::ptr::null_mut(), |x| x.as_mut_ptr()));
     let dkp = SendPtr(dk.map_or(std::ptr::null_mut(), |x| x.as_mut_ptr()));
     let work = |lo: usize, hi: usize, st: &mut m::St, tot: &mut [f64], er: &mut Errs| {
-        let mut vals = [0.0f64; NQ];
+        let mut vals = [m::QT::default(); NQ];
         let mut dv = [0i64; NK];
         for k in lo..hi {
             let l = m::init(st, d, k % P);
@@ -262,9 +271,9 @@ fn loop_book(d: &m::D, n: usize, w: usize, pp: Option<&mut [f64]>, dk: Option<&m
                 for q in 0..NQ {
                     let tq = t0 - m::QDELAY[q];
                     if tq >= 0 && tq < l {
-                        tot[q * tl + tq as usize] += vals[q];
+                        tot[q * tl + tq as usize] += vals[q] as f64;
                         if !ppp.get().is_null() {
-                            unsafe { *ppp.get().add((k * NQ + q) * tl + tq as usize) = vals[q] };
+                            unsafe { *ppp.get().add((k * NQ + q) * tl + tq as usize) = vals[q] as f64 };
                         }
                     }
                 }
@@ -377,6 +386,26 @@ fn cmd_loop(book: &str, w: usize, out: &str, inputs: &str) -> String {
 }
 
 // ------------------------------------------------------------------------------------------------ GPU driver on the CPU
+/// A block's sum as the kernel forms it: per warp the shuffle tree (lane i += lane i + o, o = 16, 8, 4, 2, 1; a lane
+/// past 31 reads its own value), then the 4 warps' sums added in warp order from zero; in X (f32 or f64).
+pub fn block_sum<X: Copy + Default + std::ops::Add<Output = X>>(v: &[X; BLOCK]) -> X {
+    let mut acc = X::default();
+    for wp in 0..BLOCK / 32 {
+        let mut x = [X::default(); 32];
+        x.copy_from_slice(&v[wp * 32..wp * 32 + 32]);
+        let mut o = 16;
+        while o > 0 {
+            let y = x;
+            for lane in 0..32 {
+                x[lane] = y[lane] + if lane + o < 32 { y[lane + o] } else { y[lane] };
+            }
+            o >>= 1;
+        }
+        acc = acc + x[0];
+    }
+    acc
+}
+
 /// The kernel's block (128 threads stepping through the months together) run on the CPU: the same generated body
 /// (module `e`, with the GPU's pow), the warp-shuffle tree (lane i += lane i+o, o = 16, 8, 4, 2, 1, a lane past 31
 /// reading its own value), the warps' sums added in warp order, partials per block; then the reduce kernel:
@@ -398,7 +427,7 @@ pub fn emu_chunk(d: &e::D, n0: usize, count: usize, partials: &mut [f64], pp: Op
                     let mut er = Errs::default();
                     let mut sts: Vec<e::St> = (0..BLOCK).map(|_| e::St::new()).collect();
                     let mut ls = [0i64; BLOCK];
-                    let mut vals = vec![[0.0f64; NQ]; BLOCK];
+                    let mut vals = vec![[e::QT::default(); NQ]; BLOCK];
                     let mut dv = [0i64; NK];
                     loop {
                         let b = next.fetch_add(1, Ordering::Relaxed);
@@ -432,29 +461,18 @@ pub fn emu_chunk(d: &e::D, n0: usize, count: usize, partials: &mut [f64], pp: Op
                             }
                             for q in 0..NQ {
                                 let tq = t0 - e::QDELAY[q];
-                                let mut v = [0.0f64; BLOCK];
+                                let mut v = [e::QT::default(); BLOCK];
                                 for tid in 0..BLOCK {
                                     let i = b * BLOCK + tid;
                                     let live = i < count && t0 < ls[tid] + DMAX;
-                                    v[tid] = if live && tq >= 0 && tq < ls[tid] { vals[tid][q] } else { 0.0 };
+                                    v[tid] = if live && tq >= 0 && tq < ls[tid] { vals[tid][q] } else { e::QT::default() };
                                     if !ppp.get().is_null() && i < count && tq >= 0 && tq < ls[tid] {
-                                        unsafe { *ppp.get().add((i * NQ + q) * tl + tq as usize) = v[tid] };
+                                        unsafe { *ppp.get().add((i * NQ + q) * tl + tq as usize) = v[tid] as f64 };
                                     }
                                 }
-                                let mut acc = 0.0f64;
-                                for wp in 0..BLOCK / 32 {
-                                    let mut x = [0.0f64; 32];
-                                    x.copy_from_slice(&v[wp * 32..wp * 32 + 32]);
-                                    let mut o = 16;
-                                    while o > 0 {
-                                        let y = x;
-                                        for lane in 0..32 {
-                                            x[lane] = y[lane] + if lane + o < 32 { y[lane + o] } else { y[lane] };
-                                        }
-                                        o >>= 1;
-                                    }
-                                    acc += x[0];
-                                }
+                                // the warp tree and the warps in order, in the values' type (float32 in the f32
+                                // build), the block's sum converted to float64 once
+                                let acc = block_sum(&v) as f64;
                                 if tq >= 0 && tq < T {
                                     part[q * tl + tq as usize] = acc;
                                 }

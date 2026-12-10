@@ -43,6 +43,33 @@ unsafe fn shfl_down_f64(v: f64, d: u32) -> f64 {
     f64::from_bits(lo | (hi << 32))
 }
 
+/// The values' type in the block reduction: QT (f32 in the f32 build unless RB_RED_F64=1, else f64); the block's sum
+/// is converted to float64 once, by the thread that writes the partial.
+trait Red: Copy + Default + core::ops::Add<Output = Self> {
+    unsafe fn shfl_down(self, d: u32) -> Self;
+    fn f64(self) -> f64;
+}
+impl Red for f32 {
+    #[inline(always)]
+    unsafe fn shfl_down(self, d: u32) -> f32 {
+        f32::from_bits(shfl_down_b32(self.to_bits(), d))
+    }
+    #[inline(always)]
+    fn f64(self) -> f64 {
+        self as f64
+    }
+}
+impl Red for f64 {
+    #[inline(always)]
+    unsafe fn shfl_down(self, d: u32) -> f64 {
+        shfl_down_f64(self, d)
+    }
+    #[inline(always)]
+    fn f64(self) -> f64 {
+        self
+    }
+}
+
 /// count = policies in this chunk; policy n = n0 + i reads materialised data row n.
 /// scratch: per block (WARPS * NQ + BLOCK) f64. errinfo: [count, OR of flags, min(n << 24 | cell)].
 #[no_mangle]
@@ -84,7 +111,7 @@ pub unsafe extern "gpu-kernel" fn rb_main(
             lmax = x;
         }
     }
-    let mut vals = [0.0f64; NQ];
+    let mut vals = [QT::default(); NQ];
     let mut dv = [0i64; NK];
     let mut t0 = 0i64;
     while t0 < lmax + DMAX {
@@ -103,28 +130,28 @@ pub unsafe extern "gpu-kernel" fn rb_main(
         }
         for q in 0..NQ {
             let tq = t0 - QDELAY[q];
-            let mut v = if live && tq >= 0 && tq < l { vals[q] } else { 0.0 };
+            let mut v = if live && tq >= 0 && tq < l { vals[q] } else { QT::default() };
             if !perpol.is_null() && live_thread && tq >= 0 && tq < l {
-                *perpol.add((i * NQ + q) * tl + tq as usize) = v;
+                *perpol.add((i * NQ + q) * tl + tq as usize) = v.f64();
             }
             let mut o = 16u32;
             while o > 0 {
-                v += shfl_down_f64(v, o);
+                v = v + v.shfl_down(o);
                 o >>= 1;
             }
             if lane == 0 {
-                *sc.add(q * WARPS + warp) = v;
+                *(sc as *mut QT).add(q * WARPS + warp) = v;
             }
         }
         _syncthreads();
         if tid < NQ {
             let tq = t0 - QDELAY[tid];
             if tq >= 0 && tq < T {
-                let mut acc = 0.0f64;
+                let mut acc = QT::default();
                 for w in 0..WARPS {
-                    acc += *sc.add(tid * WARPS + w);
+                    acc = acc + *(sc as *const QT).add(tid * WARPS + w);
                 }
-                *part.add(tid * tl + tq as usize) = acc;
+                *part.add(tid * tl + tq as usize) = acc.f64();
             }
         }
         _syncthreads();
@@ -181,7 +208,7 @@ pub unsafe extern "gpu-kernel" fn rb_top(d: *const D, n0: u64, count: u32, cap: 
     for k in 0..NC * NI {
         *c.add(k) = 0.0;
     }
-    let mut vals = [0.0f64; NQ];
+    let mut vals = [QT::default(); NQ];
     let mut t0 = st.t0s;
     while t0 < l + DMAX {
         step(&mut st, d, t0, &mut vals);
@@ -190,7 +217,7 @@ pub unsafe extern "gpu-kernel" fn rb_top(d: *const D, n0: u64, count: u32, cap: 
                 let q = IMPORT_Q[j];
                 let tq = t0 - QDELAY[q];
                 if tq == CLOSES[ci] + 1 && tq >= st.t0s && tq < l {
-                    *c.add(ci * NI + j) = vals[q];
+                    *c.add(ci * NI + j) = vals[q] as f64;
                 }
             }
         }
@@ -205,25 +232,25 @@ pub unsafe extern "gpu-kernel" fn rb_top(d: *const D, n0: u64, count: u32, cap: 
 
 #[cfg(feature = "levels")]
 #[inline(always)]
-unsafe fn block_sum(v: f64, lane: usize, warp: usize, tid: usize, sc: *mut f64) -> f64 {
+unsafe fn block_sum<X: Red>(v: X, lane: usize, warp: usize, tid: usize, sc: *mut f64) -> f64 {
     let mut v = v;
     let mut o = 16u32;
     while o > 0 {
-        v += shfl_down_f64(v, o);
+        v = v + v.shfl_down(o);
         o >>= 1;
     }
     if lane == 0 {
-        *sc.add(warp) = v;
+        *(sc as *mut X).add(warp) = v;
     }
     _syncthreads();
-    let mut acc = 0.0f64;
+    let mut acc = X::default();
     if tid == 0 {
         for w in 0..WARPS {
-            acc += *sc.add(w);
+            acc = acc + *(sc as *const X).add(w);
         }
     }
     _syncthreads();
-    acc
+    acc.f64()
 }
 
 /// item kernel: one thread per (valuation item, policy), item-major: block b = item * nbp + pb runs item `item` for
@@ -301,11 +328,11 @@ pub unsafe extern "gpu-kernel" fn rb_item(
         smin = 0;
     }
     _syncthreads();
-    let mut vv = [0.0f64; v::NQ];
-    let mut pv = 0.0f64;
+    let mut vv = [v::QT::default(); v::NQ];
+    let mut pv = v::QT::default();
     let mut t0 = smin;
     while t0 < lmax + v::DMAX {
-        let mut vcf = 0.0f64;
+        let mut vcf = v::QT::default();
         if live && t0 >= s0 && t0 < l + v::DMAX {
             v::step(&mut st, d, t0, &mut vv);
             let tq = t0 - v::QDELAY[v::Q_PV];
@@ -326,10 +353,10 @@ pub unsafe extern "gpu-kernel" fn rb_item(
         }
         t0 += 1;
     }
-    let mut x = 0.0f64;
+    let mut x = v::QT::default();
     if live {
-        x = if l - 1 >= s0 { -pv } else { -0.0 };
-        *lp.add(i * NITEMS + item) = x;
+        x = if l - 1 >= s0 { -pv } else { -v::QT::default() };
+        *lp.add(i * NITEMS + item) = x as f64;
         if st.err != 0 {
             AtomicU64::from_ptr(errinfo).fetch_add(1, Ordering::Relaxed);
             AtomicU64::from_ptr(errinfo.add(1)).fetch_or(st.err as u64, Ordering::Relaxed);

@@ -20,6 +20,10 @@ import json, os, sys
 
 PREC = None
 DOUBLE = set()
+# f32 build switches (the new behaviour is the default): RB_RED_F64=1 keeps float64 quantity values and a float64
+# block reduction; RB_ROUND_F64=1 computes round(x, n) and round(x) in binary64 as before
+RED32 = os.environ.get("RB_RED_F64") != "1"
+ROUND32 = os.environ.get("RB_ROUND_F64") != "1"
 
 
 def ident(s):
@@ -143,6 +147,10 @@ class G:
             if ty == "f64":
                 return f"{{ let a_ = {C(n['a'], T)}; let b_ = {C(n['b'], T)}; pypow_{T}(&mut st.err, a_, b_) }}"
             return f"{{ let a_ = {E(n['a'])}; let b_ = {E(n['b'])}; ipow(&mut st.err, a_, b_) }}"
+        if op == "expm1":                       # exp(x) - 1, the platform's stable function
+            return f"expm1_{T}({C(n['x'], T)})"
+        if op == "log1p":                       # log(1 + x), native: no flag (NaN below -1, -inf at -1)
+            return f"log1p_{T}({C(n['x'], T)})"
         if op == "neg":
             if ty == "f64": return f"(-{C(n['x'], T)})"
             return f"({E(n['x'])}).wrapping_neg()"
@@ -169,10 +177,15 @@ class G:
         if op == "abs":
             if ty == "f64": return f"fabs_{T}({C(n['x'], T)})"
             return f"({E(n['x'])}).wrapping_abs()"
+        if op == "round_n" and T == "f32" and ROUND32:
+            return (f"{{ let x_ = {self.conv(E(n['x']), self.ty(n['x']), 'f32')}; let n_ = {E(n['n'])}; "
+                    f"round_n_f32(&mut st.err, x_, n_) }}")
         if op == "round_n":
             return (f"{{ let x_ = {self.conv(E(n['x']), self.ty(n['x']), 'f64')}; let n_ = {E(n['n'])}; "
                     f"(round_n(&mut st.err, x_, n_) as {T}) }}")
         if op == "round_i":
+            if self.ty(n["x"]) == "f32" and ROUND32:
+                return f"{{ let x_ = {E(n['x'])}; round_i_f32(&mut st.err, x_) }}"
             return f"{{ let x_ = {self.conv(E(n['x']), self.ty(n['x']), 'f64')}; round_i(&mut st.err, x_) }}"
         if op == "data_scalar":
             if n["name"] in self.itemf: return f"st.ip_{n['name']}"
@@ -259,6 +272,12 @@ class G:
         o.append(f"pub const MODEL: &str = {json.dumps(S['model'])};")
         o.append(f"pub const PREC: &str = {json.dumps(self.prec)};")
         o.append(f"pub const NQ: usize = {len(Q)};")
+        # f32 build: quantity values leave step() in float32 and are reduced in float32 within a block (switch
+        # RB_RED_F64=1 restores float64 values and a float64 block reduction)
+        red32 = self.prec == "f32" and RED32
+        self.qt = "f32" if red32 else "f64"
+        o.append(f"pub type QT = {self.qt};")
+        o.append(f"pub const RED32: bool = {'true' if red32 else 'false'};")
         o.append(f"pub const T: i64 = {S['inputs']['T']};")
         o.append(f"pub const P: usize = {S['inputs']['points']};")
         o.append(f"pub const TIMING: usize = {S['inputs'].get('timing_policies', 0)};")
@@ -409,7 +428,7 @@ class G:
         # step
         o.append("#[allow(non_snake_case, unused_parens)]")
         o.append("#[inline(always)]")
-        o.append("pub fn step(st: &mut St, d: &D, t0: i64, out: &mut [f64; NQ]) {")
+        o.append("pub fn step(st: &mut St, d: &D, t0: i64, out: &mut [QT; NQ]) {")
         o.append("    let L = st.L;")
         for c in S["month"]["cells"]:
             nm, t = c["name"], self.ty(c)
@@ -421,8 +440,9 @@ class G:
         for q in Q:
             t = self.ty(self.cells[q["cell"]])
             x = f"st.c_{q['cell']}"
-            x = {"bool": f"(if {x} {{ 1.0 }} else {{ 0.0 }})", "i64": f"({x} as f64)", "f32": f"({x} as f64)",
-                 "f64": x}[t]
+            qt = self.qt
+            x = {"bool": f"(if {x} {{ 1.0 }} else {{ 0.0 }})", "i64": f"({x} as {qt})", "f32": f"({x} as {qt})",
+                 "f64": f"({x} as {qt})"}[t]
             o.append(f"    out[{q['index']}] = {x};")
         o.append("}")
         # discrete

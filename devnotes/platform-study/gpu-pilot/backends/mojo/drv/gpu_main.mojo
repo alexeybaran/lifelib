@@ -1,7 +1,8 @@
 # GPU form driver (BACKEND-TASK section 3), model-independent: the generated module `model` gives St, init_policy,
 # month_step and the layout. One GPU thread per policy, the whole month loop inside the kernel; blocks of 128
 # threads step through the months together; per month and quantity a warp-shuffle tree (16, 8, 4, 2, 1), then the
-# 4 warp sums in warp order, into partials[block][q][tq] (float64); a second kernel adds a chunk's partials over the
+# 4 warp sums in warp order, into partials[block][q][tq]: in the
+# build's precision (RT: float32 in the f32 build, -D RED64 float64), the block's sum converted to float64 once (float64); a second kernel adds a chunk's partials over the
 # blocks, in block order, into the totals (float64). The book's data rows are materialised (row n = shipped row
 # n mod P) and uploaded once.
 #
@@ -40,7 +41,7 @@ def pilot_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64
     if inb:
         L = init_policy(st, dat, n)
     var shL = stack_allocation[WARPS, Int64, address_space=AddressSpace.SHARED]()
-    var sh = stack_allocation[NQ * WARPS, Float64, address_space=AddressSpace.SHARED]()
+    var sh = stack_allocation[NQ * WARPS, RT, address_space=AddressSpace.SHARED]()
     var Lw = L
     var x = shuffle_down(Lw, 16)
     Lw = x if x > Lw else Lw
@@ -61,7 +62,7 @@ def pilot_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64
     var Lmax: Int64 = 0
     for w in range(WARPS):
         Lmax = shL[w] if shL[w] > Lmax else Lmax
-    var res = Array[Float64, NQ](fill=0.0)
+    var res = Array[RT, NQ](fill=RT(0))
     var wantd = want != 0 and inb
     var dptr = disc + (i * K * T if wantd else 0)
     for t0 in range(Int(Lmax) + DMAX):
@@ -71,9 +72,9 @@ def pilot_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64
         comptime for q in range(NQ):
             var tq = t0 - q_delay(q)
             var ok = live and tq >= 0 and tq < Int(L)
-            var v = res[q] if ok else 0.0
+            var v = res[q] if ok else RT(0)
             if wantd and ok:
-                perpol[(i * NQ + q) * T + tq] = v
+                perpol[(i * NQ + q) * T + tq] = Float64(v)
             v += shuffle_down(v, 16)
             v += shuffle_down(v, 8)
             v += shuffle_down(v, 4)
@@ -85,10 +86,10 @@ def pilot_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64
         if tid < NQ:
             var tq = t0 - q_delay(tid)
             if tq >= 0 and tq < T:
-                var acc = 0.0
+                var acc = RT(0)
                 for w in range(WARPS):
                     acc += sh[tid * WARPS + w]
-                pb[tid * T + tq] = acc
+                pb[tid * T + tq] = Float64(acc)             # once per block, quantity and month
         barrier()
     if inb:
         errs[2 * n] = st.err
@@ -111,10 +112,10 @@ def emu_chunk(dat: Dat, n0: Int, count: Int, part: PF64, perpol: PF64, disc: PI6
     """pilot_kernel for every block of the chunk, on the CPU: the same per-thread code; the same reduction."""
     var nblocks = (count + BLOCK - 1) // BLOCK
     var Ls = List[Int64](length=BLOCK, fill=0)
-    var res = Array[Float64, NQ](fill=0.0)
-    var lanes = List[Float64](length=32, fill=0.0)
-    var nxt = List[Float64](length=32, fill=0.0)
-    var ws = List[Float64](length=WARPS, fill=0.0)
+    var res = Array[RT, NQ](fill=RT(0))
+    var lanes = List[RT](length=32, fill=RT(0))
+    var nxt = List[RT](length=32, fill=RT(0))
+    var ws = List[RT](length=WARPS, fill=RT(0))
     for b in range(nblocks):
         var Lmax: Int64 = 0
         for tid in range(BLOCK):
@@ -137,14 +138,14 @@ def emu_chunk(dat: Dat, n0: Int, count: Int, part: PF64, perpol: PF64, disc: PI6
                 for q in range(NQ):
                     var tq = t0 - q_delay(q)
                     var ok = live and tq >= 0 and tq < Int(Ls[tid])
-                    var v = res[q] if ok else 0.0
+                    var v = res[q] if ok else RT(0)
                     if wantd and ok:
-                        perpol[(i * NQ + q) * T + tq] = v
-                    vals[tid * NQ + q] = v
+                        perpol[(i * NQ + q) * T + tq] = Float64(v)
+                    vals[tid * NQ + q] = Float64(v)         # exact; read back as RT below
             for q in range(NQ):
                 for w in range(WARPS):
                     for l in range(32):
-                        lanes[l] = vals[(w * 32 + l) * NQ + q]
+                        lanes[l] = RT(vals[(w * 32 + l) * NQ + q])
                     var off = 16
                     while off > 0:                  # __shfl_down_sync: a lane past 31 reads its own value
                         for l in range(32):
@@ -155,10 +156,10 @@ def emu_chunk(dat: Dat, n0: Int, count: Int, part: PF64, perpol: PF64, disc: PI6
                     ws[w] = lanes[0]
                 var tq = t0 - q_delay(q)
                 if tq >= 0 and tq < T:
-                    var acc = 0.0
+                    var acc = RT(0)
                     for w in range(WARPS):
                         acc += ws[w]
-                    pb[q * T + tq] = acc
+                    pb[q * T + tq] = Float64(acc)
         for tid in range(BLOCK):
             var i = b * BLOCK + tid
             if i < count:

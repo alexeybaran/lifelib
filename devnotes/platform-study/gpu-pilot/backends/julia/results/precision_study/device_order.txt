@@ -1,0 +1,10 @@
+5a on shipped: device-order vs index-order: total DV01 at time 0 rel 2.77e-04, max key-rate error / close total 4.13e-04; total CS01 at time 0 rel 0.00e+00
+5a on twins1050: device-order vs index-order: total DV01 at time 0 rel 2.58e-05, max key-rate error / close total 2.69e-04; total CS01 at time 0 rel 0.00e+00
+5a off shipped: device-order vs index-order: total DV01 at time 0 rel 0.00e+00, max key-rate error / close total 0.00e+00; total CS01 at time 0 rel 0.00e+00
+5a off twins1050: device-order vs index-order: total DV01 at time 0 rel 0.00e+00, max key-rate error / close total 0.00e+00; total CS01 at time 0 rel 0.00e+00
+f64 shipped: device-order vs index-order: total DV01 at time 0 rel 7.25e-13, max key-rate error / close total 1.14e-12; total CS01 at time 0 rel 0.00e+00
+f64 twins1050: device-order vs index-order: total DV01 at time 0 rel 1.58e-11, max key-rate error / close total 9.75e-11; total CS01 at time 0 rel 0.00e+00
+device-order f32 (5a on) shipped vs f64: total DV01 at time 0 2.14e-03 (ratio 0.429), total CS01 at time 0 5.35e-05 (ratio 0.011)
+device-order f32 (5a on) twins1050 vs f64: total DV01 at time 0 2.05e-03 (ratio 0.411), total CS01 at time 0 2.63e-05 (ratio 0.005)
+device-order f32 (5a off) shipped vs f64: total DV01 at time 0 1.87e-03 (ratio 0.374), total CS01 at time 0 5.35e-05 (ratio 0.011)
+device-order f32 (5a off) twins1050 vs f64: total DV01 at time 0 2.03e-03 (ratio 0.406), total CS01 at time 0 2.63e-05 (ratio 0.005)

@@ -193,6 +193,53 @@ def pow_i(st, a: int, b: int) -> int:
         b >>= 1
     return r
 
+# exp(x) - 1 and log(1 + x) without cancellation (schedule nodes expm1, log1p): the C library's functions in the
+# value's own precision (glibc: correctly rounded or within 1 ulp)
+from C import expm1(float) -> float as c_expm1
+from C import log1p(float) -> float as c_log1p
+from C import expm1f(float32) -> float32 as c_expm1f
+from C import log1pf(float32) -> float32 as c_log1pf
+
+def expm1_(x):
+    if isinstance(x, float32):
+        return c_expm1f(x)
+    else:
+        return c_expm1(x)
+
+def log1p_(st, x):
+    # spec 6 (as corrected): the C library's result, no flag (log1p(-1) = -inf, log1p(x < -1) = NaN)
+    if isinstance(x, float32):
+        return c_log1pf(x)
+    else:
+        return c_log1p(x)
+
+from C import rint(float) -> float as c_rint
+from C import rintf(float32) -> float32 as c_rintf
+
+def round_nf(st, x: float32, n: int) -> float32:
+    # round(x, n) in binary32 (coordinator, item 5b): rintf(x * 10^n) / 10^n, ties to even
+    if x != x or x - x != float32(0.0):
+        return x
+    if n < 0:
+        st.err |= ERR_ROUND
+        return x
+    if n > 22:
+        return x
+    p = float32(1.0)
+    for k in range(n):
+        p *= float32(10.0)
+    return c_rintf(x * p) / p
+
+def round_i(st, x) -> int:
+    # Python's round(x): nearest integer, ties to even (native rint in x's precision); NaN/inf: ROUND, 0
+    if x != x or x - x != type(x)(0.0):
+        st.err |= ERR_ROUND
+        return 0
+    if isinstance(x, float32):
+        return f2i(float(c_rintf(x)))
+    else:
+        return f2i(c_rint(x))
+
 def max_(a, b):
     return b if b > a else a
 

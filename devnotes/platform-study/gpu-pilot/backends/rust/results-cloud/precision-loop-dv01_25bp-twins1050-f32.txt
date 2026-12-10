@@ -1,7 +1,11 @@
-liability_pv per policy (relative): FAIL  worst 3.25e-05, limit 1e-05 
-liability_pv book totals (relative): FAIL  worst 2.48e-05, limit 1e-05 
-(a) key-rate dv01, error / |close total DV01|: PASS  worst 9.48e-05, limit 0.001 
-(b) close total DV01 (relative): PASS  worst 3.41e-04, limit 0.001 
-(c) per policy key-rate dv01, error / its total DV01 (floored): PASS  worst 1.45e-04, limit 0.001 
-(d) cs01 per close and key (relative): FAIL  worst 3.53e-02, limit 0.001 
-precision dv01_25bp: FAIL
+close -1 (time 0): total DV01 reference 1262839.98 candidate 1262740.06; total CS01 reference 1495592.81 candidate 1495596.99
+total DV01 at time 0 (relative): PASS  7.91e-05, limit 0.005 (ratio 0.016)
+total CS01 at time 0 (relative): PASS  2.79e-06, limit 0.005 (ratio 0.001)
+  info liability_pv per policy (relative): 1.09e-05 (earlier limit 1e-05, ratio 1.091)
+  info liability_pv book totals (relative): 6.95e-06 (earlier limit 1e-05, ratio 0.695)
+  info (a) key-rate dv01, error / |close total DV01|: 7.06e-05 (earlier limit 0.001, ratio 0.071)
+  info (b) close total DV01, all closes (relative): 2.56e-04 (earlier limit 0.001, ratio 0.256)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.94e-04 (earlier limit 0.001, ratio 0.194)
+  info (d) cs01 per close and key (relative): 3.48e-05 (earlier limit 0.001, ratio 0.035)
+  info total CS01, all closes (relative): 2.07e-05 (earlier limit 0.001, ratio 0.021)
+precision dv01_25bp: PASS

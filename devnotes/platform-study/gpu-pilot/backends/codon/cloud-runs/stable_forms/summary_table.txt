@@ -1,0 +1,60 @@
+## precision tests, f32 against own f64
+myga  loop    both       PASS max ratio 0.127 | (i) monthly totals 1.27e-04 (0.127); (i) monthly totals 1.27e-04 (0.127); (ii) cash-flow sums 9.08e-07 (0.091); (ii) cash-flow sums 9.08e-07 (0.091); (iii) state per policy 1.37e-05 (0.014); (iv) discrete outcomes 0.00e+00 (0.000)
+myga  gpu     both       PASS max ratio 0.127 | (i) monthly totals 1.27e-04 (0.127); (i) monthly totals 1.27e-04 (0.127); (ii) cash-flow sums 9.08e-07 (0.091); (ii) cash-flow sums 8.77e-07 (0.088); (iii) state per policy 1.37e-05 (0.014); (iv) discrete outcomes 0.00e+00 (0.000)
+myga  gpuoff  both       PASS max ratio 0.127 | (i) monthly totals 1.27e-04 (0.127); (i) monthly totals 1.27e-04 (0.127); (ii) cash-flow sums 9.08e-07 (0.091); (ii) cash-flow sums 9.08e-07 (0.091); (iii) state per policy 1.37e-05 (0.014); (iv) discrete outcomes 0.00e+00 (0.000)
+ulsg  loop    both       PASS max ratio 0.129 | (i) monthly totals 3.48e-05 (0.035); (i) monthly totals 3.48e-05 (0.035); (ii) cash-flow sums 1.36e-07 (0.014); (ii) cash-flow sums 1.36e-07 (0.014); (iii) state per policy 1.29e-04 (0.129); (iv) discrete outcomes 0.00e+00 (0.000)
+ulsg  gpu     both       PASS max ratio 0.129 | (i) monthly totals 3.48e-05 (0.035); (i) monthly totals 3.59e-05 (0.036); (ii) cash-flow sums 1.36e-07 (0.014); (ii) cash-flow sums 1.39e-07 (0.014); (iii) state per policy 1.29e-04 (0.129); (iv) discrete outcomes 0.00e+00 (0.000)
+ulsg  gpuoff  both       PASS max ratio 0.129 | (i) monthly totals 3.48e-05 (0.035); (i) monthly totals 3.48e-05 (0.035); (ii) cash-flow sums 1.36e-07 (0.014); (ii) cash-flow sums 1.36e-07 (0.014); (iii) state per policy 1.29e-04 (0.129); (iv) discrete outcomes 0.00e+00 (0.000)
+va    loop    both       PASS max ratio 0.291 | (i) monthly totals 9.47e-05 (0.095); (i) monthly totals 9.47e-05 (0.095); (ii) cash-flow sums 2.91e-06 (0.291); (ii) cash-flow sums 2.91e-06 (0.291); (iii) state per policy 1.29e-05 (0.013); (iv) discrete outcomes 0.00e+00 (0.000)
+va    gpu     both       PASS max ratio 0.291 | (i) monthly totals 9.47e-05 (0.095); (i) monthly totals 9.47e-05 (0.095); (ii) cash-flow sums 2.91e-06 (0.291); (ii) cash-flow sums 2.91e-06 (0.291); (iii) state per policy 1.29e-05 (0.013); (iv) discrete outcomes 0.00e+00 (0.000)
+va    gpuoff  both       PASS max ratio 0.291 | (i) monthly totals 9.47e-05 (0.095); (i) monthly totals 9.47e-05 (0.095); (ii) cash-flow sums 2.91e-06 (0.291); (ii) cash-flow sums 2.91e-06 (0.291); (iii) state per policy 1.29e-05 (0.013); (iv) discrete outcomes 0.00e+00 (0.000)
+dv01  loop    shipped    PASS max ratio 0.374 | total DV01 at time 0 (relative) 1.87e-03 (0.374); total CS01 at time 0 (relative) 5.35e-05 (0.011)
+dv01  loop    twins1050  PASS max ratio 0.406 | total DV01 at time 0 (relative) 2.03e-03 (0.406); total CS01 at time 0 (relative) 2.63e-05 (0.005)
+dv01  gpu     shipped    PASS max ratio 0.374 | total DV01 at time 0 (relative) 1.87e-03 (0.374); total CS01 at time 0 (relative) 5.35e-05 (0.011)
+dv01  gpu     twins1050  PASS max ratio 0.406 | total DV01 at time 0 (relative) 2.03e-03 (0.406); total CS01 at time 0 (relative) 2.63e-05 (0.005)
+dv01  gpuoff  shipped    PASS max ratio 0.374 | total DV01 at time 0 (relative) 1.87e-03 (0.374); total CS01 at time 0 (relative) 5.35e-05 (0.011)
+dv01  gpuoff  twins1050  PASS max ratio 0.406 | total DV01 at time 0 (relative) 2.03e-03 (0.406); total CS01 at time 0 (relative) 2.63e-05 (0.005)
+dv01  gpudev  shipped    PASS max ratio 0.429 | total DV01 at time 0 (relative) 2.14e-03 (0.429); total CS01 at time 0 (relative) 5.35e-05 (0.011)
+dv01  gpudev  twins1050  PASS max ratio 0.411 | total DV01 at time 0 (relative) 2.05e-03 (0.411); total CS01 at time 0 (relative) 2.63e-05 (0.005)
+
+## PTX float64 instructions, f32 kernels: after (5a, 5b on) / before (both off)
+myga after {"pilot_kernel": {"in_month_loop": 46, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (40, 0, 0), 'pilot_kernel': (159, 896, 0)}
+myga 5a off {"pilot_kernel": {"in_month_loop": 207, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (40, 0, 0), 'pilot_kernel': (168, 896, 0)}
+myga before {"pilot_kernel": {"in_month_loop": 207, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (40, 0, 0), 'pilot_kernel': (168, 896, 0)}
+ulsg after {"pilot_kernel": {"in_month_loop": 44, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (36, 0, 0), 'pilot_kernel': (128, 1040, 4)}
+ulsg 5a off {"pilot_kernel": {"in_month_loop": 198, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (36, 0, 0), 'pilot_kernel': (128, 1040, 8)}
+ulsg before {"pilot_kernel": {"in_month_loop": 278, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (36, 0, 0), 'pilot_kernel': (128, 1040, 4)}
+va after {"pilot_kernel": {"in_month_loop": 54, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (36, 0, 0), 'pilot_kernel': (72, 2928, 196)}
+va 5a off {"pilot_kernel": {"in_month_loop": 243, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (36, 0, 0), 'pilot_kernel': (128, 2840, 112)}
+va before {"pilot_kernel": {"in_month_loop": 243, "outside": 0}, "pilot_reduce": {"in_month_loop": 0, "outside": 16}, "called_functions": {}} | ptxas: {'pilot_reduce': (36, 0, 0), 'pilot_kernel': (128, 2840, 112)}
+dv01 after {"dv01_policy": {"in_month_loop": 0, "outside": 0}, "dv01_items": {"in_month_loop": 2, "outside": 4}, "dv01_reduce": {"in_month_loop": 0, "outside": 32}, "dv01_price": {"in_month_loop": 0, "outside": 3}, "called_functions": {}} | ptxas: {'dv01_price': (21, 0, 0), 'dv01_reduce': (37, 0, 0), 'dv01_items': (96, 584, 0), 'dv01_policy': (64, 408, 0)}
+dv01 5a off {"dv01_policy": {"in_month_loop": 12, "outside": 0}, "dv01_items": {"in_month_loop": 21, "outside": 25}, "dv01_reduce": {"in_month_loop": 0, "outside": 32}, "dv01_price": {"in_month_loop": 0, "outside": 3}, "called_functions": {}} | ptxas: {'dv01_price': (21, 0, 0), 'dv01_reduce': (37, 0, 0), 'dv01_items': (96, 584, 0), 'dv01_policy': (64, 408, 0)}
+dv01 before {"dv01_policy": {"in_month_loop": 12, "outside": 0}, "dv01_items": {"in_month_loop": 21, "outside": 25}, "dv01_reduce": {"in_month_loop": 0, "outside": 32}, "dv01_price": {"in_month_loop": 0, "outside": 3}, "called_functions": {}} | ptxas: {'dv01_price': (21, 0, 0), 'dv01_reduce': (37, 0, 0), 'dv01_items': (96, 584, 0), 'dv01_policy': (64, 408, 0)}
+
+## gpu-check-cpu verdicts
+myga f64 True [True, True, True, True, True, None, True] None
+myga f32 True [True, True, None, True, None, None, True, True] None
+ulsg f64 True [True, True, True, True, True, None, True] None
+ulsg f32 True [True, True, None, True, None, None, True, True] None
+va f64 True [True, True, True, True, True, None, True] None
+va f32 True [True, True, None, True, None, None, True, True] None
+dv01 f64 True [True, True, True, True, True, True, True, True, True, True] None
+dv01 f32 True [True, True, None, None, True, None, None, True, True, True, True, True] None
+
+## loop checkers f64
+myga loop f64 shipped: shipped: PASS
+myga loop f64 timing: timing: PASS
+ulsg loop f64 shipped: shipped: PASS
+ulsg loop f64 timing: timing: PASS
+va loop f64 shipped: shipped: PASS
+va loop f64 timing: timing: PASS
+dv01 loop f64 shipped: shipped: PASS
+dv01 loop f64 twins1050: twins1050: PASS
+dv01_25bp loop f64 shipped: shipped: PASS
+dv01_25bp loop f64 twins1050: twins1050: PASS
+
+## loop times (timing book, best of 3)
+myga f64 w1 0.530 | f64 w4 0.149 | f32 w1 0.568 | f32 w4 0.181
+ulsg f64 w1 0.402 | f64 w4 0.183 | f32 w1 0.434 | f32 w4 0.149
+va f64 w1 0.561 | f64 w4 0.171 | f32 w1 0.582 | f32 w4 0.209
+dv01 f64 w1 3.014 | f64 w4 0.813 | f32 w1 2.850 | f32 w4 0.773

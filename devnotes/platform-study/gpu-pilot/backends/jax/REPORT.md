@@ -508,6 +508,83 @@ key-rate dv01 7.75e-2 / 1.36e-4; cs01 per close and key 1.26e-2 / 3.55e-2 (singl
 differences of large present values); total CS01 at the later closes 2.01e-3 / 1.86e-3. f64 passes its checker
 on both books. Times, twins1050, 1 worker: f64 18.7 s, f32 12.8 s (runs in parallel, one per core).
 
+## After the precision study (commit 8bd26eb): stable forms, f64 and f32 only, scored DV01 at 1 bp
+
+What changed here:
+- **`expm1`, `log1p`** in the generator (`jnp.expm1`, `jnp.log1p` in the node's precision; on a domain error or an
+  overflow the native result, and no flag, per spec a01b7a0). Measured on XLA's CPU, float32, 200,000 arguments in ±[1e-6, 0.1]: expm1 within
+  0.53 ulp, log1p within 0.60 ulp (numpy's float32 expm1: 2.2 ulp). On the GPU, XLA calls CUDA's libdevice
+  `__nv_expm1f`/`__nv_log1pf` (seen in a deviceless sm_86 compile), documented at 1 ulp; not measured.
+- **DV01 CS01 by one route**: cs01 = Σ_j cf · (P_k − P_base), the prices from the level's generated `mkt_price` in the
+  build's precision, the difference and the sum in float64, in order. Scored DV01 is `dv01` (1 bp); `dv01_25bp` still
+  runs. The device-order totals are written as `dv01_device.bin`.
+- **Variants f64 and f32**; all double sets are empty, so `mixed` runs the f32 build.
+- **5a: per-month sums in single precision**, now the rule (spec a01b7a0, BACKEND-TASK section 3 rule 3). **The
+  group is the chunk** (the whole launch's policies, on the CPU and the GPU): one float32 sum per quantity and month
+  over the chunk (XLA's reduction tree), one conversion to float64 per chunk, quantity and month, and the chunk sums
+  accumulated in float64 in chunk order. `PILOT_JAX_F32_SUMS=0` keeps the old way for comparison only. **Before**:
+  every month, every result quantity of every policy was converted to float64 (`astype(float64)` on the [Q, B]
+  stack) and summed over the chunk in float64, so the f32 program did Q conversions and Q float64 additions per
+  policy-month inside the month loop (DV01: also the PV capture and the base net_cf in float64). **Now**: each
+  quantity is summed over the chunk in its own precision (JAX's reduction; integers exactly in int64), and only the
+  chunk sum is converted to float64 and accumulated across chunks in float64; DV01's liability_pv is captured in the
+  build's precision and converted once after the month loop.
+- **5b: `round_n` and `round_i` in the build's precision**, now the rule (spec 2a). `PILOT_JAX_ROUND_F64=1` keeps
+  binary64 for comparison only (the generated module's name records it).
+
+**Float64 vector operations per policy-month in the f32 month body** (counted in the traced program, operations
+whose result is a float64 array over the chunk's policies):
+
+| model | before (5a off, round in float64) | after (5a and 5b on, the defaults) |
+|---|---|---|
+| MYGA | 17 (16 conversions, 1 stack; then the float64 reduction) | 0 |
+| ULSG | 32 (17 conversions, 14 from round_n's two sites in binary64, 1 stack) | 0 |
+| VA | 21 (20 conversions, 1 stack) | 0 |
+| dv01 (valuation level, per lane) | 6 (2 conversions, 3 selects/updates of the float64 PV and cash-flow carries) | 0 per policy (2 remain on the per-month cash-flow accumulator, one per chunk-month) |
+
+**Checkers, f64, 1 worker, data from the data layer** (the stable forms move float64 results by a few units in the
+last place; bit-equal counts are information):
+- MYGA shipped PASS (55,410 of 110,880 bit-equal), timing PASS (max abs 6.8e-4);
+- ULSG shipped PASS (86,083 of 102,195), timing PASS;
+- VA shipped PASS (235,893 of 338,100), timing PASS;
+- dv01 (`reference/dv01_expected/check_outputs.py`): shipped PASS (dv01 max rel 6.1e-10, cs01 7.7e-11), twins1050
+  PASS (dv01 2.8e-8, cs01 9.6e-9).
+
+**Precision test, f32 against our own f64, 1 worker** (worst value and ratio to the limit; 5a on / off):
+
+| model | result | worst ratio, 5a on | 5a off | worst test | reference interpreter (before 5a) |
+|---|---|---|---|---|---|
+| MYGA | PASS | 0.127 | 0.127 | (i) mva_pp 1.27e-4 | 0.127 |
+| ULSG | PASS | 0.129 | 0.129 | (iii) sg_pp 1.29e-4 | 0.129 |
+| VA | PASS | 0.295 | 0.295 | (ii) surr_benefit_pp 2.95e-6 | 0.291 |
+| dv01, shipped | PASS | 0.241 | 0.241 | total DV01 at t0 1.21e-3; total CS01 5.36e-5 (0.011) | 0.368 |
+| dv01, twins1050 | PASS | 0.237 | 0.237 | total DV01 at t0 1.19e-3; total CS01 2.63e-5 (0.005) | |
+
+All other values of the tests: MYGA (ii) 5.6e-7, (iii) 1.4e-5, (iv) 0; ULSG (i) 4.3e-5, (ii) 2.1e-7, (iv) 0; VA (i)
+1.0e-4, (iii) 1.4e-5, (iv) 0. With 5a, the timing book's (i) and (ii) move in the third digit only. DV01
+information lines (shipped / twins1050): liability_pv per policy 9.4e-6 / 9.4e-6; key rate against the close total
+9.2e-4 / 1.3e-3; close totals, all closes 3.2e-3 / 3.8e-3; per policy 1.15 / 2.6e-3 (on shipped, a policy whose own
+total DV01 is small); cs01 per key 1.2e-3 / 1.1e-3; total CS01, all closes 3.1e-4 / 3.9e-4.
+
+**DV01 device-order totals** (`dv01_device.bin`: dv01 from the device's own sums of liability_pv against the checked
+index-order dv01): total DV01 at time 0, f64 7.3e-13 (shipped) and 1.5e-11 (twins1050), limit 5e-3. In f32 they are
+identical: the per-policy values are float32 numbers, and their float64 sum is exact in any order.
+
+**CPU times** (timing books, twins1050 for dv01; best of 3; the 1-worker runs ran four models at once, one per core;
+the 4-worker runs one after another):
+
+| model | f64, 1 worker | f32, 1 worker (5a on) | f32, 5a off | f64, 4 workers | f32, 4 workers |
+|---|---|---|---|---|---|
+| MYGA | 1.68 s | 1.07 s | 2.00 s | 0.39 s | 0.27 s |
+| ULSG | 1.45 s | 1.04 s | 1.82 s | 0.33 s | 0.26 s |
+| VA | 6.26 s | 3.98 s | 7.47 s | 1.06 s | 0.89 s |
+| dv01 | 18.66 s | 13.35 s | 13.16 s | 4.99 s | 3.73 s |
+
+On the CPU, 5a halves the f32 time of MYGA, ULSG and VA: the per-policy float64 conversions and sums were about half
+of the month body's cost there. DV01's valuation level has two quantities only, so it barely moves. MYGA and ULSG
+f64 are also faster than before (1.7 s against 2.6 s for MYGA): the stable forms replace float `pow` with
+`expm1`/`log1p`.
+
 ## Open points for the coordinator
 
 - **GPU performance is unknown until the laptop run.** Risks: the per-month command-buffer launch (a fixed cost

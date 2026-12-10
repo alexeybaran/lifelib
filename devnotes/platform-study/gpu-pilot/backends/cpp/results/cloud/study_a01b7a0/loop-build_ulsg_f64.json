@@ -1,0 +1,1 @@
+{"platform": "cpp", "command": "loop-build", "model": "ulsg", "ok": true, "error": null, "precision": "f64", "generate_s": 0.058, "compile_s": 3.885, "link_s": 0.052, "build_s": 3.937, "switches": " (defaults: 5a on, 5b on)", "toolchain": {"cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "cxxflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp"}}

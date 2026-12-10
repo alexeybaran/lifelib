@@ -647,3 +647,157 @@ Information lines, with ratios to the earlier limits:
 These follow from the books:
 - twins1050 repeats shipped rows 0–6 150 times, so their f32 errors add up instead of averaging with rows 7–13.
 - Test (c)'s floor is relative to the book's largest policy.
+
+# New node kinds `expm1` and `log1p` (prepared ahead of the spec)
+
+Following the coordinator's heads-up, the converter will write cancellation-prone shapes in stable forms. Changes:
+- `gen.py`: `{"op": "expm1"|"log1p", "type": "f64", "x": ...}` becomes `expm1_d` / `log1p_d` (f64) or `expm1_r` /
+  `log1p_r` (f32), in the operand's precision, like `abs`;
+- `pyrt.h`: these are native functions. libm `expm1`/`log1p`/`expm1f`/`log1pf` on the CPU; on the GPU (CUDA C++,
+  same text), CUDA's own functions of the same names.
+
+No error flag is set for a domain error (x ≤ −1 for `log1p`) or an overflow until the spec defines one; the value is
+the library's (NaN or ±inf).
+
+**Check.** A throwaway copy of MYGA's schedule had three floating operands wrapped as `expm1(log1p(x))`, an
+identity up to rounding. That copy was not kept.
+- The generator wrote the three nodes in f64 and in f32.
+- The f64 loop passes MYGA's shipped checker: 110,880/110,880 within tolerance, 91,590 bit-equal, max abs
+  difference 3.5e-10 (the identity's rounding).
+- NVRTC → PTX (compute_86) and nvJitLink → sm_86 cubin pass in f64 and f32.
+- The f64 kernel code run on the CPU in GPU order passes the checker.
+
+The report (CS01 route) is unchanged, pending the spec text.
+
+# After the precision study (lifelib 8bd26eb)
+
+Built from the 8bd26eb schedules, which hold the converter's stable forms (`REWRITES-<model>.md`), by
+`cloud_runs_study.sh`. JSON and checker texts are in `results/cloud/study/`.
+
+## Changes
+
+1. **`expm1` and `log1p`** (spec 6, 6b): native `expm1`/`expm1f` and `log1p`/`log1pf`. `log1p` of x < −1 sets
+   `POW` and gives 0, and x = −1 gives −inf; the macro form reaches the policy's flags. `A + A*r` is evaluated as
+   written; the optional single evaluation of A is not used.
+2. **One-route CS01** (spec 10): cs01[m][k] = Σ_j cf[m][j] · (P_k − P_base). Both prices come from the valuation
+   level's `mkt_price` in the build's precision; the difference and the sum are binary64. The same code serves the
+   CPU report and the GPU report, which takes the reduced cash flows.
+3. **Scored DV01 = `dv01` (1 bp)**, with the checker the schedule names (`reference/dv01_expected/check_outputs.py`,
+   dv01 and cs01 at 1e-7). `dv01_25bp` still works (below).
+4. **f64 and f32 only.** Every published set is empty, so `mixed` builds the f32 code (identical output); the
+   runner no longer calls it. `backends/python` is frozen at the earlier schedules (its `README.md`).
+5. Two changes take float64 work out of the f32 kernel's month loop. Each is behind a switch and on by default;
+   `PILOT_RED_F64=1` / `PILOT_ROUND_F64=1` at build time turn them off.
+   - **5a, f32 reduction.**
+     - In an all-binary32 build, Month hands the quantities over as `float` (`pilot_out_t`), and the per-thread
+       value, the warp shuffle tree and the four warp-order adds are `float` (`pilot_red_t`).
+     - The block's sum is converted to float64 once per block, quantity and month, by the thread that writes the
+       partial. Partials, the block-order reduce kernel and the totals stay float64.
+     - The same applies to DV01's per-item liability_pv block sums and the base items' net_cf partials.
+     - The CPU shims use the same types, so the GPU-order check stays exact.
+     - The policy kernel now converts its captured quantities to float64 once per month.
+     - The f64 build is unchanged.
+   - **5b, f32 rounding.** In the f32 build, `round(x, n)` is `rintf(x·10ⁿ)/10ⁿ` (10ⁿ exact in binary32 up to n =
+     10), `round(x)` is `rintf`, and float-to-integer casts compare in binary32 (`f2i_r`). Flags and limits are as
+     in binary64.
+
+## f64 checkers (all PASS)
+
+| model | books (loop) | GPU form, CPU run in GPU order |
+|---|---|---|
+| MYGA | shipped (55,404/110,880 bit-equal), timing 1 worker, timing 4 workers | shipped, timing PASS |
+| ULSG | shipped, timing 1, timing 4 | shipped, timing PASS |
+| VA | shipped, timing 1, timing 4 | shipped, timing PASS |
+| dv01 (1 bp, scored) | shipped, twins1050 on 1 and 4 workers: dv01 max rel 2.8e-8, cs01 9.6e-9 (twins1050), liability_pv 6.8e-14 | CPU dv01 PASS on both books; device-order dv01 PASS at 1e-7 (max 5.4e-8, twins1050) |
+| dv01_25bp (optional) | shipped, twins1050 4 workers PASS | PASS |
+
+The bit-equal counts fell from the earlier schedules (MYGA 110,874 → 55,404) because the stable forms change the
+float64 rounding. Every value is within tolerance, as `PRECISION.md` predicts. The DV01 values match the spec's
+note exactly (2.8e-8, 9.6e-9, 6.8e-14).
+
+## f32 precision tests (against this back end's own f64)
+
+**Loop form** (5a does not apply; 5b on). The ratio is worst ÷ limit; the reference interpreter's ratios are in the
+last column.
+
+| model | (i) monthly totals (1e-3) | (ii) cash-flow sums (1e-5) | (iii) state (1e-3) | (iv) discrete | result | worst ratio | reference |
+|---|---|---|---|---|---|---|---|
+| MYGA | 1.27e-4 (0.127) | 5.64e-7 (0.056) | PASS | PASS | PASS | **0.127** | 0.127 |
+| ULSG | 4.48e-5 (0.045) | 1.79e-7 (0.018) | PASS (1.29e-4, 0.129, GPU form) | PASS | PASS | **0.129** | 0.129 |
+| VA | 9.95e-5 (0.100) | 2.95e-6 (0.295) | PASS | PASS | PASS | **0.295** | 0.291 |
+
+| dv01 (1 bp) | total DV01 at t0 (5e-3) | total CS01 at t0 (5e-3) | result |
+|---|---|---|---|
+| shipped | 1.33e-3 (**0.266**) | 5.35e-5 (0.011) | PASS |
+| twins1050 | 1.37e-3 (**0.274**) | 2.63e-5 (0.005) | PASS |
+
+The reference interpreter gives 0.368 on total DV01. In this loop form GCC's FMA contraction lands lower, at
+0.27; the GPU-order CPU run below gives 0.37–0.40.
+
+**GPU form (CPU run in GPU order), 5a on (default) and off**, each against the f64 GPU-order run:
+
+| model | test | 5a on | 5a off |
+|---|---|---|---|
+| MYGA | (i) / (ii) timing / (iii) | 1.27e-4 / 5.71e-7 / 1.37e-5, PASS | 1.27e-4 / 5.64e-7 / 1.37e-5, PASS |
+| ULSG | (i) / (ii) timing / (iii) | 4.48e-5 / 1.84e-7 / 1.29e-4, PASS | 4.48e-5 / 1.79e-7 / 1.29e-4, PASS |
+| VA | (i) timing / (ii) / (iii) | 9.96e-5 / 2.95e-6 / 1.36e-5, PASS | 9.95e-5 / 2.95e-6 / 1.36e-5, PASS |
+| dv01, checked dv01 (index order of liability_pv), shipped / twins1050 | total DV01, total CS01 | 1.86e-3 (0.372), 5.35e-5 / 2.01e-3 (0.402), 2.63e-5 | identical (5a does not touch it) |
+| dv01, device-order dv01 (`dv01_device.bin`), shipped / twins1050 | total DV01 at t0 | 2.14e-3 (**0.429**) / 2.10e-3 (**0.419**) | 1.86e-3 (0.372) / 2.01e-3 (0.402) |
+
+5a changes the shipped-book totals in the last digit at most, (ii) by 1–3%. On DV01, only the device-order totals
+change:
+- the scored total DV01 at time 0 goes from 0.37–0.40 to 0.42–0.43 of the limit;
+- the worst key-rate error relative to the close's total moves from 9.2e-4 to 8.2e-4 (shipped) and from 1.27e-3 to
+  1.16e-3 (twins1050), information lines;
+- a 5a-on against 5a-off comparison of single key-rate values shows up to 15%, on small key rates; against f64 the
+  error is no larger;
+- cs01, which uses the reduced net_cf, moves by 9e-8 relative.
+
+## Float64 instructions in each f32 kernel's PTX (compute_86)
+
+A PTX instruction counts when its opcode names `.f64`: arithmetic, conversions, f64 loads, stores, moves and
+compares. "Inside the loop" is the kernel as built minus the same kernel compiled without its month loop
+(`-DPILOT_PTX_NO_MONTH`, which keeps the setup alive). Before = 5a and 5b off; after = both on (default). Counts are
+static instructions.
+
+| kernel | before: inside / outside the month loop | 5a only off (5b on) | after: inside / outside | what remains after |
+|---|---|---|---|---|
+| MYGA `pilot_kernel` | 153 / 0 | 153 / 0 | **34** / 0 | per quantity: the shipped book's per-policy store (convert + store) and the block partial's one conversion and store |
+| ULSG `pilot_kernel` | 184 / 0 | 144 / 0 | **32** / 0 | the same |
+| VA `pilot_kernel` | 189 / 0 | 189 / 0 | **42** / 0 | the same |
+| DV01 `dv01_item` | 23 / 22 | 23 / 22 | **4** / 8 | net_cf partial's conversion and store; outside: liability_pv store and partial |
+| DV01 `dv01_policy` (25 months) | 24 / 0 | 24 / 0 | **6** / 0 | the three captured quantities at an import month: convert and store |
+| reduce kernels (`pilot_reduce`, `dv01_reduce`) | 16, 32 | | 16, 32 | float64 by design (partials and totals) |
+
+5b mattered on its own only for ULSG (184 → 144), the model with `round(x, n)` in the month loop. 5a removed the
+rest of the in-block reduction. With both on, the f32 month loops hold no float64 arithmetic: what remains is one
+conversion and store of each result.
+
+## Loop times (cloud, 4 cores, best of 3)
+
+| model, book | f64, 1 worker | f64, 4 workers | f32, 1 worker | f32, 4 workers |
+|---|---|---|---|---|
+| MYGA, timing | 0.597 s | 0.185 s | 0.622 s | 0.227 s |
+| ULSG, timing | 0.489 s | 0.121 s | 0.425 s | 0.110 s |
+| VA, timing | 0.899 s | 0.320 s | 0.986 s | 0.330 s |
+| dv01, twins1050 | 2.988 s | 0.829 s | 2.605 s | 0.713 s |
+
+These are less reliable than earlier tables: in this session the cloud machine's run-to-run spread was large. The
+same MYGA f32 build took 0.61 and 0.64 s; the 5a/5b-off build took 0.64 and then 1.05 s; f64 took 0.67 and 0.83 s.
+So f32 against f64 on the CPU is not resolved here. The laptop runner's times are the ones to use.
+
+## Update to lifelib a01b7a0 (spec text for 5a and 5b)
+
+- **5a and 5b are now the rule** (BACKEND-TASK section 3 rule 3, spec 2a, rule 7) and are always on. The switches
+  `PILOT_RED_F64` / `PILOT_ROUND_F64` stay for analysis only, as the "before" builds above used them.
+- **`expm1` and `log1p` set no flag** (spec 6 as corrected). A domain error or overflow gives the native result:
+  log1p(−1) = −inf, log1p(x < −1) = NaN, expm1 overflow = +inf. The `POW` flag I had set for log1p of x < −1 is
+  removed. The books never reach these cases, so no output changed.
+- Schedules are unchanged from 8bd26eb; only the reference interpreter changed. After a rebuild of every model in
+  f64 and f32 (`results/cloud/study_a01b7a0/`):
+  - f64 loop checkers PASS: MYGA, ULSG and VA on shipped and on timing with 4 workers; dv01 (1 bp) on shipped and on
+    twins1050 with 4 workers;
+  - f64 GPU form (CPU run in GPU order) PASS for all four;
+  - f32 precision tests in the GPU form PASS for all four;
+  - float64 instructions in the f32 month loops as before: MYGA 34, ULSG 32, VA 42, dv01_item 4 (8 outside),
+    dv01_policy 6.

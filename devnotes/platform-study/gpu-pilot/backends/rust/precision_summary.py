@@ -8,7 +8,7 @@ def parse(txt):
         m = re.match(r"^(.*?):\s+(PASS|FAIL)\s+(.*)$", line)
         if not m or line.startswith("precision"): continue
         name, res, rest = m.groups()
-        w = re.search(r"worst[^0-9]*([0-9.]+e[+-]\d+|[0-9.]+)", rest)
+        w = re.search(r"worst[^0-9]*([0-9.]+e[+-]\d+|[0-9.]+)", rest) or re.match(r"\s*([0-9.]+e[+-]\d+|[0-9.]+),", rest)
         l = re.search(r"limit ([0-9.e+-]+)", rest)
         at = re.search(r"at ([^,]+?)(?:,| limit|$)", rest)
         dc = re.search(r"differing cell values (\d+)", rest)
@@ -19,8 +19,8 @@ def parse(txt):
             out.append((name, res, f"{dc.group(1)} differ", "-", ""))
     return out
 rows = []
-for m in ["myga", "ulsg", "va", "dv01_25bp"]:
-    for p in ["f32", "mixed"]:
+for m in ["myga", "ulsg", "va", "dv01", "dv01_25bp"]:
+    for p in ["f32"]:
         if m.startswith("dv01"):
             for b in ["shipped", "twins1050"]:
                 f = f"{R}/precision-loop-{m}-{b}-{p}.txt"

@@ -1,0 +1,66 @@
+## myga loop f32 [both] -> precision myga: PASS  (worst ratio 0.13)
+   (i) monthly totals, shipped book: PASS 1.27e-04 ratio 0.13 mva_pp month 238
+   (i) monthly totals, timing book: PASS 1.27e-04 ratio 0.13 mva_pp month 238
+   (ii) cash-flow sums, shipped book: PASS 9.08e-07 ratio 0.09 claims_maturity
+   (ii) cash-flow sums, timing book: PASS 9.08e-07 ratio 0.09 claims_maturity
+   (iii) state per policy, shipped book: PASS 1.37e-05 ratio 0.01 mva_pp policy 2 month 30
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## myga GPU-on-CPU f32 [both] -> precision myga: PASS  (worst ratio 0.13)
+   (i) monthly totals, shipped book: PASS 1.27e-04 ratio 0.13 mva_pp month 238
+   (i) monthly totals, timing book: PASS 1.27e-04 ratio 0.13 mva_pp month 238
+   (ii) cash-flow sums, shipped book: PASS 9.08e-07 ratio 0.09 claims_maturity
+   (ii) cash-flow sums, timing book: PASS 8.77e-07 ratio 0.09 claims_maturity
+   (iii) state per policy, shipped book: PASS 1.37e-05 ratio 0.01 mva_pp policy 2 month 30
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## ulsg loop f32 [both] -> precision ulsg: PASS  (worst ratio 0.13)
+   (i) monthly totals, shipped book: PASS 3.48e-05 ratio 0.03 net_cf month 265
+   (i) monthly totals, timing book: PASS 3.48e-05 ratio 0.03 net_cf month 265
+   (ii) cash-flow sums, shipped book: PASS 1.36e-07 ratio 0.01 premiums
+   (ii) cash-flow sums, timing book: PASS 1.36e-07 ratio 0.01 premiums
+   (iii) state per policy, shipped book: PASS 1.29e-04 ratio 0.13 sg_pp policy 2 month 731
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## ulsg GPU-on-CPU f32 [both] -> precision ulsg: PASS  (worst ratio 0.13)
+   (i) monthly totals, shipped book: PASS 3.48e-05 ratio 0.03 net_cf month 265
+   (i) monthly totals, timing book: PASS 3.59e-05 ratio 0.04 net_cf month 265
+   (ii) cash-flow sums, shipped book: PASS 1.36e-07 ratio 0.01 premiums
+   (ii) cash-flow sums, timing book: PASS 1.39e-07 ratio 0.01 premiums
+   (iii) state per policy, shipped book: PASS 1.29e-04 ratio 0.13 sg_pp policy 2 month 731
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## va loop f32 [both] -> precision va: PASS  (worst ratio 0.29)
+   (i) monthly totals, shipped book: PASS 9.47e-05 ratio 0.09 surr_benefit_pp month 719
+   (i) monthly totals, timing book: PASS 9.47e-05 ratio 0.09 surr_benefit_pp month 719
+   (ii) cash-flow sums, shipped book: PASS 2.91e-06 ratio 0.29 surr_benefit_pp
+   (ii) cash-flow sums, timing book: PASS 2.91e-06 ratio 0.29 surr_benefit_pp
+   (iii) state per policy, shipped book: PASS 1.29e-05 ratio 0.01 sa_pp_1 policy 6 month 719
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## va GPU-on-CPU f32 [both] -> precision va: PASS  (worst ratio 0.29)
+   (i) monthly totals, shipped book: PASS 9.47e-05 ratio 0.09 surr_benefit_pp month 719
+   (i) monthly totals, timing book: PASS 9.47e-05 ratio 0.09 surr_benefit_pp month 719
+   (ii) cash-flow sums, shipped book: PASS 2.91e-06 ratio 0.29 surr_benefit_pp
+   (ii) cash-flow sums, timing book: PASS 2.91e-06 ratio 0.29 surr_benefit_pp
+   (iii) state per policy, shipped book: PASS 1.29e-05 ratio 0.01 sa_pp_1 policy 6 month 719
+   (iv) discrete outcomes, shipped book: PASS 0 differ ratio - 
+## dv01 loop f32 [shipped] -> precision dv01: PASS  (worst ratio 0.37)
+   total DV01 at time 0 (relative): PASS 1.87e-03 ratio 0.37 
+   total CS01 at time 0 (relative): PASS 5.35e-05 ratio 0.01 
+## dv01 loop f32 [twins1050] -> precision dv01: PASS  (worst ratio 0.41)
+   total DV01 at time 0 (relative): PASS 2.03e-03 ratio 0.41 
+   total CS01 at time 0 (relative): PASS 2.63e-05 ratio 0.01 
+## dv01 GPU-on-CPU f32 [shipped] -> precision dv01: PASS  (worst ratio 0.38)
+   total DV01 at time 0 (relative): PASS 1.88e-03 ratio 0.38 
+   total CS01 at time 0 (relative): PASS 5.35e-05 ratio 0.01 
+## dv01 GPU-on-CPU f32 [twins1050] -> precision dv01: PASS  (worst ratio 0.41)
+   total DV01 at time 0 (relative): PASS 2.04e-03 ratio 0.41 
+   total CS01 at time 0 (relative): PASS 2.63e-05 ratio 0.01 
+## dv01_25bp loop f32 [shipped] -> precision dv01_25bp: PASS  (worst ratio 0.02)
+   total DV01 at time 0 (relative): PASS 7.90e-05 ratio 0.02 
+   total CS01 at time 0 (relative): PASS 5.81e-06 ratio 0.00 
+## dv01_25bp loop f32 [twins1050] -> precision dv01_25bp: PASS  (worst ratio 0.02)
+   total DV01 at time 0 (relative): PASS 7.91e-05 ratio 0.02 
+   total CS01 at time 0 (relative): PASS 2.79e-06 ratio 0.00 
+## dv01_25bp GPU-on-CPU f32 [shipped] -> precision dv01_25bp: PASS  (worst ratio 0.02)
+   total DV01 at time 0 (relative): PASS 7.92e-05 ratio 0.02 
+   total CS01 at time 0 (relative): PASS 5.80e-06 ratio 0.00 
+## dv01_25bp GPU-on-CPU f32 [twins1050] -> precision dv01_25bp: PASS  (worst ratio 0.02)
+   total DV01 at time 0 (relative): PASS 7.90e-05 ratio 0.02 
+   total CS01 at time 0 (relative): PASS 2.80e-06 ratio 0.00 

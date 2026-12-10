@@ -23,14 +23,14 @@ comptime CFS = ((V.NCL * V.T + 7) // 8) * 8          # a worker's net_cf block, 
 
 
 @always_inline
-def one_policy(mut st: St, mut vst: V.St, dat: Dat, n: Int, rows: Int, mut res: Array[Float64, NQ],
-               mut vres: Array[Float64, V.NQ], imp: UnsafePointer[Float64, MutUntrackedOrigin],
+def one_policy(mut st: St, mut vst: V.St, dat: Dat, n: Int, rows: Int, mut res: Array[RT, NQ],
+               mut vres: Array[RT, V.NQ], imp: UnsafePointer[RT, MutUntrackedOrigin],
                lp: UnsafePointer[Float64, MutUntrackedOrigin], cf: UnsafePointer[Float64, MutUntrackedOrigin],
                ep: UnsafePointer[Int64, MutUntrackedOrigin], dummy: UnsafePointer[Int64, MutUntrackedOrigin]):
     var row = n % rows
     var L = init_policy(st, dat, row)
     for k in range(V.NCL * V.TOPNQ):
-        imp[k] = 0.0
+        imp[k] = RT(0)
     for t0 in range(Int(L) + DMAX):
         month_step(st, dat, Int64(t0), res, dummy, False)
         for ci in range(V.NCL):
@@ -45,14 +45,14 @@ def one_policy(mut st: St, mut vst: V.St, dat: Dat, n: Int, rows: Int, mut res: 
         var L2 = V.init_policy(vst, dat, row)
         var base = V.item_kk(it) == 0
         var ci = V.item_ci(it)
-        var pv = 0.0
+        var pv = RT(0)
         for t0 in range(Int(vst.T0), Int(L2) + V.DMAX):
             V.month_step(vst, dat, Int64(t0), vres, dummy, False)
             if base and Int64(t0) < L2:
-                cf[ci * V.T + t0] += vres[V.Q_NETCF]
+                cf[ci * V.T + t0] += Float64(vres[V.Q_NETCF])
             if Int64(t0) == L2 - 1:
                 pv = vres[V.Q_PV]
-        lp[(n * V.NCL + ci) * V.NCV + V.item_kk(it)] = -pv
+        lp[(n * V.NCL + ci) * V.NCV + V.item_kk(it)] = Float64(-pv)
         if vst.err != 0:
             err |= vst.err
             if cell == 0:
@@ -73,9 +73,9 @@ def worker(dat: Dat, N: Int, rows: Int, task: Int, ctr: UnsafePointer[Int64, Mut
            ep: UnsafePointer[Int64, MutUntrackedOrigin], parallel: Bool):
     var st = St()                                   # the worker's state records: allocated once, reused
     var vst = V.St()
-    var res = Array[Float64, NQ](fill=0.0)
-    var vres = Array[Float64, V.NQ](fill=0.0)
-    var imp = shared_f64(V.NCL * V.TOPNQ)
+    var res = Array[RT, NQ](fill=RT(0))
+    var vres = Array[RT, V.NQ](fill=RT(0))
+    var imp = shared_t[RES_T](V.NCL * V.TOPNQ)
     var dummy = shared_i64(1)
     if not parallel:
         for n in range(N):
@@ -155,8 +155,9 @@ def main() raises:
                 var c = 0.0
                 var nj = Int(bpe - m - 1)
                 for j in range(nj if nj > 0 else 0):
-                    c += cf[Int(m) + 1 + j] * V.mkt_price(vst, dat, m + 1, V.curve_k(kk), m + Int64(j) + 2)
-                cs[ci * (V.NCV - 1) + kk - 1] = base + c
+                    c += cf[Int(m) + 1 + j] * (V.mkt_price(vst, dat, m + 1, V.curve_k(kk), m + Int64(j) + 2) -
+                                                 V.mkt_price(vst, dat, m + 1, -1, m + Int64(j) + 2))  # one route
+                cs[ci * (V.NCV - 1) + kk - 1] = c
         runs.append(now_s() - t0)
         errs[0] = 0
         errs[1] = 0

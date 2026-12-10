@@ -23,6 +23,10 @@ def shared_f32(n: Int) -> UnsafePointer[Float32, MutUntrackedOrigin]:
     return shared_bytes(n * 4).bitcast[Float32]()
 
 
+def shared_t[dt: DType](n: Int) -> UnsafePointer[Scalar[dt], MutUntrackedOrigin]:
+    return shared_bytes(n * 8).bitcast[Scalar[dt]]()
+
+
 def read_file(path: String) raises -> List[UInt8]:
     var f = open(path, "r")
     var b = f.read_bytes()

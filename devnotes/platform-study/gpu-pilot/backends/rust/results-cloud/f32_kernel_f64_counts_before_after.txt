@@ -1,0 +1,30 @@
+== myga f32 build-before
+rb_main: inside the month loop 25 {'add.rn.f64': 9, 'cvt.f64.f32': 16}; outside 0 {}
+rb_reduce: inside the month loop 8 {'add.rn.f64': 8}; outside 2 {'add.rn.f64': 2}
+== ulsg f32 build-before
+rb_main: inside the month loop 70 {'add.rn.f64': 17, 'mul.rn.f64': 20, 'div.rn.f64': 2, 'cvt.rn.f32.f64': 2, 'abs.f64': 2, 'setp.eq.f64': 4, 'selp.f64': 7, 'cvt.f64.f32': 14, 'cvt.rn.f64.u64': 1, 'cvt.rn.f64.s64': 1}; outside 0 {}
+rb_reduce: inside the month loop 8 {'add.rn.f64': 8}; outside 2 {'add.rn.f64': 2}
+== va f32 build-before
+rb_main: inside the month loop 29 {'add.rn.f64': 9, 'cvt.f64.f32': 20}; outside 0 {}
+rb_reduce: inside the month loop 8 {'add.rn.f64': 8}; outside 2 {'add.rn.f64': 2}
+== dv01 f32 build-before
+rb_item: inside the month loop 12 {'cvt.f64.f32': 2, 'selp.f64': 1, 'add.rn.f64': 9}; outside 14 {'cvt.rn.f32.f64': 3, 'add.rn.f64': 9, 'neg.f64': 1, 'selp.f64': 1}
+rb_main: inside the month loop 22 {'cvt.f64.f32': 3, 'add.rn.f64': 19}; outside 0 {}
+rb_reduce: inside the month loop 8 {'add.rn.f64': 8}; outside 2 {'add.rn.f64': 2}
+rb_reduce_dv: inside the month loop 8 {'add.rn.f64': 8}; outside 12 {'add.rn.f64': 12}
+rb_top: inside the month loop 3 {'cvt.f64.f32': 3}; outside 0 {}
+== myga f32 build
+rb_main: inside the month loop 2 {'cvt.f64.f32': 2}; outside 0 {}
+rb_reduce: inside the month loop 8 {'add.rn.f64': 8}; outside 2 {'add.rn.f64': 2}
+== ulsg f32 build
+rb_main: inside the month loop 2 {'cvt.f64.f32': 2}; outside 0 {}
+rb_reduce: inside the month loop 8 {'add.rn.f64': 8}; outside 2 {'add.rn.f64': 2}
+== va f32 build
+rb_main: inside the month loop 2 {'cvt.f64.f32': 2}; outside 0 {}
+rb_reduce: inside the month loop 8 {'add.rn.f64': 8}; outside 2 {'add.rn.f64': 2}
+== dv01 f32 build
+rb_item: inside the month loop 1 {'cvt.f64.f32': 1}; outside 5 {'cvt.f64.f32': 2, 'cvt.rn.f32.f64': 3}
+rb_main: inside the month loop 4 {'cvt.f64.f32': 4}; outside 0 {}
+rb_reduce: inside the month loop 8 {'add.rn.f64': 8}; outside 2 {'add.rn.f64': 2}
+rb_reduce_dv: inside the month loop 8 {'add.rn.f64': 8}; outside 12 {'add.rn.f64': 12}
+rb_top: inside the month loop 3 {'cvt.f64.f32': 3}; outside 0 {}

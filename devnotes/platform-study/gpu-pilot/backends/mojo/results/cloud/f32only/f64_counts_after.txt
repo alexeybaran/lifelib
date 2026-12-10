@@ -1,0 +1,5 @@
+myga f32 main kernel: 113 | add.rn.f64 81; selp.f64 16; cvt.f64 16; 
+ulsg f32 main kernel: 186 | add.rn.f64 84; selp.f64 26; sub.rn.f64 18; mul.rn.f64 18; cvt.f64 14; setp.lt.f64 4; setp.neu.f64 2; setp.ne.f64 2; setp.gt.f64 2; setp.ge.f64 2; setp.eq.f64 2; div.rn.f64 2; cvt.rzi.f64.f64 2; cvt.rn.f64 2; cvt.rn.f32.f64 2; cvt.rmi.f64.f64 2; abs.f64 2; 
+va f32 main kernel: 161 | add.rn.f64 101; selp.f64 40; cvt.f64 20; 
+dv01_25bp f32 policy kernel: 6 | selp.f64 3; cvt.f64 3; 
+dv01_25bp f32 item kernel: 24 | add.rn.f64 12; selp.f64 6; cvt.rn.f32.f64 3; cvt.f64 2; neg.f64 1; 

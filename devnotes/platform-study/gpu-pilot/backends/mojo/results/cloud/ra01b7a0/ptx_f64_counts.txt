@@ -1,0 +1,26 @@
+== myga before.ptx
+gpu_main_pilot_kernel_Pointer6A6AoA6A6A_08d3dbdc38a602a0: f64 total 113, in month loop 113, outside 0 (loop lines 787-6643; device functions in loop 0)
+gpu_main_pilot_reduce_Pointer6A6AoA6A6A_68764168fa7e07ab: f64 total 2, in month loop 1, outside 1 (loop lines 30-36; device functions in loop 0)
+== myga after.ptx
+gpu_main_pilot_kernel_Pointer6A6AoA6A6A_08d3dbdc38a602a0: f64 total 17, in month loop 17, outside 0 (loop lines 779-6052; device functions in loop 0)
+gpu_main_pilot_reduce_Pointer6A6AoA6A6A_68764168fa7e07ab: f64 total 2, in month loop 1, outside 1 (loop lines 30-36; device functions in loop 0)
+== ulsg before.ptx
+gpu_main_pilot_kernel_Pointer6A6AoA6A6A_08d3dbdc38a602a0: f64 total 186, in month loop 186, outside 0 (loop lines 505-3610; device functions in loop 0)
+gpu_main_pilot_reduce_Pointer6A6AoA6A6A_68764168fa7e07ab: f64 total 2, in month loop 1, outside 1 (loop lines 30-36; device functions in loop 0)
+== ulsg after.ptx
+gpu_main_pilot_kernel_Pointer6A6AoA6A6A_08d3dbdc38a602a0: f64 total 16, in month loop 16, outside 0 (loop lines 506-3116; device functions in loop 0)
+gpu_main_pilot_reduce_Pointer6A6AoA6A6A_68764168fa7e07ab: f64 total 2, in month loop 1, outside 1 (loop lines 30-36; device functions in loop 0)
+== va before.ptx
+gpu_main_pilot_kernel_Pointer6A6AoA6A6A_08d3dbdc38a602a0: f64 total 160, in month loop 160, outside 0 (loop lines 1397-19526; device functions in loop 0)
+gpu_main_pilot_reduce_Pointer6A6AoA6A6A_68764168fa7e07ab: f64 total 2, in month loop 1, outside 1 (loop lines 30-36; device functions in loop 0)
+== va after.ptx
+gpu_main_pilot_kernel_Pointer6A6AoA6A6A_08d3dbdc38a602a0: f64 total 21, in month loop 21, outside 0 (loop lines 1398-18810; device functions in loop 0)
+gpu_main_pilot_reduce_Pointer6A6AoA6A6A_68764168fa7e07ab: f64 total 2, in month loop 1, outside 1 (loop lines 30-36; device functions in loop 0)
+== dv01 before.ptx
+dv01_gpu_policy_kernel_Pointe6A6AoA6A6A_be9fb097effcdc36: f64 total 6, in month loop 6, outside 0 (loop lines 169-3026; device functions in loop 0)
+dv01_gpu_item_kernel_Pointer6A6AoA6A6AcB_3652bafbd946ecaa: f64 total 24, in month loop 13, outside 11 (loop lines 546-8393; device functions in loop 0)
+dv01_gpu_reduce_kernel_Pointe6A6AoA6A6A_337eeb41fac56a5d: f64 total 4, in month loop 1, outside 3 (loop lines 37-43; device functions in loop 0)
+== dv01 after.ptx
+dv01_gpu_policy_kernel_Pointe6A6AoA6A6A_775fa0c9ee25b327: f64 total 0, in month loop 0, outside 0 (loop lines 169-2996; device functions in loop 0)
+dv01_gpu_item_kernel_Pointer6A6AoA6A6AcB_e96f2b72c9317d84: f64 total 3, in month loop 1, outside 2 (loop lines 544-8328; device functions in loop 0)
+dv01_gpu_reduce_kernel_Pointe6A6AoA6A6A_337eeb41fac56a5d: f64 total 4, in month loop 1, outside 3 (loop lines 37-43; device functions in loop 0)

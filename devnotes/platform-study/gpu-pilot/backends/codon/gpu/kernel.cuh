@@ -3,6 +3,13 @@
 // partials per block, reduce in block order, float64): Month() writes each quantity as float64 (so a declared double
 // cell of the mixed build reaches the reduction unrounded), the book is materialised (row n = policy n of the
 // chunk's book, B->rows rows), and the discrete month cells of the shipped book are written per policy.
+// Reduction type PILOT_OUT_T (model.cuh): in the f32 build (PILOT_F32_REDUCE, default 1) the per-thread value, the
+// warp tree and the warp-order adds are binary32 and the block's sum is converted to binary64 once per block,
+// quantity and month by the thread that writes the partial; partials, the reduce kernel and the totals are binary64.
+// The f64 build is unchanged. PILOT_MARK places PTX comments around the month loop (for the float64 counts).
+#ifndef PILOT_MARK
+#define PILOT_MARK(s) asm volatile("// " s)
+#endif
 #ifndef PILOT_BLOCK
 #define PILOT_BLOCK 128
 #endif
@@ -12,7 +19,7 @@ extern "C" __global__ void __launch_bounds__(PILOT_BLOCK)
 pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int T, double* __restrict__ partials,
              double* __restrict__ perpol, i64* __restrict__ disc, i64* __restrict__ errinfo)
 {
-    __shared__ double sh[PILOT_NQ][PILOT_WARPS];
+    __shared__ PILOT_OUT_T sh[PILOT_NQ][PILOT_WARPS];
     __shared__ i64 shL[PILOT_WARPS];
     const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
     const int i = blockIdx.x * PILOT_BLOCK + tid;
@@ -33,15 +40,16 @@ pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int T, double* __res
     __syncthreads();
     i64 Lmax = 0;
     for (int w = 0; w < PILOT_WARPS; ++w) Lmax = shL[w] > Lmax ? shL[w] : Lmax;
-    double o[PILOT_NQ];
+    PILOT_OUT_T o[PILOT_NQ];
     i64* dsc = (disc != 0 && i < count) ? disc + (size_t)i * PILOT_NDISC * T : (i64*)0;
+    PILOT_MARK("PILOT_MONTH_LOOP_BEGIN");
     for (i64 t0 = 0; t0 < Lmax + PILOT_DMAX; ++t0) {
         bool live = i < count && t0 < L + PILOT_DMAX;
         if (live) Month(B, n, &s, t0, o, dsc);
         for (int q = 0; q < PILOT_NQ; ++q) {
             i64 tq = t0 - QDELAY[q];
-            double v = (live && tq >= 0 && tq < L) ? o[q] : 0.0;
-            if (perpol != 0 && i < count && tq >= 0 && tq < L) perpol[((size_t)i * PILOT_NQ + q) * T + tq] = v;
+            PILOT_OUT_T v = (live && tq >= 0 && tq < L) ? o[q] : (PILOT_OUT_T)0;
+            if (perpol != 0 && i < count && tq >= 0 && tq < L) perpol[((size_t)i * PILOT_NQ + q) * T + tq] = (double)v;
             for (int w = 16; w > 0; w >>= 1) v += __shfl_down_sync(0xffffffffu, v, w);
             if (lane == 0) sh[q][warp] = v;
         }
@@ -49,13 +57,14 @@ pilot_kernel(const Book* __restrict__ B, i64 n0, int count, int T, double* __res
         for (int q = tid; q < PILOT_NQ; q += PILOT_BLOCK) {
             i64 tq = t0 - QDELAY[q];
             if (tq >= 0 && tq < T) {
-                double acc = 0.0;
+                PILOT_OUT_T acc = (PILOT_OUT_T)0;
                 for (int w = 0; w < PILOT_WARPS; ++w) acc += sh[q][w];
-                part[(size_t)q * T + tq] = acc;
+                part[(size_t)q * T + tq] = (double)acc;
             }
         }
         __syncthreads();
     }
+    PILOT_MARK("PILOT_MONTH_LOOP_END");
     if (i < count && s.err) {
         atomicAdd((unsigned long long*)&errinfo[0], 1ULL);
         atomicOr((unsigned long long*)&errinfo[1], (unsigned long long)s.err);

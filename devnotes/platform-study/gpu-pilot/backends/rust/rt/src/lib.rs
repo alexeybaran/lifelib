@@ -180,6 +180,15 @@ macro_rules! py_pow {
 pub mod gpu_pow {
     crate::py_pow!(pypow_f64, f64, libm::pow, libm::floor, libm::fmod);
     crate::py_pow!(pypow_f32, f32, libm::powf, libm::floorf, libm::fmodf);
+    /// exp(x) - 1 and log(1 + x) without cancellation: the libm crate's (musl's algorithms, under 1 ulp)
+    #[inline]
+    pub fn expm1_f64(x: f64) -> f64 { libm::expm1(x) }
+    #[inline]
+    pub fn expm1_f32(x: f32) -> f32 { libm::expm1f(x) }
+    #[inline]
+    pub fn log1p_f64(x: f64) -> f64 { libm::log1p(x) }
+    #[inline]
+    pub fn log1p_f32(x: f32) -> f32 { libm::log1pf(x) }
 }
 
 /// round(x, n), computed in binary64: the nearest integer of x * 10^n (ties to even), divided by 10^n.
@@ -207,6 +216,43 @@ pub fn round_n(err: &mut u32, x: f64, n: i64) -> f64 {
         return x;
     }
     libm::rint(y) / p
+}
+
+/// round(x, n) in binary32 (RB_ROUND_F32=1 for an f32 build: no float64 operation; spec 2a says binary64): the
+/// nearest integer of x * 10^n (ties to even), divided by 10^n, all in f32
+#[inline]
+pub fn round_n_f32(err: &mut u32, x: f32, n: i64) -> f32 {
+    if x != x || x == f32::INFINITY || x == f32::NEG_INFINITY || n > 323 {
+        return x;
+    }
+    if n < 0 {
+        *err |= ROUND;
+        return x;
+    }
+    if n > 10 {
+        return x;
+    }
+    let mut p = 1.0f32;
+    let mut k = 0;
+    while k < n {
+        p *= 10.0;
+        k += 1;
+    }
+    let y = x * p;
+    if y == f32::INFINITY || y == f32::NEG_INFINITY {
+        return x;
+    }
+    libm::rintf(y) / p
+}
+
+/// round(x) of a binary32 value in binary32 (the f32 build's default)
+#[inline]
+pub fn round_i_f32(err: &mut u32, x: f32) -> i64 {
+    if x != x || x == f32::INFINITY || x == f32::NEG_INFINITY {
+        *err |= ROUND;
+        return 0;
+    }
+    libm::rintf(x) as i64
 }
 
 #[inline]

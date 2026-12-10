@@ -4,7 +4,7 @@
 # on the CPU; CUDA.jl's libdevice versions (__nv_pow, __nv_powf, __nv_rint, __nv_fmod, ...) on the GPU.
 module RT
 
-export Ctx, withtid, seterr!, raise!, f2i, pypow, ipow, fdiv_checked, ffloordiv, fmod_py, ifloordiv, imod_py,
+export pyexpm1, pylog1p, Ctx, withtid, seterr!, raise!, f2i, pypow, ipow, fdiv_checked, ffloordiv, fmod_py, ifloordiv, imod_py,
        pymax, pymin, round_n, round_i, ix, slot, ERR_INDEX, ERR_DIV0, ERR_POW, ERR_RAISE, ERR_HIST, ERR_HORIZON,
        ERR_ROUND
 
@@ -145,28 +145,39 @@ end
     return r
 end
 
+"expm1 and log1p: the platform's own (stable near 0). log1p(x < -1) is NaN, not an exception (a kernel cannot throw)."
+@inline pyexpm1(x::T) where {T<:AbstractFloat} = expm1(x)
+"log1p (spec section 6): the native result, no flag: log1p(-1) = -inf, log1p(x < -1) = NaN (Julia's CPU log1p
+would throw there, so NaN is given directly; a kernel cannot throw)."
+@inline function pylog1p(c::Ctx, x::T) where {T<:AbstractFloat}
+    x < -one(T) && return T(NaN)
+    return log1p(x)
+end
+
 "max/min of the schedule: the first argument unless the second is strictly greater (smaller)."
 @inline pymax(a, b) = ifelse(b > a, b, a)
 @inline pymin(a, b) = ifelse(b < a, b, a)
 
 """round(x, n), native (owner's rule 1: no exact decimal emulation): x·10ⁿ rounded to nearest even, then
-divided by 10ⁿ, in binary64. NaN/±inf/n > 22: x (10ⁿ is exact up to n = 22); n < 0: ROUND flag, x."""
-@inline function round_n(c::Ctx, x::Float64, n::Int64)
-    (x != x || isinf(x) || n > 22) && return x
+divided by 10ⁿ, in the precision of x: the build's own (binary32 in the f32 build: rintf(x·10ⁿ)/10ⁿ), or binary64
+when the generator is run with PILOT_ROUND_F64=1. NaN/±inf, or 10ⁿ not exact (n > 22 in binary64, n > 10 in
+binary32): x. n < 0: ROUND flag, x."""
+@inline function round_n(c::Ctx, x::T, n::Int64) where {T<:AbstractFloat}
+    (x != x || isinf(x) || n > (T === Float32 ? 10 : 22)) && return x
     if n < 0
         seterr!(c, ERR_ROUND); return x
     end
-    p = 1.0
+    p = one(T)
     for _ in 1:n
-        p *= 10.0
+        p *= T(10)
     end
     return round(x * p) / p
 end
-@inline function round_i(c::Ctx, x::Float64)
+@inline function round_i(c::Ctx, x::T) where {T<:AbstractFloat}
     if x != x || isinf(x)
         seterr!(c, ERR_ROUND); return 0
     end
-    return f2i(round(x))             # nearest, ties to even
+    return f2i(round(x))             # nearest, ties to even, in the precision of x
 end
 
 "A table index with Python's negative-index rule, checked (0-based in, 0-based out)."

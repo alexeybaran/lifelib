@@ -1,0 +1,16 @@
+expm1 / log1p (lifelib's coming node kinds), prepared in the Rust back end:
+- generator: {"op": "expm1"|"log1p", "x": E} -> expm1_T(x) / log1p_T(x), T = the node's float type
+- CPU loop form: glibc expm1 / log1p (expm1f / log1pf) through std's exp_m1 / ln_1p
+- GPU form (PTX) and its CPU run: the libm crate 0.2.15 (musl's expm1/log1p algorithms, pure Rust), inlined into the
+  kernel; no libdevice and no CUDA expm1f (rustc's nvptx target does not link libdevice)
+Test model tests/myga_x1.json (MYGA with mva_pp's returns wrapped as 1e6 * log1p(expm1(x * 1e-6))):
+- PTX for sm_86: built, ptxas OK (f64 104 registers, 1,544 B stack; f32 80 / 1,040 B), 0 fma
+- GPU form on the CPU, f64: shipped 110,880/110,880 within tolerance (101,762 bit-equal), timing 7,920/7,920; checkers PASS
+- loop f64: shipped PASS, 110,450 of 110,880 bit-equal
+Accuracy, tests/ulpcheck (2,000,000 random arguments, |x| 1e-12 .. 10, both signs; libm crate vs glibc, ulp difference
+counts [0, 1, 2, >=3]):
+expm1 f64 [1999392, 608, 0, 0]
+log1p f64 [1999473, 527, 0, 0]
+expm1f f32 [1999998, 2, 0, 0]
+log1pf f32 [1999712, 288, 0, 0]
+(To rerun: copy tests/myga_x1.json to backends/schedule/ and run ./run.sh gpu-check-cpu myga_x1 f64; tests/ulpcheck: cargo run --release.)

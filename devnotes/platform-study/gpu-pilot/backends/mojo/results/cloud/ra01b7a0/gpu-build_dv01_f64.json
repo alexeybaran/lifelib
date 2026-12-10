@@ -1,0 +1,1 @@
+{"platform": "mojo", "command": "gpu-build", "model": "dv01", "ok": true, "error": null, "route": "native", "generate_s": 0.05644627100002708, "build_s": 13.043934040999943, "data_prep_build_s": 2.1185515299999906, "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings; target nvidia:sm_86"}

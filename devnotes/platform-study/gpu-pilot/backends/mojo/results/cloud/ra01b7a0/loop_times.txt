@@ -1,0 +1,9 @@
+model  prec  book       policies  W1 best s   W4 best s   W1 us/policy  W4 us/policy
+myga   f64   timing        11200     0.7525      0.2297         67.18         20.51
+myga   f32   timing        11200     0.7591      0.2228         67.78         19.89
+ulsg   f64   timing         9000     0.5738      0.1718         63.75         19.09
+ulsg   f32   timing         9000     0.5627      0.1659         62.52         18.44
+va     f64   timing         6647     1.0872      0.2844        163.56         42.78
+va     f32   timing         6647     1.1182      0.3223        168.22         48.49
+dv01   f64   twins1050      1050     3.9830      1.2269       3793.31       1168.44
+dv01   f32   twins1050      1050     3.6028      0.9967       3431.21        949.24

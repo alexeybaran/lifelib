@@ -1,0 +1,5 @@
+dv01_device.bin (GPU form on the CPU): total DV01 at time 0 (sum of the first close's keys), threshold 5e-3
+shipped   f64: index order 481.6579846  device order 481.6579846  device vs index 4.83e-13 (ratio 0.00)  device vs f64 index 4.83e-13 (ratio 0.00)
+shipped   f32: index order 480.7583008  device order 480.625  device vs index 2.77e-04 (ratio 0.06)  device vs f64 index 2.14e-03 (ratio 0.43)
+twins1050 f64: index order 50936.26431  device order 50936.26431  device vs index 1.55e-11 (ratio 0.00)  device vs f64 index 1.55e-11 (ratio 0.00)
+twins1050 f32: index order 50832.93457  device order 50831.625  device vs index 2.58e-05 (ratio 0.01)  device vs f64 index 2.05e-03 (ratio 0.41)

@@ -58,8 +58,8 @@ function policies!(MT, MV, L0, ctxT0, ctxV0, w::WOut, lo, hi, rowof::F, lp, qbuf
                 for t0 in T0:LV+MV.DMAX-1
                     qv, _ = MV.month(cv, kv, t0, LV)
                     tq = t0 - MV.QDELAY[ipcf]
-                    kk == 1 && T0 <= tq < LV && (@inbounds w.cf[tq+1, ci] += qv[ipcf])
-                    t0 - MV.QDELAY[ippv] == LV - 1 && (pv = qv[ippv])
+                    kk == 1 && T0 <= tq < LV && (@inbounds w.cf[tq+1, ci] += Float64(qv[ipcf]))
+                    t0 - MV.QDELAY[ippv] == LV - 1 && (pv = Float64(qv[ippv]))
                 end
                 @inbounds lp[((n * nc + ci - 1) * nk) + kk] = LV - 1 >= T0 ? -pv : -0.0
                 LV > w.bpe && (w.bpe = LV)
@@ -129,9 +129,12 @@ function report(MV, L0, lp, cf, bpe, N, ctxV)
             dv01[(ci - 1) * (nk - 1) + kk - 1] = base - s
             c = 0.0
             for j in 0:max(0, bpe - m - 1)-1
-                c += cf[m+1+j+1, ci] * Float64(MV.price(ctxV, k0, 0, m + 1, curves[kk], m + j + 2))
+                # one route (spec section 10): cf · (P_k − P_base), prices in the build's precision, the
+                # difference and the sum in binary64
+                c += cf[m+1+j+1, ci] * (Float64(MV.price(ctxV, k0, 0, m + 1, curves[kk], m + j + 2)) -
+                                         Float64(MV.price(ctxV, k0, 0, m + 1, curves[1], m + j + 2)))
             end
-            cs01[(ci - 1) * (nk - 1) + kk - 1] = base + c
+            cs01[(ci - 1) * (nk - 1) + kk - 1] = c
         end
     end
     return dv01, cs01

@@ -5,7 +5,8 @@
 # BOOK: shipped | twins1050 | N. Per chunk of C policies: dv01_policy (C threads), dv01_items (39 x C threads,
 # item-major), dv01_reduce; after the book: dv01_price. Outputs: liability_pv.bin, dv01.bin and cs01.bin from the
 # per-policy liability_pv copied back and summed on the host in policy index order (spec section 10, "CPU dv01",
-# bit-equal to the CPU); dv01_gpu.bin and cs01_gpu.bin from the device reductions (the "GPU dv01").
+# bit-equal to the CPU); dv01_device.bin and cs01_device.bin from the device reductions (device-order totals).
+# cs01 by one route: sum over months of cf * (P_k - P_base).
 from gen_host import *
 from rt import *
 from gpu_main import Dev, dev_open, chk, sym, cstr, iptr, pint, dalloc, dfree, h2d, d2h, dzero, dsync, read_text, \
@@ -98,7 +99,7 @@ def run_book(K: Kern, B: Bufs, dbA: int, dbV: int, N: int, C: int) -> int:
         n0 += cnt
     bp = Ptr[int](1)
     d2h(d, Ptr[byte](bp.as_byte()), B.bpe, 8)
-    np_ = NC * (NK - 1) * T_V
+    np_ = NC * NK * T_V          # every curve, the base included (one-route cs01)
     launch(K, 3, (np_ + 255) // 256, 256, Args().add(dbV).add(bp[0]).add(B.price))
     dsync(d)
     return launches + 1
@@ -157,7 +158,7 @@ def main():
     dsync(d)
     h2d_s = now() - a
     B = Bufs(0, dalloc(d, N * NITEMS * 8), 0, 0, dalloc(d, NITEMS * 8), dalloc(d, NC * T_V * 8), dalloc(d, 32),
-             dalloc(d, 8), dalloc(d, NC * (NK - 1) * T_V * 8))
+             dalloc(d, 8), dalloc(d, NC * NK * T_V * 8))
     # chunk: a first chunk of 8,192 (run once untimed, then timed) scaled to about 0.25 s, clamped, multiple of 128
     C = 262144
     if d.kind == "cuda":
@@ -190,8 +191,8 @@ def main():
     d2h(d, Ptr[byte](lt.as_byte()), B.lptot, NITEMS * 8)
     cf = Ptr[float](NC * T_V)
     d2h(d, Ptr[byte](cf.as_byte()), B.cftot, NC * T_V * 8)
-    pr = Ptr[float](NC * (NK - 1) * T_V)
-    d2h(d, Ptr[byte](pr.as_byte()), B.price, NC * (NK - 1) * T_V * 8)
+    pr = Ptr[float](NC * NK * T_V)
+    d2h(d, Ptr[byte](pr.as_byte()), B.price, NC * NK * T_V * 8)
     ei = Ptr[int](4)
     d2h(d, Ptr[byte](ei.as_byte()), B.errinfo, 32)
     bp = Ptr[int](1)
@@ -213,18 +214,20 @@ def main():
             s = 0.0
             for n in range(N):
                 s += lp[n * NITEMS + ci * NK + kk]
+            # cs01 by one route (spec section 10): sum of cf * (P_k - P_base), the prices in the build's precision,
+            # their difference and the sum in binary64; cf = the device-reduced base-item cash flows
             c = 0.0
             for j in range(max(0, bpe - m - 1)):
-                c += cf[ci * T_V + m + 1 + j] * pr[(ci * (NK - 1) + kk - 1) * T_V + j]
+                c += cf[ci * T_V + m + 1 + j] * (pr[(ci * NK + kk) * T_V + j] - pr[(ci * NK) * T_V + j])
             dv_g[ci * (NK - 1) + kk - 1] = base_g - lt[ci * NK + kk]
-            cs_g[ci * (NK - 1) + kk - 1] = base_g + c
+            cs_g[ci * (NK - 1) + kk - 1] = c
             dv_c[ci * (NK - 1) + kk - 1] = base_c - s
-            cs_c[ci * (NK - 1) + kk - 1] = base_c + c
+            cs_c[ci * (NK - 1) + kk - 1] = c
     write_bytes(out + "/liability_pv.bin", Ptr[byte](lp.as_byte()), N * NITEMS * 8)
     write_bytes(out + "/dv01.bin", Ptr[byte](dv_c.as_byte()), NC * (NK - 1) * 8)
     write_bytes(out + "/cs01.bin", Ptr[byte](cs_c.as_byte()), NC * (NK - 1) * 8)
-    write_bytes(out + "/dv01_gpu.bin", Ptr[byte](dv_g.as_byte()), NC * (NK - 1) * 8)
-    write_bytes(out + "/cs01_gpu.bin", Ptr[byte](cs_g.as_byte()), NC * (NK - 1) * 8)
+    write_bytes(out + "/dv01_device.bin", Ptr[byte](dv_g.as_byte()), NC * (NK - 1) * 8)
+    write_bytes(out + "/cs01_device.bin", Ptr[byte](cs_g.as_byte()), NC * (NK - 1) * 8)
     first = "null" if ei[0] == 0 else str(ei[2])
     cell = "null" if ei[0] == 0 else str(ei[3])
     print('{"device": "' + d.name + '", "policies": ' + str(N) + ', "items_per_policy": ' + str(NITEMS)
@@ -235,8 +238,8 @@ def main():
           + str(launches) + ', "policies_per_s": ' + str(float(N) / best if best > 0 else 0.0)
           + ', "errors": {"policies": ' + str(ei[0]) + ', "flags": ' + str(ei[1]) + ', "first_policy": ' + first
           + ', "first_cell_id": ' + cell + '}, "out": "' + out + '", "dv01_from": "dv01.bin, cs01.bin: liability_pv '
-          + 'copied back and summed on the host in policy index order (spec 10, CPU dv01); dv01_gpu.bin, cs01_gpu.bin: '
-          + 'the device reductions (GPU dv01)"}')
+          + 'copied back and summed on the host in policy index order (spec 10, CPU dv01); dv01_device.bin, cs01_device.bin: '
+          + 'the device reductions (device-order totals)"}')
 
 if __name__ == "__main__":
     main()

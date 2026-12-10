@@ -107,7 +107,7 @@ def generated(model, prec, level=None):
     sys.path.insert(0, HERE)
     import gen
     s = sched(model)
-    suffix = "" if level is None else f"_L{level}"
+    suffix = ("" if level is None else f"_L{level}") + ("_r64" if os.environ.get("PILOT_JAX_ROUND_F64") == "1" else "")
     path = os.path.join(BUILD, "gen", f"{model}_{prec}{suffix}.py")
     t = time.perf_counter()
     dj = os.path.join(s["_inputs"], "data.json")
@@ -206,9 +206,15 @@ def make_chunk(M, B, perpol):
                 if rs:
                     X.R[name] = rt.ring_write(X.R[name], t & (rs - 1), valid, v)
             X.flush()
-            vals = jnp.stack([X.CUR[c].astype(rt.F64) for _, c, _ in M.QUANTITIES])     # [Q, B]
-            ys = [jnp.sum(vals, axis=1)]                                              # float64, JAX's own order
+            if rt.F32_SUMS:
+                # each quantity summed over the chunk in its own precision (JAX's reduction), integers exactly in
+                # int64; only the chunk's sum is converted to float64 (no float64 work per policy in an f32 build)
+                ys = [jnp.stack([rt.chunk_sum(X.CUR[c]) for _, c, _ in M.QUANTITIES])]
+            else:
+                # before (PILOT_JAX_F32_SUMS=0): every policy's value converted to float64, summed in float64
+                ys = [jnp.sum(jnp.stack([X.CUR[c].astype(rt.F64) for _, c, _ in M.QUANTITIES]), axis=1)]
             if perpol:
+                vals = jnp.stack([X.CUR[c].astype(rt.F64) for _, c, _ in M.QUANTITIES])     # [Q, B]: shipped book only
                 ys.append(vals)
                 ys.append(jnp.stack([X.CUR[c[0]].astype(rt.I64) for c in disc]) if disc
                           else jnp.zeros((0, B), rt.I64))

@@ -1,0 +1,1 @@
+{"platform": "mojo", "command": "loop-build", "model": "myga", "ok": true, "error": null, "precision": "f32", "generate_s": 0.04009595599995919, "build_s": 8.457155190000094, "data_prep_build_s": 2.1398005889999467, "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings"}

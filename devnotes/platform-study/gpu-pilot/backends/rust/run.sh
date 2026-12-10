@@ -49,9 +49,9 @@ data_prep() {
   [ -n "$model" ] && [ -n "$out" ] || fail data-prep "$model" "usage: run.sh data-prep MODEL OUT"
   local root="$HERE/../../../../.." prod
   case $model in
-    myga|dv01|dv01_*) prod=fixed_deferred_annuity/MYGA_US_SEC ;;
-    ulsg) prod=guaranteed_ul/ULSG_US_SEC ;;
-    va) prod=variable_annuity/VA_US_SEC ;;
+    myga|myga_*|dv01|dv01_*) prod=fixed_deferred_annuity/MYGA_US_SEC ;;
+    ulsg|ulsg_*) prod=guaranteed_ul/ULSG_US_SEC ;;
+    va|va_*) prod=variable_annuity/VA_US_SEC ;;
     *) fail data-prep "$model" "no data layer for $model" ;;
   esac
   local md="${PILOT_MODEL_DIR:-$root/lifelib/libraries/uslib/products/$prod}"
@@ -66,7 +66,7 @@ data_prep() {
   local t0 t1
   t0=$(date +%s.%N)
   if [ "${model%%_*}" = dv01 ]; then "$bin" dv01 "$md" "$out" "$root/devnotes/platform-study/round2/pilot-inputs/dv01" 2>"$errf"
-  else "$bin" "$model" "$md" "$out" 2>"$errf"; fi || fail data-prep "$model" "$(tail -c 1500 "$errf")"
+  else "$bin" "${model%%_*}" "$md" "$out" 2>"$errf"; fi || fail data-prep "$model" "$(tail -c 1500 "$errf")"
   t1=$(date +%s.%N)
   local msg; msg=$(tr '\n' ' ' < "$errf"); rm -f "$errf"
   printf '{"platform": "rust", "command": "data-prep", "model": "%s", "ok": true, "error": null, "out": "%s", "model_dir": "%s", "prepare_s": %s, "log": "%s"}\n' \

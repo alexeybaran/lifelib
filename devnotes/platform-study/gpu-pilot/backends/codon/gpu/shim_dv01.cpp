@@ -29,7 +29,7 @@ static void err_note(i64* errinfo, i64 n, int err, int cell) {
     if (n < errinfo[2]) { errinfo[2] = n; errinfo[3] = cell; }
 }
 
-static double warp_sum(double* v) {          // the shuffle-down tree's lane 0
+static PILOT_OUT_T warp_sum(PILOT_OUT_T* v) {          // the shuffle-down tree's lane 0
     for (int o = 16; o > 0; o >>= 1)
         for (int l = 0; l < o; ++l) v[l] = v[l] + v[l + o];
     return v[0];
@@ -38,7 +38,7 @@ static double warp_sum(double* v) {          // the shuffle-down tree's lane 0
 SHIM_EXPORT int shim_dv01_policy(void** a, unsigned gx, unsigned bx) {
     const top::Book* B = arg<const top::Book*>(a, 0);
     i64 n0 = arg<i64>(a, 1); int count = arg<int>(a, 2);
-    double* imps = arg<double*>(a, 3); i64* errinfo = arg<i64*>(a, 4);
+    PILOT_OUT_T* imps = arg<PILOT_OUT_T*>(a, 3); i64* errinfo = arg<i64*>(a, 4);
     (void)gx; (void)bx;
     top::State s;
     for (int i = 0; i < count; ++i) {
@@ -47,9 +47,9 @@ SHIM_EXPORT int shim_dv01_policy(void** a, unsigned gx, unsigned bx) {
         i64 L = top::PolInit(B, n, &s);
         if (L > TOP_T) { s.err |= Py::ERR_HORIZON; L = TOP_T; }
         s.L = L;
-        double o[TOP_NQ];
-        double* im = imps + (size_t)i * VAL_NC * VAL_NIMP;
-        for (int k = 0; k < VAL_NC * VAL_NIMP; ++k) im[k] = 0.0;
+        PILOT_OUT_T o[TOP_NQ];
+        PILOT_OUT_T* im = imps + (size_t)i * VAL_NC * VAL_NIMP;
+        for (int k = 0; k < VAL_NC * VAL_NIMP; ++k) im[k] = (PILOT_OUT_T)0;
         for (i64 t0 = s.T0; t0 < L + TOP_DMAX; ++t0) {
             top::Month(B, n, &s, t0, o, (i64*)0);
             for (int c = 0; c < VAL_NC; ++c)
@@ -64,14 +64,14 @@ SHIM_EXPORT int shim_dv01_policy(void** a, unsigned gx, unsigned bx) {
 SHIM_EXPORT int shim_dv01_items(void** a, unsigned gx, unsigned bx) {
     const val::Book* B = arg<const val::Book*>(a, 0);
     i64 n0 = arg<i64>(a, 1); int count = arg<int>(a, 2); int nblk = arg<int>(a, 3);
-    const double* imps = arg<const double*>(a, 4);
+    const PILOT_OUT_T* imps = arg<const PILOT_OUT_T*>(a, 4);
     double* lp = arg<double*>(a, 5); double* lppart = arg<double*>(a, 6); double* cfpart = arg<double*>(a, 7);
     i64* errinfo = arg<i64*>(a, 8); i64* bpe = arg<i64*>(a, 9);
     (void)bx;
     std::vector<val::State> st(DV_BLOCK);
     std::vector<i64> L(DV_BLOCK);
-    std::vector<double> pv(DV_BLOCK), out((size_t)DV_BLOCK * VAL_NQ);
-    double v[32], sh[DV_WARPS];
+    std::vector<PILOT_OUT_T> pv(DV_BLOCK), out((size_t)DV_BLOCK * VAL_NQ);
+    PILOT_OUT_T v[32], sh[DV_WARPS];
     for (unsigned blk = 0; blk < gx; ++blk) {
         const int item = blk / nblk, b = blk % nblk, ci = item / VAL_NK, kk = item % VAL_NK;
         const bool base = kk == 0;
@@ -79,7 +79,7 @@ SHIM_EXPORT int shim_dv01_items(void** a, unsigned gx, unsigned bx) {
         for (int tid = 0; tid < DV_BLOCK; ++tid) {
             int i = b * DV_BLOCK + tid;
             val::State& s = st[tid];
-            s.err = 0; s.err_cell = 0; s.T0 = 0; L[tid] = 0; pv[tid] = 0.0;
+            s.err = 0; s.err_cell = 0; s.T0 = 0; L[tid] = 0; pv[tid] = (PILOT_OUT_T)0;
             if (i < count) {
                 val::SetItem(&s, imps + ((size_t)i * VAL_NC + ci) * VAL_NIMP, val::ITEM_P0[item], val::ITEM_P1[item]);
                 L[tid] = val::PolInit(B, n0 + i, &s);
@@ -106,29 +106,29 @@ SHIM_EXPORT int shim_dv01_items(void** a, unsigned gx, unsigned bx) {
                     for (int l = 0; l < 32; ++l) {
                         int tid = w * 32 + l, i = b * DV_BLOCK + tid;
                         bool live = i < count && t0 >= st[tid].T0 && t0 < L[tid] + VAL_DMAX;
-                        v[l] = (live && t0 < L[tid]) ? out[(size_t)tid * VAL_NQ + VAL_Q_CF] : 0.0;
+                        v[l] = (live && t0 < L[tid]) ? out[(size_t)tid * VAL_NQ + VAL_Q_CF] : (PILOT_OUT_T)0;
                     }
                     sh[w] = warp_sum(v);
                 }
                 if (t0 >= 0 && t0 < VAL_T) {
-                    double acc = 0.0;
+                    PILOT_OUT_T acc = (PILOT_OUT_T)0;
                     for (int w = 0; w < DV_WARPS; ++w) acc += sh[w];
-                    cfp[t0] = acc;
+                    cfp[t0] = (double)acc;
                 }
             }
         }
         for (int w = 0; w < DV_WARPS; ++w) {
             for (int l = 0; l < 32; ++l) {
                 int tid = w * 32 + l, i = b * DV_BLOCK + tid;
-                double lpv = -((L[tid] - 1 >= st[tid].T0) ? pv[tid] : 0.0);
-                if (i < count) lp[(size_t)i * VAL_NITEMS + item] = lpv;
-                v[l] = i < count ? lpv : 0.0;
+                PILOT_OUT_T lpv = -((L[tid] - 1 >= st[tid].T0) ? pv[tid] : (PILOT_OUT_T)0);
+                if (i < count) lp[(size_t)i * VAL_NITEMS + item] = (double)lpv;
+                v[l] = i < count ? lpv : (PILOT_OUT_T)0;
             }
             sh[w] = warp_sum(v);
         }
-        double acc = 0.0;
+        PILOT_OUT_T acc = (PILOT_OUT_T)0;
         for (int w = 0; w < DV_WARPS; ++w) acc += sh[w];
-        lppart[(size_t)item * nblk + b] = acc;
+        lppart[(size_t)item * nblk + b] = (double)acc;
         for (int tid = 0; tid < DV_BLOCK; ++tid) {
             int i = b * DV_BLOCK + tid;
             if (i >= count) continue;
@@ -160,8 +160,8 @@ SHIM_EXPORT int shim_dv01_reduce(void** a, unsigned gx, unsigned bx) {
 SHIM_EXPORT int shim_dv01_price(void** a, unsigned gx, unsigned bx) {
     const val::Book* B = arg<const val::Book*>(a, 0); i64 bpe = arg<i64>(a, 1); double* price = arg<double*>(a, 2);
     val::State s;
-    for (int k = 0; k < (int)(gx * bx) && k < VAL_NC * (VAL_NK - 1) * VAL_T; ++k) {
-        int ci = k / ((VAL_NK - 1) * VAL_T), kk = (k / VAL_T) % (VAL_NK - 1) + 1, j = k % VAL_T;
+    for (int k = 0; k < (int)(gx * bx) && k < VAL_NC * VAL_NK * VAL_T; ++k) {   // every curve, base included
+        int ci = k / (VAL_NK * VAL_T), kk = (k / VAL_T) % VAL_NK, j = k % VAL_T;
         i64 m = val::CLOSES[ci];
         double r = 0.0;
         if (j < bpe - m - 1) {

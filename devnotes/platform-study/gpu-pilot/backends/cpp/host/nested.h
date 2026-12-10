@@ -28,7 +28,7 @@ static void dv_range(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 n1
                      i64* maxL) {
     alignas(64) State s;                       // on the worker's own stack
     alignas(64) v_State v;
-    double o[256];
+    pilot_out_t o[256];
     double cap[META_NC * PILOT_NQ];
     for (i64 n = n0; n < n1; ++n) {
         const i64 nd = n % rowmod;
@@ -45,7 +45,7 @@ static void dv_range(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 n1
             for (int kk = 0; kk < NK; ++kk) {
                 v_SetItem(&v, META_CLOSES[ci], META_CURVES[kk], &cap[ci * PILOT_NQ]);
                 const i64 Lv = v_PolInit(VB, nd, &v, V_PILOT_T);
-                double pv = 0.0;
+                pilot_out_t pv = 0;
                 for (i64 t0 = v.T0; t0 < Lv + V_PILOT_DMAX; ++t0) {
                     v_Month(VB, nd, &v, t0, o);
                     if (t0 < Lv) {
@@ -85,10 +85,19 @@ static void dv_report(const v_Book* VB, const double* lp, i64 N, const double* l
             dv01[ci * (NK - 1) + kk - 1] = base - sums[ci * NK + kk];
             double c = 0.0;
             for (i64 j = 0; j < std::max<i64>(0, bpe - m - 1); ++j)
-                c += cf[ci * V_PILOT_T + m + 1 + j] * mkt_price(VB, m + 1, META_CURVES[kk], m + j + 2);
-            cs01[ci * (NK - 1) + kk - 1] = base + c;
+                // one route (BACKEND-SPEC 10): cf x (P_k - P_base); prices in the build's precision, the difference and
+                // the sum in binary64
+                c += cf[ci * V_PILOT_T + m + 1 + j] *
+                     (mkt_price(VB, m + 1, META_CURVES[kk], m + j + 2) - mkt_price(VB, m + 1, -1, m + j + 2));
+            cs01[ci * (NK - 1) + kk - 1] = c;
         }
     }
+}
+
+// the device-order dv01 (from the per-item block-partial totals), beside the checked outputs (BACKEND-TASK)
+static void dv_write_device(const std::string& out, const double* dv01) {
+    mkdirs(out);
+    write_f64(out + "/dv01_device.bin", dv01, (size_t)NC * (NK - 1));
 }
 
 static void dv_write(const std::string& out, const double* lp, i64 N, const double* dv01, const double* cs01) {
@@ -161,25 +170,28 @@ static std::string loop_run(const std::string& book, int W, const std::string& o
 }
 
 // ---- the CPU check of the GPU form: kernel_dv01.cuh's per-thread code in the device's order ---------------------
-static double block_sum(const double* x) {      // 128 lanes: the warp tree per warp, then the warps in order
-    double acc = 0.0, v[32];
+// 128 lanes: the warp tree per warp, then the warps in order, in the device's reduction type (5a); binary64 once
+static double block_sum(const pilot_red_t* x) {
+    pilot_red_t acc = 0, v[32];
     for (int w = 0; w < 4; ++w) {
         for (int l = 0; l < 32; ++l) v[l] = x[w * 32 + l];
         for (int off = 16; off > 0; off >>= 1)
             for (int l = 0; l < off; ++l) v[l] = v[l] + v[l + off];
         acc = acc + v[0];
     }
-    return acc;
+    return (double)acc;
 }
 
 static i64 dv_shim(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 count, double* lp, double* lptot,
                    double* cftot, i64* maxL, i64* errinfo) {
     const i64 bpi = (count + BLOCK - 1) / BLOCK;
     std::vector<double> cap((size_t)count * NC * PILOT_NQ, 0.0), lppart((size_t)NITEMS * bpi),
-        cfpart((size_t)NC * bpi * V_PILOT_T, 0.0), o((size_t)BLOCK * 256);
+        cfpart((size_t)NC * bpi * V_PILOT_T, 0.0);
+    std::vector<pilot_out_t> o((size_t)BLOCK * 256);
     std::vector<v_State> st(BLOCK);
     std::vector<i64> L(BLOCK);
-    double x[BLOCK], pv[BLOCK], ot[256];
+    pilot_red_t x[BLOCK];
+    pilot_out_t pv[BLOCK], ot[256];
     State s;
     for (i64 i = 0; i < count; ++i) {                     // 1. dv01_policy
         const i64 n = n0 + i, nd = n % rowmod;
@@ -198,7 +210,7 @@ static i64 dv_shim(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 coun
         i64 Lmax = 0;
         for (int tid = 0; tid < BLOCK; ++tid) {
             const i64 i = b * BLOCK + tid;
-            L[tid] = 0; pv[tid] = 0.0;
+            L[tid] = 0; pv[tid] = 0;
             std::memset(&st[tid], 0, sizeof(v_State));
             if (i < count) {
                 v_SetItem(&st[tid], META_CLOSES[ci], META_CURVES[kk], &cap[(i * NC + ci) * PILOT_NQ]);
@@ -209,21 +221,22 @@ static i64 dv_shim(const Book* B, const v_Book* VB, i64 rowmod, i64 n0, i64 coun
         for (i64 t0 = META_CLOSES[ci] + 1; t0 < Lmax + V_PILOT_DMAX; ++t0) {
             for (int tid = 0; tid < BLOCK; ++tid) {
                 const i64 i = b * BLOCK + tid;
-                x[tid] = 0.0;
+                x[tid] = 0;
                 if (i < count && t0 >= st[tid].T0 && t0 < L[tid] + V_PILOT_DMAX) {
                     v_Month(VB, (n0 + i) % rowmod, &st[tid], t0, &o[(size_t)tid * 256]);
                     if (t0 == L[tid] - 1) pv[tid] = o[(size_t)tid * 256 + V_Q_PV_ACC];
-                    if (t0 < L[tid]) x[tid] = o[(size_t)tid * 256 + V_Q_NET_CF];
+                    if (t0 < L[tid]) x[tid] = (pilot_red_t)o[(size_t)tid * 256 + V_Q_NET_CF];
                 }
             }
             if (kk == 0 && t0 < V_PILOT_T) cfpart[((size_t)ci * bpi + b) * V_PILOT_T + t0] = block_sum(x);
         }
         for (int tid = 0; tid < BLOCK; ++tid) {
             const i64 i = b * BLOCK + tid;
-            x[tid] = 0.0;
+            x[tid] = 0;
             if (i < count) {
-                lp[i * NITEMS + item] = -pv[tid];
-                x[tid] = -pv[tid];
+                const pilot_out_t lpv = -pv[tid];
+                lp[i * NITEMS + item] = (double)lpv;
+                x[tid] = (pilot_red_t)lpv;
                 if (st[tid].err) dv_note(errinfo, n0 + i, st[tid].err, st[tid].err_cell, item);
             }
         }
@@ -291,6 +304,7 @@ static std::string gpu_check_cpu() {
             dv_report(bk.VB(), lp.data(), N, g == 0 ? nullptr : lptot.data(), cf.data(), maxL, dv.data(), cs.data());
             const std::string out = base + "/" + book + "/" + tag;
             dv_write(out, lp.data(), N, dv.data(), cs.data());
+            if (g == 1) dv_write_device(base + "/" + book + "/cpu-dv01", dv.data());    // dv01_device.bin
             std::vector<std::string> lines;
             bool ok = dv_check(book, out, lines);
             std::vector<std::string> keep;
@@ -422,8 +436,8 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
     std::vector<double> dv(NC * (NK - 1)), cs(NC * (NK - 1));
     dv_report(bk.VB(), lp.data(), N, nullptr, cf.data(), bpe, dv.data(), cs.data());       // CPU dv01: the outputs
     dv_write(out, lp.data(), N, dv.data(), cs.data());
-    dv_report(bk.VB(), lp.data(), N, lpt.data(), cf.data(), bpe, dv.data(), cs.data());    // GPU dv01, beside
-    dv_write(out + "/gpu_dv01", lp.data(), N, dv.data(), cs.data());
+    dv_report(bk.VB(), lp.data(), N, lpt.data(), cf.data(), bpe, dv.data(), cs.data());    // device order, beside
+    dv_write_device(out, dv.data());
     const double report_s = now_s() - t0;
     const double best = *std::min_element(runs.begin(), runs.end());
     JOut j;
@@ -434,6 +448,6 @@ static std::string gpu_run(const std::string& book, const std::string& out) {
      .d("d2h_s", d2h_s).d("report_s", report_s).d("peak_device_mb", cu.peak / 1048576.0).i("chunk", CH)
      .i("launches", launches).d("policies_per_s", N / best).i("book_projection_end", bpe)
      .raw("errors", err_json(errors_of(errinfo.data(), 1, 5))).raw("device_bytes_per_policy", mem_json())
-     .s("out", abspath(out)).s("gpu_dv01_out", abspath(out + "/gpu_dv01")).raw("toolchain", toolchain_json(nv.version));
+     .s("out", abspath(out)).s("dv01_device", abspath(out + "/dv01_device.bin")).raw("toolchain", toolchain_json(nv.version));
     return j.str();
 }

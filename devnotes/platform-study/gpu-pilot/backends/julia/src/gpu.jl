@@ -19,9 +19,14 @@ Adapt.adapt_structure(to, c::Ctx) = Ctx(Adapt.adapt(to, c.df), Adapt.adapt(to, c
                                         Adapt.adapt(to, c.rf), Adapt.adapt(to, c.rd), Adapt.adapt(to, c.ri),
                                         c.nrows, c.nthr, c.tid, c.row)
 
+"The reduction's type: Float32 in the f32 build (PILOT_F32_REDUCE=1, the default), else Float64."
+reduce_type(prec) = (prec == "f32" && get(ENV, "PILOT_F32_REDUCE", "1") == "1") ? Float32 : Float64
+rtype(::Val{R}) where {R} = R
+
 function policy_kernel(M, ctx0, n0::Int, count::Int, T::Int, partials, perpol, disc, errs,
                        ::Val{Q}, ::Val{SHIP}) where {Q,SHIP}
-    sh = CuStaticSharedArray(Float64, (Q, WARPS))
+    RT = rtype(M.red)                                   # per-thread value, warp tree, warp adds; partials Float64
+    sh = CuStaticSharedArray(RT, (Q, WARPS))
     shL = CuStaticSharedArray(Int64, WARPS)
     tid = threadIdx().x - 1
     lane = tid & 31; warp = tid >> 5
@@ -62,8 +67,8 @@ function policy_kernel(M, ctx0, n0::Int, count::Int, T::Int, partials, perpol, d
         end
         for q in 1:Q
             tq = t0 - M.QDELAY[q]
-            v = (live && 0 <= tq < L) ? qv[q] : 0.0
-            SHIP && live0 && 0 <= tq < L && (@inbounds perpol[((n * Q + q - 1) * T) + tq + 1] = v)
+            v = (live && 0 <= tq < L) ? RT(qv[q]) : zero(RT)
+            SHIP && live0 && 0 <= tq < L && (@inbounds perpol[((n * Q + q - 1) * T) + tq + 1] = live ? Float64(qv[q]) : 0.0)
             v += shfl_down_sync(0xffffffff, v, 16)
             v += shfl_down_sync(0xffffffff, v, 8)
             v += shfl_down_sync(0xffffffff, v, 4)
@@ -75,11 +80,11 @@ function policy_kernel(M, ctx0, n0::Int, count::Int, T::Int, partials, perpol, d
         if tid < Q
             tq = t0 - M.QDELAY[tid+1]
             if 0 <= tq < T
-                acc = 0.0
+                acc = zero(RT)
                 for w in 1:WARPS
                     @inbounds acc += sh[tid+1, w]
                 end
-                @inbounds partials[base + tid * T + tq + 1] = acc
+                @inbounds partials[base + tid * T + tq + 1] = Float64(acc)   # once per block, quantity, month
             end
         end
         sync_threads()
@@ -107,7 +112,8 @@ function reduce_kernel(partials, nblocks::Int, QT::Int, totals)
 end
 
 "The model tuple with the zero values the kernel uses for idle threads."
-gpu_model(M, GM) = merge(M, (k0 = GM.k0, qzero = ntuple(_ -> 0.0, GM.Q), dzero = ntuple(_ -> 0, GM.NDISC)))
+gpu_model(M, GM) = merge(M, (k0 = GM.k0, qzero = ntuple(_ -> zero(GM.QT), GM.Q), dzero = ntuple(_ -> 0, GM.NDISC),
+                              red = Val(reduce_type(GM.PREC))))
 
 mutable struct DevBook
     ctx::Any
@@ -182,9 +188,10 @@ function emulate_book(M, GM, df, dd, di, N, C; shipped = false)
     disc = shipped ? zeros(Int64, N * D * T) : Int64[]
     errs = [0, 0, typemax(Int64)]
     ks = Vector{typeof(M.k0())}(undef, BLOCK); Ls = zeros(Int, BLOCK); ctxs = Vector{typeof(ctx0)}(undef, BLOCK)
-    old = zeros(Float64, 32)
-    vals = zeros(Float64, 32)
-    sh = zeros(Float64, Q, WARPS)
+    RT = rtype(M.red)
+    old = zeros(RT, 32)
+    vals = zeros(RT, 32)
+    sh = zeros(RT, Q, WARPS)
     n0 = 0
     while n0 < N
         cnt = min(C, N - n0)
@@ -223,8 +230,8 @@ function emulate_book(M, GM, df, dd, di, N, C; shipped = false)
                         for l in 0:31
                             tid = w * 32 + l; i = b * BLOCK + tid; n = n0 + i; L = Ls[tid+1]
                             live, qv = qvs[tid+1]
-                            v = (live && 0 <= tq < L) ? qv[q] : 0.0
-                            shipped && i < cnt && 0 <= tq < L && (perpol[((n * Q + q - 1) * T) + tq + 1] = v)
+                            v = (live && 0 <= tq < L) ? RT(qv[q]) : zero(RT)
+                            shipped && i < cnt && 0 <= tq < L && (perpol[((n * Q + q - 1) * T) + tq + 1] = live ? Float64(qv[q]) : 0.0)
                             vals[l+1] = v
                         end
                         for o in (16, 8, 4, 2, 1)          # shfl_down: lane l gets lane l+o (own value past 31)
@@ -239,11 +246,11 @@ function emulate_book(M, GM, df, dd, di, N, C; shipped = false)
                 for q in 1:Q
                     tq = t0 - M.QDELAY[q]
                     if 0 <= tq < T
-                        acc = 0.0
+                        acc = zero(RT)
                         for w in 1:WARPS
                             acc += sh[q, w]
                         end
-                        partials[base + (q - 1) * T + tq + 1] = acc
+                        partials[base + (q - 1) * T + tq + 1] = Float64(acc)
                     end
                 end
             end

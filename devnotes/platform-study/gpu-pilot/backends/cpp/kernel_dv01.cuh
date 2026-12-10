@@ -16,7 +16,7 @@
 #define DV_BLOCK 128
 #define DV_WARPS 4
 
-__device__ __forceinline__ double dv_warp_sum(double v) {
+__device__ __forceinline__ pilot_red_t dv_warp_sum(pilot_red_t v) {     // 5a: binary32 in the f32 build
     for (int o = 16; o > 0; o >>= 1) v += __shfl_down_sync(0xffffffffu, v, o);
     return v;
 }
@@ -37,16 +37,22 @@ dv01_policy(const Book* __restrict__ B, i64 rowmod, i64 n0, int count, const i64
     if (i >= count) return;
     const i64 n = n0 + i, nd = n % rowmod;
     State s;
-    double o[PILOT_NQ];
+    pilot_out_t o[PILOT_NQ];
     double* c = cap + (size_t)i * C * PILOT_NQ;
     for (int k = 0; k < C * PILOT_NQ; ++k) c[k] = 0.0;
     const i64 L = PolInit(B, nd, &s, PILOT_T);
+#ifndef PILOT_PTX_NO_MONTH
     for (i64 t0 = 0; t0 < L + PILOT_DMAX; ++t0) {
         Month(B, nd, &s, t0, o);
-        for (int ci = 0; ci < C; ++ci)
-            if (closes[ci] + 1 == t0)
-                for (int q = 0; q < PILOT_NQ; ++q) c[ci * PILOT_NQ + q] = o[q];
+        int hit = -1;                                    // the close whose import month this is (at most one)
+        for (int ci = 0; ci < C; ++ci) if (closes[ci] + 1 == t0) hit = ci;
+        if (hit >= 0)
+            for (int q = 0; q < PILOT_NQ; ++q) c[hit * PILOT_NQ + q] = (double)o[q];   // to binary64 once
     }
+#endif
+#ifdef PILOT_PTX_NO_MONTH
+    for (size_t k = 0; k < sizeof(State); ++k) ((char*)c)[k % (C * PILOT_NQ * 8)] ^= ((const char*)&s)[k];
+#endif
     if (s.err) dv_err(errinfo, n, s.err, s.err_cell, -1);
 }
 
@@ -55,7 +61,7 @@ dv01_item(const v_Book* __restrict__ VB, i64 rowmod, i64 n0, int count, const i6
           const i64* __restrict__ curves, int C, int K, const double* __restrict__ cap, double* __restrict__ lp,
           double* __restrict__ lppart, double* __restrict__ cfpart, i64* __restrict__ maxL, i64* __restrict__ errinfo)
 {
-    __shared__ double sh[DV_WARPS];
+    __shared__ pilot_red_t sh[DV_WARPS];
     __shared__ i64 shL[DV_WARPS];
     const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
     const int bpi = (count + DV_BLOCK - 1) / DV_BLOCK;
@@ -67,7 +73,7 @@ dv01_item(const v_Book* __restrict__ VB, i64 rowmod, i64 n0, int count, const i6
     v_State v;
     v.err = 0; v.err_cell = 0; v.L = 0; v.T0 = 0;
     i64 L = 0, T0 = 0;
-    double o[V_PILOT_NQ];
+    pilot_out_t o[V_PILOT_NQ];
     if (on) {
         v_SetItem(&v, closes[ci], curves[kk], cap + ((size_t)i * C + ci) * PILOT_NQ);
         L = v_PolInit(VB, nd, &v, V_PILOT_T);
@@ -85,7 +91,8 @@ dv01_item(const v_Book* __restrict__ VB, i64 rowmod, i64 n0, int count, const i6
     if (kk == 0)
         for (int t = tid; t < V_PILOT_T; t += DV_BLOCK) cfp[t] = 0.0;
     __syncthreads();
-    double pv = 0.0;
+    pilot_out_t pv = 0;
+#ifndef PILOT_PTX_NO_MONTH            // (analysis only: the kernel without its month loop, for PTX counts)
     for (i64 t0 = Tb; t0 < Lmax + V_PILOT_DMAX; ++t0) {
         const bool live = on && t0 >= T0 && t0 < L + V_PILOT_DMAX;
         if (live) {
@@ -93,27 +100,31 @@ dv01_item(const v_Book* __restrict__ VB, i64 rowmod, i64 n0, int count, const i6
             if (t0 == L - 1) pv = o[V_Q_PV_ACC];
         }
         if (kk == 0) {                                   // block-uniform branch: the base items' cash flows
-            double x = (live && t0 < L) ? o[V_Q_NET_CF] : 0.0;
+            pilot_red_t x = (live && t0 < L) ? (pilot_red_t)o[V_Q_NET_CF] : (pilot_red_t)0;
             x = dv_warp_sum(x);
             if (lane == 0) sh[warp] = x;
             __syncthreads();
             if (tid == 0 && t0 < V_PILOT_T) {
-                double acc = 0.0;
+                pilot_red_t acc = 0;
                 for (int w = 0; w < DV_WARPS; ++w) acc += sh[w];
-                cfp[t0] = acc;
+                cfp[t0] = (double)acc;                               // to binary64 once per block and month
             }
             __syncthreads();
         }
     }
-    const double lpv = -pv;
-    if (on) lp[(size_t)i * C * K + item] = lpv;
-    double x = dv_warp_sum(on ? lpv : 0.0);
+#endif
+#ifdef PILOT_PTX_NO_MONTH
+    if (on) for (size_t k = 0; k < sizeof(v_State); ++k) ((char*)lppart)[((size_t)i * sizeof(v_State) + k) % 8] ^= ((const char*)&v)[k];
+#endif
+    const pilot_out_t lpv = -pv;
+    if (on) lp[(size_t)i * C * K + item] = (double)lpv;
+    pilot_red_t x = dv_warp_sum(on ? (pilot_red_t)lpv : (pilot_red_t)0);
     if (lane == 0) sh[warp] = x;
     __syncthreads();
     if (tid == 0) {
-        double acc = 0.0;
+        pilot_red_t acc = 0;
         for (int w = 0; w < DV_WARPS; ++w) acc += sh[w];
-        lppart[blockIdx.x] = acc;
+        lppart[blockIdx.x] = (double)acc;
         atomicMax((unsigned long long*)maxL, (unsigned long long)Lmax);
     }
     if (on && v.err) dv_err(errinfo, n, v.err, v.err_cell, item);

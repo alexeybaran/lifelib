@@ -7,6 +7,7 @@
 //                                       order, the pilot's checker and precision test
 // BOOK: shipped | timing | N (policy n = shipped row n mod P); nested models (DV01): shipped | twins1050 | N.
 #include <algorithm>
+#include <map>
 #include <cstdlib>
 #include <iostream>
 #include <omp.h>
@@ -49,7 +50,7 @@ static std::string kernel_path() { return exe_dir() + "/kernel.cu"; }
 // ---- loop form ------------------------------------------------------------------------------------------------
 static void do_range(const Book* B, i64 P, i64 n0, i64 n1, i64 T, double* tot, double* res, i64* disc, i64* errs) {
     alignas(64) State s;                       // on the worker's own stack
-    double o[PILOT_NQ > 0 ? PILOT_NQ : 1];
+    pilot_out_t o[PILOT_NQ > 0 ? PILOT_NQ : 1];
     for (i64 n = n0; n < n1; ++n) {
         const i64 nd = n % P;
         const i64 L = PolInit(B, nd, &s, T);
@@ -152,9 +153,9 @@ static i64 shim_chunk(const Book* B, i64 n0, i64 count, i64 T, double* totals, d
     const i64 nblocks = (count + BLOCK - 1) / BLOCK;
     std::vector<State> st(BLOCK);
     std::vector<i64> L(BLOCK);
-    std::vector<double> o((size_t)BLOCK * (PILOT_NQ > 0 ? PILOT_NQ : 1));
+    std::vector<pilot_out_t> o((size_t)BLOCK * (PILOT_NQ > 0 ? PILOT_NQ : 1));
     std::vector<double> part((size_t)nblocks * PILOT_NQ * T, 0.0);
-    double v[32], ws[4];
+    pilot_red_t v[32], ws[4];                  // the device's reduction type (5a: binary32 in the f32 build)
     for (i64 b = 0; b < nblocks; ++b) {
         i64 Lmax = 0;
         for (int tid = 0; tid < BLOCK; ++tid) {
@@ -178,18 +179,18 @@ static i64 shim_chunk(const Book* B, i64 n0, i64 count, i64 T, double* totals, d
                         const int tid = w * 32 + lane;
                         const i64 i = b * BLOCK + tid;
                         if (i < count && t0 < L[tid] + PILOT_DMAX && tq >= 0 && tq < L[tid]) {
-                            v[lane] = o[(size_t)tid * PILOT_NQ + q];
-                            if (perpol) perpol[(i * PILOT_NQ + q) * T + tq] = v[lane];
-                        } else v[lane] = 0.0;
+                            v[lane] = (pilot_red_t)o[(size_t)tid * PILOT_NQ + q];
+                            if (perpol) perpol[(i * PILOT_NQ + q) * T + tq] = (double)v[lane];
+                        } else v[lane] = 0;
                     }
                     for (int off = 16; off > 0; off >>= 1)
                         for (int lane = 0; lane < off; ++lane) v[lane] = v[lane] + v[lane + off];
                     ws[w] = v[0];
                 }
                 if (tq >= 0 && tq < T) {
-                    double acc = 0.0;
+                    pilot_red_t acc = 0;
                     for (int w = 0; w < 4; ++w) acc = acc + ws[w];
-                    part[((size_t)b * PILOT_NQ + q) * T + tq] = acc;
+                    part[((size_t)b * PILOT_NQ + q) * T + tq] = (double)acc;
                 }
             }
         }
@@ -268,6 +269,77 @@ static std::string cubin_info(const std::string& info) {
         }
     }
     return join(keep, " | ");
+}
+
+// ---- float64 instructions in the kernel's PTX, inside and outside the month loop (analysis) ---------------------
+// A PTX instruction counts when its opcode names .f64 (arithmetic, conversions to or from f64, f64 loads, stores,
+// moves, compares). Per .entry and per .func (non-inlined helpers, listed apart). The month loop's share is the
+// count of the kernel as built minus the count with -DPILOT_PTX_NO_MONTH (the same kernel without its month loop).
+static std::map<std::string, i64> f64_counts(const std::string& ptx) {
+    std::map<std::string, i64> c;
+    std::stringstream ss(ptx);
+    std::string l, cur;
+    int depth = 0;
+    while (std::getline(ss, l)) {
+        const size_t a = l.find_first_not_of(" \t");
+        if (a == std::string::npos) continue;
+        std::string t = l.substr(a);
+        if (depth == 0 && (t.find(".entry ") != std::string::npos || t.find(".func ") != std::string::npos)) {
+            size_t e = t.find(".entry ") != std::string::npos ? t.find(".entry ") + 7 : t.find(".func ") + 6;
+            std::string rest = t.substr(e);
+            if (!rest.empty() && rest[0] == '(') {               // .func (.reg ...) name(
+                size_t q = rest.find(')');
+                rest = q == std::string::npos ? rest : rest.substr(q + 1);
+                size_t b = rest.find_first_not_of(" ");
+                rest = b == std::string::npos ? rest : rest.substr(b);
+            }
+            cur = (t.find(".entry ") != std::string::npos ? "" : "func ") + rest.substr(0, rest.find_first_of("( "));
+        }
+        for (char ch : t) { if (ch == '{') ++depth; else if (ch == '}') --depth; }
+        if (depth <= 0 || cur.empty()) continue;
+        if (t[0] == '.' || t[0] == '/' || t[0] == '$' || t[0] == '{' || t[0] == '}') continue;
+        if (t[0] == '@') { size_t sp = t.find(' '); t = sp == std::string::npos ? t : t.substr(sp + 1); }
+        const std::string op = t.substr(0, t.find_first_of(" \t"));
+        if (op.find(".f64") != std::string::npos) c[cur] += 1;
+        c[cur + " (all)"] += 1;
+    }
+    return c;
+}
+
+static std::string ptx_f64() {
+    cudadyn::Nvrtc nv;
+    const std::string src = read_text(kernel_path());
+    std::string log;
+    std::vector<std::string> o = nvrtc_opts("compute_86");
+    const std::string full = nv.compile(src, o, false, log);
+    o.push_back("-DPILOT_PTX_NO_MONTH");
+    const std::string nomonth = nv.compile(src, o, false, log);
+    auto A = f64_counts(full), Bc = f64_counts(nomonth);
+    std::string rows = "[";
+    bool first = true;
+    for (auto& kv : A) {
+        if (kv.first.find(" (all)") != std::string::npos) continue;
+        const i64 total = kv.second, out = Bc.count(kv.first) ? Bc[kv.first] : 0;
+        JOut j;
+        j.s("function", kv.first).i("f64_instructions", total).i("outside_month_loop", out)
+         .i("inside_month_loop", total - out).i("all_instructions", A[kv.first + " (all)"]);
+        rows += (first ? "" : ", ") + j.str();
+        first = false;
+    }
+    for (auto& kv : A)                                // functions with no f64 instruction, for completeness
+        if (kv.first.find(" (all)") != std::string::npos) {
+            const std::string f = kv.first.substr(0, kv.first.size() - 6);
+            if (A.count(f)) continue;
+            JOut j;
+            j.s("function", f).i("f64_instructions", 0).i("outside_month_loop", 0).i("inside_month_loop", 0)
+             .i("all_instructions", kv.second);
+            rows += (first ? "" : ", ") + j.str();
+            first = false;
+        }
+    JOut j;
+    j.s("precision", META_PREC).raw("ptx_f64", rows + "]").s("method", "opcode names .f64; inside = as built minus "
+        "-DPILOT_PTX_NO_MONTH (the kernel without its month loop)").raw("toolchain", toolchain_json(nv.version));
+    return j.str();
 }
 
 struct Check { std::string what; int ok; std::string detail; };   // ok: 1 pass, 0 fail, -1 information
@@ -484,6 +556,7 @@ int main(int argc, char** argv) {
         else if (cmd == "gpu-build") body = gpu_build();
         else if (cmd == "gpu-run" && argc >= 4) body = gpu_run(argv[2], argv[3]);
         else if (cmd == "gpu-check-cpu") body = gpu_check_cpu();
+        else if (cmd == "gpu-ptx-f64") body = ptx_f64();
         else throw std::runtime_error("usage: pilot loop-run BOOK WORKERS OUT | gpu-build | gpu-run BOOK OUT | gpu-check-cpu");
     } catch (std::exception& e) {
         error = e.what();

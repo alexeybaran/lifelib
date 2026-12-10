@@ -47,6 +47,20 @@ pub fn ved(d: &v::D) -> ve::D {
     ve::D { a: d.a, s: d.s, stride: d.stride }
 }
 
+/// CS01 by one route (spec section 10): the sum over j = 0 .. bpe - m - 2, in order, of
+/// cf[m][j] * (mkt_price(m + 1, k, m + j + 2) - mkt_price(m + 1, -1, m + j + 2)); the prices from the valuation
+/// level's keyed function in the build's precision, the difference and the sum in binary64.
+pub fn cs01_one_route(st: &mut v::St, d: &v::D, cf: &[f64], ci: usize, kk: usize, bpe: i64) -> f64 {
+    let mm = m::CLOSES[ci];
+    let mut c = 0.0f64;
+    for j in 0..(bpe - mm - 1).max(0) {
+        let pk = v::k_mkt_price(st, d, 0, mm + 1, m::CURVES[kk], mm + j + 2) as f64;
+        let pb = v::k_mkt_price(st, d, 0, mm + 1, -1, mm + j + 2) as f64;
+        c += cf[ci * VT + (mm + 1 + j) as usize] * (pk - pb);
+    }
+    c
+}
+
 /// The report (section 10) from the per-policy liability_pv [N][NC][NV] (index order), the base items' net_cf
 /// totals [NC][VT] and the book's projection end. mkt_price: the valuation level's keyed function.
 pub fn report(lp: &[f64], n: usize, cf: &[f64], bpe: i64, d: &v::D) -> (Vec<f64>, Vec<f64>) {
@@ -65,14 +79,7 @@ pub fn report(lp: &[f64], n: usize, cf: &[f64], bpe: i64, d: &v::D) -> (Vec<f64>
                 s += lp[(i * NC + ci) * NV + kk];
             }
             dv01[ci * (NV - 1) + kk - 1] = base - s;
-            let mut c = 0.0f64;
-            let jn = (bpe - mm - 1).max(0);
-            for j in 0..jn {
-                let t = (mm + 1 + j) as usize;
-                let p = v::k_mkt_price(&mut st, d, 0, mm + 1, m::CURVES[kk], mm + j + 2) as f64;
-                c += cf[ci * VT + t] * p;
-            }
-            cs01[ci * (NV - 1) + kk - 1] = base + c;
+            cs01[ci * (NV - 1) + kk - 1] = cs01_one_route(&mut st, d, cf, ci, kk, bpe);
         }
     }
     (dv01, cs01)
@@ -83,8 +90,8 @@ pub fn loop_book(dt: &m::D, dv: &v::D, n: usize, rowf: &(dyn Fn(usize) -> usize 
     let lpp = SendPtr(lp.as_mut_ptr());
     let bpe = AtomicI64::new(0);
     let work = |lo: usize, hi: usize, st: &mut m::St, sv: &mut v::St, cf: &mut [f64], er: &mut Errs| {
-        let mut vals = [0.0f64; m::NQ];
-        let mut vv = [0.0f64; v::NQ];
+        let mut vals = [m::QT::default(); m::NQ];
+        let mut vv = [v::QT::default(); v::NQ];
         let mut cap = [[0.0f64; m::NI]; NC];
         let mut mybpe = 0i64;
         for k in lo..hi {
@@ -100,7 +107,7 @@ pub fn loop_book(dt: &m::D, dv: &v::D, n: usize, rowf: &(dyn Fn(usize) -> usize 
                         let q = m::IMPORT_Q[j];
                         let tq = t0 - m::QDELAY[q];
                         if tq == m::CLOSES[ci] + 1 && tq >= st.t0s && tq < l {
-                            cap[ci][j] = vals[q];
+                            cap[ci][j] = vals[q] as f64;
                         }
                     }
                 }
@@ -117,12 +124,12 @@ pub fn loop_book(dt: &m::D, dv: &v::D, n: usize, rowf: &(dyn Fn(usize) -> usize 
                     v::step(sv, dv, t0, &mut vv);
                     let tq = t0 - v::QDELAY[v::Q_PV];
                     if tq == lv - 1 && tq >= s0 {
-                        pv = vv[v::Q_PV];
+                        pv = vv[v::Q_PV] as f64;
                     }
                     if kk == -1 {
                         let tc = t0 - v::QDELAY[v::Q_CF];
                         if tc >= s0 && tc < lv && (tc as usize) < VT {
-                            cf[ci * VT + tc as usize] += vv[v::Q_CF];
+                            cf[ci * VT + tc as usize] += vv[v::Q_CF] as f64;
                         }
                     }
                 }
@@ -237,7 +244,7 @@ pub fn cmd_loop(bk: &str, w: usize, out: &str, inputs: &str) -> String {
 pub fn emu_top(d: &crate::e::D, n0: usize, count: usize, cap: &mut [f64], er: &mut Errs) {
     use crate::e;
     let mut st = Box::new(e::St::new());
-    let mut vals = [0.0f64; m::NQ];
+    let mut vals = [crate::e::QT::default(); m::NQ];
     for i in 0..count {
         let l = e::init(&mut st, d, n0 + i);
         for x in cap[i * NC * m::NI..(i + 1) * NC * m::NI].iter_mut() {
@@ -250,7 +257,7 @@ pub fn emu_top(d: &crate::e::D, n0: usize, count: usize, cap: &mut [f64], er: &m
                     let q = m::IMPORT_Q[j];
                     let tq = t0 - e::QDELAY[q];
                     if tq == m::CLOSES[ci] + 1 && tq >= st.t0s && tq < l {
-                        cap[(i * NC + ci) * m::NI + j] = vals[q];
+                        cap[(i * NC + ci) * m::NI + j] = vals[q] as f64;
                     }
                 }
             }
@@ -261,23 +268,6 @@ pub fn emu_top(d: &crate::e::D, n0: usize, count: usize, cap: &mut [f64], er: &m
     }
 }
 
-fn warp_block_sum(v: &[f64; BLOCK]) -> f64 {
-    let mut acc = 0.0f64;
-    for wp in 0..BLOCK / 32 {
-        let mut x = [0.0f64; 32];
-        x.copy_from_slice(&v[wp * 32..wp * 32 + 32]);
-        let mut o = 16;
-        while o > 0 {
-            let y = x;
-            for lane in 0..32 {
-                x[lane] = y[lane] + if lane + o < 32 { y[lane + o] } else { y[lane] };
-            }
-            o >>= 1;
-        }
-        acc += x[0];
-    }
-    acc
-}
 
 /// The item kernel: one thread per (item, policy), item-major: block b = item * nbp + pb runs item `item` for the
 /// policies pb * 128 .. of the chunk. Writes lp[i][item], the block partials of liability_pv (part_lp[item][pb]) and,
@@ -299,8 +289,8 @@ pub fn emu_item(d: &ve::D, n0: usize, count: usize, cap: &[f64], lp: &mut [f64],
                     let mut er = Errs::default();
                     let mut sts: Vec<ve::St> = (0..BLOCK).map(|_| ve::St::new()).collect();
                     let mut ls = [0i64; BLOCK];
-                    let mut pv = [0.0f64; BLOCK];
-                    let mut vv = vec![[0.0f64; ve::NQ]; BLOCK];
+                    let mut pv = [ve::QT::default(); BLOCK];
+                    let mut vv = vec![[ve::QT::default(); ve::NQ]; BLOCK];
                     loop {
                         let b = next.fetch_add(1, Ordering::Relaxed);
                         if b >= nb {
@@ -313,7 +303,7 @@ pub fn emu_item(d: &ve::D, n0: usize, count: usize, cap: &[f64], lp: &mut [f64],
                         let (mut smin, mut lmax) = (i64::MAX, 0i64);
                         for tid in 0..BLOCK {
                             let i = pb * BLOCK + tid;
-                            pv[tid] = 0.0;
+                            pv[tid] = ve::QT::default();
                             if i < count {
                                 let mut imp = [0.0f64; ve::NI];
                                 imp.copy_from_slice(&cap[(i * NC + ci) * m::NI..(i * NC + ci + 1) * m::NI]);
@@ -334,7 +324,7 @@ pub fn emu_item(d: &ve::D, n0: usize, count: usize, cap: &[f64], lp: &mut [f64],
                         }
                         let mut t0 = smin;
                         while t0 < lmax + ve::DMAX {
-                            let mut vcf = [0.0f64; BLOCK];
+                            let mut vcf = [ve::QT::default(); BLOCK];
                             for tid in 0..BLOCK {
                                 let i = pb * BLOCK + tid;
                                 let s0 = sts[tid].t0s;
@@ -353,24 +343,24 @@ pub fn emu_item(d: &ve::D, n0: usize, count: usize, cap: &[f64], lp: &mut [f64],
                             if base {
                                 let tc = t0 - ve::QDELAY[ve::Q_CF];
                                 if tc >= 0 && (tc as usize) < VT {
-                                    unsafe { *pcf.get().add((ci * nbp + pb) * VT + tc as usize) = warp_block_sum(&vcf) };
+                                    unsafe { *pcf.get().add((ci * nbp + pb) * VT + tc as usize) = crate::block_sum(&vcf) as f64 };
                                 }
                             }
                             t0 += 1;
                         }
-                        let mut vl = [0.0f64; BLOCK];
+                        let mut vl = [ve::QT::default(); BLOCK];
                         for tid in 0..BLOCK {
                             let i = pb * BLOCK + tid;
                             if i < count {
-                                let x = if ls[tid] - 1 >= sts[tid].t0s { -pv[tid] } else { -0.0 };
+                                let x = if ls[tid] - 1 >= sts[tid].t0s { -pv[tid] } else { -ve::QT::default() };
                                 vl[tid] = x;
-                                unsafe { *lpp.get().add(i * NIT + item) = x };
+                                unsafe { *lpp.get().add(i * NIT + item) = x as f64 };
                                 if sts[tid].err != 0 {
                                     er.add((n0 + i) as u64, sts[tid].err, sts[tid].err_cell);
                                 }
                             }
                         }
-                        unsafe { *plp.get().add(item * nbp + pb) = warp_block_sum(&vl) };
+                        unsafe { *plp.get().add(item * nbp + pb) = crate::block_sum(&vl) as f64 };
                     }
                     er
                 })
@@ -395,12 +385,7 @@ pub fn report_from_totals(tot_lp: &[f64], cf: &[f64], bpe: i64, d: &v::D) -> (Ve
         let base = tot_lp[it(-1)];
         for kk in 1..NV {
             dv01[ci * (NV - 1) + kk - 1] = base - tot_lp[it(m::CURVES[kk])];
-            let mut c = 0.0f64;
-            for j in 0..(bpe - mm - 1).max(0) {
-                let p = v::k_mkt_price(&mut st, d, 0, mm + 1, m::CURVES[kk], mm + j + 2) as f64;
-                c += cf[ci * VT + (mm + 1 + j) as usize] * p;
-            }
-            cs01[ci * (NV - 1) + kk - 1] = base + c;
+            cs01[ci * (NV - 1) + kk - 1] = cs01_one_route(&mut st, d, cf, ci, kk, bpe);
         }
     }
     (dv01, cs01)

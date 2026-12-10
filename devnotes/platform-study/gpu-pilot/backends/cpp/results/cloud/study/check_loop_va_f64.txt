@@ -1,0 +1,12 @@
+  pols_if: 16905 of 16905 within tolerance, 2792 bit-equal, max abs difference 8.715e-15
+va_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 236275 bit-equal; max abs difference 3.754e-08
+timing_va.json: missing (information)
+shipped: PASS
+  pols_if: 735 of 735 within tolerance, 37 bit-equal, max abs difference 6.821e-11
+va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 4637 bit-equal; max abs difference 2.491e-05
+timing_va.json: missing (information)
+timing: PASS
+  pols_if: 735 of 735 within tolerance, 3 bit-equal, max abs difference 3.402e-10
+va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3437 bit-equal; max abs difference 6.795e-05
+timing_va.json: missing (information)
+timing: PASS
