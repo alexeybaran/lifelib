@@ -1,0 +1,108 @@
+{
+ "about": "Precision acceptance test (backends/precision/precision_check.py). Thresholds proposed by the coordinator to the owner; change them here only. A candidate (f32 or mixed) is compared with the float64 reference of the same back end.",
+ "monthly_totals": {
+  "rel": 0.001,
+  "only_where_at_least_of_peak": 0.001,
+  "what": "(i) book totals per quantity and month (shipped book: summed over its policies; timing book): relative difference at most `rel` on every month where the reference is at least `only_where_at_least_of_peak` of that quantity's largest absolute monthly total"
+ },
+ "cashflow_sums": {
+  "rel": 1e-05,
+  "cancellation_floor": 0.001,
+  "what": "(ii) each cash-flow quantity summed over the projection (both books): |sum - ref sum| at most `rel` times |ref sum|, or times the sum of |ref| when |ref sum| is below `cancellation_floor` of it (a net quantity that cancels)"
+ },
+ "state_per_policy": {
+  "of_policy_max_abs": 0.001,
+  "what": "(iii) shipped book, per policy, every state quantity: |value - ref| at most `of_policy_max_abs` times that policy's largest absolute value of the quantity, at every month"
+ },
+ "discrete": {
+  "identical": true,
+  "what": "(iv) shipped book, per policy and month: every integer or boolean month cell (discrete_shipped.bin) and every discrete output quantity identical"
+ },
+ "models": {
+  "myga": {
+   "cashflow": [
+    "premiums",
+    "withdrawals",
+    "claims_death",
+    "claims_lapse",
+    "claims_annuitization",
+    "claims_maturity",
+    "commissions",
+    "expenses",
+    "premium_taxes",
+    "net_cf",
+    "pols_lapse"
+   ],
+   "state": [
+    "pols_if",
+    "av_pp",
+    "mgsv_pp",
+    "mva_pp",
+    "surr_value_pp"
+   ],
+   "discrete": []
+  },
+  "ulsg": {
+   "cashflow": [
+    "premiums",
+    "claims_death",
+    "claims_lapse",
+    "claims_refund",
+    "withdrawals",
+    "expenses",
+    "premium_taxes",
+    "net_cf",
+    "mth_deduction_forgone_pp"
+   ],
+   "state": [
+    "pols_if",
+    "av_pp",
+    "sg_pp"
+   ],
+   "discrete": [
+    "status",
+    "grace_mth",
+    "is_guar_active"
+   ]
+  },
+  "va": {
+   "cashflow": [
+    "pols_lapse",
+    "premiums",
+    "asset_charges",
+    "fees_glwb",
+    "fees_gmdb",
+    "maint_fees",
+    "withdrawals",
+    "glwb_payments",
+    "claims_death",
+    "claims_lapse",
+    "surr_benefit_pp",
+    "expenses",
+    "net_cf",
+    "fund_expense_pp"
+   ],
+   "state": [
+    "pols_if",
+    "av_pp",
+    "sa_pp_1",
+    "gwb_pp",
+    "gawa_pp",
+    "db_pp"
+   ],
+   "discrete": []
+  }
+ },
+ "dv01": {
+  "total_dv01_t0_rel": 0.005,
+  "total_cs01_t0_rel": 0.005,
+  "info": {
+   "liability_pv_rel": 1e-05,
+   "krd_of_close_total": 0.001,
+   "close_total_rel": 0.001,
+   "cs01_rel": 0.001,
+   "policy_floor_of_book_max": 0.001
+  },
+  "what": "DV01 models (dv01_25bp scored; dv01 at 1 bp optional). Owner: 'Only target 0.5% DV01 and CS01 precision at t=0, ignore KRDs.' Scored (pass or fail): (1) total DV01 at the first close (close -1, the valuation at time 0), the sum of that close's 12 key-rate values in dv01.bin, within `total_dv01_t0_rel` relative; (2) total CS01 at the same close, the sum of its 12 values in cs01.bin, within `total_cs01_t0_rel` relative. Information only (computed and printed with the earlier limits in `info`, not part of pass or fail): the key-rate rules (a) to (d) of the earlier KRD rule, the later closes, per-policy values and liability_pv at 1e-5."
+ }
+}

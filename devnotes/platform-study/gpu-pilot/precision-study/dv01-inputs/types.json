@@ -1,0 +1,1893 @@
+{
+"types": {
+"Valuation": {
+"av_pp_init": [
+"float"
+],
+"cashflow_at_offset": [
+"float"
+],
+"credit_rate_init": [
+"float"
+],
+"discount_factor": [
+"float"
+],
+"liability_pv": [
+"float"
+],
+"market": [
+"ItemSpace"
+],
+"market_rate": [
+"float"
+],
+"pols_if_init": [
+"float"
+],
+"pv": [
+"float"
+],
+"remaining_months": [
+"int"
+],
+"renewal_quote": [
+"float"
+],
+"t_entry": [
+"int"
+],
+"competitor_tenor": [
+"int"
+],
+"credit_rate": [
+"float"
+],
+"point_id": [],
+"age_at_entry": [
+"int"
+],
+"premium_pp": [
+"float"
+],
+"policy_count": [
+"float"
+],
+"guar_period": [
+"int"
+],
+"declared_rate_initial": [
+"float"
+],
+"gmir": [
+"float"
+],
+"is_rollover": [
+"bool"
+],
+"is_annual_redeclare": [
+"bool"
+],
+"premium_tax_rate": [
+"float"
+],
+"wd_schedule_number": [
+"int"
+],
+"mort_schedule": [
+"int"
+],
+"policy_term": [
+"int"
+],
+"maturity_mth": [
+"int"
+],
+"proj_len": [
+"int"
+],
+"duration_mth_init": [
+"int"
+],
+"duration_mth": [
+"int"
+],
+"is_active": [
+"bool"
+],
+"policy_year": [
+"int"
+],
+"duration": [
+"int"
+],
+"age": [
+"int"
+],
+"gp_index": [
+"int"
+],
+"in_gp_window": [
+"bool"
+],
+"redeclare_month": [
+"int"
+],
+"credit_rate_mth": [
+"float"
+],
+"prem_to_av_pp": [
+"float"
+],
+"wd_scheduled_pp": [
+"float"
+],
+"wd_pp": [
+"float"
+],
+"av_pp": [
+"float"
+],
+"av_pp_at": [
+"float"
+],
+"wd_excess_pp": [
+"float"
+],
+"surr_excess_pp": [
+"float"
+],
+"surr_charge_id": [
+"int"
+],
+"surr_charge_year": [
+"int"
+],
+"surr_charge_age_cap": [
+"float"
+],
+"surr_charge_age_cap_at": [
+"float"
+],
+"surr_charge_rate": [
+"float"
+],
+"surr_charge_pp": [
+"float"
+],
+"wd_charge_pp": [
+"float"
+],
+"wd_payment_pp": [
+"float"
+],
+"surr_value_pp": [
+"float"
+],
+"surr_benefit_pp": [
+"float"
+],
+"mort_rate": [
+"float"
+],
+"mort_rate_at": [
+"float"
+],
+"mort_rate_mth": [
+"float"
+],
+"gmir_factor": [
+"float"
+],
+"lapse_rate_base": [
+"float"
+],
+"lapse_dyn_exponent": [
+"float"
+],
+"lapse_dyn_market": [
+"float"
+],
+"lapse_dyn_rate": [
+"float"
+],
+"lapse_rate": [
+"float"
+],
+"lapse_rate_mth": [
+"float"
+],
+"annuitization_rate": [
+"float"
+],
+"pols_if": [
+"float"
+],
+"pols_new_biz": [
+"float"
+],
+"pols_if_at": [
+"float"
+],
+"pols_annuitization": [
+"float"
+],
+"pols_death": [
+"float"
+],
+"pols_lapse": [
+"float"
+],
+"pols_maturity": [
+"float"
+],
+"pols_decr": [
+"float"
+],
+"annuitization_pp": [
+"float"
+],
+"claim_pp": [
+"float"
+],
+"premiums": [
+"float"
+],
+"withdrawals": [
+"float"
+],
+"claims": [
+"float"
+],
+"commissions": [
+"float"
+],
+"premium_taxes": [
+"float"
+],
+"inflation_factor": [
+"float"
+],
+"expenses": [
+"float"
+],
+"net_cf": [
+"float"
+]
+},
+"Actual": {
+"av_pp_open": [
+"float"
+],
+"credit_rate_open": [
+"float"
+],
+"market": [
+"ItemSpace"
+],
+"market_rate": [
+"float"
+],
+"pols_if_open": [
+"float"
+],
+"renewal_quote": [
+"float"
+],
+"competitor_tenor": [
+"int"
+],
+"credit_rate": [
+"float"
+],
+"point_id": [],
+"age_at_entry": [
+"int"
+],
+"premium_pp": [
+"float"
+],
+"policy_count": [
+"float"
+],
+"pols_if_init": [
+"float"
+],
+"guar_period": [
+"int"
+],
+"declared_rate_initial": [
+"float"
+],
+"gmir": [
+"float"
+],
+"is_rollover": [
+"bool"
+],
+"is_annual_redeclare": [
+"bool"
+],
+"credit_rate_init": [
+"float"
+],
+"wd_schedule_number": [
+"int"
+],
+"mort_schedule": [
+"int"
+],
+"policy_term": [
+"int"
+],
+"maturity_mth": [
+"int"
+],
+"duration_mth_init": [
+"int"
+],
+"duration_mth": [
+"int"
+],
+"t_entry": [
+"int"
+],
+"is_active": [
+"bool"
+],
+"policy_year": [
+"int"
+],
+"duration": [
+"int"
+],
+"age": [
+"int"
+],
+"gp_index": [
+"int"
+],
+"in_gp_window": [
+"bool"
+],
+"redeclare_month": [
+"int"
+],
+"credit_rate_mth": [
+"float"
+],
+"av_pp_init": [
+"float"
+],
+"prem_to_av_pp": [
+"float"
+],
+"wd_scheduled_pp": [
+"float"
+],
+"wd_pp": [
+"float"
+],
+"av_pp": [
+"float"
+],
+"surr_excess_pp": [
+"float"
+],
+"surr_charge_id": [
+"int"
+],
+"surr_charge_year": [
+"int"
+],
+"surr_charge_age_cap": [
+"float"
+],
+"surr_charge_age_cap_at": [
+"float"
+],
+"surr_charge_rate": [
+"float"
+],
+"surr_charge_pp": [
+"float"
+],
+"surr_value_pp": [
+"float"
+],
+"surr_benefit_pp": [
+"float"
+],
+"mort_rate": [
+"float"
+],
+"mort_rate_at": [
+"float"
+],
+"mort_rate_mth": [
+"float"
+],
+"gmir_factor": [
+"float"
+],
+"lapse_rate_base": [
+"float"
+],
+"lapse_dyn_exponent": [
+"float"
+],
+"lapse_dyn_market": [
+"float"
+],
+"lapse_dyn_rate": [
+"float"
+],
+"lapse_rate": [
+"float"
+],
+"lapse_rate_mth": [
+"float"
+],
+"annuitization_rate": [
+"float"
+],
+"pols_new_biz": [
+"float"
+],
+"pols_if_at": [
+"float"
+]
+},
+"Market": {
+"affected": [
+"bool"
+],
+"base_price": [
+"float"
+],
+"price": [
+"float"
+],
+"rate": [
+"float"
+],
+"shock_weight": [
+"float"
+],
+"unshocked": [
+"ItemSpace"
+]
+}
+},
+"argkinds": {
+"Valuation": {
+"av_pp_init": [],
+"cashflow_at_offset": [
+"int"
+],
+"credit_rate_init": [],
+"discount_factor": [
+"int"
+],
+"liability_pv": [],
+"market": [],
+"market_rate": [
+"int"
+],
+"pols_if_init": [],
+"pv": [],
+"remaining_months": [],
+"renewal_quote": [
+"int"
+],
+"t_entry": [],
+"competitor_tenor": [
+"int"
+],
+"credit_rate": [
+"int"
+],
+"point_id": null,
+"age_at_entry": [],
+"premium_pp": [],
+"policy_count": [],
+"guar_period": [],
+"declared_rate_initial": [],
+"gmir": [],
+"is_rollover": [],
+"is_annual_redeclare": [],
+"premium_tax_rate": [],
+"wd_schedule_number": [],
+"mort_schedule": [],
+"policy_term": [],
+"maturity_mth": [],
+"proj_len": [],
+"duration_mth_init": [],
+"duration_mth": [
+"int"
+],
+"is_active": [
+"int"
+],
+"policy_year": [
+"int"
+],
+"duration": [
+"int"
+],
+"age": [
+"int"
+],
+"gp_index": [
+"int"
+],
+"in_gp_window": [
+"int"
+],
+"redeclare_month": [
+"int"
+],
+"credit_rate_mth": [
+"int"
+],
+"prem_to_av_pp": [
+"int"
+],
+"wd_scheduled_pp": [
+"int"
+],
+"wd_pp": [
+"int"
+],
+"av_pp": [
+"int"
+],
+"av_pp_at": [
+"int",
+"int"
+],
+"wd_excess_pp": [
+"int"
+],
+"surr_excess_pp": [
+"int"
+],
+"surr_charge_id": [
+"int"
+],
+"surr_charge_year": [
+"int"
+],
+"surr_charge_age_cap": [
+"int"
+],
+"surr_charge_age_cap_at": [
+"int"
+],
+"surr_charge_rate": [
+"int"
+],
+"surr_charge_pp": [
+"int"
+],
+"wd_charge_pp": [
+"int"
+],
+"wd_payment_pp": [
+"int"
+],
+"surr_value_pp": [
+"int"
+],
+"surr_benefit_pp": [
+"int"
+],
+"mort_rate": [
+"int"
+],
+"mort_rate_at": [
+"int"
+],
+"mort_rate_mth": [
+"int"
+],
+"gmir_factor": [],
+"lapse_rate_base": [
+"int"
+],
+"lapse_dyn_exponent": [
+"int"
+],
+"lapse_dyn_market": [
+"int"
+],
+"lapse_dyn_rate": [
+"int"
+],
+"lapse_rate": [
+"int"
+],
+"lapse_rate_mth": [
+"int"
+],
+"annuitization_rate": [
+"int"
+],
+"pols_if": [
+"int"
+],
+"pols_new_biz": [
+"int"
+],
+"pols_if_at": [
+"int",
+"int"
+],
+"pols_annuitization": [
+"int"
+],
+"pols_death": [
+"int"
+],
+"pols_lapse": [
+"int"
+],
+"pols_maturity": [
+"int"
+],
+"pols_decr": [
+"int",
+"int"
+],
+"annuitization_pp": [
+"int"
+],
+"claim_pp": [
+"int",
+"int"
+],
+"premiums": [
+"int"
+],
+"withdrawals": [
+"int"
+],
+"claims": [
+"int",
+"int"
+],
+"commissions": [
+"int"
+],
+"premium_taxes": [
+"int"
+],
+"inflation_factor": [
+"int"
+],
+"expenses": [
+"int"
+],
+"net_cf": [
+"int"
+]
+},
+"Actual": {
+"av_pp_open": [
+"int"
+],
+"credit_rate_open": [
+"int"
+],
+"market": [
+"int"
+],
+"market_rate": [
+"int"
+],
+"pols_if_open": [
+"int"
+],
+"renewal_quote": [
+"int"
+],
+"competitor_tenor": [
+"int"
+],
+"credit_rate": [
+"int"
+],
+"point_id": null,
+"age_at_entry": [],
+"premium_pp": [],
+"policy_count": [],
+"pols_if_init": [],
+"guar_period": [],
+"declared_rate_initial": [],
+"gmir": [],
+"is_rollover": [],
+"is_annual_redeclare": [],
+"credit_rate_init": [],
+"wd_schedule_number": [],
+"mort_schedule": [],
+"policy_term": [],
+"maturity_mth": [],
+"duration_mth_init": [],
+"duration_mth": [
+"int"
+],
+"t_entry": [],
+"is_active": [
+"int"
+],
+"policy_year": [
+"int"
+],
+"duration": [
+"int"
+],
+"age": [
+"int"
+],
+"gp_index": [
+"int"
+],
+"in_gp_window": [
+"int"
+],
+"redeclare_month": [
+"int"
+],
+"credit_rate_mth": [
+"int"
+],
+"av_pp_init": [],
+"prem_to_av_pp": [
+"int"
+],
+"wd_scheduled_pp": [
+"int"
+],
+"wd_pp": [
+"int"
+],
+"av_pp": [
+"int"
+],
+"surr_excess_pp": [
+"int"
+],
+"surr_charge_id": [
+"int"
+],
+"surr_charge_year": [
+"int"
+],
+"surr_charge_age_cap": [
+"int"
+],
+"surr_charge_age_cap_at": [
+"int"
+],
+"surr_charge_rate": [
+"int"
+],
+"surr_charge_pp": [
+"int"
+],
+"surr_value_pp": [
+"int"
+],
+"surr_benefit_pp": [
+"int"
+],
+"mort_rate": [
+"int"
+],
+"mort_rate_at": [
+"int"
+],
+"mort_rate_mth": [
+"int"
+],
+"gmir_factor": [],
+"lapse_rate_base": [
+"int"
+],
+"lapse_dyn_exponent": [
+"int"
+],
+"lapse_dyn_market": [
+"int"
+],
+"lapse_dyn_rate": [
+"int"
+],
+"lapse_rate": [
+"int"
+],
+"lapse_rate_mth": [
+"int"
+],
+"annuitization_rate": [
+"int"
+],
+"pols_new_biz": [
+"int"
+],
+"pols_if_at": [
+"int",
+"int"
+]
+},
+"Market": {
+"affected": [
+"int"
+],
+"base_price": [
+"int"
+],
+"price": [
+"int"
+],
+"rate": [
+"int",
+"int"
+],
+"shock_weight": [
+"int"
+],
+"unshocked": []
+}
+},
+"ranges": {
+"Valuation": {
+"av_pp_init": {
+"lo": [],
+"hi": []
+},
+"cashflow_at_offset": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"discount_factor": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"liability_pv": {
+"lo": [],
+"hi": []
+},
+"market": {
+"lo": [],
+"hi": []
+},
+"market_rate": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"pols_if_init": {
+"lo": [],
+"hi": []
+},
+"pv": {
+"lo": [],
+"hi": []
+},
+"remaining_months": {
+"lo": [],
+"hi": []
+},
+"renewal_quote": {
+"lo": [
+0
+],
+"hi": [
+468
+]
+},
+"t_entry": {
+"lo": [],
+"hi": []
+},
+"competitor_tenor": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"credit_rate": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"age_at_entry": {
+"lo": [],
+"hi": []
+},
+"premium_pp": {
+"lo": [],
+"hi": []
+},
+"policy_count": {
+"lo": [],
+"hi": []
+},
+"guar_period": {
+"lo": [],
+"hi": []
+},
+"declared_rate_initial": {
+"lo": [],
+"hi": []
+},
+"gmir": {
+"lo": [],
+"hi": []
+},
+"is_rollover": {
+"lo": [],
+"hi": []
+},
+"is_annual_redeclare": {
+"lo": [],
+"hi": []
+},
+"premium_tax_rate": {
+"lo": [],
+"hi": []
+},
+"wd_schedule_number": {
+"lo": [],
+"hi": []
+},
+"mort_schedule": {
+"lo": [],
+"hi": []
+},
+"policy_term": {
+"lo": [],
+"hi": []
+},
+"maturity_mth": {
+"lo": [],
+"hi": []
+},
+"proj_len": {
+"lo": [],
+"hi": []
+},
+"duration_mth_init": {
+"lo": [],
+"hi": []
+},
+"duration_mth": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"is_active": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"policy_year": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"duration": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"age": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"gp_index": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"in_gp_window": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"redeclare_month": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"credit_rate_mth": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"prem_to_av_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"wd_scheduled_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"wd_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"av_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"av_pp_at": {
+"lo": [
+0,
+5
+],
+"hi": [
+494,
+6
+]
+},
+"wd_excess_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"surr_excess_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"surr_charge_id": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"surr_charge_year": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"surr_charge_age_cap": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"surr_charge_age_cap_at": {
+"lo": [
+60
+],
+"hi": [
+99
+]
+},
+"surr_charge_rate": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"surr_charge_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"wd_charge_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"wd_payment_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"surr_value_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"surr_benefit_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"mort_rate": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"mort_rate_at": {
+"lo": [
+60
+],
+"hi": [
+99
+]
+},
+"mort_rate_mth": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"gmir_factor": {
+"lo": [],
+"hi": []
+},
+"lapse_rate_base": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"lapse_dyn_exponent": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"lapse_dyn_market": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"lapse_dyn_rate": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"lapse_rate": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"lapse_rate_mth": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"annuitization_rate": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"pols_if": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"pols_new_biz": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"pols_if_at": {
+"lo": [
+0,
+0
+],
+"hi": [
+494,
+4
+]
+},
+"pols_annuitization": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"pols_death": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"pols_lapse": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"pols_maturity": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"pols_decr": {
+"lo": [
+0,
+0
+],
+"hi": [
+494,
+3
+]
+},
+"annuitization_pp": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"claim_pp": {
+"lo": [
+0,
+0
+],
+"hi": [
+494,
+3
+]
+},
+"premiums": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"withdrawals": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"claims": {
+"lo": [
+0,
+0
+],
+"hi": [
+494,
+4
+]
+},
+"commissions": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"premium_taxes": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"inflation_factor": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"expenses": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"net_cf": {
+"lo": [
+0
+],
+"hi": [
+494
+]
+},
+"credit_rate_init": {
+"lo": [],
+"hi": []
+}
+},
+"Actual": {
+"av_pp_open": {
+"lo": [
+0
+],
+"hi": [
+24
+]
+},
+"market": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"market_rate": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"pols_if_open": {
+"lo": [
+0
+],
+"hi": [
+24
+]
+},
+"competitor_tenor": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"credit_rate": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"age_at_entry": {
+"lo": [],
+"hi": []
+},
+"premium_pp": {
+"lo": [],
+"hi": []
+},
+"policy_count": {
+"lo": [],
+"hi": []
+},
+"pols_if_init": {
+"lo": [],
+"hi": []
+},
+"guar_period": {
+"lo": [],
+"hi": []
+},
+"declared_rate_initial": {
+"lo": [],
+"hi": []
+},
+"gmir": {
+"lo": [],
+"hi": []
+},
+"is_rollover": {
+"lo": [],
+"hi": []
+},
+"is_annual_redeclare": {
+"lo": [],
+"hi": []
+},
+"wd_schedule_number": {
+"lo": [],
+"hi": []
+},
+"mort_schedule": {
+"lo": [],
+"hi": []
+},
+"policy_term": {
+"lo": [],
+"hi": []
+},
+"maturity_mth": {
+"lo": [],
+"hi": []
+},
+"duration_mth_init": {
+"lo": [],
+"hi": []
+},
+"duration_mth": {
+"lo": [
+0
+],
+"hi": [
+24
+]
+},
+"t_entry": {
+"lo": [],
+"hi": []
+},
+"is_active": {
+"lo": [
+0
+],
+"hi": [
+24
+]
+},
+"policy_year": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"duration": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"age": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"gp_index": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"in_gp_window": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"credit_rate_mth": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"av_pp_init": {
+"lo": [],
+"hi": []
+},
+"prem_to_av_pp": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"wd_scheduled_pp": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"wd_pp": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"av_pp": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"surr_excess_pp": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"surr_charge_id": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"surr_charge_year": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"surr_charge_age_cap": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"surr_charge_age_cap_at": {
+"lo": [
+60
+],
+"hi": [
+67
+]
+},
+"surr_charge_rate": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"surr_charge_pp": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"surr_value_pp": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"surr_benefit_pp": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"mort_rate": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"mort_rate_at": {
+"lo": [
+60
+],
+"hi": [
+67
+]
+},
+"mort_rate_mth": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"gmir_factor": {
+"lo": [],
+"hi": []
+},
+"lapse_rate_base": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"lapse_dyn_exponent": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"lapse_dyn_market": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"lapse_dyn_rate": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"lapse_rate": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"lapse_rate_mth": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"annuitization_rate": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"pols_new_biz": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"pols_if_at": {
+"lo": [
+0,
+0
+],
+"hi": [
+24,
+0
+]
+},
+"credit_rate_open": {
+"lo": [
+0
+],
+"hi": [
+24
+]
+},
+"renewal_quote": {
+"lo": [
+0
+],
+"hi": [
+0
+]
+},
+"redeclare_month": {
+"lo": [
+0
+],
+"hi": [
+23
+]
+},
+"credit_rate_init": {
+"lo": [],
+"hi": []
+}
+},
+"Market": {
+"base_price": {
+"lo": [
+0
+],
+"hi": [
+495
+]
+},
+"price": {
+"lo": [
+0
+],
+"hi": [
+495
+]
+},
+"rate": {
+"lo": [
+1,
+0
+],
+"hi": [
+60,
+494
+]
+},
+"affected": {
+"lo": [
+0
+],
+"hi": [
+495
+]
+},
+"shock_weight": {
+"lo": [
+1
+],
+"hi": [
+495
+]
+},
+"unshocked": {
+"lo": [],
+"hi": []
+}
+}
+}
+}
