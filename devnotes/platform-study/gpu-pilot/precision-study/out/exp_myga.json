@@ -1,48 +1,48 @@
 {
  "f32": {
   "name": "f32",
-  "model": "ulsg",
+  "model": "va",
   "transforms": {},
   "mode": {
    "prec": "f32"
   },
-  "score": 4.819999999999999,
-  "binding": "(iii) state per policy, shipped book",
+  "score": 0.439,
+  "binding": "(ii) cash-flow sums, shipped book",
   "tests": {
    "(i) monthly totals, shipped book": {
-    "worst": 0.000495,
+    "worst": 0.000135,
     "limit": 0.001,
-    "score": 0.495,
+    "score": 0.135,
     "pass": true,
-    "at": "sg_pp month 588"
+    "at": "withdrawals month 163"
    },
    "(i) monthly totals, timing book": {
-    "worst": 0.000495,
+    "worst": 0.000135,
     "limit": 0.001,
-    "score": 0.495,
+    "score": 0.135,
     "pass": true,
-    "at": "sg_pp month 588"
+    "at": "withdrawals month 163"
    },
    "(ii) cash-flow sums, shipped book": {
-    "worst": 2.98e-06,
+    "worst": 4.39e-06,
     "limit": 1e-05,
-    "score": 0.298,
+    "score": 0.439,
     "pass": true,
-    "at": "claims_lapse"
+    "at": "net_cf"
    },
    "(ii) cash-flow sums, timing book": {
-    "worst": 2.98e-06,
+    "worst": 4.39e-06,
     "limit": 1e-05,
-    "score": 0.298,
+    "score": 0.439,
     "pass": true,
-    "at": "claims_lapse"
+    "at": "net_cf"
    },
    "(iii) state per policy, shipped book": {
-    "worst": 0.00482,
+    "worst": 1.79e-05,
     "limit": 0.001,
-    "score": 4.819999999999999,
-    "pass": false,
-    "at": "sg_pp policy 2 month 731"
+    "score": 0.017900000000000003,
+    "pass": true,
+    "at": "sa_pp_1 policy 5 month 167"
    },
    "(iv) discrete outcomes, shipped book": {
     "worst": 0.0,
@@ -52,25 +52,25 @@
     "at": null
    }
   },
-  "seconds": 1.5,
+  "seconds": 9.5,
   "ops_per_policy_month": {
-   "abs32": 4.174613402061856,
-   "add32": 28.647336769759452,
-   "cast32": 25.862972508591064,
-   "div32": 6.1492697594501715,
-   "div_checked32": 3.0642182130584192,
-   "max32": 15.971219931271477,
-   "min32": 4.989261168384879,
-   "mul32": 42.52126288659794,
-   "pow32": 4.007731958762887,
-   "round_n32": 0.33634020618556704,
-   "select32": 11.817654639175258,
-   "sub32": 44.50451030927835
+   "abs32": 0.00013890818169190166,
+   "add32": 35.09258230309765,
+   "cast32": 1.0920961244617309,
+   "div32": 3.1316849562439226,
+   "div_checked32": 4.148840116682873,
+   "floordiv32": 0.0971662730934852,
+   "max32": 11.487012085011807,
+   "min32": 9.536324489512433,
+   "mul32": 50.14460341714127,
+   "pow32": 2.9989581886373107,
+   "select32": 29.644047784414504,
+   "sub32": 37.720725100708435
   }
  },
  "f64x": {
   "name": "f64x",
-  "model": "ulsg",
+  "model": "va",
   "transforms": {},
   "mode": {
    "prec": "f64"
@@ -121,66 +121,66 @@
     "at": null
    }
   },
-  "seconds": 1.3,
+  "seconds": 9.6,
   "ops_per_policy_month": {
-   "abs64": 4.176975945017182,
-   "add64": 28.649699312714777,
-   "cast64": 25.862972508591064,
-   "div64": 6.1492697594501715,
-   "div_checked64": 3.0642182130584192,
-   "max64": 15.971219931271477,
-   "min64": 4.989261168384879,
-   "mul64": 42.52126288659794,
-   "pow64": 4.007731958762887,
-   "round_n64": 0.33634020618556704,
-   "select64": 11.817654639175258,
-   "sub64": 44.50451030927835
+   "abs64": 0.00013890818169190166,
+   "add64": 35.09258230309765,
+   "cast64": 1.0920961244617309,
+   "div64": 3.1316849562439226,
+   "div_checked64": 4.148840116682873,
+   "floordiv64": 0.0971662730934852,
+   "max64": 11.487012085011807,
+   "min64": 9.536324489512433,
+   "mul64": 50.14460341714127,
+   "pow64": 2.9989581886373107,
+   "select64": 29.644047784414504,
+   "sub64": 37.720725100708435
   }
  },
  "mixed_published": {
   "name": "mixed_published",
-  "model": "ulsg",
+  "model": "va",
   "transforms": {},
   "mode": {
    "prec": "mixed"
   },
-  "score": 0.298,
+  "score": 0.439,
   "binding": "(ii) cash-flow sums, shipped book",
   "tests": {
    "(i) monthly totals, shipped book": {
-    "worst": 0.000121,
+    "worst": 0.000135,
     "limit": 0.001,
-    "score": 0.121,
+    "score": 0.135,
     "pass": true,
-    "at": "av_pp month 268"
+    "at": "withdrawals month 163"
    },
    "(i) monthly totals, timing book": {
-    "worst": 0.000121,
+    "worst": 0.000135,
     "limit": 0.001,
-    "score": 0.121,
+    "score": 0.135,
     "pass": true,
-    "at": "av_pp month 268"
+    "at": "withdrawals month 163"
    },
    "(ii) cash-flow sums, shipped book": {
-    "worst": 2.98e-06,
+    "worst": 4.39e-06,
     "limit": 1e-05,
-    "score": 0.298,
+    "score": 0.439,
     "pass": true,
-    "at": "claims_lapse"
+    "at": "net_cf"
    },
    "(ii) cash-flow sums, timing book": {
-    "worst": 2.98e-06,
+    "worst": 4.39e-06,
     "limit": 1e-05,
-    "score": 0.298,
+    "score": 0.439,
     "pass": true,
-    "at": "claims_lapse"
+    "at": "net_cf"
    },
    "(iii) state per policy, shipped book": {
-    "worst": 0.000129,
+    "worst": 1.79e-05,
     "limit": 0.001,
-    "score": 0.12899999999999998,
+    "score": 0.017900000000000003,
     "pass": true,
-    "at": "sg_pp policy 2 month 731"
+    "at": "sa_pp_1 policy 5 month 167"
    },
    "(iv) discrete outcomes, shipped book": {
     "worst": 0.0,
@@ -190,73 +190,68 @@
     "at": null
    }
   },
-  "seconds": 0.8,
+  "seconds": 9.9,
   "ops_per_policy_month": {
-   "abs32": 4.174613402061856,
-   "add32": 27.65270618556701,
-   "add64": 0.9946305841924399,
-   "cast32": 25.859106529209622,
-   "cast64": 0.003865979381443299,
-   "div32": 6.1492697594501715,
-   "div_checked32": 3.0642182130584192,
-   "max32": 15.971219931271477,
-   "min32": 4.989261168384879,
-   "mul32": 40.52856529209622,
-   "mul64": 1.9926975945017182,
-   "pow32": 4.005798969072165,
-   "pow64": 0.0019329896907216496,
-   "round_n32": 0.33634020618556704,
-   "select32": 11.817654639175258,
-   "sub32": 44.50257731958763,
-   "sub64": 0.0019329896907216496
+   "abs32": 0.00013890818169190166,
+   "add32": 35.09258230309765,
+   "cast32": 1.0920961244617309,
+   "div32": 3.1316849562439226,
+   "div_checked32": 4.148840116682873,
+   "floordiv32": 0.0971662730934852,
+   "max32": 11.487012085011807,
+   "min32": 9.536324489512433,
+   "mul32": 50.14460341714127,
+   "pow32": 2.9989581886373107,
+   "select32": 29.644047784414504,
+   "sub32": 37.720725100708435
   }
  },
  "f32_stable_rates": {
   "name": "f32_stable_rates",
-  "model": "ulsg",
+  "model": "va",
   "transforms": {
-   "stable_rates": 7
+   "stable_rates": 2
   },
   "mode": {
    "prec": "f32"
   },
-  "score": 0.12899999999999998,
-  "binding": "(iii) state per policy, shipped book",
+  "score": 0.593,
+  "binding": "(ii) cash-flow sums, shipped book",
   "tests": {
    "(i) monthly totals, shipped book": {
-    "worst": 4.96e-05,
+    "worst": 0.000135,
     "limit": 0.001,
-    "score": 0.0496,
+    "score": 0.135,
     "pass": true,
-    "at": "net_cf month 265"
+    "at": "withdrawals month 163"
    },
    "(i) monthly totals, timing book": {
-    "worst": 4.96e-05,
+    "worst": 0.000135,
     "limit": 0.001,
-    "score": 0.0496,
+    "score": 0.135,
     "pass": true,
-    "at": "net_cf month 265"
+    "at": "withdrawals month 163"
    },
    "(ii) cash-flow sums, shipped book": {
-    "worst": 1.63e-07,
+    "worst": 5.93e-06,
     "limit": 1e-05,
-    "score": 0.0163,
+    "score": 0.593,
     "pass": true,
-    "at": "premiums"
+    "at": "net_cf"
    },
    "(ii) cash-flow sums, timing book": {
-    "worst": 1.63e-07,
+    "worst": 5.93e-06,
     "limit": 1e-05,
-    "score": 0.0163,
+    "score": 0.593,
     "pass": true,
-    "at": "premiums"
+    "at": "net_cf"
    },
    "(iii) state per policy, shipped book": {
-    "worst": 0.000129,
+    "worst": 1.79e-05,
     "limit": 0.001,
-    "score": 0.12899999999999998,
+    "score": 0.017900000000000003,
     "pass": true,
-    "at": "sg_pp policy 2 month 731"
+    "at": "sa_pp_1 policy 5 month 167"
    },
    "(iv) discrete outcomes, shipped book": {
     "worst": 0.0,
@@ -266,79 +261,71 @@
     "at": null
    }
   },
-  "seconds": 0.8,
+  "seconds": 9.8,
   "ops_per_policy_month": {
-   "abs32": 4.176546391752577,
-   "add32": 27.64926975945017,
-   "cast32": 19.855240549828178,
-   "div32": 6.1492697594501715,
-   "div_checked32": 3.0642182130584192,
-   "expm132": 3.0,
-   "log1p32": 3.0,
-   "max32": 15.971219931271477,
-   "min32": 4.989261168384879,
-   "mul32": 45.52126288659794,
+   "abs32": 0.00013890818169190166,
+   "add32": 35.09258230309765,
+   "cast32": 1.0920961244617309,
+   "div32": 3.1316849562439226,
+   "div_checked32": 4.148840116682873,
+   "expm132": 2.0,
+   "floordiv32": 0.0971662730934852,
+   "log1p32": 2.0,
+   "max32": 11.487012085011807,
+   "min32": 9.536324489512433,
+   "mul32": 52.14460341714127,
    "neg32": 4.0,
-   "pow32": 1.0,
-   "round_n32": 0.33634020618556704,
-   "select32": 11.817654639175258,
-   "sub32": 39.49677835051546
+   "pow32": 0.9989581886373108,
+   "select32": 29.644047784414504,
+   "sub32": 33.720725100708435
   }
  },
  "f64_stable_rates": {
   "name": "f64_stable_rates",
-  "error": "Traceback (most recent call last):\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/experiments.py\", line 48, in single_job\n    R.run_model(model, spec[\"mode\"], cand, S=S, idir=idir)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/runlib.py\", line 39, in run_model\n    r, e, ec = it.policy(p)\n               ~~~~~~~~~^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 436, in policy\n    v = fn(st, t, {})\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 226, in run\n    r = stmts(st, env)\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 237, in run\n    r = f(st, env)\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 258, in <lambda>\n    return lambda st, env: (x(st, env),)          # a 1-tuple: even a falsy value ends the body\n                            ~^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 337, in <lambda>\n    if ty == \"f64\": return lambda st, env: -x(st, env)\n                                            ~^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 245, in <lambda>\n    return self._cnt(op + str(P), lambda st, env: d_unary(g, dfn, x(st, env), cv))\n                                                                  ~^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 301, in <lambda>\n    return lambda st, env: a(st, env) * b(st, env)\n                           ~^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 245, in <lambda>\n    return self._cnt(op + str(P), lambda st, env: d_unary(g, dfn, x(st, env), cv))\n                                                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 128, in d_unary\n    return cv(fn(x))\n              ~~^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 244, in <lambda>\n    g = (lambda v: f32(np.float32(v))) if P == 32 else (lambda v: fn(float(v)))\n                                                                  ~~^^^^^^^^^^\nValueError: math domain error\n"
- },
- "f64_stable_rates+excess_growth": {
-  "name": "f64_stable_rates+excess_growth",
-  "error": "Traceback (most recent call last):\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/experiments.py\", line 48, in single_job\n    R.run_model(model, spec[\"mode\"], cand, S=S, idir=idir)\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/runlib.py\", line 39, in run_model\n    r, e, ec = it.policy(p)\n               ~~~~~~~~~^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 436, in policy\n    v = fn(st, t, {})\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 226, in run\n    r = stmts(st, env)\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 237, in run\n    r = f(st, env)\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 258, in <lambda>\n    return lambda st, env: (x(st, env),)          # a 1-tuple: even a falsy value ends the body\n                            ~^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 337, in <lambda>\n    if ty == \"f64\": return lambda st, env: -x(st, env)\n                                            ~^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 245, in <lambda>\n    return self._cnt(op + str(P), lambda st, env: d_unary(g, dfn, x(st, env), cv))\n                                                                  ~^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/interp.py\", line 301, in <lambda>\n    return lambda st, env: a(st, env) * b(st, env)\n                           ~^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 245, in <lambda>\n    return self._cnt(op + str(P), lambda st, env: d_unary(g, dfn, x(st, env), cv))\n                                                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 128, in d_unary\n    return cv(fn(x))\n              ~~^^^\n  File \"/home/user/lifelib/devnotes/platform-study/gpu-pilot/precision-study/xinterp.py\", line 244, in <lambda>\n    g = (lambda v: f32(np.float32(v))) if P == 32 else (lambda v: fn(float(v)))\n                                                                  ~~^^^^^^^^^^\nValueError: math domain error\n"
- },
- "f32_excess_growth": {
-  "name": "f32_excess_growth",
-  "model": "ulsg",
+  "model": "va",
   "transforms": {
-   "excess_growth": 7
+   "stable_rates": 2
   },
   "mode": {
-   "prec": "f32"
+   "prec": "f64"
   },
-  "score": 4.819999999999999,
-  "binding": "(iii) state per policy, shipped book",
+  "score": 1.9899999999999998e-10,
+  "binding": "(ii) cash-flow sums, shipped book",
   "tests": {
    "(i) monthly totals, shipped book": {
-    "worst": 0.000495,
+    "worst": 3.09e-14,
     "limit": 0.001,
-    "score": 0.495,
+    "score": 3.09e-11,
     "pass": true,
-    "at": "sg_pp month 588"
+    "at": "net_cf month 113"
    },
    "(i) monthly totals, timing book": {
-    "worst": 0.000495,
+    "worst": 7.42e-14,
     "limit": 0.001,
-    "score": 0.495,
+    "score": 7.42e-11,
     "pass": true,
-    "at": "sg_pp month 588"
+    "at": "claims_death month 65"
    },
    "(ii) cash-flow sums, shipped book": {
-    "worst": 2.98e-06,
+    "worst": 1.99e-15,
     "limit": 1e-05,
-    "score": 0.298,
+    "score": 1.9899999999999998e-10,
     "pass": true,
-    "at": "claims_lapse"
+    "at": "pols_lapse"
    },
    "(ii) cash-flow sums, timing book": {
-    "worst": 2.98e-06,
+    "worst": 1.55e-15,
     "limit": 1e-05,
-    "score": 0.298,
+    "score": 1.5499999999999998e-10,
     "pass": true,
-    "at": "claims_lapse"
+    "at": "withdrawals"
    },
    "(iii) state per policy, shipped book": {
-    "worst": 0.00482,
+    "worst": 1.04e-15,
     "limit": 0.001,
-    "score": 4.819999999999999,
-    "pass": false,
-    "at": "sg_pp policy 2 month 731"
+    "score": 1.04e-12,
+    "pass": true,
+    "at": "pols_if policy 16 month 77"
    },
    "(iv) discrete outcomes, shipped book": {
     "worst": 0.0,
@@ -348,7 +335,122 @@
     "at": null
    }
   },
-  "seconds": 1.0
+  "seconds": 4.6
+ },
+ "f64_stable_rates+excess_growth": {
+  "name": "f64_stable_rates+excess_growth",
+  "model": "va",
+  "transforms": {
+   "stable_rates": 2,
+   "excess_growth": 26
+  },
+  "mode": {
+   "prec": "f64"
+  },
+  "score": 6.369999999999999e-09,
+  "binding": "(ii) cash-flow sums, timing book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 2.77e-12,
+    "limit": 0.001,
+    "score": 2.77e-09,
+    "pass": true,
+    "at": "sa_pp_1 month 719"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 2.77e-12,
+    "limit": 0.001,
+    "score": 2.77e-09,
+    "pass": true,
+    "at": "sa_pp_1 month 719"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 6.36e-14,
+    "limit": 1e-05,
+    "score": 6.3599999999999995e-09,
+    "pass": true,
+    "at": "fund_expense_pp"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 6.37e-14,
+    "limit": 1e-05,
+    "score": 6.369999999999999e-09,
+    "pass": true,
+    "at": "fund_expense_pp"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 3.9e-13,
+    "limit": 0.001,
+    "score": 3.9e-10,
+    "pass": true,
+    "at": "sa_pp_1 policy 6 month 719"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 4.6
+ },
+ "f32_excess_growth": {
+  "name": "f32_excess_growth",
+  "model": "va",
+  "transforms": {
+   "excess_growth": 26
+  },
+  "mode": {
+   "prec": "f32"
+  },
+  "score": 0.291,
+  "binding": "(ii) cash-flow sums, shipped book",
+  "tests": {
+   "(i) monthly totals, shipped book": {
+    "worst": 9.47e-05,
+    "limit": 0.001,
+    "score": 0.09469999999999999,
+    "pass": true,
+    "at": "surr_benefit_pp month 719"
+   },
+   "(i) monthly totals, timing book": {
+    "worst": 9.47e-05,
+    "limit": 0.001,
+    "score": 0.09469999999999999,
+    "pass": true,
+    "at": "surr_benefit_pp month 719"
+   },
+   "(ii) cash-flow sums, shipped book": {
+    "worst": 2.91e-06,
+    "limit": 1e-05,
+    "score": 0.291,
+    "pass": true,
+    "at": "surr_benefit_pp"
+   },
+   "(ii) cash-flow sums, timing book": {
+    "worst": 2.91e-06,
+    "limit": 1e-05,
+    "score": 0.291,
+    "pass": true,
+    "at": "surr_benefit_pp"
+   },
+   "(iii) state per policy, shipped book": {
+    "worst": 1.29e-05,
+    "limit": 0.001,
+    "score": 0.0129,
+    "pass": true,
+    "at": "sa_pp_1 policy 6 month 719"
+   },
+   "(iv) discrete outcomes, shipped book": {
+    "worst": 0.0,
+    "limit": 1.0,
+    "score": 0.0,
+    "pass": true,
+    "at": null
+   }
+  },
+  "seconds": 5.4
  },
  "f32_kahan_ic": {
   "name": "f32_kahan_ic",
