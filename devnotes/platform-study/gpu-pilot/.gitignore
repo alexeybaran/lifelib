@@ -12,3 +12,5 @@ backends/reference/build/
 backends/results-*/*/tmp/
 backends/*/build/
 backends/precision/work/
+models/dv01/inputs/
+models/dv01/.*_config_*.json

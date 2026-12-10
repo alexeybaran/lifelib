@@ -103,6 +103,7 @@ public static class Py
         err |= ERR_RAISE;
         if (cell == 0) cell = id;
     }
+#if PILOT_EXACT_ROUND
     // p = x*P correctly rounded, and its exact error e = x*P - p. ILGPU writes plain mul/add, which the PTX assembler
     // may fuse, and has no FMA without LibDevice (NVVM from the CUDA Toolkit), so on the GPU both are inline PTX
     // (mul.rn, fma.rn). Elsewhere (ILGPU's CPU accelerator, where .NET does not fuse) Dekker's exact two-product,
@@ -136,6 +137,25 @@ public static class Py
         else q = e > 0.0 ? f + 1.0 : e < 0.0 ? f : (f % 2.0 != 0.0 ? f + 1.0 : f);
         return (real)(q / P);
     }
+#else
+    // round(x, n). Default: native rounding of the scaled value, half to even on x * 10^n, divided back
+    // (BACKEND-SPEC section 6a): no FMA and no inline PTX. PILOT_EXACT_ROUND: Python's exact rounding, below.
+    public static real RoundN(real xr, long n, ref int err)
+    {
+        double x = xr;
+        if (double.IsNaN(x) || double.IsInfinity(x)) return xr;
+        if (n < 0 || n > 22) { err |= ERR_ROUND; return xr; }
+        double P = 1.0;
+        for (long k = 0; k < n; ++k) P *= 10.0;
+        double p = x * P;
+        if (Math.Abs(p) >= 4503599627370496.0) return xr;
+        double f = Math.Floor(p), d = p - f, q;
+        if (d > 0.5) q = f + 1.0;
+        else if (d < 0.5) q = f;
+        else q = f % 2.0 != 0.0 ? f + 1.0 : f;
+        return (real)(q / P);
+    }
+#endif
     public static long RoundI(real x, ref int err)
     {
         if (real.IsNaN(x) || real.IsInfinity(x)) { err |= ERR_ROUND; return 0; }

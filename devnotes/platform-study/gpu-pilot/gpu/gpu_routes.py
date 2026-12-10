@@ -255,7 +255,8 @@ class GpuModel:
         self.dev, self.meta, self.block = dev, meta, block
         self.NQ = meta["nq"]
         t0 = time.perf_counter()
-        self.mod = dev.compile(src, defines=[f"PILOT_BLOCK={block}"])
+        from gpu_build import exact_round
+        self.mod = dev.compile(src, defines=[f"PILOT_BLOCK={block}"] + (["PILOT_EXACT_ROUND"] if exact_round() else []))
         self.k_main = dev.function(self.mod, "pilot_kernel")
         self.k_red = dev.function(self.mod, "pilot_reduce")
         self.compile_s = time.perf_counter() - t0

@@ -1,0 +1,29 @@
+--- a/Model.g.cs
++++ b/Model.g.cs
+@@ -172,6 +172,7 @@
+ 
+     public struct State
+     {
++        public real x_gmir_pow; public int x_gmir_ok; public real x_infl; public long x_infl_year; public int x_infl_ok;   // FIX (c)
+         public long k_point_id;
+         public long k_age_at_entry;
+         public real k_premium_pp;
+@@ -1477,7 +1478,8 @@
+             } else {
+                 l_opening = ((t > s.k_t_entry) ? s.h_prem_accum_gmir_pp[Py.Hist(t, (t - 1L), 1, 1, ref s.err)] : s.k_prem_accum_gmir_pp_init);
+                 l_premium = ((c_duration_mth == 0L) ? s.k_premium_pp : (real)(0.0));
+-                c_prem_accum_gmir_pp = (((l_opening + l_premium) - c_wd_pp) * Py.Pow(((real)(1.0) + s.k_gmir), (real)(0.08333333333333333), ref s.err));
++                if (s.x_gmir_ok == 0) { s.x_gmir_pow = Py.Pow(((real)(1.0) + s.k_gmir), (real)(0.08333333333333333), ref s.err); s.x_gmir_ok = 1; }   // FIX (c)
++                c_prem_accum_gmir_pp = (((l_opening + l_premium) - c_wd_pp) * s.x_gmir_pow);
+             }
+         }
+         s.h_prem_accum_gmir_pp[t & 1] = c_prem_accum_gmir_pp;
+@@ -2485,7 +2487,7 @@
+         //     return (1.0 + inflation_rate) ** (t // 12)                       # noqa: F821
+         real c_inflation_factor;
+         {
+-            c_inflation_factor = Py.Pow((real)(1.025), (real)(Py.FloorDivI(t, 12L, ref s.err)), ref s.err);
++            { long yr = Py.FloorDivI(t, 12L, ref s.err); if (s.x_infl_ok == 0 || s.x_infl_year != yr) { s.x_infl = Py.Pow((real)(1.025), (real)(yr), ref s.err); s.x_infl_year = yr; s.x_infl_ok = 1; } c_inflation_factor = s.x_infl; }   // FIX (c)
+         }
+         // def expenses(t):
+         //     if not is_active(t):

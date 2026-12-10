@@ -1,0 +1,282 @@
+[
+ {
+  "form": "loop",
+  "book": "shipped",
+  "policies": 14,
+  "threads": 1,
+  "valuation_items_per_policy": 39,
+  "book_projection_end": 495,
+  "load_inputs_s": 0.0018066,
+  "first_run_s": 0.1079036,
+  "warm_runs_s": [
+   0.106232,
+   0.1020562,
+   0.0842502
+  ],
+  "best_s": 0.0842502,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "peak_working_set_mb": 40.578125,
+  "check": [
+   "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 546 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 4 bit-equal; max abs difference 1.863e-09, max relative 3.342e-10: PASS",
+   "timing_dv01.json: all fields present (information)",
+   "shipped: PASS"
+  ],
+  "build_s": 2.1806047150002996,
+  "generate_s": {
+   "actual": 0.04211113999963345,
+   "valuation": 0.06086596599971017
+  }
+ },
+ {
+  "form": "loop",
+  "book": "shipped",
+  "policies": 14,
+  "threads": 4,
+  "valuation_items_per_policy": 39,
+  "book_projection_end": 495,
+  "load_inputs_s": 0.0019443,
+  "first_run_s": 0.0457695,
+  "warm_runs_s": [
+   0.0317032,
+   0.0316061,
+   0.0344851
+  ],
+  "best_s": 0.0316061,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "peak_working_set_mb": 39.30859375,
+  "check": [
+   "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 546 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 2 bit-equal; max abs difference 1.863e-09, max relative 2.925e-10: PASS",
+   "timing_dv01.json: all fields present (information)",
+   "shipped: PASS"
+  ],
+  "build_s": 2.1806047150002996,
+  "generate_s": {
+   "actual": 0.04211113999963345,
+   "valuation": 0.06086596599971017
+  }
+ },
+ {
+  "form": "loop",
+  "book": "twins1050",
+  "policies": 1050,
+  "threads": 1,
+  "valuation_items_per_policy": 39,
+  "book_projection_end": 480,
+  "load_inputs_s": 0.0062843,
+  "first_run_s": 3.4304181,
+  "warm_runs_s": [
+   3.3330949,
+   3.3676765,
+   3.2185532
+  ],
+  "best_s": 3.2185532,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "peak_working_set_mb": 43.734375,
+  "check": [
+   "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.788e-07, max relative 6.213e-10: PASS",
+   "timing_dv01.json: all fields present (information)",
+   "twins1050: PASS"
+  ],
+  "build_s": 2.1806047150002996,
+  "generate_s": {
+   "actual": 0.04211113999963345,
+   "valuation": 0.06086596599971017
+  }
+ },
+ {
+  "form": "loop",
+  "book": "twins1050",
+  "policies": 1050,
+  "threads": 4,
+  "valuation_items_per_policy": 39,
+  "book_projection_end": 480,
+  "load_inputs_s": 0.0069508,
+  "first_run_s": 1.0033484,
+  "warm_runs_s": [
+   0.863664,
+   0.8102812,
+   0.8203097
+  ],
+  "best_s": 0.8102812,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "peak_working_set_mb": 46.79296875,
+  "check": [
+   "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.680e-07, max relative 3.935e-09: PASS",
+   "timing_dv01.json: all fields present (information)",
+   "twins1050: PASS"
+  ],
+  "build_s": 2.1806047150002996,
+  "generate_s": {
+   "actual": 0.04211113999963345,
+   "valuation": 0.06086596599971017
+  }
+ },
+ {
+  "form": "recursive",
+  "book": "shipped",
+  "policies": 14,
+  "threads": 1,
+  "valuation_items_per_policy": 39,
+  "book_projection_end": 495,
+  "load_inputs_s": 0.0018014,
+  "first_run_s": 0.2828122,
+  "warm_runs_s": [
+   0.2239293,
+   0.1026521,
+   0.1053891
+  ],
+  "best_s": 0.1026521,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "peak_working_set_mb": 127.19921875,
+  "check": [
+   "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 546 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 4 bit-equal; max abs difference 1.863e-09, max relative 3.342e-10: PASS",
+   "timing_dv01.json: all fields present (information)",
+   "shipped: PASS"
+  ],
+  "build_s": 2.255154505000064,
+  "generate_s": {
+   "actual": 0.05892897900002936,
+   "valuation": 0.08511945800000831
+  }
+ },
+ {
+  "form": "recursive",
+  "book": "shipped",
+  "policies": 14,
+  "threads": 4,
+  "valuation_items_per_policy": 39,
+  "book_projection_end": 495,
+  "load_inputs_s": 0.0017034,
+  "first_run_s": 0.1560601,
+  "warm_runs_s": [
+   0.1278746,
+   0.1417347,
+   0.1870855
+  ],
+  "best_s": 0.1278746,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "peak_working_set_mb": 362.61328125,
+  "check": [
+   "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 546 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 2 bit-equal; max abs difference 1.863e-09, max relative 2.925e-10: PASS",
+   "timing_dv01.json: all fields present (information)",
+   "shipped: PASS"
+  ],
+  "build_s": 2.255154505000064,
+  "generate_s": {
+   "actual": 0.05892897900002936,
+   "valuation": 0.08511945800000831
+  }
+ },
+ {
+  "form": "recursive",
+  "book": "twins1050",
+  "policies": 1050,
+  "threads": 1,
+  "valuation_items_per_policy": 39,
+  "book_projection_end": 480,
+  "load_inputs_s": 0.0058045,
+  "first_run_s": 7.6409043,
+  "warm_runs_s": [
+   8.0341682,
+   8.6826693,
+   8.3837215
+  ],
+  "best_s": 8.0341682,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "peak_working_set_mb": 130.77734375,
+  "check": [
+   "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.788e-07, max relative 6.213e-10: PASS",
+   "timing_dv01.json: all fields present (information)",
+   "twins1050: PASS"
+  ],
+  "build_s": 2.255154505000064,
+  "generate_s": {
+   "actual": 0.05892897900002936,
+   "valuation": 0.08511945800000831
+  }
+ },
+ {
+  "form": "recursive",
+  "book": "twins1050",
+  "policies": 1050,
+  "threads": 4,
+  "valuation_items_per_policy": 39,
+  "book_projection_end": 480,
+  "load_inputs_s": 0.0070386,
+  "first_run_s": 2.4545327,
+  "warm_runs_s": [
+   2.1668554,
+   2.2667022,
+   2.3101759
+  ],
+  "best_s": 2.1668554,
+  "errors": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "peak_working_set_mb": 430.95703125,
+  "check": [
+   "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.494e-07, max relative 3.935e-09: PASS",
+   "timing_dv01.json: all fields present (information)",
+   "twins1050: PASS"
+  ],
+  "build_s": 2.255154505000064,
+  "generate_s": {
+   "actual": 0.05892897900002936,
+   "valuation": 0.08511945800000831
+  }
+ }
+]

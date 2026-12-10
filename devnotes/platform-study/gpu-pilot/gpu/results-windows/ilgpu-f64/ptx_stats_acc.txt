@@ -1,0 +1,16 @@
+﻿..\..\.venv\Scripts\python.exe : Traceback (most recent call last):
+At line:5 char:42
++ ... " }; cd $o; ..\..\.venv\Scripts\python.exe scripts\ptx_stats.py route ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\results-windows\ilgpu-f64\scripts\ptx_stats.py", line 
+41, in <module>
+    st = stats(p)
+         ^^^^^^^^
+  File "C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\results-windows\ilgpu-f64\scripts\ptx_stats.py", line 
+7, in stats
+    txt = open(path, encoding="utf-8", errors="replace").read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'route_b_ptx\\myga_double_copy_acc\\MainKernel.ptx'

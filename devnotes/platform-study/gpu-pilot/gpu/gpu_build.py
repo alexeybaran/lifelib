@@ -60,12 +60,19 @@ def generate_ilgpu(model, prec, out):
         with open(p, "w", newline="\n") as f:
             f.write(text)
     tmpl = open(os.path.join(HERE, "ilgpu", "PilotGpu.csproj.template")).read()
-    proj = tmpl.replace("@ROOT@", ROOT.replace("\\", "/")).replace("@DEFINES@", "REAL_FLOAT" if prec == "float" else "")
+    proj = tmpl.replace("@ROOT@", ROOT.replace("\\", "/")).replace("@DEFINES@", ";".join(
+        (["REAL_FLOAT"] if prec == "float" else []) + (["PILOT_EXACT_ROUND"] if exact_round() else [])))
     pj = os.path.join(d, "PilotGpu.csproj")
     if not os.path.exists(pj) or open(pj).read() != proj:
         with open(pj, "w", newline="\n") as f:
             f.write(proj)
     return d, {"generate_s": gen_s, "lines": text.count("\n")}
+
+
+def exact_round():
+    """PILOT_EXACT_ROUND=1: the reference routes use Python's exact round(x, n) (the earlier laptop run's code);
+    default: native rounding of the scaled value (BACKEND-SPEC section 6a)."""
+    return os.environ.get("PILOT_EXACT_ROUND") == "1"
 
 
 def build_shim(d, cxx=None):
@@ -76,7 +83,8 @@ def build_shim(d, cxx=None):
     ext = ".dll" if os.name == "nt" else ".so"
     lib = os.path.join(d, "shim" + ext)
     cmd = [cxx, "-O2", "-std=c++17", "-ffp-contract=off", "-fno-fast-math", "-shared", "-fPIC",
-           f"-I{RUNTIME}", f"-I{d}", "-o", lib, os.path.join(RUNTIME, "shim.cpp")]
+           f"-I{RUNTIME}", f"-I{d}", "-o", lib, os.path.join(RUNTIME, "shim.cpp")] + \
+        (["-DPILOT_EXACT_ROUND"] if exact_round() else [])
     t0 = time.perf_counter()
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:

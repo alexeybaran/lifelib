@@ -1,0 +1,19 @@
+--- a/Model.g.cs
++++ b/Model.g.cs
+@@ -132,6 +132,7 @@
+ 
+     public struct State
+     {
++        public real x_gmir_pow; public int x_gmir_ok; public real x_infl; public long x_infl_year; public int x_infl_ok;   // FIX (c)
+         public long k_point_id;
+         public long k_age_at_entry;
+         public real k_sum_assured;
+@@ -2027,7 +2028,7 @@
+         //     return (1 + inflation_rate) ** (t // 12)
+         real c_inflation_factor;
+         {
+-            c_inflation_factor = Py.Pow((real)(1.025), (real)(Py.FloorDivI(t, 12L, ref s.err)), ref s.err);
++            { long yr = Py.FloorDivI(t, 12L, ref s.err); if (s.x_infl_ok == 0 || s.x_infl_year != yr) { s.x_infl = Py.Pow((real)(1.025), (real)(yr), ref s.err); s.x_infl_year = yr; s.x_infl_ok = 1; } c_inflation_factor = s.x_infl; }   // FIX (c)
+         }
+         // def expenses(t):
+         //     if not is_active(t):

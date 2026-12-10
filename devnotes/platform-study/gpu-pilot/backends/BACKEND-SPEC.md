@@ -44,7 +44,7 @@ it), or index the shipped rows by `n mod P`. The results are the same.
 
 | type | meaning |
 |---|---|
-| `f64` | IEEE-754 binary64. Round to nearest even. **No contraction of a multiply and an add into an FMA**, no reassociation, no fast-math. |
+| `f64` | IEEE-754 binary64. Round to nearest even. Contraction of a multiply and an add into an FMA: the platform's default is allowed; state it (section 6a). **No fast-math, and no reassociation or reordering of floating-point sums** by the compiler. |
 | `i64` | 64-bit two's-complement integer. `add`, `sub`, `mul`, `neg` and `abs` wrap on overflow (none occurs in the three models). |
 | `bool` | true/false. Converted to a number only by an explicit `cast` (true = 1, false = 0). |
 
@@ -200,7 +200,7 @@ Every node is `{"op": ..., "type": "f64"|"i64"|"bool", ...}`. Operands `a` and `
 | `max` | `a` `b` | `b > a ? b : a` (the first argument unless the second is strictly greater; this fixes NaN and −0.0) |
 | `min` | `a` `b` | `b < a ? b : a` |
 | `abs` | `x` | f64: clear the sign bit. i64: absolute value |
-| `round_n` | `x` (f64) `n` (i64) | Python's `round(x, n)`: the **exact** binary value of x rounded to n decimals, **ties to even**, the result being the f64 nearest that decimal. NaN/±inf: x. n > 323: x. n < 0: `err \|= ROUND`, value x |
+| `round_n` | `x` (f64) `n` (i64) | (Reference; section 6a allows native rounding.) Python's `round(x, n)`: the **exact** binary value of x rounded to n decimals, **ties to even**, the result being the f64 nearest that decimal. NaN/±inf: x. n > 323: x. n < 0: `err \|= ROUND`, value x |
 | `round_i` | `x` (f64) | Python's `round(x)`: nearest integer, ties to even, as i64. NaN/±inf: `err \|= ROUND`, value 0 |
 | `data_scalar` | `name` | the scalar's value |
 | `data_policy` | `name` | the array's element at the policy's data row |
@@ -218,6 +218,41 @@ before its callers.
 **The C library's `pow`.** The f64 core is `pow(x, y)` of the platform's maths library. The reference uses CPython's
 `math.pow`, which calls the C library's `pow` (glibc on Linux). A platform with a different `pow` may differ in the
 last bit; the tolerance check covers that. Report which `pow` was used.
+
+## 6a. What a back end may do natively (the owner's rule)
+
+> "There is no need to fully reproduce Python functions like rounding." (pilot brief section 7c, now for the loop
+> and GPU forms too)
+
+The semantics in section 6 stay the reference, and `interp.py` keeps them. A back end **may** use its platform's
+native functions instead, with results judged by the checkers' **tolerances**:
+- **`round_n`, `round_i`:** the platform's native rounding of the scaled value is allowed. For example,
+  round-half-even (or round-half-away) of x · 10ⁿ in binary64, divided by 10ⁿ. No exact decimal emulation, no FMA
+  product error, no Dekker split.
+- **`pow` (and any exp, log, floor):** the platform's maths library (libm, libdevice, its own), with last-bit
+  differences accepted. CPython's special cases (section 6) never arise on the three models' books (below).
+- **`min`, `max`:** native min/max are allowed (they differ only for NaN and −0.0).
+- **FMA contraction:** the platform's default, on CPU and GPU; state it in the report. **Forbidden:** fast-math,
+  and reassociation or reordering of floating-point sums by the compiler.
+- **Not relaxed:**
+  - integer `floordiv` and `mod` must give Python's results (floor toward −∞, sign of the divisor): they are index
+    arithmetic;
+  - float `floordiv` and `mod` follow Python (one use, in VA);
+  - error flags, the history checks and every other rule stay as written.
+
+**Checked on the three models, with the reference interpreter switched to native maths** (`interp.py
+--native-math`: round-half-even of the scaled binary64 value; `math.pow` without CPython's special cases;
+`results/backends/native_math_check.txt`):
+- every checker still passes, **bit-equal**, on the shipped and timing books of MYGA, ULSG and VA;
+- no discrete outcome changes;
+- ULSG's shipped book evaluates `round(x, n)` 1,566 times, and native rounding differs in none;
+- the three models evaluate float `pow` 99,072 times, and the plain libm call differs in none.
+
+So native maths moves no result by more than tolerance; there is no model matter for the owner. The reference GPU
+routes now use native rounding by default (`PILOT_EXACT_ROUND=1` restores the exact version and, in ILGPU, its
+inline-PTX FMA).
+
+**Correctness is by tolerance everywhere.** Bit-equal counts are information, not a requirement.
 
 ## 7. Errors
 
@@ -244,7 +279,7 @@ No flag is set on the shipped or timing books of the three models.
   - Written with every shipped-book run, CPU or GPU.
 
 Check with `python3 <inputs>/<check.script> shipped|timing OUT <inputs>`. It requires every value within
-1e-6 + 1e-10·|reference|, and prints the bit-equal count.
+1e-6 + 1e-10·|reference|, and prints the bit-equal count as information.
 
 **Order of the additions.**
 - The CPU loop form sums the totals in policy order within each task. Workers take tasks of consecutive policies
@@ -278,64 +313,121 @@ The C# emitter uses nothing that the file lacks, except presentation: comments, 
 month into parts of at most 100 cells for the .NET JIT. The interpreter's bit-equal reproduction of all three models
 shows that the file carries every needed fact.
 
-## 10. Nested levels (DV01: stage 2; the format is fixed now)
+## 10. Nested levels (DV01: stage 2) — `schedule/dv01_25bp.json` (scored) and `schedule/dv01.json` (1 bp)
 
-A model may have **item levels** below or beside the policy, each with its own monthly schedule. DV01 is the first
-such model. Its levels, from its formulas, are:
+**Two variants, one rule for all back ends.** The owner's decision: "DV01 can be measured using larger shocks.
+Let's say 25bps. Also, 0.1% DV01 error is acceptable."
+- **`dv01_25bp` is the DV01 that is scored.** It is identical to `dv01.json` except that the Reference `shock_bp`
+  is 0.0025 instead of 1e-4. That value is the bump literal in `mkt_price` (both levels); the variant's `variant`
+  key says so. There is no separate spread shock: cs01 uses the same shocked curves.
+- **dv01 and cs01 stay the model's raw differences** of present values, not divided by the shock, as the model
+  reports them.
+- **References:** `reference/dv01_25bp_expected/`, from the reference interpreter in float64 (**not from modelx**),
+  with an unchanged copy of `check_outputs.py`: `python3 reference/dv01_25bp_expected/check_outputs.py
+  shipped|twins1050 OUT reference/dv01_25bp_expected`.
+- **`dv01` (1 bp)** stays as it was, with modelx's references, as an optional extra.
+- **Sanity, 25 bp against 1 bp** (dv01 ÷ 25 against dv01 at 1 bp, per close): −0.8%, −1.3% and −0.6%, the
+  curvature over the larger shock (`results/backends/dv01_25bp_vs_1bp.md`).
+
+
+DV01 is the first model with item levels. Its Spaces are:
 - `Actual[idx, scen]`: the policy;
-- `Valuation[valuation_month, idx, scen, shock]`: for each close m (−1, 11, 23) and curve k (base, then 12 key-rate
+- `Valuation[valuation_month, idx, scen, shock]`: per close m (−1, 11, 23) and curve k (base, then 12 key-rate
   shocks), a projection from month m + 1;
-- `Market[as_of_month, scen, shock]`: the discount curves, shared by every policy.
+- `Market[as_of_month, scen, shock]`: discount curves.
 
-A valuation reads only three values of its policy's projection, at month m + 1 (`av_pp_open`, `credit_rate_open`,
-`pols_if_open`). It reads its Market item through a cell that returns the item.
+It is exported as:
+- **top level = the policy** (Actual, sections 3 to 7): months 0 .. 24; its three quantities (`av_pp_open`,
+  `credit_rate_open`, `pols_if_open`) are what the valuation items import;
+- **`levels[0]` = the valuation item level**, with its own complete schedule under `schedule` (sections 3 to 7);
+- **Market is not a level.** Its functions are pure functions of (as_of_month, shock) and integer arguments, read
+  from the ESG price table (`esg_P`, a data table) and the key months. They are written as **keyed functions with
+  as_of and shock as explicit arguments** (`mkt_price`, `mkt_rate`, `mkt_base_price`, `mkt_affected`,
+  `mkt_shock_weight`, `mkt_esg`) and appear in both levels' `keyed_functions`.
 
-**Format.** A schedule with levels has, besides the top level (the policy, sections 3 to 7), a `levels` list. Each
-level gives:
+  This changes the first description published here: Market items are not tabulated per book. A back end
+  evaluates these functions where they are called, as any keyed function, reading `esg_P`.
+- **The report** (`report`): the book sums and the report formulas, below.
+
+Why each construct is exact: `models/dv01/ADJUSTMENTS.md`.
+
+**The level** (`levels[0]`):
 
 | key | meaning |
 |---|---|
-| `name`, `params` | the level and its integer parameters (e.g. `valuation_month`, `shock`) |
-| `scope` | `book`: one item per parameter tuple, shared by every policy (Market); `policy`: items belonging to one policy (Valuation) |
-| `items` | the parameter tuples the book needs, in evaluation order |
-| `imports` | values taken from the parent once per item: `{"name", "type", "cell", "t"}`, the parent's cell at month t (an expression of the item's parameters), captured when the parent computes that month |
-| `constants`, `month`, `pure_functions`, `keyed_functions`, `horizon` | as for the policy, with two more node kinds: `import` (an imported value) and `item_ref` (a cell of another level's item, `{"level", "keys": [i64...], "name", "t"}`) |
-| `results` | the item's results passed up: `{"name", "cell", "kind": "constant" or "monthly"}` |
-| `report` | sums over the book of item results, in policy index order, and the report expressions built from them (for DV01: base PV, dv01, cs01) |
+| `name`, `scope`, `params` | `valuation`, `policy` (its items belong to one policy), `["valuation_month", "shock"]` |
+| `items`, `items_order` | the 39 parameter tuples `[m, k]` of every policy, in evaluation order: close by close, base curve first |
+| `imports` | `{"field", "from_quantity"}`: the input field `field` of the level is the policy level's quantity `from_quantity` at month `valuation_month + 1` (`import_month`) |
+| `results` | `liability_pv` = −(`pv_acc` at the item's last month, `proj_len() − 1`), or −0.0 when the item has no month; `cash_flow` = `net_cf` per month (base curve) |
+| `schedule` | the level's full schedule: constants, month cells, functions, horizon (`proj_len`) |
 
-**Evaluation (CPU loop form):**
-- **book-scope items** (Market): built **once per worker**, before its first policy, and read-only after. This
-  follows section 7a of the pilot brief: no sharing beyond what the model defines.
-- **For each policy:**
-  - run its constants and month loop;
-  - when month t is computed, capture the imports of every item whose import month is t;
-  - after the policy's month loop, run its policy-scope items in `items` order, each with its own constants and
-    month loop;
-  - add each item's results to the worker's report sums.
+Two kinds of input field exist only in a level, and are read by the ordinary nodes:
+- `role: "item_param"`: `valuation_month`, `shock`, read by `data_scalar`; the current item's parameter;
+- `role: "import"`: `imp_av_pp_open`, `imp_credit_rate_open`, `imp_pols_if_open`, read by `data_policy`; this
+  policy's captured value for the current item's close.
 
-**GPU mapping, prescribed for every platform: one GPU thread per (policy, valuation item).**
-1. **Book-scope items**, once per book: a small kernel, or the host, tabulates each Market item's cells over the
-   months read, into device memory (read-only).
-2. **Policy kernel:** one thread per policy, as for MYGA. It runs the policy's month loop and writes its captured
-   imports to device memory (3 values per close for DV01). It reduces the policy-level quantities as in
-   BACKEND-TASK.
-3. **Item kernel:** one thread per (item, policy), launched **item-major**: thread index = item × C + policy, for a
-   chunk of C policies, so that the 32 threads of a warp run the **same item** for 32 consecutive policies. Each
-   thread runs its item's constants and month loop from the captured imports. Its results are reduced per item
-   over the policies with the same block-partial scheme (blocks of 128, warp tree, warps in order, blocks in order,
-   float64).
+**Loop start.** The level's `month.start` names a constant (`loop_start` = valuation_month + 1). The month loop runs
+t0 = start .. L + DMAX − 1, and a cell is computed only for start ≤ t < L. Ring slots and history checks count from
+the start:
+- a ring write goes to slot `(t − start) & (ring_size − 1)`;
+- in `hist`, m and lat are taken relative to start, so a read before the start is a HIST error.
 
-**Why this mapping, not one thread per policy running its items in sequence:**
-- **Parallelism.** The items carry almost all of the work (39 projections per policy against one). A thread per
-  item gives 39 times the threads; the timing book `twins1050` alone gives only 1,050 policy threads, far below
+A schedule without `start` starts at 0, as in sections 4 and 6.
+
+**Evaluation (CPU loop form):** per policy:
+1. run the policy level's constants and months 0 .. 24;
+2. for each close m: set the three imports from the policy's quantities at month m + 1;
+3. for each curve k (base first), set the item parameters (m, k), run the item (constants, months from m + 1 to
+   proj_len − 1), and take its results.
+
+Per worker, keep:
+- each policy's liability_pv per (close, curve);
+- the base items' net_cf totals per close and month.
+
+**The report** (`report`; output files and layouts in `report.outputs`):
+- `base[m]` = Σ over policies **in index order** of liability_pv(i, m, base), one accumulator from 0.0.
+- `dv01[m][k]` = base[m] − (Σ over i in index order of liability_pv(i, m, k)).
+- `cf[m][j]` = Σ over i of the base item's net_cf at month m + 1 + j.
+- `cs01[m][k]` = base[m] + Σ over j = 0 .. book_projection_end − m − 2 of cf[m][j] · mkt_price(m + 1, k, m + j + 2),
+  where book_projection_end = the largest proj_len in the book.
+- Check: `python3 round2/pilot-inputs/check_outputs.py shipped|twins1050 OUT round2/pilot-inputs`.
+- Books:
+  - `shipped`: policy n = shipped policy n;
+  - `twins1050`: policy n = shipped policy n mod 7;
+  - a larger book N: policy n = shipped policy n mod 14.
+
+**Proof the file is enough:** `reference/interp.py schedule/dv01.json --book shipped|twins1050` reads only the file
+and the inputs. On both books, `liability_pv` (546 and 40,950 values) and `dv01` (36) are **bit-equal**, and `cs01`
+is within tolerance (the model sums it with BLAS) (`results/backends/interp_check_dv01.txt`). The C# loop and
+recursive forms generated from the same schedules give the same (`results/dv01/`).
+
+**GPU mapping, prescribed for every platform: one GPU thread per (valuation item, policy).**
+1. **Policy kernel:** one thread per policy runs the policy level (25 months), and writes its three quantities at
+   months 0, 12 and 24 to device memory.
+2. **Item kernel:** one thread per (item, policy), launched **item-major** (thread index = item × C + policy, for a
+   chunk of C policies), so that a warp runs one item for 32 consecutive policies. Each thread runs one valuation
+   item from its imports, and writes its liability_pv. For the base items it also writes net_cf per month.
+3. **Reductions on the device, in float64:**
+   - per (close, curve): liability_pv over the policies;
+   - per (close, month): net_cf of the base items;
+   - both with the block-partial scheme of BACKEND-TASK (blocks of 128, warp tree, warps in order, blocks in order).
+4. **The report on the host. Decision:**
+   - **The checked dv01** (the one `check_outputs.py` judges) is computed on the host from the per-policy
+     `liability_pv` values copied back, summed in policy index order, as on the CPU.
+   - **The totals in device block order** are reported too (dv01 from the device reductions). They are judged
+     against the precision thresholds (`precision/thresholds.json`, `dv01`: 1e-3), not the checker's 1e-9.
+   - **cs01:** from the reduced cash flows and `mkt_price`.
+
+**Why one thread per (valuation item, policy):**
+- **Parallelism.** The valuation items carry almost all the work (39 projections of up to 495 months against one
+  of 25), so a thread per item gives 39 times the threads. `twins1050` alone has 1,050 policy threads, far below
   the 40 SMs' capacity.
-- **Uniform warps.** Item-major order puts one item, with one remaining length and one curve, in a warp, so control
-  flow and Market reads coincide across the warp.
-- **Small state.** The interface between the levels is only the captured imports, so a thread holds one item's
-  state, not a policy's 39 in turn. That means fewer registers and less local memory: the limiting factor already
-  for VA.
-- **Same order as the CPU.** The report sums stay in policy order per item, as on the CPU.
+- **Uniform warps.** Item-major order puts one item, with one curve and one close, in a warp.
+- **Small state.** A thread holds one item's state, not a policy's 39 in turn. That means fewer registers and less
+  local memory, the limit already met by VA.
+- **Shared inputs.** Market functions read the same ESG table and key months for every thread.
 
-DV01's precision test is on its outputs: `liability_pv`, `dv01` and `cs01`, per policy and in total, with
-thresholds in `precision/thresholds.json` (`dv01`). Its double set is found by the platform agents, not here.
-
+**Precision.** DV01's test is on its outputs: liability_pv, dv01 and cs01, per policy and in total, with thresholds
+in `precision/thresholds.json` (`dv01`). DV01 and CS01 are differences of large present values under small shocks,
+the case where single precision is weakest. Its double set (`precision.double`, empty in the file) is found by the
+platform agents with `precision/find_double_set.py`'s method, reporting how f32 alone fails and by how much.

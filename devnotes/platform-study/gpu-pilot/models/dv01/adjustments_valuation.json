@@ -1,0 +1,105 @@
+{
+ "_comment": "DV01 (valuation level): Cells rewritten or added for the loop schedule (models/dv01/make_adjustments.py).",
+ "cells": {
+  "av_pp_init": "def av_pp_init():\n    return data.imp_av_pp_open()[idx]\n",
+  "credit_rate_init": "def credit_rate_init():\n    return data.imp_credit_rate_open()[idx]\n",
+  "pols_if_init": "def pols_if_init():\n    return data.imp_pols_if_open()[idx]\n",
+  "t_entry": "def t_entry():\n    return max(data.valuation_month() + 1, -duration_mth_init())\n",
+  "market_rate": "def market_rate(t):\n    return mkt_rate(data.valuation_month() + 1, data.shock(), competitor_tenor(t), t)\n",
+  "renewal_quote": "def renewal_quote(t):\n    tenor = 12 if is_annual_redeclare() else 60\n    return mkt_rate(data.valuation_month() + 1, data.shock(), tenor, t)\n",
+  "loop_start": "def loop_start():\n    \"\"\"The valuation item's first month: the month after the close.\"\"\"\n    return data.valuation_month() + 1\n",
+  "pv_acc": "def pv_acc(t):\n    \"\"\"pv() accumulated month by month: the running total after the cash flow of month t.\"\"\"\n    prev = 0.0 if t <= data.valuation_month() + 1 else pv_acc(t - 1)\n    return prev + net_cf(t) * mkt_price(data.valuation_month() + 1, data.shock(), t + 1)\n",
+  "mkt_esg": "def mkt_esg(i, j):\n    \"\"\"ESG.P_t_T_path(i, j, 1): the price at close i of 1 paid at month j, ESG path 1 (NaN where j < i).\"\"\"\n    return data.esg_P()[i, j]\n",
+  "mkt_shock_weight": "def mkt_shock_weight(sh, tenor_month):\n    \"\"\"Market.shock_weight with the item's shock as an argument.\"\"\"\n    if sh == -1:\n        return 0.0\n    node = data.shock_key_months()[sh]\n    if tenor_month <= node:\n        if sh == 0:\n            return 1.0\n        left = data.shock_key_months()[sh - 1]\n        return max(0.0, (tenor_month - left) / (node - left))\n    if sh == 11:\n        return 1.0\n    right = data.shock_key_months()[sh + 1]\n    return max(0.0, (right - tenor_month) / (right - node))\n",
+  "mkt_base_price": "def mkt_base_price(as_of, maturity_month):\n    \"\"\"Market.base_price for any shock: the unshocked curve's price, the ESG price.\"\"\"\n    if maturity_month < as_of:\n        raise ValueError('maturity_month must be a whole month on or after as_of_month')\n    return mkt_esg(as_of, maturity_month)\n",
+  "mkt_affected": "def mkt_affected(as_of, sh, maturity_month):\n    \"\"\"Market.affected with the item's as_of_month and shock as arguments.\"\"\"\n    return (sh >= 0 and shock_bp != 0.0 and maturity_month > as_of\n            and mkt_shock_weight(sh, maturity_month - as_of) != 0.0)\n",
+  "mkt_price": "def mkt_price(as_of, sh, maturity_month):\n    \"\"\"Market.price with the item's as_of_month and shock as arguments.\"\"\"\n    base = mkt_base_price(as_of, maturity_month)\n    tenor = maturity_month - as_of\n    if tenor == 0 or sh == -1:\n        return base\n    bump = shock_bp * mkt_shock_weight(sh, tenor)\n    if bump == 0.0:\n        return base\n    annual_factor = base ** (-12.0 / tenor)\n    return (annual_factor + bump) ** (-tenor / 12.0)\n",
+  "mkt_rate": "def mkt_rate(as_of, sh, tenor_month, forward_month):\n    \"\"\"Market.rate with the item's as_of_month and shock as arguments.\"\"\"\n    if forward_month < 0:\n        raise ValueError('forward_month must be a nonnegative whole month')\n    if tenor_month < 0:\n        raise ValueError('tenor_month must be a nonnegative whole month')\n    if tenor_month == 0:\n        return 0.0\n    if forward_month < as_of:\n        maturity = forward_month + tenor_month\n        start = mkt_esg(forward_month, forward_month)\n        end = mkt_esg(forward_month, maturity)\n        return (start / end) ** (12.0 / tenor_month) - 1.0\n    maturity = forward_month + tenor_month\n    if sh >= 0 and not mkt_affected(as_of, sh, forward_month) and not mkt_affected(as_of, sh, maturity):\n        return (mkt_base_price(as_of, forward_month) / mkt_base_price(as_of, maturity)) ** (12.0 / tenor_month) - 1.0\n    return (mkt_price(as_of, sh, forward_month) / mkt_price(as_of, sh, maturity)) ** (12.0 / tenor_month) - 1.0\n"
+ },
+ "notes": {
+  "av_pp_init": {
+   "construct": "act.av_pp_open(valuation_month + 1): a call on the policy's Actual item",
+   "change": "an import: the policy level's av_pp_open at month valuation_month + 1, captured when that month is computed",
+   "equivalent": "exactly: the same value, read once",
+   "readability": "worse: the link to the Actual item becomes a declared import"
+  },
+  "credit_rate_init": {
+   "construct": "act.credit_rate_open(valuation_month + 1)",
+   "change": "an import, as av_pp_init",
+   "equivalent": "exactly",
+   "readability": "as av_pp_init"
+  },
+  "pols_if_init": {
+   "construct": "act.pols_if_open(valuation_month + 1)",
+   "change": "an import, as av_pp_init",
+   "equivalent": "exactly",
+   "readability": "as av_pp_init"
+  },
+  "t_entry": {
+   "construct": "reads the item parameter valuation_month",
+   "change": "the item parameter as data.valuation_month()",
+   "equivalent": "exactly",
+   "readability": "equal"
+  },
+  "market_rate": {
+   "construct": "market().rate(...): a call on the Market item Market(valuation_month + 1, scen_id, shock)",
+   "change": "mkt_rate with the item's as_of and shock as arguments",
+   "equivalent": "exactly",
+   "readability": "equal"
+  },
+  "renewal_quote": {
+   "construct": "market().rate(tenor, t)",
+   "change": "mkt_rate(valuation_month + 1, shock, tenor, t)",
+   "equivalent": "exactly",
+   "readability": "equal"
+  },
+  "loop_start": {
+   "construct": "(none: the Valuation item's Cells are evaluated from valuation_month + 1 on, as the recursion from pv reaches them)",
+   "change": "an added Cell: the first month of the item's month loop (the loop tool's start_cell)",
+   "equivalent": "adds nothing: no Cell reads a month before t_entry() >= valuation_month + 1",
+   "readability": "an extra Cell"
+  },
+  "pv_acc": {
+   "construct": "pv(): `for k in range(remaining_months()): total += cashflow_at_offset(k) * discount_factor(k)`, a loop whose length is a run-time value, in a Cell without a month",
+   "change": "the sum as a month Cell carried from the item's first month: pv_acc(t) = pv_acc(t - 1) + net_cf(t) * price(t + 1); the item's result liability_pv = -pv_acc(proj_len() - 1), or -0.0 when the item has no month",
+   "equivalent": "exactly: with t = valuation_month + 1 + k, cashflow_at_offset(k) = net_cf(t) for 0 <= k < remaining_months() (the item's months), discount_factor(k) = Market(valuation_month + 1, ...).price(valuation_month + k + 2) = mkt_price(..., t + 1); the products are added to a total starting at 0.0, one per month in increasing k, the same additions in the same order",
+   "readability": "worse: a present value written as a running total; the original states the sum"
+  },
+  "mkt_esg": {
+   "construct": "ESG.P_t_T_path(i, j, scen_id), a method of the ESG Space",
+   "change": "a read of the ESG price table (esg_P.bin of the pilot inputs, path 1) as a keyed function",
+   "equivalent": "exactly: the table is ESG.P_t_T_path(i, j, 1) for i = 0..40, j = 0..600, and scen_id is 1 for every item of the pilot",
+   "readability": "equal"
+  },
+  "mkt_shock_weight": {
+   "construct": "Market.shock_weight: reads the item parameter shock; keeps the key months in a local tuple and tests len(key_months) - 1",
+   "change": "shock is an argument; the tuple's elements are read where used (data.shock_key_months()[i]); len(key_months) - 1 is written 11",
+   "equivalent": "exactly: the same arithmetic in the same order; shock_key_months has 12 elements (data.json shape [12]), so len - 1 = 11",
+   "readability": "equal, except the 11, which ties the formula to the 12 key rates of the data"
+  },
+  "mkt_base_price": {
+   "construct": "Market.base_price: for shock >= 0 calls unshocked().base_price, another Market item (shock -1); checks the argument's Python type",
+   "change": "unshocked().base_price(m) reduced to what it returns, ESG.P_t_T_path(as_of, m, scen_id); the isinstance checks dropped, the range check kept",
+   "equivalent": "exactly: Market(as_of, scen, -1).base_price(m) is ESG.P_t_T_path(as_of, m, scen) (shock -1 takes the ESG branch), so every shock's base price is that value; every call passes a Python int (types.json), so the type checks never fire",
+   "readability": "better: the base price is visibly the ESG price; the indirection through the unshocked item is gone"
+  },
+  "mkt_affected": {
+   "construct": "Market.affected: reads the item parameters",
+   "change": "as_of and shock as arguments",
+   "equivalent": "exactly: the same expression",
+   "readability": "equal"
+  },
+  "mkt_price": {
+   "construct": "Market.price: reads the item parameters",
+   "change": "as_of and shock as arguments",
+   "equivalent": "exactly: the same statements",
+   "readability": "equal"
+  },
+  "mkt_rate": {
+   "construct": "Market.rate: reads the item parameters; for an unaffected shocked curve calls unshocked().rate, another Market item; checks its arguments' Python types",
+   "change": "as_of and shock as arguments; unshocked().rate(tenor, forward) written out as what it returns there; the isinstance checks dropped, the range checks kept",
+   "equivalent": "exactly: unshocked().rate has the same as_of, so it passes the same checks and the same forward < as_of test (already false here), and with shock -1 it returns (price(f) / price(f + tenor)) ** (12 / tenor) - 1 with price = base_price; written with mkt_base_price, the same operations in the same order",
+   "readability": "equal; the unshocked case is now explicit"
+  }
+ }
+}

@@ -19,11 +19,26 @@ done:
 6. GPU form `f64`, last.
 7. The 100,000 and 1,000,000-policy books (the runner makes them; your code must only accept N).
 
-**Stage 2: the DV01 model.** Its schedule has nested item levels (BACKEND-SPEC section 10, format fixed now).
-It is published after MYGA, ULSG and VA. Write your back end so that the levels can be added without
-rewriting it. DV01 is stage 2 of every back end: the same commands and variants, the GPU mapping of SPEC section 10,
-and the precision test on its outputs (dv01, cs01, liability_pv); its double set is yours to find, with
-`precision/find_double_set.py`'s method.
+**Stage 2: the DV01 model. Scored: `MODEL=dv01_25bp` (`schedule/dv01_25bp.json`)**, the owner's 25 bp variant. The
+1 bp model (`MODEL=dv01`) is an optional extra. It has one nested item level: 39 valuation items per policy,
+BACKEND-SPEC section 10. DV01 is stage 2 of every back end, after MYGA, ULSG and VA:
+- **Same commands and variants,** with `MODEL` = `dv01_25bp` (or `dv01`) and `BOOK` = `shipped`, `twins1050` or N
+  (policy n = shipped policy n mod 14). The outputs are the report's `liability_pv.bin`, `dv01.bin` and `cs01.bin` in OUT (spec section
+  10).
+- **Checker:**
+  - 25 bp: `python3 backends/reference/dv01_25bp_expected/check_outputs.py shipped|twins1050 OUT
+    backends/reference/dv01_25bp_expected` (the interpreter's float64 references);
+  - 1 bp: `python3 round2/pilot-inputs/check_outputs.py ... round2/pilot-inputs`.
+- **GPU check:** the checked dv01 is computed from the per-policy liability_pv copied back, summed in index order.
+  The device-order totals are reported too, and judged by the precision thresholds (spec section 10).
+- **GPU:** the mapping of spec section 10 (one thread per valuation item and policy, item-major).
+- **Precision:** the test runs on its outputs (`precision_check.py dv01 REF CAND`, thresholds in
+  `precision/thresholds.json`). The reference interpreter's f32 fails it badly: dv01 up to 7.3e-2 and cs01 up to
+  3.1e-1 of the book total, against 1e-3 (`PRECISION.md`). Find the smallest double set with
+  `precision/find_double_set.py`'s method, and report how f32 alone fails, by how much, and what mixed costs in
+  speed.
+- **Laptop books:** twins1050 and a larger book of your choice, sized so that your f64 loop on 8 workers takes 10
+  to 20 seconds. State device memory per policy, with its 39 items.
 
 ## 1. What you are given (read these first)
 
@@ -31,7 +46,7 @@ and the precision test on its outputs (dv01, cs01, liability_pv); its double set
 |---|---|
 | `backends/BACKEND-SPEC.md` | **the** definition: inputs, types, the policy algorithm, statements, every node kind, errors, outputs |
 | `backends/schedule/{myga,ulsg,va}.json` | the three models' schedules. Your code reads these (or code generated from them); nothing else about the models |
-| `backends/reference/interp.py` | the executable reference: plain Python, reproduces every shipped value bit for bit. When in doubt, run it and compare |
+| `backends/reference/interp.py` | the executable reference: plain Python, reproduces every shipped value (bit for bit, as information). When in doubt, run it and compare; `--native-math` shows native rounding and pow |
 | `backends/reference/run.sh`, `adapter.py` | a complete entry implementing the commands below (C# loop, CUDA through CuPy, ILGPU): a worked example of the contract |
 | `gpu/runtime/kernel.cuh`, `gpu/runtime/py.cuh` | the reference GPU driver (reduction, chunking) and built-ins, in CUDA C++ |
 | `backends/runner/run_platforms.py` | the runner that will call your `run.sh` on the laptop |
@@ -66,8 +81,10 @@ the C# loop form (`reference/build/cpu/<model>/loop/Model.g.cs` after `./run.sh 
   - one worker = no parallel machinery at all.
 
   With W > 1 the order of the additions varies from run to run. The check is to tolerance.
-- **Floating point:** the three variants of BACKEND-SPEC section 2a (`f64`, `f32`, `mixed`). Use **no FMA contraction
-  and no fast-math**; set your compiler's flags so, and name them in the report. In `mixed`, follow each node's
+- **Floating point:** the three variants of BACKEND-SPEC section 2a (`f64`, `f32`, `mixed`). Native rounding, `pow` and
+  min/max, and the platform's default FMA contraction, are allowed (spec section 6a); state what you use. **No
+  fast-math**, and no reordering of floating-point sums by the compiler; name your flags in the report. Integer
+  `//` and `%` must give Python's results. In `mixed`, follow each node's
   `"p"`; never decide precisions yourself. Totals are float64 in every variant.
 - **Errors:** flags as in spec section 7. Report count, OR of flags, first policy, its cell id.
 
@@ -104,8 +121,9 @@ routes (`gpu/runtime/kernel.cuh`):
    - report C and the number of launches.
 7. **Three variants**, `PREC` = `f64` / `f32` / `mixed`, as spec section 2a. Results enter the reduction as float64.
    In `mixed`, the declared double variables (and their rings) are float64 in the thread's state.
-8. **FMA contraction off** where the tool chain allows it: CUDA `--fmad=false`; LLVM `contract` off; no fast-math.
-   If the tool chain gives no control, say so and report the float64 bit-equal count on the shipped book.
+8. **FMA contraction:** the tool chain's default is allowed; state it (e.g. CUDA `--fmad=true` is NVCC/NVRTC's
+   default). No fast-math. Native rounding and maths functions are allowed (spec section 6a). Correctness is by the
+   checker's tolerance; the bit-equal count is information.
 9. **Timing:**
    - `compile_s` is the kernel's compilation or JIT: the first-launch cost, measured apart.
    - `h2d_s` is the upload of the book.
@@ -194,7 +212,9 @@ python3 backends/precision/precision_check.py MODEL OUT_f64 OUT_f32
 ```
 
 Each folder holds the shipped-book outputs (results and `discrete_shipped.bin`) and the timing-book totals. Report
-every test's worst value. A failure is a result, not an error: report it with the test's output. Do not change the
+every test's worst value. The runner runs the test twice:
+- against your own f64, so that a native-rounding or libm difference is not counted as a single-precision error;
+- against the reference f64 (the reference interpreter's outputs, equal to the shipped references). A failure is a result, not an error: report it with the test's output. Do not change the
 double sets or the thresholds; if you think one is wrong, say why in the report.
 
 Run the existing checker yourself before you report:
@@ -214,7 +234,7 @@ Cloud sessions have no GPU. Before you report, `gpu-check-cpu` must do whatever 
   - or the kernel body compiled for the CPU, driven with the same blocks of 128, the same reduction order and the
     same host code (as `gpu/runtime/shim.cpp` does for route a).
 
-  Check the shipped book per policy against the references: float64 should be bit-equal or within tolerance;
+  Check the shipped book per policy against the references: float64 within tolerance (bit-equal count as information);
   report float32's largest relative difference.
 - JAX: run the same program on the CPU backend, in all three variants.
 - **Precision:** run the precision test on the CPU execution's f32 and mixed outputs against its f64. Compare with

@@ -1,0 +1,10 @@
+--- a/PyG.cs
++++ b/PyG.cs
+@@ -127,6 +127,7 @@
+         if (n < 0 || n > 22) { err |= ERR_ROUND; return xr; }
+         double P = 1.0;
+         for (long k = 0; k < n; ++k) P *= 10.0;
++        return (real)(Math.Round(x * P) / P);   // FIX: native rounding of the scaled value
+         double p = MulRn(x, P);
+         if (Math.Abs(p) >= 4503599627370496.0) { err |= ERR_ROUND; return xr; }
+         double e = ProductError(x, P, p);   // |x| < 2^52 here: no overflow in the split

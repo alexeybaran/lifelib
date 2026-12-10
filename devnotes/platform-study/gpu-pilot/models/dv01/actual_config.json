@@ -1,0 +1,14 @@
+{
+ "_comment": "DV01, the policy level (the Actual Space): projected over months 0 .. 24; its three outputs are what the valuation items import at valuation_month + 1.",
+ "name": "dv01_actual",
+ "model_dir": "inputs",
+ "space": "Actual",
+ "results": "results_actual.json",
+ "horizon_cell": "capture_len",
+ "time_param": "t",
+ "item_param": "idx",
+ "fold_references": true,
+ "lookback_bounds": {},
+ "adjustments": "adjustments_actual.json",
+ "namespace": "Pilot.Generated.Actual"
+}

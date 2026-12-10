@@ -33,16 +33,13 @@ The references are the pilot's measurements:
 3. **The retimed part (VA).** 30 cells run 10 or 11 months behind the month loop, with quantity delays. The loop
    runs L + 11 iterations, and each delayed cell has its own validity window. A back end that "simplifies" this
    breaks VA.
-4. **Exact `round(x, n)` (ULSG).** Python's correctly rounded decimal rounding, ties to even on the exact binary
-   value.
-   - CPU: decimal formatting (C#, Python), or the exact two-product method.
-   - GPU: the product's exact error, needing an FMA, or Dekker's split under **no** contraction.
-
-   Where the tool chain neither guarantees an FMA nor forbids contraction (XLA, Numba, ILGPU without inline PTX),
-   this is the exactness risk. ILGPU needed inline PTX `fma.rn` for it.
-5. **`pow`.** The f64 core is the platform's libm/libdevice `pow`, so the last bit may differ. ILGPU's GPU `pow`
-   (ILGPU.Algorithms) differed from `Math.Pow` by up to 8.3e-13 relative. float32 `pow` was the largest source of
-   float32 error.
+4. **`round(x, n)` (ULSG) and `pow`: native is allowed** (owner's rule; spec section 6a). Round-half-even of the
+   scaled binary64 value and the platform's `pow` are enough. The interpreter switched to them changes no value on
+   any book of the three models: 1,566 rounds and 99,072 pows, none differ. The exact versions are no longer
+   needed; the reference GPU routes keep them behind `PILOT_EXACT_ROUND=1` for comparison with the earlier laptop
+   run.
+5. **FMA contraction:** the platform's default is allowed; it is stated in the report. Fast-math and compiler
+   reordering of sums stay forbidden.
 6. **Python integer and float semantics.**
    - `//` and `%` floor toward −∞, with the sign of the divisor. C, Rust, CUDA and Julia's `rem` truncate (Julia:
      use `fld`/`mod`).
@@ -64,7 +61,9 @@ The references are the pilot's measurements:
     almost nothing over f32 there. In GPU kernels the cost of a `d` operation on a consumer GPU (FP64 at 1/64 rate on
     the RTX 3070) matters only if it sits in the month loop. In ULSG one multiply per month does.
 11. **Nested levels (DV01, stage 2):** a second kernel per chunk, one thread per (item, policy) item-major, fed by the
-    policy kernel's captured imports, with Market tables read-only on the device (SPEC section 10).
+    policy kernel's captured imports. The Market functions are evaluated per call, reading the ESG table in device
+    memory (SPEC section 10). Single precision fails DV01's test badly (dv01 7.3e-2, cs01 3.1e-1 of the book total
+    in the interpreter's f32), so its mixed build is where the double set matters most.
 
 ## Per platform
 
@@ -82,8 +81,10 @@ The references are the pilot's measurements:
   - CPU: `wrapping_*`, explicit floor division, our own `min`/`max`. LLVM does not contract by default.
 - **.NET.**
   - ILGPU 1.5.3 is proven here: it needs ILGPU.Algorithms for `pow`, and inline PTX for the exact round.
-  - On the laptop, ILGPU float64 was slower than the CPU on MYGA and ULSG (`gpu/REPORT-WINDOWS.md`). The agent
-    should investigate rather than re-derive. The register cap and local-memory rings are the likely causes.
+  - On the laptop, ILGPU float64 was slower than the CPU on MYGA and ULSG (`gpu/REPORT-WINDOWS.md`). The cause is
+    found (`gpu/ILGPU-F64-INVESTIGATION.md`): ILGPU.Algorithms' software float64 `pow`/`exp`/`log`, about 90% of
+    MYGA's kernel time. Linking ILGPU to libdevice from NVIDIA's `nvidia-nvvm` pip wheel (no CUDA Toolkit), plus
+    hoisting pow, brings route b to route a's time: MYGA +3%, ULSG −19%, VA +18% (cause not found). Start from that.
   - The CPU loop exists; the agent must generate it from the JSON, not reuse `emit_cs.py`.
 - **Codon.**
   - Python semantics for `//`, `%`, `round` and wrapping i64 help.
@@ -135,6 +136,11 @@ The references are the pilot's measurements:
 - **The reference entries have no f32 or mixed loop form and no mixed GPU build**, and they do not write
   `discrete_shipped.bin`, so the precision test's (iv) shows them as missing. The reference interpreter covers all
   three variants and writes it.
-- **The DV01 schedule (stage 2) is not yet exported.** Section 10 of the spec fixes its format from the model's
-  structure: levels, imports, item references, results, report. The exporter for it is the next step, and details
-  may be added there; anything that changes the published format will be flagged.
+- **DV01 (stage 2) is published** (`schedule/dv01.json`; spec section 10 as exported). It differs from the first
+  description in two points:
+  - Market became keyed functions with explicit as_of and shock arguments, so it is not tabulated per book;
+  - item parameters and imports are input fields with roles `item_param` and `import`, read by the ordinary nodes,
+    so there are no new node kinds.
+
+  The month loop gained a `start` (rings and history checks relative to it). The reference entry runs DV01's C#
+  loop form; it has no GPU form of DV01.

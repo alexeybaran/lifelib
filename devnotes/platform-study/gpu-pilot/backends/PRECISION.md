@@ -118,3 +118,22 @@ Rounding error matters where it is **amplified** (cancellation) or **accumulated
 2. If f32 fails, take the variables of the failing quantity's chain and its rates (rule 1) as the `--prune` start
    set.
 3. Record the result and the reason in `models/<model>/precision.json`.
+
+## DV01 (stage 2): f32 alone, for reference
+
+The double set of DV01 is the platform agents' to find. As a reference point, the interpreter's f32 on the shipped
+book fails DV01's test (`precision_check.py dv01`):
+
+| test | worst | limit |
+|---|---|---|
+| liability_pv per policy (relative) | 3.10e-5 | 1e-5 |
+| liability_pv book totals (relative) | 2.09e-6 | 1e-5 (passes) |
+| dv01 per close and key (relative to the book total) | 7.33e-2 | 1e-3 |
+| cs01 per close and key (relative to the book total) | 3.05e-1 | 1e-3 |
+| dv01 per policy (of \|liability_pv\| × 1 bp) | 1.03e-1 | 1e-3 |
+
+A sensitivity to a one-basis-point shock is a difference of two present values that agree to about 4 to 6
+significant digits, which is all binary32 holds (method note, rule 3). Candidates to try first (not
+measured): the present-value accumulator (`pv_acc`), the discounting (`mkt_price`, `mkt_rate`), then the account and
+in-force chains that feed the cash flows.
+
