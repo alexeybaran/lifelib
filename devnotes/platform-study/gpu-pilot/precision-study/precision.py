@@ -18,7 +18,8 @@ In the f64 build every floating node is float64; in the f32 build every one is f
 """
 
 FLOAT = "f64"          # the schedule's floating type: the build's float (f64, f32, or per node in mixed)
-ARITH = ("add", "sub", "mul", "div", "div_checked", "floordiv", "mod", "pow", "min", "max", "neg", "abs", "round_n")
+ARITH = ("add", "sub", "mul", "div", "div_checked", "floordiv", "mod", "pow", "min", "max", "neg", "abs", "round_n",
+         "expm1", "log1p", "exp", "log", "add_comp")   # study: new node kinds
 CMP = ("eq", "ne", "lt", "le", "gt", "ge")
 
 
