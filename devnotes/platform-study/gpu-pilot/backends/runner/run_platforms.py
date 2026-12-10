@@ -36,7 +36,8 @@ ENV set for every command (each platform reads its own names; the values are the
   PILOT_REPS; PILOT_GPU_ROUTE (for "platform:route");
   model folders: PILOT_MODELS, PILOT_MODELS_DIR (the products folder), PILOT_MODEL_DIR (the model's own folder),
   PILOT_JAX_TOOLKIT (a folder whose pilot-package/models is the products folder);
-  prepared data (after a successful data-prep): PILOT_DATA, PILOT_INPUTS, PILOT_JAX_DATA.
+  prepared data (after a successful data-prep): PILOT_DATA, PILOT_JAX_DATA (codon, dotnet and rust record the folder
+  data-prep wrote, or prepare their own at build time).
 
 A platform is a folder backends/<name>/ with an executable run.sh. "name:ROUTE" runs it with PILOT_GPU_ROUTE=ROUTE.
 A command that fails, or prints no JSON line, is recorded with its error text and the run goes on.
@@ -305,7 +306,8 @@ def run_platform(spec, a, res_all):
         log(f"{name} {model} data-prep: " + (f"ok, {r.get('prepare_s') or r.get('wall_s', 0):.3f} s" if r.get("ok")
                                              else "ERROR " + str(r.get("error"))[:300]))
         if r.get("ok"):
-            env.update({"PILOT_DATA": dd, "PILOT_INPUTS": dd, "PILOT_JAX_DATA": dd})
+            env.update({"PILOT_DATA": dd, "PILOT_JAX_DATA": dd})     # codon and dotnet record data-prep's folder
+            #                                                         themselves; cpp's PILOT_INPUTS is its checkers' folder
         # 2. loop
         if "loop" in a.parts:
             for prec in precs:
