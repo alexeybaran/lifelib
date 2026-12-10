@@ -799,7 +799,7 @@
          }
         },
         "shift": 0,
-        "p": "d"
+        "p": "r"
        },
        "b": {
         "op": "const_ref",
@@ -807,7 +807,7 @@
         "name": "av_pp_init",
         "p": "r"
        },
-       "p": "d"
+       "p": "r"
       }
      }
     ],
@@ -856,7 +856,7 @@
          }
         },
         "shift": 0,
-        "p": "d"
+        "p": "r"
        },
        "b": {
         "op": "const_ref",
@@ -864,7 +864,7 @@
         "name": "credit_rate_init",
         "p": "r"
        },
-       "p": "d"
+       "p": "r"
       }
      }
     ],
@@ -1166,7 +1166,7 @@
          "op": "const",
          "type": "f64",
          "value": 0.0,
-         "p": "d"
+         "p": "r"
         }
        }
       ],
@@ -1230,7 +1230,7 @@
                 }
                },
                "shift": 0,
-               "p": "d"
+               "p": "r"
               },
               "b": {
                "op": "hist",
@@ -1252,7 +1252,7 @@
                "shift": 0,
                "p": "r"
               },
-              "p": "d"
+              "p": "r"
              },
              "b": {
               "op": "sub",
@@ -1285,7 +1285,7 @@
               },
               "p": "r"
              },
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "sub",
@@ -1318,7 +1318,7 @@
              },
              "p": "r"
             },
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "sub",
@@ -1351,7 +1351,7 @@
             },
             "p": "r"
            },
-           "p": "d"
+           "p": "r"
           }
          }
         ]
@@ -1359,7 +1359,7 @@
       ]
      }
     ],
-    "p": "d"
+    "p": "r"
    },
    {
     "name": "pols_if_open",
@@ -1374,7 +1374,7 @@
        "op": "cur",
        "type": "f64",
        "name": "pols_if_at_BEF_NB",
-       "p": "d"
+       "p": "r"
       }
      }
     ],
@@ -1564,7 +1564,7 @@
          "op": "const",
          "type": "f64",
          "value": 0.0,
-         "p": "d"
+         "p": "r"
         }
        }
       ],
@@ -1699,15 +1699,15 @@
               "op": "local",
               "type": "f64",
               "name": "floor_rate",
-              "p": "d"
+              "p": "r"
              },
              "b": {
               "op": "local",
               "type": "f64",
               "name": "renewal",
-              "p": "d"
+              "p": "r"
              },
-             "p": "d"
+             "p": "r"
             }
            }
           ]
@@ -1717,7 +1717,7 @@
       ]
      }
     ],
-    "p": "d"
+    "p": "r"
    },
    {
     "name": "policy_year",
@@ -1960,35 +1960,35 @@
           "op": "const",
           "type": "f64",
           "value": 1.0,
-          "p": "d"
+          "p": "r"
          },
          "b": {
           "op": "cur",
           "type": "f64",
           "name": "credit_rate",
-          "p": "d"
+          "p": "r"
          },
-         "p": "d"
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
          "value": 0.08333333333333333,
-         "p": "d"
+         "p": "r"
         },
-        "p": "d"
+        "p": "r"
        },
        "b": {
         "op": "const",
         "type": "f64",
         "value": 1.0,
-        "p": "d"
+        "p": "r"
        },
-       "p": "d"
+       "p": "r"
       }
      }
     ],
-    "p": "d"
+    "p": "r"
    },
    {
     "name": "prem_to_av_pp",
@@ -2227,7 +2227,7 @@
          "op": "const",
          "type": "f64",
          "value": 0.0,
-         "p": "d"
+         "p": "r"
         }
        }
       ],
@@ -2269,7 +2269,7 @@
            }
           },
           "shift": 0,
-          "p": "d"
+          "p": "r"
          },
          "b": {
           "op": "const_ref",
@@ -2277,7 +2277,7 @@
           "name": "av_pp_init",
           "p": "r"
          },
-         "p": "d"
+         "p": "r"
         }
        },
        {
@@ -2295,7 +2295,7 @@
             "op": "local",
             "type": "f64",
             "name": "opening",
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "cur",
@@ -2303,7 +2303,7 @@
             "name": "prem_to_av_pp",
             "p": "r"
            },
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "cur",
@@ -2311,7 +2311,7 @@
            "name": "wd_pp",
            "p": "r"
           },
-          "p": "d"
+          "p": "r"
          },
          "b": {
           "op": "add",
@@ -2320,23 +2320,23 @@
            "op": "const",
            "type": "f64",
            "value": 1.0,
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "cur",
            "type": "f64",
            "name": "credit_rate_mth",
-           "p": "d"
+           "p": "r"
           },
-          "p": "d"
+          "p": "r"
          },
-         "p": "d"
+         "p": "r"
         }
        }
       ]
      }
     ],
-    "p": "d"
+    "p": "r"
    },
    {
     "name": "surr_excess_pp",
@@ -2351,7 +2351,7 @@
        "op": "cur",
        "type": "f64",
        "name": "av_pp",
-       "p": "d"
+       "p": "r"
       }
      }
     ],
@@ -2788,7 +2788,7 @@
         "op": "cur",
         "type": "f64",
         "name": "av_pp",
-        "p": "d"
+        "p": "r"
        },
        "b": {
         "op": "cur",
@@ -2796,7 +2796,7 @@
         "name": "surr_charge_pp",
         "p": "r"
        },
-       "p": "d"
+       "p": "r"
       }
      }
     ],
@@ -3357,7 +3357,7 @@
          "op": "cur",
          "type": "f64",
          "name": "credit_rate",
-         "p": "d"
+         "p": "r"
         }
        },
        {
@@ -3606,7 +3606,7 @@
          "op": "cur",
          "type": "f64",
          "name": "av_pp",
-         "p": "d"
+         "p": "r"
         }
        },
        {
@@ -4507,7 +4507,7 @@
                      "name": "forward_month"
                     }
                    ],
-                   "p": "d"
+                   "p": "r"
                   },
                   "b": {
                    "op": "call_keyed",
@@ -4525,9 +4525,9 @@
                      "name": "maturity"
                     }
                    ],
-                   "p": "d"
+                   "p": "r"
                   },
-                  "p": "d"
+                  "p": "r"
                  },
                  "b": {
                   "op": "div_checked",
@@ -4536,7 +4536,7 @@
                    "op": "const",
                    "type": "f64",
                    "value": 12.0,
-                   "p": "d"
+                   "p": "r"
                   },
                   "b": {
                    "op": "cast",
@@ -4546,19 +4546,19 @@
                     "type": "i64",
                     "name": "tenor_month"
                    },
-                   "p": "d"
+                   "p": "r"
                   },
-                  "p": "d"
+                  "p": "r"
                  },
-                 "p": "d"
+                 "p": "r"
                 },
                 "b": {
                  "op": "const",
                  "type": "f64",
                  "value": 1.0,
-                 "p": "d"
+                 "p": "r"
                 },
-                "p": "d"
+                "p": "r"
                }
               }
              ],
@@ -4595,7 +4595,7 @@
                      "name": "forward_month"
                     }
                    ],
-                   "p": "d"
+                   "p": "r"
                   },
                   "b": {
                    "op": "call_keyed",
@@ -4618,9 +4618,9 @@
                      "name": "maturity"
                     }
                    ],
-                   "p": "d"
+                   "p": "r"
                   },
-                  "p": "d"
+                  "p": "r"
                  },
                  "b": {
                   "op": "div_checked",
@@ -4629,7 +4629,7 @@
                    "op": "const",
                    "type": "f64",
                    "value": 12.0,
-                   "p": "d"
+                   "p": "r"
                   },
                   "b": {
                    "op": "cast",
@@ -4639,19 +4639,19 @@
                     "type": "i64",
                     "name": "tenor_month"
                    },
-                   "p": "d"
+                   "p": "r"
                   },
-                  "p": "d"
+                  "p": "r"
                  },
-                 "p": "d"
+                 "p": "r"
                 },
                 "b": {
                  "op": "const",
                  "type": "f64",
                  "value": 1.0,
-                 "p": "d"
+                 "p": "r"
                 },
-                "p": "d"
+                "p": "r"
                }
               }
              ]
@@ -4837,7 +4837,7 @@
         "name": "maturity_month"
        }
       ],
-      "p": "d"
+      "p": "r"
      }
     },
     {
@@ -4901,7 +4901,7 @@
         "op": "local",
         "type": "f64",
         "name": "base",
-        "p": "d"
+        "p": "r"
        }
       }
      ],
@@ -4948,13 +4948,13 @@
          "op": "local",
          "type": "f64",
          "name": "bump",
-         "p": "d"
+         "p": "r"
         },
         "b": {
          "op": "const",
          "type": "f64",
          "value": 0.0,
-         "p": "d"
+         "p": "r"
         }
        },
        "then": [
@@ -4964,7 +4964,7 @@
           "op": "local",
           "type": "f64",
           "name": "base",
-          "p": "d"
+          "p": "r"
          }
         }
        ],
@@ -4979,7 +4979,7 @@
            "op": "local",
            "type": "f64",
            "name": "base",
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "div_checked",
@@ -4988,7 +4988,7 @@
             "op": "const",
             "type": "f64",
             "value": -12.0,
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "cast",
@@ -4998,11 +4998,11 @@
              "type": "i64",
              "name": "tenor"
             },
-            "p": "d"
+            "p": "r"
            },
-           "p": "d"
+           "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         },
         {
@@ -5017,15 +5017,15 @@
             "op": "local",
             "type": "f64",
             "name": "annual_factor",
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "local",
             "type": "f64",
             "name": "bump",
-            "p": "d"
+            "p": "r"
            },
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "div",
@@ -5042,17 +5042,17 @@
               "name": "tenor"
              }
             },
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
             "value": 12.0,
-            "p": "d"
+            "p": "r"
            },
-           "p": "d"
+           "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         }
        ]
@@ -5060,7 +5060,7 @@
      ]
     }
    ],
-   "p": "d"
+   "p": "r"
   },
   {
    "name": "mkt_base_price",
@@ -5119,7 +5119,7 @@
      ]
     }
    ],
-   "p": "d"
+   "p": "r"
   },
   {
    "name": "mkt_shock_weight",
@@ -7156,7 +7156,7 @@
             "op": "const",
             "type": "f64",
             "value": 0.0,
-            "p": "d"
+            "p": "r"
            }
           }
          ],
@@ -7291,15 +7291,15 @@
                  "op": "local",
                  "type": "f64",
                  "name": "floor_rate",
-                 "p": "d"
+                 "p": "r"
                 },
                 "b": {
                  "op": "local",
                  "type": "f64",
                  "name": "renewal",
-                 "p": "d"
+                 "p": "r"
                 },
-                "p": "d"
+                "p": "r"
                }
               }
              ]
@@ -7309,7 +7309,7 @@
          ]
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "policy_year",
@@ -7552,35 +7552,35 @@
              "op": "const",
              "type": "f64",
              "value": 1.0,
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "cur",
              "type": "f64",
              "name": "credit_rate",
-             "p": "d"
+             "p": "r"
             },
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
             "value": 0.08333333333333333,
-            "p": "d"
+            "p": "r"
            },
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "const",
            "type": "f64",
            "value": 1.0,
-           "p": "d"
+           "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "prem_to_av_pp",
@@ -7819,7 +7819,7 @@
             "op": "const",
             "type": "f64",
             "value": 0.0,
-            "p": "d"
+            "p": "r"
            }
           }
          ],
@@ -7861,7 +7861,7 @@
               }
              },
              "shift": 0,
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "const_ref",
@@ -7869,7 +7869,7 @@
              "name": "av_pp_init",
              "p": "r"
             },
-            "p": "d"
+            "p": "r"
            }
           },
           {
@@ -7887,7 +7887,7 @@
                "op": "local",
                "type": "f64",
                "name": "opening",
-               "p": "d"
+               "p": "r"
               },
               "b": {
                "op": "cur",
@@ -7895,7 +7895,7 @@
                "name": "prem_to_av_pp",
                "p": "r"
               },
-              "p": "d"
+              "p": "r"
              },
              "b": {
               "op": "cur",
@@ -7903,7 +7903,7 @@
               "name": "wd_pp",
               "p": "r"
              },
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "add",
@@ -7912,23 +7912,23 @@
               "op": "const",
               "type": "f64",
               "value": 1.0,
-              "p": "d"
+              "p": "r"
              },
              "b": {
               "op": "cur",
               "type": "f64",
               "name": "credit_rate_mth",
-              "p": "d"
+              "p": "r"
              },
-             "p": "d"
+             "p": "r"
             },
-            "p": "d"
+            "p": "r"
            }
           }
          ]
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "av_pp_at_BEF_WD",
@@ -8002,7 +8002,7 @@
               }
              },
              "shift": 0,
-             "p": "d"
+             "p": "r"
             },
             "b": {
              "op": "const_ref",
@@ -8010,7 +8010,7 @@
              "name": "av_pp_init",
              "p": "r"
             },
-            "p": "d"
+            "p": "r"
            }
           },
           {
@@ -8100,7 +8100,7 @@
           "op": "cur",
           "type": "f64",
           "name": "av_pp",
-          "p": "d"
+          "p": "r"
          }
         }
        ],
@@ -8597,7 +8597,7 @@
            "op": "cur",
            "type": "f64",
            "name": "av_pp",
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "cur",
@@ -8605,7 +8605,7 @@
            "name": "surr_charge_pp",
            "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         }
        ],
@@ -9166,7 +9166,7 @@
             "op": "cur",
             "type": "f64",
             "name": "credit_rate",
-            "p": "d"
+            "p": "r"
            }
           },
           {
@@ -9415,7 +9415,7 @@
             "op": "cur",
             "type": "f64",
             "name": "av_pp",
-            "p": "d"
+            "p": "r"
            }
           },
           {
@@ -9802,7 +9802,7 @@
             "op": "const",
             "type": "f64",
             "value": 0.0,
-            "p": "d"
+            "p": "r"
            }
           }
          ],
@@ -9866,7 +9866,7 @@
                    }
                   },
                   "shift": 0,
-                  "p": "d"
+                  "p": "r"
                  },
                  "b": {
                   "op": "hist",
@@ -9888,7 +9888,7 @@
                   "shift": 0,
                   "p": "r"
                  },
-                 "p": "d"
+                 "p": "r"
                 },
                 "b": {
                  "op": "sub",
@@ -9921,7 +9921,7 @@
                  },
                  "p": "r"
                 },
-                "p": "d"
+                "p": "r"
                },
                "b": {
                 "op": "sub",
@@ -9954,7 +9954,7 @@
                 },
                 "p": "r"
                },
-               "p": "d"
+               "p": "r"
               },
               "b": {
                "op": "sub",
@@ -9987,7 +9987,7 @@
                },
                "p": "r"
               },
-              "p": "d"
+              "p": "r"
              }
             }
            ]
@@ -9995,7 +9995,7 @@
          ]
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "pols_if_at_BEF_DECR",
@@ -10013,7 +10013,7 @@
            "op": "cur",
            "type": "f64",
            "name": "pols_if_at_BEF_NB",
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "cur",
@@ -10021,7 +10021,7 @@
            "name": "pols_new_biz",
            "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         }
        ],
@@ -10823,7 +10823,7 @@
           "op": "cur",
           "type": "f64",
           "name": "av_pp",
-          "p": "d"
+          "p": "r"
          }
         },
         {
@@ -10876,7 +10876,7 @@
          }
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "claim_pp_MATURITY",
@@ -10891,7 +10891,7 @@
           "op": "cur",
           "type": "f64",
           "name": "av_pp",
-          "p": "d"
+          "p": "r"
          }
         }
        ],
@@ -11058,7 +11058,7 @@
            "op": "cur",
            "type": "f64",
            "name": "claim_pp_LAPSE",
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "cur",
@@ -11066,11 +11066,11 @@
            "name": "pols_decr_LAPSE",
            "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         }
        ],
-       "p": "d"
+       "p": "r"
       },
       {
        "name": "claims_MATURITY",
@@ -11130,9 +11130,9 @@
              "op": "cur",
              "type": "f64",
              "name": "claims_LAPSE",
-             "p": "d"
+             "p": "r"
             },
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "cur",
@@ -11140,7 +11140,7 @@
             "name": "claims_ANNUITIZATION",
             "p": "r"
            },
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "cur",
@@ -11148,7 +11148,7 @@
            "name": "claims_MATURITY",
            "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         }
        ],
@@ -11493,7 +11493,7 @@
            "op": "const",
            "type": "f64",
            "value": 0.0,
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "hist",
@@ -11513,9 +11513,9 @@
             }
            },
            "shift": 0,
-           "p": "d"
+           "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         },
         {
@@ -11527,7 +11527,7 @@
            "op": "local",
            "type": "f64",
            "name": "prev",
-           "p": "d"
+           "p": "r"
           },
           "b": {
            "op": "mul",
@@ -11576,15 +11576,15 @@
               }
              }
             ],
-            "p": "d"
+            "p": "r"
            },
-           "p": "d"
+           "p": "r"
           },
-          "p": "d"
+          "p": "r"
          }
         }
        ],
-       "p": "d"
+       "p": "r"
       }
      ],
      "start": {
@@ -11722,7 +11722,7 @@
            "name": "maturity_month"
           }
          ],
-         "p": "d"
+         "p": "r"
         }
        },
        {
@@ -11786,7 +11786,7 @@
            "op": "local",
            "type": "f64",
            "name": "base",
-           "p": "d"
+           "p": "r"
           }
          }
         ],
@@ -11833,13 +11833,13 @@
             "op": "local",
             "type": "f64",
             "name": "bump",
-            "p": "d"
+            "p": "r"
            },
            "b": {
             "op": "const",
             "type": "f64",
             "value": 0.0,
-            "p": "d"
+            "p": "r"
            }
           },
           "then": [
@@ -11849,7 +11849,7 @@
              "op": "local",
              "type": "f64",
              "name": "base",
-             "p": "d"
+             "p": "r"
             }
            }
           ],
@@ -11864,7 +11864,7 @@
               "op": "local",
               "type": "f64",
               "name": "base",
-              "p": "d"
+              "p": "r"
              },
              "b": {
               "op": "div_checked",
@@ -11873,7 +11873,7 @@
                "op": "const",
                "type": "f64",
                "value": -12.0,
-               "p": "d"
+               "p": "r"
               },
               "b": {
                "op": "cast",
@@ -11883,11 +11883,11 @@
                 "type": "i64",
                 "name": "tenor"
                },
-               "p": "d"
+               "p": "r"
               },
-              "p": "d"
+              "p": "r"
              },
-             "p": "d"
+             "p": "r"
             }
            },
            {
@@ -11902,15 +11902,15 @@
                "op": "local",
                "type": "f64",
                "name": "annual_factor",
-               "p": "d"
+               "p": "r"
               },
               "b": {
                "op": "local",
                "type": "f64",
                "name": "bump",
-               "p": "d"
+               "p": "r"
               },
-              "p": "d"
+              "p": "r"
              },
              "b": {
               "op": "div",
@@ -11927,17 +11927,17 @@
                  "name": "tenor"
                 }
                },
-               "p": "d"
+               "p": "r"
               },
               "b": {
                "op": "const",
                "type": "f64",
                "value": 12.0,
-               "p": "d"
+               "p": "r"
               },
-              "p": "d"
+              "p": "r"
              },
-             "p": "d"
+             "p": "r"
             }
            }
           ]
@@ -11945,7 +11945,7 @@
         ]
        }
       ],
-      "p": "d"
+      "p": "r"
      },
      {
       "name": "mkt_base_price",
@@ -12004,7 +12004,7 @@
         ]
        }
       ],
-      "p": "d"
+      "p": "r"
      },
      {
       "name": "mkt_shock_weight",
@@ -12827,7 +12827,7 @@
                         "name": "forward_month"
                        }
                       ],
-                      "p": "d"
+                      "p": "r"
                      },
                      "b": {
                       "op": "call_keyed",
@@ -12845,9 +12845,9 @@
                         "name": "maturity"
                        }
                       ],
-                      "p": "d"
+                      "p": "r"
                      },
-                     "p": "d"
+                     "p": "r"
                     },
                     "b": {
                      "op": "div_checked",
@@ -12856,7 +12856,7 @@
                       "op": "const",
                       "type": "f64",
                       "value": 12.0,
-                      "p": "d"
+                      "p": "r"
                      },
                      "b": {
                       "op": "cast",
@@ -12866,19 +12866,19 @@
                        "type": "i64",
                        "name": "tenor_month"
                       },
-                      "p": "d"
+                      "p": "r"
                      },
-                     "p": "d"
+                     "p": "r"
                     },
-                    "p": "d"
+                    "p": "r"
                    },
                    "b": {
                     "op": "const",
                     "type": "f64",
                     "value": 1.0,
-                    "p": "d"
+                    "p": "r"
                    },
-                   "p": "d"
+                   "p": "r"
                   }
                  }
                 ],
@@ -12915,7 +12915,7 @@
                         "name": "forward_month"
                        }
                       ],
-                      "p": "d"
+                      "p": "r"
                      },
                      "b": {
                       "op": "call_keyed",
@@ -12938,9 +12938,9 @@
                         "name": "maturity"
                        }
                       ],
-                      "p": "d"
+                      "p": "r"
                      },
-                     "p": "d"
+                     "p": "r"
                     },
                     "b": {
                      "op": "div_checked",
@@ -12949,7 +12949,7 @@
                       "op": "const",
                       "type": "f64",
                       "value": 12.0,
-                      "p": "d"
+                      "p": "r"
                      },
                      "b": {
                       "op": "cast",
@@ -12959,19 +12959,19 @@
                        "type": "i64",
                        "name": "tenor_month"
                       },
-                      "p": "d"
+                      "p": "r"
                      },
-                     "p": "d"
+                     "p": "r"
                     },
-                    "p": "d"
+                    "p": "r"
                    },
                    "b": {
                     "op": "const",
                     "type": "f64",
                     "value": 1.0,
-                    "p": "d"
+                    "p": "r"
                    },
-                   "p": "d"
+                   "p": "r"
                   }
                  }
                 ]
@@ -13198,68 +13198,22 @@
      "delayed_cells": 0
     },
     "precision": {
-     "double": [
-      "av_pp",
-      "claim_pp_LAPSE",
-      "claims_LAPSE",
-      "credit_rate",
-      "credit_rate_mth",
-      "mkt_base_price",
-      "mkt_price",
-      "pols_if_at_BEF_NB",
-      "pv_acc"
-     ],
-     "evidence": "backends/PRECISION.md (DV01 at 25 bp); search log results/backends/precision_search_dv01_25bp.json. Authoritative for all platforms.",
+     "double": [],
+     "evidence": "backends/PRECISION.md (DV01 at 25 bp); results/backends/precision_dv01_25bp.txt. All-single passes with a factor 7.3, so mixed equals f32. Authoritative for all platforms. Supersedes the 9-name set of the earlier key-rate rule (record: results/backends/precision_review_dv01_25bp_krd.md).",
      "builds": "as section 2a",
-     "score": 0.2979,
-     "margin_factor": 3.36,
+     "score": 0.137,
+     "margin_factor": 7.3,
      "score_by_test": {
-      "liability_pv per policy": 0.0941,
-      "liability_pv book totals": 0.0764,
-      "(a) key-rate dv01, error / |close total DV01|": 0.004,
-      "(b) close total DV01": 0.0102,
-      "(c) per policy key-rate dv01, error / its total DV01": 0.2979,
-      "(d) cs01 per close and key": 0.0082
-     },
-     "margins": {
-      "mkt_price": {
-       "score_without_it": 3.0421,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      "total DV01 at time 0": {
+       "shipped": 0.007,
+       "twins1050": 0.012
       },
-      "mkt_base_price": {
-       "score_without_it": 2.9532,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-      },
-      "pv_acc": {
-       "score_without_it": 37.7871,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-      },
-      "credit_rate": {
-       "score_without_it": 38.5154,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-      },
-      "credit_rate_mth": {
-       "score_without_it": 38.5154,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-      },
-      "av_pp": {
-       "score_without_it": 3.0171,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-      },
-      "pols_if_at_BEF_NB": {
-       "score_without_it": 1.629,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-      },
-      "claim_pp_LAPSE": {
-       "score_without_it": 0.6776,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-      },
-      "claims_LAPSE": {
-       "score_without_it": 2.2174,
-       "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+      "total CS01 at time 0": {
+       "shipped": 0.137,
+       "twins1050": 0.024
       }
      },
-     "definition": "score = largest (worst test value / its limit) over the precision tests (precision/thresholds.json, dv01) and both books (shipped, twins1050), mixed against float64, reference interpreter; a passing set has score <= 1, the target is <= 0.5 (a factor 2 of margin)"
+     "definition": "the owner's DV01 target (precision/thresholds.json, dv01): total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12 key values, within 5e-3 relative; score = largest worst/limit over the two tests and both books (shipped, twins1050), against float64, reference interpreter; target <= 0.5 (a factor 2 of margin)"
     }
    }
   }
@@ -13313,67 +13267,21 @@
   "note": "the model sums cs01's j terms with NumPy's dot (BLAS); a sequential sum is within the checker's tolerance"
  },
  "precision": {
-  "double": [
-   "av_pp",
-   "claim_pp_LAPSE",
-   "claims_LAPSE",
-   "credit_rate",
-   "credit_rate_mth",
-   "mkt_base_price",
-   "mkt_price",
-   "pols_if_at_BEF_NB",
-   "pv_acc"
-  ],
-  "evidence": "backends/PRECISION.md (DV01 at 25 bp); search log results/backends/precision_search_dv01_25bp.json. Authoritative for all platforms.",
+  "double": [],
+  "evidence": "backends/PRECISION.md (DV01 at 25 bp); results/backends/precision_dv01_25bp.txt. All-single passes with a factor 7.3, so mixed equals f32. Authoritative for all platforms. Supersedes the 9-name set of the earlier key-rate rule (record: results/backends/precision_review_dv01_25bp_krd.md).",
   "builds": "as section 2a",
-  "score": 0.2979,
-  "margin_factor": 3.36,
+  "score": 0.137,
+  "margin_factor": 7.3,
   "score_by_test": {
-   "liability_pv per policy": 0.0941,
-   "liability_pv book totals": 0.0764,
-   "(a) key-rate dv01, error / |close total DV01|": 0.004,
-   "(b) close total DV01": 0.0102,
-   "(c) per policy key-rate dv01, error / its total DV01": 0.2979,
-   "(d) cs01 per close and key": 0.0082
-  },
-  "margins": {
-   "mkt_price": {
-    "score_without_it": 3.0421,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   "total DV01 at time 0": {
+    "shipped": 0.007,
+    "twins1050": 0.012
    },
-   "mkt_base_price": {
-    "score_without_it": 2.9532,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-   },
-   "pv_acc": {
-    "score_without_it": 37.7871,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-   },
-   "credit_rate": {
-    "score_without_it": 38.5154,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-   },
-   "credit_rate_mth": {
-    "score_without_it": 38.5154,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-   },
-   "av_pp": {
-    "score_without_it": 3.0171,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-   },
-   "pols_if_at_BEF_NB": {
-    "score_without_it": 1.629,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-   },
-   "claim_pp_LAPSE": {
-    "score_without_it": 0.6776,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
-   },
-   "claims_LAPSE": {
-    "score_without_it": 2.2174,
-    "worst_test_without_it": "(c) per policy key-rate dv01, error / its total DV01"
+   "total CS01 at time 0": {
+    "shipped": 0.137,
+    "twins1050": 0.024
    }
   },
-  "definition": "score = largest (worst test value / its limit) over the precision tests (precision/thresholds.json, dv01) and both books (shipped, twins1050), mixed against float64, reference interpreter; a passing set has score <= 1, the target is <= 0.5 (a factor 2 of margin)"
+  "definition": "the owner's DV01 target (precision/thresholds.json, dv01): total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12 key values, within 5e-3 relative; score = largest worst/limit over the two tests and both books (shipped, twins1050), against float64, reference interpreter; target <= 0.5 (a factor 2 of margin)"
  }
 }

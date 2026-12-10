@@ -11487,7 +11487,7 @@
            "op": "const",
            "type": "f64",
            "value": 0.0,
-           "p": "r"
+           "p": "d"
           },
           "b": {
            "op": "hist",
@@ -11507,9 +11507,9 @@
             }
            },
            "shift": 0,
-           "p": "r"
+           "p": "d"
           },
-          "p": "r"
+          "p": "d"
          }
         },
         {
@@ -11521,7 +11521,7 @@
            "op": "local",
            "type": "f64",
            "name": "prev",
-           "p": "r"
+           "p": "d"
           },
           "b": {
            "op": "mul",
@@ -11574,11 +11574,11 @@
            },
            "p": "r"
           },
-          "p": "r"
+          "p": "d"
          }
         }
        ],
-       "p": "r"
+       "p": "d"
       }
      ],
      "start": {
@@ -13192,9 +13192,24 @@
      "delayed_cells": 0
     },
     "precision": {
-     "double": [],
-     "evidence": "to be found by the platform agents (stage 2); thresholds: precision/thresholds.json, dv01",
-     "builds": "as section 2a"
+     "double": [
+      "pv_acc"
+     ],
+     "evidence": "backends/PRECISION.md (DV01 at 1 bp, optional model); results/backends/precision_dv01_1bp.txt. pv_acc alone, the first set tried, passes with a factor 3.0. With mkt_price too: DV01 0.295 / 0.387, CS01 0.000 / 0.000 (no gain on the binding DV01).",
+     "builds": "as section 2a",
+     "score": 0.336,
+     "margin_factor": 2.98,
+     "score_by_test": {
+      "total DV01 at time 0": {
+       "shipped": 0.275,
+       "twins1050": 0.336
+      },
+      "total CS01 at time 0": {
+       "shipped": 0.083,
+       "twins1050": 0.112
+      }
+     },
+     "definition": "the owner's DV01 target (precision/thresholds.json, dv01): total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12 key values, within 5e-3 relative; score = largest worst/limit over the two tests and both books (shipped, twins1050), against float64, reference interpreter; target <= 0.5 (a factor 2 of margin)"
     }
    }
   }
@@ -13248,8 +13263,23 @@
   "note": "the model sums cs01's j terms with NumPy's dot (BLAS); a sequential sum is within the checker's tolerance"
  },
  "precision": {
-  "double": [],
-  "evidence": "to be found by the platform agents (stage 2); thresholds: precision/thresholds.json, dv01",
-  "builds": "as section 2a"
+  "double": [
+   "pv_acc"
+  ],
+  "evidence": "backends/PRECISION.md (DV01 at 1 bp, optional model); results/backends/precision_dv01_1bp.txt. pv_acc alone, the first set tried, passes with a factor 3.0. With mkt_price too: DV01 0.295 / 0.387, CS01 0.000 / 0.000 (no gain on the binding DV01).",
+  "builds": "as section 2a",
+  "score": 0.336,
+  "margin_factor": 2.98,
+  "score_by_test": {
+   "total DV01 at time 0": {
+    "shipped": 0.275,
+    "twins1050": 0.336
+   },
+   "total CS01 at time 0": {
+    "shipped": 0.083,
+    "twins1050": 0.112
+   }
+  },
+  "definition": "the owner's DV01 target (precision/thresholds.json, dv01): total DV01 and total CS01 at the first close (time 0), each the sum of that close's 12 key values, within 5e-3 relative; score = largest worst/limit over the two tests and both books (shipped, twins1050), against float64, reference interpreter; target <= 0.5 (a factor 2 of margin)"
  }
 }

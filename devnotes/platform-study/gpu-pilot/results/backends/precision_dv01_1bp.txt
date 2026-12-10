@@ -1,0 +1,79 @@
+dv01 (1 bp, optional), owner's target (total DV01 and CS01 at time 0, 5e-3). Reference interpreter against float64.
+
+== f32 (all single), book shipped
+close -1 (time 0): total DV01 reference 481.657985 candidate 482.277344; total CS01 reference 592.476189 candidate 582.351926
+total DV01 at time 0 (relative): PASS  1.29e-03, limit 0.005 (ratio 0.257)
+total CS01 at time 0 (relative): FAIL  1.71e-02, limit 0.005 (ratio 3.418)
+  info liability_pv per policy (relative): 3.10e-05 (earlier limit 1e-05, ratio 3.105)
+  info liability_pv book totals (relative): 2.09e-06 (earlier limit 1e-05, ratio 0.209)
+  info (a) key-rate dv01, error / |close total DV01|: 1.44e-03 (earlier limit 0.001, ratio 1.443)
+  info (b) close total DV01, all closes (relative): 1.40e-03 (earlier limit 0.001, ratio 1.398)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.04e+00 (earlier limit 0.001, ratio 1039.619)
+  info (d) cs01 per close and key (relative): 3.05e-01 (earlier limit 0.001, ratio 305.432)
+  info total CS01, all closes (relative): 4.86e-02 (earlier limit 0.001, ratio 48.584)
+precision dv01: FAIL
+
+== f32 (all single), book twins1050
+close -1 (time 0): total DV01 reference 50936.2643 candidate 51029.2969; total CS01 reference 60228.7018 candidate 60038.5664
+total DV01 at time 0 (relative): PASS  1.83e-03, limit 0.005 (ratio 0.365)
+total CS01 at time 0 (relative): PASS  3.16e-03, limit 0.005 (ratio 0.631)
+  info liability_pv per policy (relative): 3.10e-05 (earlier limit 1e-05, ratio 3.105)
+  info liability_pv book totals (relative): 2.29e-05 (earlier limit 1e-05, ratio 2.285)
+  info (a) key-rate dv01, error / |close total DV01|: 2.02e-03 (earlier limit 0.001, ratio 2.019)
+  info (b) close total DV01, all closes (relative): 1.83e-03 (earlier limit 0.001, ratio 1.826)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 3.33e-03 (earlier limit 0.001, ratio 3.328)
+  info (d) cs01 per close and key (relative): 8.62e-01 (earlier limit 0.001, ratio 861.913)
+  info total CS01, all closes (relative): 4.52e-02 (earlier limit 0.001, ratio 45.213)
+precision dv01: PASS
+
+== mixed, double = pv_acc (published), book shipped
+close -1 (time 0): total DV01 reference 481.657985 candidate 482.319249; total CS01 reference 592.476189 candidate 592.723218
+total DV01 at time 0 (relative): PASS  1.37e-03, limit 0.005 (ratio 0.275)
+total CS01 at time 0 (relative): PASS  4.17e-04, limit 0.005 (ratio 0.083)
+  info liability_pv per policy (relative): 3.22e-05 (earlier limit 1e-05, ratio 3.222)
+  info liability_pv book totals (relative): 3.64e-06 (earlier limit 1e-05, ratio 0.364)
+  info (a) key-rate dv01, error / |close total DV01|: 1.91e-03 (earlier limit 0.001, ratio 1.909)
+  info (b) close total DV01, all closes (relative): 3.55e-03 (earlier limit 0.001, ratio 3.547)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.29e+00 (earlier limit 0.001, ratio 1289.433)
+  info (d) cs01 per close and key (relative): 4.25e-03 (earlier limit 0.001, ratio 4.247)
+  info total CS01, all closes (relative): 4.17e-04 (earlier limit 0.001, ratio 0.417)
+precision dv01: PASS
+
+== mixed, double = pv_acc (published), book twins1050
+close -1 (time 0): total DV01 reference 50936.2643 candidate 51021.7148; total CS01 reference 60228.7018 candidate 60262.4619
+total DV01 at time 0 (relative): PASS  1.68e-03, limit 0.005 (ratio 0.336)
+total CS01 at time 0 (relative): PASS  5.61e-04, limit 0.005 (ratio 0.112)
+  info liability_pv per policy (relative): 3.22e-05 (earlier limit 1e-05, ratio 3.222)
+  info liability_pv book totals (relative): 2.49e-05 (earlier limit 1e-05, ratio 2.488)
+  info (a) key-rate dv01, error / |close total DV01|: 2.62e-03 (earlier limit 0.001, ratio 2.615)
+  info (b) close total DV01, all closes (relative): 4.62e-03 (earlier limit 0.001, ratio 4.616)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 3.31e-03 (earlier limit 0.001, ratio 3.306)
+  info (d) cs01 per close and key (relative): 1.32e-02 (earlier limit 0.001, ratio 13.214)
+  info total CS01, all closes (relative): 5.61e-04 (earlier limit 0.001, ratio 0.561)
+precision dv01: PASS
+
+== mixed, double = pv_acc, mkt_price, book shipped
+close -1 (time 0): total DV01 reference 481.657985 candidate 482.369012; total CS01 reference 592.476189 candidate 592.477097
+total DV01 at time 0 (relative): PASS  1.48e-03, limit 0.005 (ratio 0.295)
+total CS01 at time 0 (relative): PASS  1.53e-06, limit 0.005 (ratio 0.000)
+  info liability_pv per policy (relative): 3.12e-05 (earlier limit 1e-05, ratio 3.119)
+  info liability_pv book totals (relative): 3.53e-06 (earlier limit 1e-05, ratio 0.353)
+  info (a) key-rate dv01, error / |close total DV01|: 1.91e-03 (earlier limit 0.001, ratio 1.913)
+  info (b) close total DV01, all closes (relative): 3.31e-03 (earlier limit 0.001, ratio 3.311)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.27e+00 (earlier limit 0.001, ratio 1274.059)
+  info (d) cs01 per close and key (relative): 3.74e-06 (earlier limit 0.001, ratio 0.004)
+  info total CS01, all closes (relative): 1.53e-06 (earlier limit 0.001, ratio 0.002)
+precision dv01: PASS
+
+== mixed, double = pv_acc, mkt_price, book twins1050
+close -1 (time 0): total DV01 reference 50936.2643 candidate 51034.8053; total CS01 reference 60228.7018 candidate 60228.8071
+total DV01 at time 0 (relative): PASS  1.93e-03, limit 0.005 (ratio 0.387)
+total CS01 at time 0 (relative): PASS  1.75e-06, limit 0.005 (ratio 0.000)
+  info liability_pv per policy (relative): 3.12e-05 (earlier limit 1e-05, ratio 3.119)
+  info liability_pv book totals (relative): 2.45e-05 (earlier limit 1e-05, ratio 2.454)
+  info (a) key-rate dv01, error / |close total DV01|: 2.62e-03 (earlier limit 0.001, ratio 2.619)
+  info (b) close total DV01, all closes (relative): 4.56e-03 (earlier limit 0.001, ratio 4.557)
+  info (c) per policy key-rate dv01, error / its total DV01 (floored): 3.29e-03 (earlier limit 0.001, ratio 3.285)
+  info (d) cs01 per close and key (relative): 9.67e-06 (earlier limit 0.001, ratio 0.010)
+  info total CS01, all closes (relative): 1.75e-06 (earlier limit 0.001, ratio 0.002)
+precision dv01: PASS

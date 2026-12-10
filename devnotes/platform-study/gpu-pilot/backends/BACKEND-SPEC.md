@@ -415,7 +415,8 @@ recursive forms generated from the same schedules give the same (`results/dv01/`
    - **The checked dv01** (the one `check_outputs.py` judges) is computed on the host from the per-policy
      `liability_pv` values copied back, summed in policy index order, as on the CPU.
    - **The totals in device block order** are reported too (dv01 from the device reductions). They are judged
-     against the precision thresholds (`precision/thresholds.json`, `dv01`: 1e-3), not the checker's 1e-9.
+     against the precision thresholds (`precision/thresholds.json`, `dv01`: total DV01 and CS01 at time 0 within
+     5e-3), not the checker's 1e-9.
    - **cs01:** from the reduced cash flows and `mkt_price`.
 
 **Why one thread per (valuation item, policy):**
@@ -427,7 +428,8 @@ recursive forms generated from the same schedules give the same (`results/dv01/`
   local memory, the limit already met by VA.
 - **Shared inputs.** Market functions read the same ESG table and key months for every thread.
 
-**Precision.** DV01's test is on its outputs: liability_pv, dv01 and cs01, per policy and in total, with thresholds
-in `precision/thresholds.json` (`dv01`). DV01 and CS01 are differences of large present values under small shocks,
-the case where single precision is weakest. Its double set (`precision.double`, empty in the file) is found by the
-platform agents with `precision/find_double_set.py`'s method, reporting how f32 alone fails and by how much.
+**Precision.** DV01's test is on its outputs, with thresholds in `precision/thresholds.json` (`dv01`). Owner: "Only
+target 0.5% DV01 and CS01 precision at t=0, ignore KRDs." Scored: total DV01 and total CS01 at the first close (time
+0), each the sum of that close's 12 key values, within 5e-3 relative. Key-rate values, later closes, per-policy
+values and liability_pv are printed as information. The published sets (`precision.double`): none for
+`dv01_25bp` (all single passes with a factor 7.3), `pv_acc` for `dv01` at 1 bp (PRECISION.md).

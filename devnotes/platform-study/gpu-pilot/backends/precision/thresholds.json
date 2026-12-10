@@ -94,11 +94,15 @@
   }
  },
  "dv01": {
-  "liability_pv_rel": 1e-05,
-  "krd_of_close_total": 0.001,
-  "close_total_rel": 0.001,
-  "cs01_rel": 0.001,
-  "policy_floor_of_book_max": 0.001,
-  "what": "DV01 models (dv01_25bp scored; dv01 at 1 bp optional). Owner: 'KRDs tolerance should be 0.1% of total DV01.' The model outputs only key-rate sensitivities (dv01.bin: 3 closes x 12 keys), no parallel-shift DV01, so a close's total DV01 is the sum of its 12 key-rate values. (a) per close, |error| of each key-rate value <= `krd_of_close_total` x |the close's total DV01|; (b) each close's total DV01 within `close_total_rel` relative; (c) per policy (dv01_i = liability_pv(base) - liability_pv(key)), the same as (a) with the policy's own total DV01 per close as the scale, floored at `policy_floor_of_book_max` x the book's largest |policy total DV01| of that close; (d) cs01 per close and key within `cs01_rel` relative; liability_pv per policy and in book total within `liability_pv_rel`."
+  "total_dv01_t0_rel": 0.005,
+  "total_cs01_t0_rel": 0.005,
+  "info": {
+   "liability_pv_rel": 1e-05,
+   "krd_of_close_total": 0.001,
+   "close_total_rel": 0.001,
+   "cs01_rel": 0.001,
+   "policy_floor_of_book_max": 0.001
+  },
+  "what": "DV01 models (dv01_25bp scored; dv01 at 1 bp optional). Owner: 'Only target 0.5% DV01 and CS01 precision at t=0, ignore KRDs.' Scored (pass or fail): (1) total DV01 at the first close (close -1, the valuation at time 0), the sum of that close's 12 key-rate values in dv01.bin, within `total_dv01_t0_rel` relative; (2) total CS01 at the same close, the sum of its 12 values in cs01.bin, within `total_cs01_t0_rel` relative. Information only (computed and printed with the earlier limits in `info`, not part of pass or fail): the key-rate rules (a) to (d) of the earlier KRD rule, the later closes, per-policy values and liability_pv at 1e-5."
  }
 }
