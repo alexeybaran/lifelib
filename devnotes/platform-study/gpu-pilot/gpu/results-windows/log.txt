@@ -1,0 +1,69 @@
+[19:33:47] {"date_utc": "2026-12-09T23:33:46+00:00", "os": "Windows-11-10.0.26300-SP0", "python": "3.12.2", "logical_cpus": 16, "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics", "nvidia_smi": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB, P8, [N/A], 2100 MHz, 7001 MHz", "nvidia_smi_cuda": null, "power_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)", "on_mains": true, "physical_cores": 8, "memory_gb": 31.855525970458984, "numpy": "2.5.3", "cupy": "14.2.0", "cuda.bindings": "13.5.1"}
+[19:33:58] myga 11,200 cpu loop x1: best 0.991 s, 11,303 pol/s, check pass
+[19:34:00] myga 11,200 cpu loop x4: best 0.290 s, 38,609 pol/s, check pass
+[19:34:02] myga 11,200 cpu loop x8: best 0.171 s, 65,583 pol/s, check pass
+[19:34:15] myga 11,200 cpu recursive x1: best 3.129 s, 3,579 pol/s, check pass
+[19:34:19] myga 11,200 cpu recursive x4: best 0.847 s, 13,218 pol/s, check pass
+[19:34:22] myga 11,200 cpu recursive x8: best 0.547 s, 20,487 pol/s, check pass
+[19:34:23] route a device: {'route': 'cupy', 'cupy': '14.2.0', 'gpu': 'NVIDIA GeForce RTX 3070 Laptop GPU', 'cc': '8.6', 'sms': 40, 'memory_mb': 8191.5, 'driver_cuda': 13050, 'nvrtc': [13, 5]}
+[19:34:25] myga double: NVRTC compile 2.20 s
+[19:34:26] myga 11,200 route a double: kernel best 0.070 s (159,527 pol/s), h2d 0.002 s, d2h 0.0001 s, chunk 44672, device 9 MB, check pass (max rel 1.55e-13)
+[19:34:36] myga 11,200 route b double: kernel best 0.976 s (11,471 pol/s), kernel load 3.04 s, check pass (max rel 2.39e-13)
+[19:34:38] myga float: NVRTC compile 1.43 s
+[19:34:38] myga 11,200 route a float: kernel best 0.011 s (1,045,078 pol/s), h2d 0.002 s, d2h 0.0001 s, chunk 237952, device 8 MB, check not within tolerance (max rel 2.46e-05)
+[19:34:44] myga 11,200 route b float: kernel best 0.036 s (313,280 pol/s), kernel load 2.78 s, check not within tolerance (max rel 2.08e-05)
+[19:35:21] myga 100,000 cpu loop x1: best 8.891 s, 11,247 pol/s, check pass
+[19:35:31] myga 100,000 cpu loop x4: best 2.441 s, 40,964 pol/s, check pass
+[19:35:38] myga 100,000 cpu loop x8: best 1.568 s, 63,779 pol/s, check pass
+[19:37:29] myga 100,000 cpu recursive x1: best 27.541 s, 3,631 pol/s, check pass
+[19:38:03] myga 100,000 cpu recursive x4: best 7.705 s, 12,978 pol/s, check pass
+[19:38:23] myga 100,000 cpu recursive x8: best 4.997 s, 20,012 pol/s, check pass
+[19:38:27] myga 100,000 route a double: kernel best 0.631 s (158,548 pol/s), h2d 0.031 s, d2h 0.0005 s, chunk 11136, device 36 MB, check pass (max rel 1.90e-15)
+[19:38:46] myga 100,000 route b double: kernel best 4.325 s (23,121 pol/s), kernel load 1.78 s, check pass (max rel 1.68e-13)
+[19:38:47] myga 100,000 route a float: kernel best 0.068 s (1,479,542 pol/s), h2d 0.009 s, d2h 0.0002 s, chunk 234496, device 71 MB, check not within tolerance (max rel 2.46e-05)
+[19:38:50] myga 100,000 route b float: kernel best 0.125 s (801,135 pol/s), kernel load 1.78 s, check not within tolerance (max rel 2.08e-05)
+[19:39:01] ulsg 9,000 cpu loop x1: best 0.831 s, 10,835 pol/s, check pass
+[19:39:03] ulsg 9,000 cpu loop x4: best 0.248 s, 36,328 pol/s, check pass
+[19:39:04] ulsg 9,000 cpu loop x8: best 0.134 s, 67,005 pol/s, check pass
+[19:39:19] ulsg 9,000 cpu recursive x1: best 3.594 s, 2,504 pol/s, check pass
+[19:39:23] ulsg 9,000 cpu recursive x4: best 0.974 s, 9,245 pol/s, check pass
+[19:39:26] ulsg 9,000 cpu recursive x8: best 0.588 s, 15,294 pol/s, check pass
+[19:39:28] ulsg double: NVRTC compile 1.10 s
+[19:39:29] ulsg 9,000 route a double: kernel best 0.040 s (223,136 pol/s), h2d 0.002 s, d2h 0.0001 s, chunk 29952, device 8 MB, check pass (max rel 1.20e-13)
+[19:39:34] ulsg 9,000 route b double: kernel best 0.455 s (19,791 pol/s), kernel load 0.94 s, check pass (max rel 1.20e-13)
+[19:39:35] ulsg float: NVRTC compile 0.00 s
+[19:39:35] ulsg 9,000 route a float: kernel best 0.010 s (924,243 pol/s), h2d 0.001 s, d2h 0.0001 s, chunk 210176, device 8 MB, check not within tolerance (max rel 4.95e-04)
+[19:39:38] ulsg 9,000 route b float: kernel best 0.025 s (365,057 pol/s), kernel load 0.91 s, check not within tolerance (max rel 4.94e-04)
+[19:40:16] ulsg 100,000 cpu loop x1: best 9.211 s, 10,856 pol/s, check pass
+[19:40:27] ulsg 100,000 cpu loop x4: best 2.695 s, 37,106 pol/s, check pass
+[19:40:34] ulsg 100,000 cpu loop x8: best 1.693 s, 59,050 pol/s, check pass
+[19:43:22] ulsg 100,000 cpu recursive x1: best 40.248 s, 2,485 pol/s, check pass
+[19:44:07] ulsg 100,000 cpu recursive x4: best 11.195 s, 8,932 pol/s, check pass
+[19:44:37] ulsg 100,000 cpu recursive x8: best 7.368 s, 13,573 pol/s, check pass
+[19:44:42] ulsg 100,000 route a double: kernel best 0.574 s (174,319 pol/s), h2d 0.018 s, d2h 0.0002 s, chunk 10368, device 28 MB, check pass (max rel 2.33e-15)
+[19:44:57] ulsg 100,000 route b double: kernel best 3.363 s (29,737 pol/s), kernel load 1.01 s, check pass (max rel 4.79e-14)
+[19:44:59] ulsg 100,000 route a float: kernel best 0.081 s (1,239,578 pol/s), h2d 0.005 s, d2h 0.0003 s, chunk 208640, device 84 MB, check not within tolerance (max rel 4.95e-04)
+[19:45:01] ulsg 100,000 route b float: kernel best 0.123 s (814,928 pol/s), kernel load 0.93 s, check not within tolerance (max rel 4.94e-04)
+[19:45:19] va 6,647 cpu loop x1: best 1.777 s, 3,740 pol/s, check pass
+[19:45:21] va 6,647 cpu loop x4: best 0.469 s, 14,173 pol/s, check pass
+[19:45:24] va 6,647 cpu loop x8: best 0.305 s, 21,827 pol/s, check pass
+[19:45:38] va 6,647 cpu recursive x1: best 3.374 s, 1,970 pol/s, check pass
+[19:45:42] va 6,647 cpu recursive x4: best 0.974 s, 6,821 pol/s, check pass
+[19:45:45] va 6,647 cpu recursive x8: best 0.626 s, 10,621 pol/s, check pass
+[19:45:59] va double: NVRTC compile 10.70 s
+[19:46:00] va 6,647 route a double: kernel best 0.075 s (88,248 pol/s), h2d 0.003 s, d2h 0.0002 s, chunk 16640, device 11 MB, check pass (max rel 8.01e-14)
+[19:46:25] va 6,647 route b double: kernel best 0.549 s (12,099 pol/s), kernel load 15.71 s, check pass (max rel 8.01e-14)
+[19:46:38] va float: NVRTC compile 10.07 s
+[19:46:39] va 6,647 route a float: kernel best 0.056 s (117,788 pol/s), h2d 0.002 s, d2h 0.0006 s, chunk 25984, device 9 MB, check not within tolerance (max rel 1.03e-04)
+[19:47:00] va 6,647 route b float: kernel best 0.085 s (78,591 pol/s), kernel load 12.93 s, check not within tolerance (max rel 1.03e-04)
+[19:48:46] va 100,000 cpu loop x1: best 26.274 s, 3,806 pol/s, check pass
+[19:49:17] va 100,000 cpu loop x4: best 7.528 s, 13,283 pol/s, check pass
+[19:49:36] va 100,000 cpu loop x8: best 4.575 s, 21,859 pol/s, check pass
+[19:53:00] va 100,000 cpu recursive x1: best 50.331 s, 1,987 pol/s, check pass
+[19:53:57] va 100,000 cpu recursive x4: best 14.285 s, 7,001 pol/s, check pass
+[19:54:33] va 100,000 cpu recursive x8: best 9.030 s, 11,075 pol/s, check pass
+[19:54:42] va 100,000 route a double: kernel best 0.914 s (109,387 pol/s), h2d 0.032 s, d2h 0.0002 s, chunk 8704, device 51 MB, check pass (max rel 4.10e-15)
+[19:55:09] va 100,000 route b double: kernel best 3.959 s (25,262 pol/s), kernel load 7.17 s, check pass (max rel 6.73e-14)
+[19:55:15] va 100,000 route a float: kernel best 0.660 s (151,518 pol/s), h2d 0.029 s, d2h 0.0002 s, chunk 10240, device 40 MB, check not within tolerance (max rel 1.03e-04)
+[19:55:29] va 100,000 route b float: kernel best 0.669 s (149,533 pol/s), kernel load 6.89 s, check not within tolerance (max rel 1.03e-04)
+[19:55:29] done in 21.7 min: C:\claude\lifelib\devnotes\platform-study\gpu-pilot\gpu\results-windows/results.json and results.md
