@@ -1,0 +1,363 @@
+{
+ "point_id": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "point_id",
+  "dtype": "int64"
+ },
+ "age_at_entry": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "age_at_entry",
+  "dtype": "int64"
+ },
+ "duration_mth": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "duration_mth",
+  "dtype": "int64"
+ },
+ "guar_period": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "guar_period",
+  "dtype": "int64"
+ },
+ "policy_count": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "policy_count",
+  "dtype": "float64"
+ },
+ "premium": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "premium",
+  "dtype": "float64"
+ },
+ "declared_rate_initial": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "declared_rate_initial",
+  "dtype": "float64"
+ },
+ "gmir": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "gmir",
+  "dtype": "float64"
+ },
+ "mgsv_rate": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "mgsv_rate",
+  "dtype": "float64"
+ },
+ "mgsv_annual_charge": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "mgsv_annual_charge",
+  "dtype": "float64"
+ },
+ "free_wd_rate": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "free_wd_rate",
+  "dtype": "float64"
+ },
+ "mva_ref_yield_at_issue": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "mva_ref_yield_at_issue",
+  "dtype": "float64"
+ },
+ "premium_tax_rate": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "premium_tax_rate",
+  "dtype": "float64"
+ },
+ "av_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "av_pp_init",
+  "dtype": "float64"
+ },
+ "mgsv_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "mgsv_pp_init",
+  "dtype": "float64"
+ },
+ "prem_accum_gmir_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "prem_accum_gmir_pp_init",
+  "dtype": "float64"
+ },
+ "interest_credited_pp_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "interest_credited_pp_init",
+  "dtype": "float64"
+ },
+ "interest_credited_pp_prev_anniv_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "interest_credited_pp_prev_anniv_init",
+  "dtype": "float64"
+ },
+ "free_wd_allow_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "free_wd_allow_init",
+  "dtype": "float64"
+ },
+ "free_wd_remain_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "free_wd_remain_init",
+  "dtype": "float64"
+ },
+ "credit_rate_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "credit_rate_init",
+  "dtype": "float64"
+ },
+ "mva_ref_yield_locked_init": {
+  "op": "column",
+  "file": "$model_point_file",
+  "column": "mva_ref_yield_locked_init",
+  "dtype": "float64"
+ },
+ "is_wd_gross": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mgsv_wd_convention",
+  "equals": "gross"
+ },
+ "is_wd_net_of_charges": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mgsv_wd_convention",
+  "equals": "net_of_charges"
+ },
+ "is_rollover": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "renewal_architecture",
+  "equals": "rollover"
+ },
+ "is_annual_redeclare": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "renewal_architecture",
+  "equals": "annual_redeclare"
+ },
+ "is_pct_av": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "free_wd_rule",
+  "equals": "pct_av"
+ },
+ "is_interest_only": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "free_wd_rule",
+  "equals": "interest_only"
+ },
+ "is_linear_duration": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mva_family",
+  "equals": "linear_duration"
+ },
+ "is_geometric": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mva_family",
+  "equals": "geometric"
+ },
+ "is_declared_differential": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mva_family",
+  "equals": "declared_differential"
+ },
+ "is_cap_none": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mva_cap_rule",
+  "equals": "none"
+ },
+ "is_cap_sym_sc": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mva_cap_rule",
+  "equals": "sym_sc"
+ },
+ "is_cap_min_sc_interest": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mva_cap_rule",
+  "equals": "min_sc_interest"
+ },
+ "is_cap_asym_sc_snfl": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mva_cap_rule",
+  "equals": "asym_sc_snfl"
+ },
+ "is_cap_gmir_floor": {
+  "op": "flag",
+  "file": "$model_point_file",
+  "column": "mva_cap_rule",
+  "equals": "gmir_floor"
+ },
+ "free_wd_mva_exempt": {
+  "op": "bool",
+  "file": "$model_point_file",
+  "column": "free_wd_mva_exempt"
+ },
+ "scenario_number": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "scenario_id",
+  "table": "$rate_scenario_file",
+  "key": "scenario_id"
+ },
+ "scenario_first_mths": {
+  "op": "group_min",
+  "table": "$rate_scenario_file",
+  "key": "scenario_id",
+  "column": "t",
+  "clip_min": 0
+ },
+ "scenario_last_mth": {
+  "op": "scalar_max",
+  "table": "$rate_scenario_file",
+  "column": "t",
+  "clip_min": 0,
+  "clip_max": "$read_last_mth"
+ },
+ "mva_ref_yield_array": {
+  "op": "step_table",
+  "table": "$rate_scenario_file",
+  "key": "scenario_id",
+  "t": "t",
+  "value": "mva_ref_yield",
+  "last": "scenario_last_mth"
+ },
+ "market_rate_array": {
+  "op": "step_table",
+  "table": "$rate_scenario_file",
+  "key": "scenario_id",
+  "t": "t",
+  "value": "market_rate",
+  "last": "scenario_last_mth"
+ },
+ "wd_schedule_number": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "wd_schedule_id",
+  "table": "$withdrawal_file",
+  "key": "wd_schedule_id"
+ },
+ "wd_last_mth": {
+  "op": "scalar_max",
+  "table": "$withdrawal_file",
+  "column": "t",
+  "clip_min": 0,
+  "clip_max": "$read_last_mth"
+ },
+ "wd_amount_array": {
+  "op": "sparse_table",
+  "table": "$withdrawal_file",
+  "key": "wd_schedule_id",
+  "t": "t",
+  "value": "wd_amount",
+  "last": "wd_last_mth"
+ },
+ "surr_charge_last_years": {
+  "op": "label_max",
+  "table": "$surr_charge_file",
+  "key": "schedule",
+  "index": "contract_year",
+  "labels": {
+   "initial": 1,
+   "renewal": 2
+  },
+  "rows": 3
+ },
+ "surr_charge_array": {
+  "op": "label_rows",
+  "table": "$surr_charge_file",
+  "key": "schedule",
+  "index": "contract_year",
+  "value": "surr_charge_rate",
+  "labels": {
+   "initial": 1,
+   "renewal": 2
+  },
+  "rows": 3
+ },
+ "surr_charge_age_cap_array": {
+  "op": "index_array",
+  "table": "$surr_charge_age_cap_file",
+  "index": "age",
+  "values": [
+   "surr_charge_cap"
+  ]
+ },
+ "surr_charge_age_cap_first": {
+  "op": "scalar_min",
+  "table": "$surr_charge_age_cap_file",
+  "column": "age"
+ },
+ "surr_charge_age_cap_last": {
+  "op": "scalar_max",
+  "table": "$surr_charge_age_cap_file",
+  "column": "age"
+ },
+ "mort_schedule": {
+  "op": "number",
+  "file": "$model_point_file",
+  "column": "sex",
+  "table": "$mort_table_file",
+  "key": "sex"
+ },
+ "mort_age_firsts": {
+  "op": "group_min",
+  "table": "$mort_table_file",
+  "key": "sex",
+  "column": "age"
+ },
+ "mort_age_lasts": {
+  "op": "group_max",
+  "table": "$mort_table_file",
+  "key": "sex",
+  "column": "age"
+ },
+ "mort_table_array": {
+  "op": "group_index_array",
+  "table": "$mort_table_file",
+  "key": "sex",
+  "index": "age",
+  "value": "mort_rate"
+ },
+ "mva_factor_array": {
+  "op": "index_array",
+  "table": "$mva_factor_file",
+  "index": "years_remaining",
+  "values": [
+   "factor_lo",
+   "factor_hi"
+  ]
+ },
+ "mva_factor_last_year": {
+  "op": "scalar_max",
+  "table": "$mva_factor_file",
+  "column": "years_remaining"
+ }
+}

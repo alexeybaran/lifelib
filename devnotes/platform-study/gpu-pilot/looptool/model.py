@@ -235,11 +235,17 @@ def terminates(stmts):
     return False
 
 
-def fold_cell(cell, refs, bindings):
+def fold_cell(cell, refs, bindings, stable=None):
+    """The instance's formula: References and bound parameters folded; then, unless `stable` is None, the stable
+    single-precision forms (looptool/stable_forms.py; `stable` is the model's Cell names)."""
     fdef = copy.deepcopy(cell.fdef)
     locals_ = {n.id for n in ast.walk(fdef) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
     f = Folder(refs, bindings, locals_ | set(cell.params))
     fdef.body = f.fold_block(fdef.body)
+    fdef._rewrites = []
+    if stable is not None:
+        from .stable_forms import apply
+        apply(fdef, stable)
     return fdef
 
 
@@ -297,7 +303,7 @@ def specialise(model, problems):
             c = cells[callee]
             bind = {p: (v, l) for p, v, l in zip(c.params[1:], vals, labels) if v is not GENERIC}
             name = callee + "".join("_" + l for l in labels)
-            fdef = fold_cell(c, refs, bind)
+            fdef = fold_cell(c, refs, bind, cells if model.cfg.get("stable_forms", True) else None)
             insts[kk] = Instance(kk, c, name, bind, fdef)
             insts[kk].generic = [p for p, v in zip(c.params[1:], vals) if v is GENERIC]
             work.append(kk)
@@ -408,6 +414,7 @@ class TypeInfer:
                     for a in n.args: r = join(r, T(a))
                     return r
                 if f.id == "abs": return T(n.args[0])
+                if f.id in ("expm1", "log1p"): return F
                 if f.id == "round": return F if len(n.args) == 2 else I
                 if f.id in self.m.cells:
                     k = getattr(n, "_inst", None)

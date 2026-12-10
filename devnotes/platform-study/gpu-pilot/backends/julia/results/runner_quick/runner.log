@@ -1,0 +1,50 @@
+[05:23:03] stage quick; machine: {"date_utc": "2026-12-10T05:23:03+00:00", "os": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39", "python": "3.13.18", "logical_cpus": 4, "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz", "nvidia_smi": "not available (FileNotFoundError)", "nvidia_smi_cuda": null, "numpy": "2.5.3", "cupy": "not available (ModuleNotFoundError)", "cuda.bindings": "not available (ModuleNotFoundError)"}
+[05:23:10] julia myga data-prep: ok, 3.076 s
+[05:23:18] julia myga loop-build f64: ok
+[05:23:26] julia myga loop shipped x1 f64: best 0.001 s, check pass
+[05:23:35] julia myga loop timing x8 f64: best 0.178 s, check pass
+[05:23:43] julia myga loop-build mixed: ok
+[05:23:52] julia myga loop shipped x1 mixed: best 0.001 s, check rel 2.2e-05
+[05:24:00] julia myga loop timing x8 mixed: best 0.175 s, check rel 2.1e-05
+[05:25:27] julia myga gpu-check-cpu f64: ok
+[05:26:06] julia myga gpu-check-cpu mixed: ok
+[05:26:08] julia myga precision loop shipped mixed vs own f64: PASS (worst ratio 0.302)
+[05:26:08] julia myga precision loop shipped mixed vs reference f64: PASS (worst ratio 0.302)
+[05:26:14] julia ulsg data-prep: ok, 2.647 s
+[05:26:21] julia ulsg loop-build f64: ok
+[05:26:29] julia ulsg loop shipped x1 f64: best 0.001 s, check pass
+[05:26:37] julia ulsg loop timing x8 f64: best 0.151 s, check pass
+[05:26:44] julia ulsg loop-build mixed: ok
+[05:26:52] julia ulsg loop shipped x1 mixed: best 0.001 s, check rel 1.3e-04
+[05:27:00] julia ulsg loop timing x8 mixed: best 0.130 s, check rel 4.8e-05
+[05:27:36] julia ulsg gpu-check-cpu f64: ok
+[05:28:11] julia ulsg gpu-check-cpu mixed: ok
+[05:28:12] julia ulsg precision loop shipped mixed vs own f64: PASS (worst ratio 0.350)
+[05:28:12] julia ulsg precision loop shipped mixed vs reference f64: PASS (worst ratio 0.350)
+[05:28:19] julia va data-prep: ok, 3.669 s
+[05:28:32] julia va loop-build f64: ok
+[05:28:46] julia va loop shipped x1 f64: best 0.004 s, check pass
+[05:28:58] julia va loop timing x8 f64: best 0.185 s, check pass
+[05:29:11] julia va loop-build f32: ok
+[05:29:25] julia va loop shipped x1 f32: best 0.004 s, check rel 1.9e-03
+[05:29:38] julia va loop timing x8 f32: best 0.182 s, check rel 1.0e-04
+[05:30:33] julia va gpu-check-cpu f64: ok
+[05:31:28] julia va gpu-check-cpu f32: ok
+[05:31:35] julia va precision loop shipped f32 vs own f64: PASS (worst ratio 0.395)
+[05:31:35] julia va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.395)
+[05:31:41] julia dv01_25bp data-prep: ok, 2.765 s
+[05:31:49] julia dv01_25bp loop-build f64: ok
+[05:31:58] julia dv01_25bp loop shipped x1 f64: best 0.040 s, check pass
+[05:32:09] julia dv01_25bp loop twins1050 x8 f64: best 0.870 s, check pass
+[05:32:18] julia dv01_25bp loop-build f32: ok
+[05:32:27] julia dv01_25bp loop shipped x1 f32: best 0.037 s, check rel 1.3e-02
+[05:32:38] julia dv01_25bp loop twins1050 x8 f32: best 0.772 s, check rel 3.5e-02
+[05:33:01] julia dv01_25bp gpu-check-cpu f64: ok
+[05:33:22] julia dv01_25bp gpu-check-cpu f32: ok
+[05:33:57] julia dv01_25bp precision loop shipped f32 vs own f64: PASS (worst ratio 0.132)
+[05:33:57] julia dv01_25bp precision loop shipped f32 vs reference f64: PASS (worst ratio 0.132)
+[05:33:57] julia dv01_25bp precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.018)
+[05:33:58] julia dv01_25bp precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.018)
+[05:33:58] julia: done in 10.9 min
+[05:33:58] done in 10.9 min: /tmp/claude-0/s/746397928509/scratchpad/g/runner/summary.md, and per platform /tmp/claude-0/s/746397928509/scratchpad/g/runner/<platform>/results.md
+EXIT 0

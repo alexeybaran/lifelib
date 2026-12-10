@@ -1,0 +1,14 @@
+{
+ "note": "the Data module literal References the recipe names with $ (file names, ints), copied from the model source",
+ "data_refs": {
+  "model_point_file": "model_point_table_sec.csv",
+  "mort_table_file": "mort_table.csv",
+  "surr_charge_file": "surr_charge_table.csv",
+  "surr_charge_age_cap_file": "surr_charge_age_cap.csv",
+  "rate_scenario_file": "rate_scenario.csv",
+  "withdrawal_file": "withdrawal_table.csv",
+  "mva_factor_file": "mva_factor_table.csv",
+  "future_horizon_mth": 120,
+  "read_last_mth": 1321
+ }
+}

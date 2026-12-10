@@ -1,0 +1,5850 @@
+{
+ "model": "dv01",
+ "book": "shipped",
+ "tried": [
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "market_rate",
+    "credit_rate",
+    "credit_rate_mth",
+    "prem_to_av_pp",
+    "wd_scheduled_pp",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0115295443676348e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3281976105489966e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.0879960137260797e-07,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.212370107998274e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 1.2491298190853558e-06,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": false,
+     "worst": 2.9066107053973538e-05,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 2.465991969260415e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.08601356815597927,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.32589479912612235,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.12095035154459226,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "mkt_price",
+    "net_cf",
+    "market_rate",
+    "credit_rate",
+    "credit_rate_mth",
+    "prem_to_av_pp",
+    "wd_scheduled_pp",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 4.961231963545216e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.6840451607281923e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.1262619971175725,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.3370006813746907,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.04116816557643495,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "net_cf",
+    "market_rate",
+    "credit_rate",
+    "credit_rate_mth",
+    "prem_to_av_pp",
+    "wd_scheduled_pp",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 1.2809301996231503e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 9.661808456196648e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.04385662351112149,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0012222802329040971,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.01043914483977472,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "market_rate",
+    "credit_rate",
+    "credit_rate_mth",
+    "prem_to_av_pp",
+    "wd_scheduled_pp",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 6.438259254334663e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 6.450678415595807e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0009172410175516795,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.7227841333659199e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.006920553690299349,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "prem_to_av_pp",
+    "wd_scheduled_pp",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0114852607926696e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3282391544804518e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.543042883332176e-08,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2143969128610573e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 1.0999878347203407e-06,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate_mth",
+    "prem_to_av_pp",
+    "wd_scheduled_pp",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": false,
+     "worst": 2.802130939989776e-05,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.6129081290815992e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.07878673338030963,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 4.109366550702926e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.10986305553535801,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "prem_to_av_pp",
+    "wd_scheduled_pp",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": false,
+     "worst": 2.8021309399633316e-05,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.6093880474325743e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.08403285345196,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 4.109374853220888e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.10986305554331442,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "wd_scheduled_pp",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0114852607926696e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3282391544804518e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.543042883332176e-08,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2143969128610573e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 1.0999878347203407e-06,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "wd_pp",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0114852607926696e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3282391544804518e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.543042883332176e-08,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2143969128610573e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 1.0999878347203407e-06,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.651845052492071e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 7.094888517622563e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.004704443341070278,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.5544879293581173e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.009828478204474645,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0114852607926696e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3282391544804518e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.543042883332176e-08,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2143969128610573e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 1.0999878347203407e-06,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp_at_BEF_WD",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.650438908346465e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 7.042834383490231e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.004711158170621976,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.5538341059822897e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.009863497515123824,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "av_pp_at_BEF_INV",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0102072782589595e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3222439676555296e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.311504017923433e-06,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2143969128610573e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 7.97266085090998e-06,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "wd_excess_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0102072782589595e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3222439676555296e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.311504017923433e-06,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2143969128610573e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 7.97266085090998e-06,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_excess_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.0102072782589595e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3222439676555296e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.311504017923433e-06,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2143969128610573e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 7.97266085090998e-06,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_charge_age_cap",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.036970098864936e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3283097120956348e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 4.9991246552068735e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2139465117804387e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 9.139865910435942e-05,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_charge_rate",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.036970098864936e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3283097120956348e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 4.9991246552068735e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2139465117804387e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 9.139865910435942e-05,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_charge_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.079256776637143e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3403052477335922e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.836691947536821e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2164237177238408e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013770453637997266,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.537505817469314e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.077221568530435e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0017877960617700172,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2239768031707094e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.002221507713364076,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "wd_charge_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.079256776637143e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3403052477335922e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.836691947536821e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2164237177238408e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013770453637997266,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "wd_payment_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.079256776637143e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3403052477335922e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.836691947536821e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2164237177238408e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013770453637997266,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.079256776637143e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.3403052477335922e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.836691947536821e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2164237177238408e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013770453637997266,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_benefit_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.099847135402053e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.5503716598751348e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0017867815906992227,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2236301350137374e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.002226058382025916,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "mort_rate",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.099847135402053e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 1.5503716598751348e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0017867815906992227,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 2.2236301350137374e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.002226058382025916,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "mort_rate_mth",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 1.5526419708698981e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.746388705322497e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.734919926153134e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2649311868312546e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0001329563439595422,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate_base",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 1.5526419708698981e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.746388705322497e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.734919926153134e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2649311868312546e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0001329563439595422,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_dyn_exponent",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 1.51841366762283e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.759205856353299e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.735215302793342e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2313516406520958e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013310812296939346,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.743603296433136e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.5385267215939636e-07,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.023749271077034135,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2128256776577689e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.04316724081490162,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_dyn_market",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 1.51841366762283e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.759205856353299e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.735215302793342e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2313516406520958e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013310812296939346,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_dyn_rate",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 1.5183810436514753e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.759080572802016e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.735185765129322e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2314219888633651e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013274719799890542,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 1.5182038882692327e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.759279848186245e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.732143385735179e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2315275111802689e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013214322929335013,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate_mth",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.5799184426244126e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.0544815410180215e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0005482762597556569,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.3787734441682447e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.005687967850483005,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "annuitization_rate",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.0620000257370703e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 3.2587562206309713e-07,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.014903199507838487,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.726672772072682e-07,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.05438419938935612,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_new_biz",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1659259403019217e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.697747572310978e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.733310123464e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.220811133663596e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013265962732750353,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1659259403019217e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.697747572310978e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.733310123464e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.220811133663596e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00013265962732750353,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 4.982746470645426e-06,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.806609271144124e-07,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.03561990712215198,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.97645644501157e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0604021521329471,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.7781736440208484e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.584960169329137e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0019530881403337756,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2209049312786216e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.003928878677225948,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.019923688833494e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.2731796227366294e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0008457097095997527,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2220891261683195e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0019406580861784366,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if_at_AFT_DECR",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.592972985685662e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.702333029209212e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0001944970796658756,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2209752794898909e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0016634301289261443,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1659259334681054e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.697508599960154e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.84778572495225e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.219978679830244e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977376795262475,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_MORT",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 4.049363682521817e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 6.046278693417878e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0009581331072329273,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2205531902222757e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.003017670111124866,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_annuitization",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1899932597191308e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.698438928206202e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.410197616740404e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2202717973771989e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_death",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.184875314003561e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.686053214750119e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.527993820855378e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2202366232715642e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.184875314003561e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.686053214750119e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.527993820855378e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2202366232715642e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_maturity",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.068958459226136e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.823934798968725e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0020253493675699234,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2198848822152183e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0018047765089145476,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.085252102324723e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.801738397266363e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0020610994517169263,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2189000072574497e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0017816907770200703,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_ANNUITIZATION",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.184875314003561e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.686053214750119e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.527993820855378e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2202366232715642e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_DEATH",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.184875314003561e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.686053214750119e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.527993820855378e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2202366232715642e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.184875314003561e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.686053214750119e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.527993820855378e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2202366232715642e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_MATURITY",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.068958459226136e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.823934798968725e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0020253493675699234,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2198848822152183e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0018047765089145476,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "annuitization_pp",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.184875314003561e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.686053214750119e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.527993820855378e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2202366232715642e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_ANNUITIZATION",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.184875314003561e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.686053214750119e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.527993820855378e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2202366232715642e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_DEATH",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2097445640031197e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.687588073348495e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.455582237508373e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.220283522079077e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977377151979416,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.200899472429177e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.686673368763161e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 9.33967644389073e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2191931248044047e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.00029773781845810886,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.8605237542882327e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.79058151957451e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.00202907487014698,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2143625476305872e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.003761947739815517,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_MATURITY",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.465205041823566e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.96096850178218e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0017915545818283447,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218911731959328e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0023071192406514075,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "premiums",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2008994553446362e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.685733915982661e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.773483731107912e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218266873356027e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2008994553446362e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.685733915982661e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.773483731107912e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218266873356027e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "claims_ANNUITIZATION",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2153976739822744e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.734764306271095e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0001153926293702129,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218266873356027e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0011169017933954943,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_DEATH",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2008994553446362e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.685733915982661e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.773483731107912e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218266873356027e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2008994553446362e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.685733915982661e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.773483731107912e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218266873356027e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_MATURITY",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 4.842155023848078e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.709970945478983e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0010584314129859352,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2160274552972912e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.002972721664735768,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2008994553446362e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.685733915982661e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.773483731107912e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218266873356027e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 9.376842713668313e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 8.627814439724665e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0755241559302189,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2439556951711587e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.007564692710614256,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "commissions",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 3.3865982917446243e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 5.1230783586484975e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 0.0006302764456999892,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2169302573419126e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.0018363526169039607,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "premium_taxes",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2008994553446362e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.685733915982661e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.773483731107912e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218266873356027e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "inflation_factor",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.2008994553446362e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.685733915982661e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.773483731107912e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.218266873356027e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "expenses",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1687872603231415e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.66543913501087e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.774148328548382e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.220224898569686e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1700206001525973e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.665371119818981e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.778416520999388e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2201311009546605e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977446805655852,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_shock_weight",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": false,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 7.550470610783836e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 7.276247945547158e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.0477709435455828,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2201311009546605e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.005426223048700737,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price",
+    "mkt_esg",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1702527950067533e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.665401005852384e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.775255990949161e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2455971534341062e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977467157296082,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price",
+    "mort_rate_at",
+    "mkt_rate",
+    "surr_charge_age_cap_at",
+    "renewal_quote"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1702527950067533e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.665401005852384e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 8.775255990949161e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2455971534341062e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977467157296082,
+     "limit": 0.001
+    }
+   }
+  },
+  {
+   "double": [
+    "pv_acc",
+    "mkt_price",
+    "net_cf",
+    "credit_rate",
+    "credit_rate_mth",
+    "av_pp",
+    "surr_value_pp",
+    "surr_benefit_pp",
+    "lapse_rate",
+    "lapse_rate_mth",
+    "pols_if_at_BEF_NB",
+    "pols_if_at_BEF_DECR",
+    "pols_if",
+    "pols_if_at_BEF_LAPSE",
+    "pols_lapse",
+    "pols_decr_LAPSE",
+    "claim_pp_LAPSE",
+    "withdrawals",
+    "claims_LAPSE",
+    "claims_ALL",
+    "mkt_base_price"
+   ],
+   "pass": true,
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": true,
+     "worst": 2.1473574409148644e-07,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 4.671618580554886e-08,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 7.766940018819273e-05,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": true,
+     "worst": 1.2489269687675146e-06,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": true,
+     "worst": 0.0002977467157296082,
+     "limit": 0.001
+    }
+   }
+  }
+ ],
+ "f32": {
+  "model": "dv01",
+  "tests": {
+   "liability_pv per policy (relative)": {
+    "pass": false,
+    "worst": 3.1191555188762686e-05,
+    "limit": 1e-05
+   },
+   "liability_pv book totals (relative)": {
+    "pass": true,
+    "worst": 2.171881674206475e-06,
+    "limit": 1e-05
+   },
+   "dv01 per close and key (relative to the book total)": {
+    "pass": false,
+    "worst": 0.06601116964438548,
+    "limit": 0.001
+   },
+   "cs01 per close and key (relative to the book total)": {
+    "pass": false,
+    "worst": 0.31437355606538947,
+    "limit": 0.001
+   },
+   "dv01 per policy (of |liability_pv| x 1 bp)": {
+    "pass": false,
+    "worst": 0.10159135228522033,
+    "limit": 0.001
+   }
+  },
+  "pass": false
+ },
+ "double": [
+  "pv_acc",
+  "mkt_price",
+  "net_cf",
+  "credit_rate",
+  "credit_rate_mth",
+  "av_pp",
+  "surr_value_pp",
+  "surr_benefit_pp",
+  "lapse_rate",
+  "lapse_rate_mth",
+  "pols_if_at_BEF_NB",
+  "pols_if_at_BEF_DECR",
+  "pols_if",
+  "pols_if_at_BEF_LAPSE",
+  "pols_lapse",
+  "pols_decr_LAPSE",
+  "claim_pp_LAPSE",
+  "withdrawals",
+  "claims_LAPSE",
+  "claims_ALL",
+  "mkt_base_price"
+ ]
+}

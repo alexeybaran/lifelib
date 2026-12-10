@@ -1,0 +1,22 @@
+  pols_if: 16649 of 16905 within tolerance, 2532 bit-equal, max abs difference 1.334e-06
+  premiums: 16902 of 16905 within tolerance, 16902 bit-equal, max abs difference 9.315e-03
+  asset_charges: 12277 of 16905 within tolerance, 11772 bit-equal, max abs difference 6.257e-04
+  fees_glwb: 15332 of 16905 within tolerance, 15190 bit-equal, max abs difference 4.247e-02
+  fees_gmdb: 15780 of 16905 within tolerance, 15772 bit-equal, max abs difference 3.876e-02
+  maint_fees: 16827 of 16905 within tolerance, 16798 bit-equal, max abs difference 3.897e-05
+  withdrawals: 16734 of 16905 within tolerance, 16734 bit-equal, max abs difference 4.668e-01
+  glwb_payments: 16348 of 16905 within tolerance, 16152 bit-equal, max abs difference 1.206e-02
+  claims_death: 12099 of 16905 within tolerance, 11774 bit-equal, max abs difference 2.496e-03
+  claims_lapse: 12152 of 16905 within tolerance, 11774 bit-equal, max abs difference 5.521e-03
+  surr_benefit_pp: 11776 of 16905 within tolerance, 11774 bit-equal, max abs difference 1.396e+00
+  expenses: 7765 of 16905 within tolerance, 2522 bit-equal, max abs difference 4.341e-05
+  net_cf: 6960 of 16905 within tolerance, 2522 bit-equal, max abs difference 4.669e-01
+  av_pp: 11775 of 16905 within tolerance, 11774 bit-equal, max abs difference 1.396e+00
+  sa_pp_1: 11775 of 16905 within tolerance, 11774 bit-equal, max abs difference 1.232e+00
+  fund_expense_pp: 11814 of 16905 within tolerance, 11772 bit-equal, max abs difference 1.065e-03
+  gwb_pp: 5130 of 16905 within tolerance, 4753 bit-equal, max abs difference 1.375e+00
+  gawa_pp: 10569 of 16905 within tolerance, 9220 bit-equal, max abs difference 7.781e-03
+  db_pp: 12667 of 16905 within tolerance, 12667 bit-equal, max abs difference 1.674e+00
+va_results.bin: 258236 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 225952 bit-equal; max abs difference 1.674e+00
+timing_va.json: missing (information)
+shipped: FAIL

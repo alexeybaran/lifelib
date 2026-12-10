@@ -1,0 +1,140 @@
+## gpu_dv01_25bp_f32_shipped: FAIL, worst ratio to limit 77.54
+    liability_pv per policy (relative): 3.25e-05 (3.25 of limit) FAIL
+    liability_pv book totals (relative): 2.62e-06 (0.26 of limit)
+    (a) key-rate dv01, error / |close total DV01|: 7.77e-05 (0.08 of limit)
+    (b) close total DV01 (relative): 2.07e-04 (0.21 of limit)
+    (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (77.54 of limit) FAIL
+    (d) cs01 per close and key (relative): 1.26e-02 (12.64 of limit) FAIL
+## gpu_dv01_25bp_f32_twins1050: FAIL, worst ratio to limit 35.25
+    liability_pv per policy (relative): 3.25e-05 (3.25 of limit) FAIL
+    liability_pv book totals (relative): 2.48e-05 (2.48 of limit) FAIL
+    (a) key-rate dv01, error / |close total DV01|: 9.48e-05 (0.09 of limit)
+    (b) close total DV01 (relative): 3.41e-04 (0.34 of limit)
+    (c) per policy key-rate dv01, error / its total DV01 (floored): 1.45e-04 (0.15 of limit)
+    (d) cs01 per close and key (relative): 3.53e-02 (35.25 of limit) FAIL
+## gpu_dv01_25bp_mixed_shipped: PASS, worst ratio to limit 0.32
+    liability_pv per policy (relative): 1.07e-06 (0.11 of limit)
+    liability_pv book totals (relative): 5.97e-08 (0.01 of limit)
+    (a) key-rate dv01, error / |close total DV01|: 4.55e-06 (0.00 of limit)
+    (b) close total DV01 (relative): 9.15e-06 (0.01 of limit)
+    (c) per policy key-rate dv01, error / its total DV01 (floored): 3.18e-04 (0.32 of limit)
+    (d) cs01 per close and key (relative): 1.38e-06 (0.00 of limit)
+## gpu_dv01_25bp_mixed_twins1050: PASS, worst ratio to limit 0.11
+    liability_pv per policy (relative): 1.07e-06 (0.11 of limit)
+    liability_pv book totals (relative): 8.70e-07 (0.09 of limit)
+    (a) key-rate dv01, error / |close total DV01|: 6.36e-06 (0.01 of limit)
+    (b) close total DV01 (relative): 1.26e-05 (0.01 of limit)
+    (c) per policy key-rate dv01, error / its total DV01 (floored): 7.14e-06 (0.01 of limit)
+    (d) cs01 per close and key (relative): 8.59e-06 (0.01 of limit)
+## gpu_myga_f32: PASS, worst ratio to limit 0.94
+    (i) monthly totals, shipped book: 1.40e-04 (0.14 of limit)
+    (i) monthly totals, timing book: 1.40e-04 (0.14 of limit)
+    (ii) cash-flow sums, shipped book: 9.43e-06 (0.94 of limit)
+    (ii) cash-flow sums, timing book: 9.43e-06 (0.94 of limit)
+    (iii) state per policy, shipped book: 2.14e-05 (0.02 of limit)
+    (iv) discrete outcomes: 0 differ
+## gpu_myga_mixed: PASS, worst ratio to limit 0.30
+    (i) monthly totals, shipped book: 1.27e-04 (0.13 of limit)
+    (i) monthly totals, timing book: 1.27e-04 (0.13 of limit)
+    (ii) cash-flow sums, shipped book: 3.02e-06 (0.30 of limit)
+    (ii) cash-flow sums, timing book: 3.02e-06 (0.30 of limit)
+    (iii) state per policy, shipped book: 2.12e-05 (0.02 of limit)
+    (iv) discrete outcomes: 0 differ
+## gpu_ulsg_f32: FAIL, worst ratio to limit 4.82
+    (i) monthly totals, shipped book: 4.95e-04 (0.49 of limit)
+    (i) monthly totals, timing book: 4.95e-04 (0.49 of limit)
+    (ii) cash-flow sums, shipped book: 3.50e-06 (0.35 of limit)
+    (ii) cash-flow sums, timing book: 3.50e-06 (0.35 of limit)
+    (iii) state per policy, shipped book: 4.82e-03 (4.82 of limit) FAIL
+    (iv) discrete outcomes: 0 differ
+## gpu_ulsg_mixed: PASS, worst ratio to limit 0.35
+    (i) monthly totals, shipped book: 1.21e-04 (0.12 of limit)
+    (i) monthly totals, timing book: 1.21e-04 (0.12 of limit)
+    (ii) cash-flow sums, shipped book: 3.50e-06 (0.35 of limit)
+    (ii) cash-flow sums, timing book: 3.50e-06 (0.35 of limit)
+    (iii) state per policy, shipped book: 1.29e-04 (0.13 of limit)
+    (iv) discrete outcomes: 0 differ
+## gpu_va_f32: PASS, worst ratio to limit 0.40
+    (i) monthly totals, shipped book: 1.35e-04 (0.14 of limit)
+    (i) monthly totals, timing book: 1.35e-04 (0.14 of limit)
+    (ii) cash-flow sums, shipped book: 3.95e-06 (0.40 of limit)
+    (ii) cash-flow sums, timing book: 3.95e-06 (0.40 of limit)
+    (iii) state per policy, shipped book: 1.79e-05 (0.02 of limit)
+    (iv) discrete outcomes: 0 differ
+## gpu_va_mixed: PASS, worst ratio to limit 0.40
+    (i) monthly totals, shipped book: 1.35e-04 (0.14 of limit)
+    (i) monthly totals, timing book: 1.35e-04 (0.14 of limit)
+    (ii) cash-flow sums, shipped book: 3.95e-06 (0.40 of limit)
+    (ii) cash-flow sums, timing book: 3.95e-06 (0.40 of limit)
+    (iii) state per policy, shipped book: 1.79e-05 (0.02 of limit)
+    (iv) discrete outcomes: 0 differ
+## loop_dv01_25bp_f32_shipped: FAIL, worst ratio to limit 77.54
+    liability_pv per policy (relative): 3.25e-05 (3.25 of limit) FAIL
+    liability_pv book totals (relative): 2.62e-06 (0.26 of limit)
+    (a) key-rate dv01, error / |close total DV01|: 7.77e-05 (0.08 of limit)
+    (b) close total DV01 (relative): 2.07e-04 (0.21 of limit)
+    (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (77.54 of limit) FAIL
+    (d) cs01 per close and key (relative): 1.26e-02 (12.64 of limit) FAIL
+## loop_dv01_25bp_f32_twins1050: FAIL, worst ratio to limit 35.25
+    liability_pv per policy (relative): 3.25e-05 (3.25 of limit) FAIL
+    liability_pv book totals (relative): 2.48e-05 (2.48 of limit) FAIL
+    (a) key-rate dv01, error / |close total DV01|: 9.48e-05 (0.09 of limit)
+    (b) close total DV01 (relative): 3.41e-04 (0.34 of limit)
+    (c) per policy key-rate dv01, error / its total DV01 (floored): 1.45e-04 (0.15 of limit)
+    (d) cs01 per close and key (relative): 3.53e-02 (35.25 of limit) FAIL
+## loop_dv01_25bp_mixed_shipped: PASS, worst ratio to limit 0.32
+    liability_pv per policy (relative): 1.07e-06 (0.11 of limit)
+    liability_pv book totals (relative): 5.97e-08 (0.01 of limit)
+    (a) key-rate dv01, error / |close total DV01|: 4.55e-06 (0.00 of limit)
+    (b) close total DV01 (relative): 9.15e-06 (0.01 of limit)
+    (c) per policy key-rate dv01, error / its total DV01 (floored): 3.18e-04 (0.32 of limit)
+    (d) cs01 per close and key (relative): 1.38e-06 (0.00 of limit)
+## loop_dv01_25bp_mixed_twins1050: PASS, worst ratio to limit 0.11
+    liability_pv per policy (relative): 1.07e-06 (0.11 of limit)
+    liability_pv book totals (relative): 8.70e-07 (0.09 of limit)
+    (a) key-rate dv01, error / |close total DV01|: 6.36e-06 (0.01 of limit)
+    (b) close total DV01 (relative): 1.26e-05 (0.01 of limit)
+    (c) per policy key-rate dv01, error / its total DV01 (floored): 7.14e-06 (0.01 of limit)
+    (d) cs01 per close and key (relative): 8.59e-06 (0.01 of limit)
+## loop_myga_f32: PASS, worst ratio to limit 0.94
+    (i) monthly totals, shipped book: 1.40e-04 (0.14 of limit)
+    (i) monthly totals, timing book: 1.40e-04 (0.14 of limit)
+    (ii) cash-flow sums, shipped book: 9.43e-06 (0.94 of limit)
+    (ii) cash-flow sums, timing book: 9.43e-06 (0.94 of limit)
+    (iii) state per policy, shipped book: 2.14e-05 (0.02 of limit)
+    (iv) discrete outcomes: 0 differ
+## loop_myga_mixed: PASS, worst ratio to limit 0.30
+    (i) monthly totals, shipped book: 1.27e-04 (0.13 of limit)
+    (i) monthly totals, timing book: 1.27e-04 (0.13 of limit)
+    (ii) cash-flow sums, shipped book: 3.02e-06 (0.30 of limit)
+    (ii) cash-flow sums, timing book: 3.02e-06 (0.30 of limit)
+    (iii) state per policy, shipped book: 2.12e-05 (0.02 of limit)
+    (iv) discrete outcomes: 0 differ
+## loop_ulsg_f32: FAIL, worst ratio to limit 4.82
+    (i) monthly totals, shipped book: 4.95e-04 (0.49 of limit)
+    (i) monthly totals, timing book: 4.95e-04 (0.49 of limit)
+    (ii) cash-flow sums, shipped book: 3.50e-06 (0.35 of limit)
+    (ii) cash-flow sums, timing book: 3.50e-06 (0.35 of limit)
+    (iii) state per policy, shipped book: 4.82e-03 (4.82 of limit) FAIL
+    (iv) discrete outcomes: 0 differ
+## loop_ulsg_mixed: PASS, worst ratio to limit 0.35
+    (i) monthly totals, shipped book: 1.21e-04 (0.12 of limit)
+    (i) monthly totals, timing book: 1.21e-04 (0.12 of limit)
+    (ii) cash-flow sums, shipped book: 3.50e-06 (0.35 of limit)
+    (ii) cash-flow sums, timing book: 3.50e-06 (0.35 of limit)
+    (iii) state per policy, shipped book: 1.29e-04 (0.13 of limit)
+    (iv) discrete outcomes: 0 differ
+## loop_va_f32: PASS, worst ratio to limit 0.40
+    (i) monthly totals, shipped book: 1.35e-04 (0.14 of limit)
+    (i) monthly totals, timing book: 1.35e-04 (0.14 of limit)
+    (ii) cash-flow sums, shipped book: 3.95e-06 (0.40 of limit)
+    (ii) cash-flow sums, timing book: 3.95e-06 (0.40 of limit)
+    (iii) state per policy, shipped book: 1.79e-05 (0.02 of limit)
+    (iv) discrete outcomes: 0 differ
+## loop_va_mixed: PASS, worst ratio to limit 0.40
+    (i) monthly totals, shipped book: 1.35e-04 (0.14 of limit)
+    (i) monthly totals, timing book: 1.35e-04 (0.14 of limit)
+    (ii) cash-flow sums, shipped book: 3.95e-06 (0.40 of limit)
+    (ii) cash-flow sums, timing book: 3.95e-06 (0.40 of limit)
+    (iii) state per policy, shipped book: 1.79e-05 (0.02 of limit)
+    (iv) discrete outcomes: 0 differ

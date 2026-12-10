@@ -1,0 +1,2 @@
+{"platform": "cpp", "command": "loop-run", "model": "va", "ok": true, "error": null, "book": "timing", "policies": 6647, "workers": 4, "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)", "task_policies": 208, "precision": "f64"
+{"platform": "cpp", "command": "loop-run", "model": "dv01", "ok": true, "error": null, "book": "twins1050", "policies": 1050, "items": 40950, "workers": 4, "workers_kind": "OpenMP threads (schedule dy

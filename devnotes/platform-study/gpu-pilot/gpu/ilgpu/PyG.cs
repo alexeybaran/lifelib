@@ -13,11 +13,15 @@ public static class Py
 #if REAL_FLOAT
     static real Floor(real x) => MathF.Floor(x);
     static real Powc(real a, real b) => MathF.Pow(a, b);
+    static real Expc(real x) => MathF.Exp(x);
+    static real Logc(real x) => MathF.Log(x);
     static real Fabs(real x) => MathF.Abs(x);
     static real Copysign(real a, real b) => MathF.CopySign(a, b);
 #else
     static real Floor(real x) => Math.Floor(x);
     static real Powc(real a, real b) => Math.Pow(a, b);
+    static real Expc(real x) => Math.Exp(x);
+    static real Logc(real x) => Math.Log(x);
     static real Fabs(real x) => Math.Abs(x);
     static real Copysign(real a, real b) => Math.CopySign(a, b);
 #endif
@@ -73,6 +77,25 @@ public static class Py
         if (iv == 1) return neg ? -1 : 1;
         real r = Powc(iv, iw);
         return neg ? -r : r;
+    }
+    // expm1 and log1p (the converter's stable forms): Kahan's expm1 and Goldberg's log1p on exp and log, as in
+    // dotnet/Runtime/Py.cs; log1p(x < -1): ERR_POW and 0
+    public static real Expm1(real x)
+    {
+        real u = Expc(x);
+        if (u == 1) return x;
+        real um1 = u - 1;
+        if (um1 == -1) return -1;
+        if (real.IsInfinity(u)) return u;
+        return um1 * x / Logc(u);
+    }
+    public static real Log1p(real x, ref int err)
+    {
+        if (x < -1) { err |= ERR_POW; return 0; }
+        real u = 1 + x;
+        if (u == 1) return x;
+        if (real.IsInfinity(u)) return Logc(u);
+        return Logc(u) * x / (u - 1);
     }
     public static long IPow(long a, long b, ref int err)
     {

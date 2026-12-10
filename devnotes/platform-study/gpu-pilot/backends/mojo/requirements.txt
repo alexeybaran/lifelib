@@ -1,0 +1,16 @@
+# The Mojo back end's tool chain, every package pinned (pip from PyPI: hosts pypi.org and files.pythonhosted.org).
+# mojo 1.2.0 = the Mojo compiler; max-core 26.7.0 = the MAX GPU runtime and the `max` Mojo libraries (max.gpu),
+# which require exactly mojo-compiler==1.2.0. numpy only for the adapter (packing inputs, checks).
+mojo==1.2.0
+mojo-compiler==1.2.0
+mojo-compiler-mojo-libs==1.2.0
+mojo-lldb-libs==1.2.0
+mblack==26.7.0
+max-core==26.7.0
+max-mojo-libs==26.7.0
+max-shmem-libs==26.7.0
+click==8.5.1
+mypy_extensions==1.2.0
+pathspec==1.1.1
+platformdirs==4.14.10
+numpy==2.2.6

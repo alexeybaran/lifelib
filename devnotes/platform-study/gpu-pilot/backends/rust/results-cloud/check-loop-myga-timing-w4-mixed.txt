@@ -1,0 +1,16 @@
+  pols_if: 18 of 495 within tolerance, 0 bit-equal, max abs difference 1.834e-03
+  withdrawals: 491 of 495 within tolerance, 491 bit-equal, max abs difference 2.167e+00
+  claims_death: 15 of 495 within tolerance, 0 bit-equal, max abs difference 8.408e+00
+  claims_lapse: 15 of 495 within tolerance, 0 bit-equal, max abs difference 4.902e+01
+  claims_annuitization: 464 of 495 within tolerance, 460 bit-equal, max abs difference 1.516e+00
+  claims_maturity: 488 of 495 within tolerance, 488 bit-equal, max abs difference 1.015e+00
+  expenses: 16 of 495 within tolerance, 0 bit-equal, max abs difference 6.690e-03
+  net_cf: 14 of 495 within tolerance, 0 bit-equal, max abs difference 5.475e+01
+  av_pp: 1 of 495 within tolerance, 0 bit-equal, max abs difference 6.940e+02
+  mgsv_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 4.253e+04
+  mva_pp: 28 of 495 within tolerance, 28 bit-equal, max abs difference 1.042e+02
+  surr_value_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 7.224e+02
+  pols_lapse: 324 of 495 within tolerance, 0 bit-equal, max abs difference 4.030e-04
+myga_totals.bin: 3359 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2952 bit-equal; max abs difference 4.253e+04
+timing_myga.json: missing (information)
+timing: FAIL

@@ -1,0 +1,9 @@
+myga loop f64 shipped: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00
+myga loop f64 timing W=1: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00
+myga loop f64 timing W=4: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2965 bit-equal; max abs difference 5.550e-04
+ulsg loop f64 shipped: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00
+ulsg loop f64 timing W=1: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 11355 bit-equal; max abs difference 0.000e+00
+ulsg loop f64 timing W=4: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6220 bit-equal; max abs difference 1.825e-03
+va loop f64 shipped: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 338100 bit-equal; max abs difference 0.000e+00
+va loop f64 timing W=1: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 14700 bit-equal; max abs difference 0.000e+00
+va loop f64 timing W=4: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3525 bit-equal; max abs difference 6.747e-05

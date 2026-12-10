@@ -1,7 +1,7 @@
 {
- "double": [
-  "credit_rate",
-  "credit_rate_mth"
- ],
- "evidence": "backends/PRECISION.md (MYGA): float32 passes but test (ii) has a factor 1.22 margin (claims_maturity 8.18e-6 against 1e-5; platforms measured 9.43e-6). The monthly crediting rate (1 + credit_rate) ** (1/12) - 1 loses digits by cancellation in float32 and compounds through the account value; with credit_rate and credit_rate_mth double, (ii) is 2.99e-6 (factor 3.3). Declaring the mortality rate double does not help (8.39e-6; with mort_rate too, 1.03e-5, fails). Cost: 11.2 double operations per policy-month (6.3% of floating operations). Authoritative for all platforms."
+ "double": [],
+ "score": 0.127,
+ "margin_factor": 7.9,
+ "worst_test": "(i) monthly totals, mva_pp month 478: 1.27e-4 of 1e-3",
+ "evidence": "backends/PRECISION.md; the converter's stable forms (looptool/stable_forms.py, REWRITES-myga.md) and all single: precision test of the f32 build against f64, both books, reference interpreter; score = largest worst/limit. The earlier sets (MYGA credit_rate, credit_rate_mth; ULSG sg_rate_mth) are no longer needed."
 }

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- one model, one precision, one form (written by run.sh from backends/dotnet/src/Backend.csproj.in) -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Backend</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Optimize>true</Optimize>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TieredPGO>true</TieredPGO>
+    <NoWarn>CS8981;CS0162;CS0164;CS0219;CS0168;IDE0059;CS0108;CS8632;CS0649;CS1717</NoWarn>
+    <StartupObject>@MAIN@</StartupObject>
+    <DefineConstants>$(DefineConstants);@DEFS@</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="@SRC@/R.cs" />
+    <Compile Include="@SRC@/Data.cs" />
+    @EXTRA@
+  </ItemGroup>
+</Project>

@@ -283,6 +283,10 @@ class Trans:
             return acc, t
         if nm == "abs":
             c, t = num(*args[0]); return f"Math.Abs({c})", t
+        if nm == "expm1":                               # introduced by looptool/stable_forms.py
+            c, t = args[0]; return f"Py.Expm1({cast(c, t, F)})", F
+        if nm == "log1p":
+            c, t = args[0]; return f"Py.Log1p({cast(c, t, F)}, {self.err})", F
         if nm == "round":
             c, t = args[0]
             if len(args) == 2:

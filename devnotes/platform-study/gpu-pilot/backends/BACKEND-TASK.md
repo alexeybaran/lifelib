@@ -8,41 +8,49 @@ met on your platform, say so in your report and do the nearest thing; do not sil
 `rust`, `dotnet`, `codon`, `mojo`, `python`, `jax`. Change nothing outside it. Commit and push to the branch you are
 given. Push work in progress at least every 45 minutes.
 
-**Time allowance: 3 hours.** The owner's focus is **single precision**, with a few variables declared double where the
-precision test needs them (`backends/PRECISION.md`). Priority order; stop at the time limit and report what is
-done:
+**Time allowance: 3 hours.** The owner's focus is **single precision**. With the converter's stable forms no model
+needs a double variable (`backends/PRECISION.md`), so the variants are `f64` (the reference) and `f32`. Priority
+order; stop at the time limit and report what is done:
 1. CPU loop form, `f64`, MYGA, checked: shipped and timing book.
 2. GPU form, `f32`, MYGA, checked without a GPU (section 5), and its precision test.
-3. GPU form, `mixed` (MYGA's double set is empty, so it equals f32; ULSG's is `sg_rate_mth`).
-4. ULSG, then VA: loop f64, then GPU f32 and mixed, with precision tests.
-5. CPU loop form `f32` and `mixed`: what single precision gains on the CPU, through vector width.
+3. (was: `mixed`; no longer needed, every double set is empty.)
+4. ULSG, then VA: loop f64, then GPU f32, with precision tests.
+5. CPU loop form `f32`: what single precision gains on the CPU, through vector width.
 6. GPU form `f64`, last.
 7. The 100,000 and 1,000,000-policy books (the runner makes them; your code must only accept N).
 
-**Stage 2: the DV01 model. Scored: `MODEL=dv01_25bp` (`schedule/dv01_25bp.json`)**, the owner's 25 bp variant. The
-1 bp model (`MODEL=dv01`) is an optional extra. It has one nested item level: 39 valuation items per policy,
-BACKEND-SPEC section 10. DV01 is stage 2 of every back end, after MYGA, ULSG and VA:
-- **Same commands and variants,** with `MODEL` = `dv01_25bp` (or `dv01`) and `BOOK` = `shipped`, `twins1050` or N
-  (policy n = shipped policy n mod 14). The outputs are the report's `liability_pv.bin`, `dv01.bin` and `cs01.bin` in OUT (spec section
-  10).
+**Stage 2: the DV01 model. Scored: `MODEL=dv01` (`schedule/dv01.json`, 1 bp)**, the owner's decision after the
+precision study. The 25 bp model (`MODEL=dv01_25bp`) is an optional extra. One nested item level: 39 valuation items
+per policy, BACKEND-SPEC section 10. DV01 is stage 2 of every back end, after MYGA, ULSG and VA:
+- **Same commands,** with `MODEL` = `dv01` (or `dv01_25bp`) and `BOOK` = `shipped`, `twins1050` or N (policy n =
+  shipped policy n mod 14). The outputs are the report's `liability_pv.bin`, `dv01.bin` and `cs01.bin` in OUT
+  (spec section 10).
 - **Checker:**
+  - 1 bp: `python3 backends/reference/dv01_expected/check_outputs.py shipped|twins1050 OUT round2/pilot-inputs`
+    (modelx's references; dv01 and cs01 within 1e-6 + 1e-7 relative, spec section 10);
   - 25 bp: `python3 backends/reference/dv01_25bp_expected/check_outputs.py shipped|twins1050 OUT
-    backends/reference/dv01_25bp_expected` (the interpreter's float64 references);
-  - 1 bp: `python3 round2/pilot-inputs/check_outputs.py ... round2/pilot-inputs`.
+    backends/reference/dv01_25bp_expected`.
+- **CS01 by one route** in the report: cs01[m][k] = Σ_j cf[m][j] · (mkt_price(m+1, k, m+j+2) − mkt_price(m+1, −1,
+  m+j+2)), not base + Σ cf · P_k (spec section 10).
 - **GPU check:** the checked dv01 is computed from the per-policy liability_pv copied back, summed in index order.
-  The device-order totals are reported too, and judged by the precision thresholds (spec section 10).
+  The device-order totals are reported too (`dv01_device.bin`), and judged by the precision thresholds.
 - **GPU:** the mapping of spec section 10 (one thread per valuation item and policy, item-major).
-- **Precision:**
-  - The test runs on its outputs (`precision_check.py dv01_25bp REF CAND`, thresholds in
-    `precision/thresholds.json`, `dv01`). Owner: "Only target 0.5% DV01 and CS01 precision at t=0, ignore KRDs."
-    Scored: total DV01 and total CS01 at the first close (time 0), each the sum of its 12 key values, within 5e-3
-    relative. The key-rate values, later closes, per-policy values and liability_pv are printed as information.
-  - **The double set is published, not searched:** `schedule/dv01_25bp.json`'s `precision.double` is empty (all
-    single passes with a factor 7.3 in the reference interpreter), so mixed is the f32 build. The 1 bp model's set
-    is `pv_acc` (all single fails total CS01 there).
-  - Run f32 (and mixed, which equals it at 25 bp) and report the two scored values and their ratios to the limit.
-- **Laptop books:** twins1050 and a larger book of your choice, sized so that your f64 loop on 8 workers takes 10
-  to 20 seconds. State device memory per policy, with its 39 items.
+- **Precision:** the test runs on its outputs (`precision_check.py dv01 REF CAND`, `precision/thresholds.json`,
+  `dv01`): total DV01 and total CS01 at the first close (time 0), each the sum of its 12 key values, within 5e-3
+  relative. The set is empty; report the two values and their ratios to the limit.
+- **Laptop books:** twins1050 and 35,000 (the runner's; every platform the same).
+
+### After the precision study (owner: "Yes, apply the rewrites and one-route CS01, reduce DV01 shocks to 1bp")
+
+What every back end changes:
+1. **Two new node kinds, `expm1` and `log1p`** (spec sections 6 and 6b): the platform's native functions, in binary64
+   and binary32 (`expm1f`, `log1pf`); `log1p` of x < −1 sets `POW` and gives 0. The converter now writes them, and
+   the growth and survival forms `A + A*r`, `A - A*q`, into the schedules (`rewrites.sites`; REWRITES-<model>.md).
+   Nothing else in the schedules' node set changes; regenerate your code from the new schedules.
+2. **DV01's report: one-route CS01** (above).
+3. **Scored DV01 = `dv01` (1 bp);** `dv01_25bp` is optional.
+4. **Variants: `f64` and `f32` only.** Every published double set is empty (`PRECISION.md`), so `mixed` is the f32
+   build: a `mixed` command may run the f32 build or return `ok: false`; the runner no longer calls it.
 
 ## 1. What you are given (read these first)
 
@@ -186,6 +194,7 @@ reason.
 | `./run.sh gpu-run MODEL BOOK PREC OUT` | compile or load, upload, run, copy back; write the output file | `route`, `book`, `policies`, `precision`, `device`, `compile_s`, `h2d_s`, `warmup_s`, `runs_s`, `best_s`, `d2h_s`, `peak_device_mb`, `chunk`, `launches`, `policies_per_s`, `errors`, `out`, `toolchain` |
 | `./run.sh gpu-check-cpu MODEL PREC` | everything verifiable **without a GPU** (section 5) | `precision`, `checks`: a list of `{"what", "ok" (true/false/null = not checked), "detail"}` |
 | `./run.sh gpu-routes` | list your GPU routes | `routes` |
+| `./run.sh data-prep MODEL OUT` | the native data layer: every input field the schedule names, from the stored model folder (DV01's `esg_P` and `shock_key_months` stay shipped files); the runner calls it once per model before the loop and GPU commands, and the run commands then read OUT | `out`, `prepare_s` |
 
 **Every object has:**
 - `platform`, `command`, `model`, `ok` (bool) and `error` (null or text);

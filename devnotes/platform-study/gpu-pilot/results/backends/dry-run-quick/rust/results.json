@@ -1,0 +1,2160 @@
+{
+ "platform": "rust",
+ "route": null,
+ "data_prep": [
+  {
+   "platform": "rust",
+   "command": "data-prep",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "out": "<dry-run>/rust/data/myga",
+   "model_dir": "<lifelib>/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC",
+   "prepare_s": 0.004,
+   "log": "prep myga: 56 values in 0.0012 s ",
+   "wall_s": 0.023787752999851364,
+   "_key": "[\"data-prep\", \"data-prep\", \"myga\", \"<dry-run>/rust/data/myga\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "data-prep",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "out": "<dry-run>/rust/data/ulsg",
+   "model_dir": "<lifelib>/lifelib/libraries/uslib/products/guaranteed_ul/ULSG_US_SEC",
+   "prepare_s": 0.0043,
+   "log": "prep ulsg: 43 values in 0.0009 s ",
+   "wall_s": 0.02181761500014545,
+   "_key": "[\"data-prep\", \"data-prep\", \"ulsg\", \"<dry-run>/rust/data/ulsg\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "data-prep",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "out": "<dry-run>/rust/data/va",
+   "model_dir": "<lifelib>/lifelib/libraries/uslib/products/variable_annuity/VA_US_SEC",
+   "prepare_s": 0.0084,
+   "log": "prep va: 70 values in 0.0054 s ",
+   "wall_s": 0.02412133000052563,
+   "_key": "[\"data-prep\", \"data-prep\", \"va\", \"<dry-run>/rust/data/va\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "data-prep",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "out": "<dry-run>/rust/data/dv01_25bp",
+   "model_dir": "<lifelib>/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC",
+   "prepare_s": 0.0043,
+   "log": "prep dv01: from the shipped DV01 inputs: shock_key_months, esg_P prep dv01: 56 values in 0.0016 s ",
+   "wall_s": 0.01951135100080137,
+   "_key": "[\"data-prep\", \"data-prep\", \"dv01_25bp\", \"<dry-run>/rust/data/dv01_25bp\"]",
+   "resumed": true
+  }
+ ],
+ "builds": [
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.029027696999946784,
+   "build_s": 2.3973473169999124,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 2.4846684700005426,
+   "_key": "[\"build\", \"loop-build\", \"myga\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.028031005000229925,
+   "build_s": 2.502374931000304,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 2.5891112449999127,
+   "_key": "[\"build\", \"loop-build\", \"myga\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "generate_s": 0.02789161199962109,
+   "build_s": 2.725979114999973,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 2.809055332999378,
+   "_key": "[\"build\", \"loop-build\", \"myga\", \"mixed\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.03530014999978448,
+   "build_s": 2.565685530999872,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 2.6552554610007064,
+   "_key": "[\"build\", \"loop-build\", \"ulsg\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.02732924100018863,
+   "build_s": 2.191680470999927,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 2.2803577759996188,
+   "_key": "[\"build\", \"loop-build\", \"ulsg\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "generate_s": 0.0367614719998528,
+   "build_s": 2.228192007999496,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 2.315427200999693,
+   "_key": "[\"build\", \"loop-build\", \"ulsg\", \"mixed\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.040911297999628005,
+   "build_s": 5.7323780019996775,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 5.824005679000038,
+   "_key": "[\"build\", \"loop-build\", \"va\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.038574848000280326,
+   "build_s": 7.027181092999854,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 7.124354843000219,
+   "_key": "[\"build\", \"loop-build\", \"va\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.03770140100004937,
+   "build_s": 3.178760597999826,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 3.2748255100004826,
+   "_key": "[\"build\", \"loop-build\", \"dv01_25bp\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-build",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.028918844999680005,
+   "build_s": 2.8029887799993958,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "wall_s": 2.8893634710002516,
+   "_key": "[\"build\", \"loop-build\", \"dv01_25bp\", \"f32\"]",
+   "resumed": true
+  }
+ ],
+ "cases": [
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f64",
+   "warmup_s": 0.000818,
+   "runs_s": [
+    0.001135
+   ],
+   "best_s": 0.001135,
+   "policies_per_s": 12335.5,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/myga/loop-f64/myga_results.bin",
+   "wall_s": 0.021691422000003513,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"f64\", \"<dry-run>/rust/tmp/myga/loop-f64\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 110880,
+    "bit_equal": 110880,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "timing",
+   "policies": 11200,
+   "workers": 4,
+   "precision": "f64",
+   "warmup_s": 0.168846,
+   "runs_s": [
+    0.153152
+   ],
+   "best_s": 0.153152,
+   "policies_per_s": 73130.0,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/myga/loop-f64/myga_totals.bin",
+   "wall_s": 0.3373476999995546,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"4\", \"f64\", \"<dry-run>/rust/tmp/myga/loop-f64\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2965,
+    "pass": true,
+    "max_abs_diff": 0.0005550384521484375,
+    "max_rel_diff": 2.0437509080405e-13,
+    "max_rel_diff_significant": 1.7496269029976985e-13
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f32",
+   "warmup_s": 0.00111,
+   "runs_s": [
+    0.00152
+   ],
+   "best_s": 0.00152,
+   "policies_per_s": 9208.0,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/myga/loop-f32/myga_results.bin",
+   "wall_s": 0.025638211000114097,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"f32\", \"<dry-run>/rust/tmp/myga/loop-f32\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 81095,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 7.953109158435836,
+    "max_rel_diff": 0.0001395848607335903,
+    "max_rel_diff_significant": 3.382344827427647e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "timing",
+   "policies": 11200,
+   "workers": 4,
+   "precision": "f32",
+   "warmup_s": 0.115813,
+   "runs_s": [
+    0.118804
+   ],
+   "best_s": 0.118804,
+   "policies_per_s": 94273.3,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/myga/loop-f32/myga_totals.bin",
+   "wall_s": 0.2516851680002219,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"4\", \"f32\", \"<dry-run>/rust/tmp/myga/loop-f32\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3354,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 53785.28147792816,
+    "max_rel_diff": 0.00013958486073261232,
+    "max_rel_diff_significant": 2.4614306144548573e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "mixed",
+   "warmup_s": 0.000702,
+   "runs_s": [
+    0.000894
+   ],
+   "best_s": 0.000894,
+   "policies_per_s": 15653.5,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/myga/loop-mixed/myga_results.bin",
+   "wall_s": 0.021038435000264144,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"mixed\", \"<dry-run>/rust/tmp/myga/loop-mixed\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 81617,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 5.4650689249974675,
+    "max_rel_diff": 0.00012735264441647215,
+    "max_rel_diff_significant": 2.1945378539308464e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "timing",
+   "policies": 11200,
+   "workers": 4,
+   "precision": "mixed",
+   "warmup_s": 0.140621,
+   "runs_s": [
+    0.125271
+   ],
+   "best_s": 0.125271,
+   "policies_per_s": 89406.1,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/myga/loop-mixed/myga_totals.bin",
+   "wall_s": 0.2829136729997117,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"4\", \"mixed\", \"<dry-run>/rust/tmp/myga/loop-mixed\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3359,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 42526.964772224426,
+    "max_rel_diff": 0.00012727449137617543,
+    "max_rel_diff_significant": 2.0819725889056235e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "precision": "f64",
+   "warmup_s": 0.000495,
+   "runs_s": [
+    0.000725
+   ],
+   "best_s": 0.000725,
+   "policies_per_s": 12417.8,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/ulsg/loop-f64/unseen_results.bin",
+   "wall_s": 0.018771244999697956,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"<dry-run>/rust/tmp/ulsg/loop-f64\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 102195,
+    "bit_equal": 102195,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "timing",
+   "policies": 9000,
+   "workers": 4,
+   "precision": "f64",
+   "warmup_s": 0.122846,
+   "runs_s": [
+    0.11834
+   ],
+   "best_s": 0.11834,
+   "policies_per_s": 76051.8,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/ulsg/loop-f64/unseen_totals.bin",
+   "wall_s": 0.25651642400043784,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"4\", \"f64\", \"<dry-run>/rust/tmp/ulsg/loop-f64\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6218,
+    "pass": true,
+    "max_abs_diff": 0.0018253326416015625,
+    "max_rel_diff": 1.2488597868449361e-13,
+    "max_rel_diff_significant": 1.2488597868449361e-13
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "precision": "f32",
+   "warmup_s": 0.000433,
+   "runs_s": [
+    0.000625
+   ],
+   "best_s": 0.000625,
+   "policies_per_s": 14399.8,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/ulsg/loop-f32/unseen_results.bin",
+   "wall_s": 0.01800348800043139,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f32\", \"<dry-run>/rust/tmp/ulsg/loop-f32\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 85336,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 4546.565652729245,
+    "max_rel_diff": 0.0397281489749983,
+    "max_rel_diff_significant": 0.006713456865286885,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "timing",
+   "policies": 9000,
+   "workers": 4,
+   "precision": "f32",
+   "warmup_s": 0.110508,
+   "runs_s": [
+    0.112104
+   ],
+   "best_s": 0.112104,
+   "policies_per_s": 80282.7,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/ulsg/loop-f32/unseen_totals.bin",
+   "wall_s": 0.2405543699996997,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"4\", \"f32\", \"<dry-run>/rust/tmp/ulsg/loop-f32\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6448,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 4833424.2214279175,
+    "max_rel_diff": 0.005304866339020228,
+    "max_rel_diff_significant": 0.0004945743586325755,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "precision": "mixed",
+   "warmup_s": 0.000416,
+   "runs_s": [
+    0.000713
+   ],
+   "best_s": 0.000713,
+   "policies_per_s": 12626.5,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/ulsg/loop-mixed/unseen_results.bin",
+   "wall_s": 0.018954635000227427,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"mixed\", \"<dry-run>/rust/tmp/ulsg/loop-mixed\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 85336,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 122.0656527292449,
+    "max_rel_diff": 0.012982318276329697,
+    "max_rel_diff_significant": 0.00012940846665595562,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "timing",
+   "policies": 9000,
+   "workers": 4,
+   "precision": "mixed",
+   "warmup_s": 0.115122,
+   "runs_s": [
+    0.110321
+   ],
+   "best_s": 0.110321,
+   "policies_per_s": 81579.9,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/ulsg/loop-mixed/unseen_totals.bin",
+   "wall_s": 0.24114798499977042,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"4\", \"mixed\", \"<dry-run>/rust/tmp/ulsg/loop-mixed\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6448,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 109424.22142791748,
+    "max_rel_diff": 0.0006273644456103731,
+    "max_rel_diff_significant": 4.844850536024297e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 23,
+   "workers": 1,
+   "precision": "f64",
+   "warmup_s": 0.004885,
+   "runs_s": [
+    0.006908
+   ],
+   "best_s": 0.006908,
+   "policies_per_s": 3329.5,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/va/loop-f64/va_results.bin",
+   "wall_s": 0.035125743999742554,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"<dry-run>/rust/tmp/va/loop-f64\"]",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 338100,
+    "bit_equal": 338100,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "timing",
+   "policies": 6647,
+   "workers": 4,
+   "precision": "f64",
+   "warmup_s": 0.301977,
+   "runs_s": [
+    0.27247
+   ],
+   "best_s": 0.27247,
+   "policies_per_s": 24395.3,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/va/loop-f64/va_totals.bin",
+   "wall_s": 0.5958663139999771,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"4\", \"f64\", \"<dry-run>/rust/tmp/va/loop-f64\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3515,
+    "pass": true,
+    "max_abs_diff": 6.73532485961914e-05,
+    "max_rel_diff": 8.256426210257674e-14,
+    "max_rel_diff_significant": 8.256426210257674e-14
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 23,
+   "workers": 1,
+   "precision": "f32",
+   "warmup_s": 0.002619,
+   "runs_s": [
+    0.004047
+   ],
+   "best_s": 0.004047,
+   "policies_per_s": 5682.8,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/va/loop-f32/va_results.bin",
+   "wall_s": 0.02749498399953154,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f32\", \"<dry-run>/rust/tmp/va/loop-f32\"]",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 258230,
+    "bit_equal": 225952,
+    "pass": false,
+    "max_abs_diff": 1.6737460820149863,
+    "max_rel_diff": 0.02584014270459101,
+    "max_rel_diff_significant": 0.0019322468707976936,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "timing",
+   "policies": 6647,
+   "workers": 4,
+   "precision": "f32",
+   "warmup_s": 0.225721,
+   "runs_s": [
+    0.210872
+   ],
+   "best_s": 0.210872,
+   "policies_per_s": 31521.5,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/va/loop-f32/va_totals.bin",
+   "wall_s": 0.4541045870000744,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"4\", \"f32\", \"<dry-run>/rust/tmp/va/loop-f32\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4612,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1784.7123475074768,
+    "max_rel_diff": 0.023976517754236887,
+    "max_rel_diff_significant": 0.0001025493044363325,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 14,
+   "items_per_policy": 39,
+   "workers": 1,
+   "precision": "f64",
+   "warmup_s": 0.04196,
+   "runs_s": [
+    0.038868
+   ],
+   "best_s": 0.038868,
+   "policies_per_s": 360.2,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/dv01_25bp/loop-f64/shipped/liability_pv.bin",
+   "wall_s": 0.10080166900024778,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"shipped\", \"1\", \"f64\", \"<dry-run>/rust/tmp/dv01_25bp/loop-f64/shipped\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 546 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "shipped: PASS"
+    ]
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "twins1050",
+   "policies": 1050,
+   "items_per_policy": 39,
+   "workers": 4,
+   "precision": "f64",
+   "warmup_s": 0.863579,
+   "runs_s": [
+    0.815752
+   ],
+   "best_s": 0.815752,
+   "policies_per_s": 1287.2,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/dv01_25bp/loop-f64/twins1050/liability_pv.bin",
+   "wall_s": 1.6962776959999246,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"4\", \"f64\", \"<dry-run>/rust/tmp/dv01_25bp/loop-f64/twins1050\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.605e-07, max relative 1.475e-10: PASS",
+     "twins1050: PASS"
+    ]
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "shipped",
+   "policies": 14,
+   "items_per_policy": 39,
+   "workers": 1,
+   "precision": "f32",
+   "warmup_s": 0.028258,
+   "runs_s": [
+    0.026863
+   ],
+   "best_s": 0.026863,
+   "policies_per_s": 521.2,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/dv01_25bp/loop-f32/shipped/liability_pv.bin",
+   "wall_s": 0.0721657909998612,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"shipped\", \"1\", \"f32\", \"<dry-run>/rust/tmp/dv01_25bp/loop-f32/shipped\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.915e-01, max relative 3.247e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 7.850e-01, max relative 7.692e-03: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.754e+00, max relative 1.264e-02: FAIL",
+     "shipped: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.01264
+   },
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "loop-run",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+   "book": "twins1050",
+   "policies": 1050,
+   "items_per_policy": 39,
+   "workers": 4,
+   "precision": "f32",
+   "warmup_s": 0.609139,
+   "runs_s": [
+    0.593731
+   ],
+   "best_s": 0.593731,
+   "policies_per_s": 1768.5,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/rust/tmp/dv01_25bp/loop-f32/twins1050/liability_pv.bin",
+   "wall_s": 1.2209276599996883,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"4\", \"f32\", \"<dry-run>/rust/tmp/dv01_25bp/loop-f32/twins1050\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.719e-01, max relative 3.247e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 9.305e+01, max relative 3.048e-02: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.690e+02, max relative 3.525e-02: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.03525
+   },
+   "resumed": true
+  }
+ ],
+ "checks_cpu": [
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 338164 bytes of PTX in 1.8 s; .target sm_86; 1305 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "kernel driver and body on the CPU (blocks of 128, warp tree, GPU pow), shipped book per policy vs references: 110880/110880 within tolerance, 102188 bit-equal, max rel diff 1.02e-14; flags 0"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book (11200 policies, chunks of 8192, 4 launches) totals vs expected: 7920/7920 within tolerance, 2961 bit-equal, max rel diff 1.72e-13"
+    },
+    {
+     "what": "checker-shipped",
+     "ok": true,
+     "detail": "shipped: PASS"
+    },
+    {
+     "what": "checker-timing",
+     "ok": true,
+     "detail": "timing: PASS"
+    }
+   ],
+   "out": "<gpu-pilot>/backends/rust/build/check/myga/f64",
+   "wall_s": 4.958185903999947,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"myga\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 319037 bytes of PTX in 1.8 s; .target sm_86; 35 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "kernel driver and body on the CPU (blocks of 128, warp tree, GPU pow), shipped book per policy vs references: 81095/110880 within tolerance, 54971 bit-equal, max rel diff 1.40e-04; flags 0"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book (11200 policies, chunks of 8192, 4 launches) totals vs expected: 3354/7920 within tolerance, 2952 bit-equal, max rel diff 1.40e-04"
+    },
+    {
+     "what": "precision-test",
+     "ok": true,
+     "detail": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001 | (i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001 | (ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05 | (ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05 | (iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001 | (iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None | precision myga: PASS"
+    }
+   ],
+   "out": "<gpu-pilot>/backends/rust/build/check/myga/f32",
+   "wall_s": 5.057371498000066,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"myga\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 325637 bytes of PTX in 1.8 s; .target sm_86; 280 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "kernel driver and body on the CPU (blocks of 128, warp tree, GPU pow), shipped book per policy vs references: 81617/110880 within tolerance, 54971 bit-equal, max rel diff 1.27e-04; flags 0"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book (11200 policies, chunks of 8192, 4 launches) totals vs expected: 3359/7920 within tolerance, 2952 bit-equal, max rel diff 1.27e-04"
+    },
+    {
+     "what": "precision-test",
+     "ok": true,
+     "detail": "(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001 | (i) monthly totals, timing book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001 | (ii) cash-flow sums, shipped book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05 | (ii) cash-flow sums, timing book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05 | (iii) state per policy, shipped book: PASS  worst (of policy max) 2.12e-05, at mgsv_pp policy 4 month 479, limit 0.001 | (iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None | precision myga: PASS"
+    }
+   ],
+   "out": "<gpu-pilot>/backends/rust/build/check/myga/mixed",
+   "wall_s": 4.879229585000758,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"myga\", \"mixed\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 139025 bytes of PTX in 1.4 s; .target sm_86; 562 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "kernel driver and body on the CPU (blocks of 128, warp tree, GPU pow), shipped book per policy vs references: 102195/102195 within tolerance, 102049 bit-equal, max rel diff 1.16e-15; flags 0"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book (9000 policies, chunks of 8192, 4 launches) totals vs expected: 11355/11355 within tolerance, 6201 bit-equal, max rel diff 1.20e-13"
+    },
+    {
+     "what": "checker-shipped",
+     "ok": true,
+     "detail": "shipped: PASS"
+    },
+    {
+     "what": "checker-timing",
+     "ok": true,
+     "detail": "timing: PASS"
+    }
+   ],
+   "out": "<gpu-pilot>/backends/rust/build/check/ulsg/f64",
+   "wall_s": 4.429758606000178,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"ulsg\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": false,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 127850 bytes of PTX in 1.5 s; .target sm_86; 80 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "kernel driver and body on the CPU (blocks of 128, warp tree, GPU pow), shipped book per policy vs references: 85316/102195 within tolerance, 81834 bit-equal, max rel diff 3.97e-02; flags 0"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book (9000 policies, chunks of 8192, 4 launches) totals vs expected: 6457/11355 within tolerance, 6184 bit-equal, max rel diff 5.30e-03"
+    },
+    {
+     "what": "precision-test",
+     "ok": false,
+     "detail": "(i) monthly totals, shipped book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001 | (i) monthly totals, timing book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001 | (ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05 | (ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05 | (iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001 | (iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None | precision ulsg: FAIL"
+    }
+   ],
+   "out": "<gpu-pilot>/backends/rust/build/check/ulsg/f32",
+   "wall_s": 4.835527881999951,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"ulsg\", \"f32\"]"
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 128019 bytes of PTX in 1.3 s; .target sm_86; 87 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "kernel driver and body on the CPU (blocks of 128, warp tree, GPU pow), shipped book per policy vs references: 85316/102195 within tolerance, 81834 bit-equal, max rel diff 1.30e-02; flags 0"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book (9000 policies, chunks of 8192, 4 launches) totals vs expected: 6457/11355 within tolerance, 6184 bit-equal, max rel diff 6.27e-04"
+    },
+    {
+     "what": "precision-test",
+     "ok": true,
+     "detail": "(i) monthly totals, shipped book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001 | (i) monthly totals, timing book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001 | (ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05 | (ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05 | (iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001 | (iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None | precision ulsg: PASS"
+    }
+   ],
+   "out": "<gpu-pilot>/backends/rust/build/check/ulsg/mixed",
+   "wall_s": 4.074027788000421,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"ulsg\", \"mixed\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 872056 bytes of PTX in 2.8 s; .target sm_86; 1131 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "kernel driver and body on the CPU (blocks of 128, warp tree, GPU pow), shipped book per policy vs references: 338100/338100 within tolerance, 309718 bit-equal, max rel diff 6.51e-13; flags 0"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book (6647 policies, chunks of 6656, 2 launches) totals vs expected: 14700/14700 within tolerance, 3530 bit-equal, max rel diff 8.01e-14"
+    },
+    {
+     "what": "checker-shipped",
+     "ok": true,
+     "detail": "shipped: PASS"
+    },
+    {
+     "what": "checker-timing",
+     "ok": true,
+     "detail": "timing: PASS"
+    }
+   ],
+   "out": "<gpu-pilot>/backends/rust/build/check/va/f64",
+   "wall_s": 9.086163939000471,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"va\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 858084 bytes of PTX in 3.1 s; .target sm_86; 39 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "kernel driver and body on the CPU (blocks of 128, warp tree, GPU pow), shipped book per policy vs references: 258234/338100 within tolerance, 225952 bit-equal, max rel diff 2.58e-02; flags 0"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book (6647 policies, chunks of 6656, 2 launches) totals vs expected: 4612/14700 within tolerance, 3385 bit-equal, max rel diff 2.40e-02"
+    },
+    {
+     "what": "precision-test",
+     "ok": true,
+     "detail": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001 | (i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001 | (ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05 | (ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05 | (iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001 | (iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None | precision va: PASS"
+    }
+   ],
+   "out": "<gpu-pilot>/backends/rust/build/check/va/f32",
+   "wall_s": 9.793115838000631,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"va\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 873812 bytes of PTX in 2.3 s; .target sm_86; 4069 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "policy kernel + item kernel (one thread per item and policy, item-major, blocks of 128) + reduce, on the CPU, GPU pow; 14 policies, chunk 14; checker: liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 524 bit-equal; max abs difference 2.910e-11, max relative 4.368e-16: PASS | dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 34 bit-equal; max abs difference 2.328e-10, max relative 1.079e-12: PASS | cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 15 bit-equal; max abs difference 4.657e-10, max relative 1.804e-12: PASS | shipped: PASS"
+    },
+    {
+     "what": "device-order-dv01-shipped",
+     "ok": true,
+     "detail": "dv01 from the device reductions (block-partial order) vs index order: max rel 2.38e-11"
+    },
+    {
+     "what": "device-order-vs-precision-thresholds-shipped",
+     "ok": true,
+     "detail": "close -1 (time 0): total DV01 reference 11946.5924 candidate 11946.5924; total CS01 reference 14713.5163 candidate 14713.5163 | total DV01 at time 0 (relative): PASS  8.77e-14, limit 0.005 (ratio 0.000) | total CS01 at time 0 (relative): PASS  9.49e-14, limit 0.005 (ratio 0.000) |   info liability_pv per policy (relative): 0.00e+00 (earlier limit 1e-05, ratio 0.000) |   info liability_pv book totals (relative): 0.00e+00 (earlier limit 1e-05, ratio 0.000) |   info (a) key-rate dv01, error / |close total DV01|: 3.04e-14 (earlier limit 0.001, ratio 0.000) |   info (b) close total DV01, all closes (relative): 8.77e-14 (earlier limit 0.001, ratio 0.000) |   info (c) per policy key-rate dv01, error / its total DV01 (floored): 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info (d) cs01 per close and key (relative): 9.02e-13 (earlier limit 0.001, ratio 0.000) |   info total CS01, all closes (relative): 9.49e-14 (earlier limit 0.001, ratio 0.000) | precision dv01_25bp: PASS"
+    },
+    {
+     "what": "cpu-execution-twins1050",
+     "ok": true,
+     "detail": "policy kernel + item kernel (one thread per item and policy, item-major, blocks of 128) + reduce, on the CPU, GPU pow; 1050 policies, chunk 1152; checker: liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 39300 bit-equal; max abs difference 2.910e-11, max relative 4.368e-16: PASS | dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS | cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.810e-07, max relative 1.521e-10: PASS | twins1050: PASS"
+    },
+    {
+     "what": "device-order-dv01-twins1050",
+     "ok": true,
+     "detail": "dv01 from the device reductions (block-partial order) vs index order: max rel 1.74e-09"
+    },
+    {
+     "what": "device-order-vs-precision-thresholds-twins1050",
+     "ok": true,
+     "detail": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262839.98; total CS01 reference 1495592.81 candidate 1495592.81 | total DV01 at time 0 (relative): PASS  1.12e-12, limit 0.005 (ratio 0.000) | total CS01 at time 0 (relative): PASS  8.52e-13, limit 0.005 (ratio 0.000) |   info liability_pv per policy (relative): 0.00e+00 (earlier limit 1e-05, ratio 0.000) |   info liability_pv book totals (relative): 0.00e+00 (earlier limit 1e-05, ratio 0.000) |   info (a) key-rate dv01, error / |close total DV01|: 3.71e-12 (earlier limit 0.001, ratio 0.000) |   info (b) close total DV01, all closes (relative): 1.71e-11 (earlier limit 0.001, ratio 0.000) |   info (c) per policy key-rate dv01, error / its total DV01 (floored): 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info (d) cs01 per close and key (relative): 2.96e-10 (earlier limit 0.001, ratio 0.000) |   info total CS01, all closes (relative): 1.55e-11 (earlier limit 0.001, ratio 0.000) | precision dv01_25bp: PASS"
+    }
+   ],
+   "wall_s": 7.662968886999806,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"dv01_25bp\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "rust",
+   "command": "gpu-check-cpu",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "ptx-sm_86",
+     "ok": true,
+     "detail": "rustc nightly-2026-11-20 nvptx64 -> 832105 bytes of PTX in 2.6 s; .target sm_86; 81 f64 instructions; 0 fma (contraction off: -nvptx-fma-level=0; arithmetic is .rn, which ptxas does not fuse)"
+    },
+    {
+     "what": "ptxas-sm_86",
+     "ok": null,
+     "detail": "ptxas not found (setup.sh --ptxas installs the nvidia-cuda-nvcc wheel): not checked"
+    },
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "policy kernel + item kernel (one thread per item and policy, item-major, blocks of 128) + reduce, on the CPU, GPU pow; 14 policies, chunk 14; checker: liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.915e-01, max relative 3.247e-05: FAIL | dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 7.850e-01, max relative 7.692e-03: FAIL | cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.754e+00, max relative 1.264e-02: FAIL | shipped: FAIL"
+    },
+    {
+     "what": "device-order-dv01-shipped",
+     "ok": true,
+     "detail": "dv01 from the device reductions (block-partial order) vs index order: max rel 0.00e+00"
+    },
+    {
+     "what": "device-order-vs-precision-thresholds-shipped",
+     "ok": true,
+     "detail": "close -1 (time 0): total DV01 reference 11947.2972 candidate 11947.2972; total CS01 reference 14703.8291 candidate 14703.8291 | total DV01 at time 0 (relative): PASS  0.00e+00, limit 0.005 (ratio 0.000) | total CS01 at time 0 (relative): PASS  0.00e+00, limit 0.005 (ratio 0.000) |   info liability_pv per policy (relative): 0.00e+00 (earlier limit 1e-05, ratio 0.000) |   info liability_pv book totals (relative): 0.00e+00 (earlier limit 1e-05, ratio 0.000) |   info (a) key-rate dv01, error / |close total DV01|: 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info (b) close total DV01, all closes (relative): 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info (c) per policy key-rate dv01, error / its total DV01 (floored): 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info (d) cs01 per close and key (relative): 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info total CS01, all closes (relative): 0.00e+00 (earlier limit 0.001, ratio 0.000) | precision dv01_25bp: PASS"
+    },
+    {
+     "what": "precision-test-shipped",
+     "ok": true,
+     "detail": "close -1 (time 0): total DV01 reference 11946.5924 candidate 11947.2972; total CS01 reference 14713.5163 candidate 14703.8291 | total DV01 at time 0 (relative): PASS  5.90e-05, limit 0.005 (ratio 0.012) | total CS01 at time 0 (relative): PASS  6.58e-04, limit 0.005 (ratio 0.132) |   info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247) |   info liability_pv book totals (relative): 2.62e-06 (earlier limit 1e-05, ratio 0.262) |   info (a) key-rate dv01, error / |close total DV01|: 7.77e-05 (earlier limit 0.001, ratio 0.078) |   info (b) close total DV01, all closes (relative): 2.07e-04 (earlier limit 0.001, ratio 0.207) |   info (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (earlier limit 0.001, ratio 77.537) |   info (d) cs01 per close and key (relative): 1.26e-02 (earlier limit 0.001, ratio 12.643) |   info total CS01, all closes (relative): 2.01e-03 (earlier limit 0.001, ratio 2.007) | precision dv01_25bp: PASS"
+    },
+    {
+     "what": "cpu-execution-twins1050",
+     "ok": true,
+     "detail": "policy kernel + item kernel (one thread per item and policy, item-major, blocks of 128) + reduce, on the CPU, GPU pow; 1050 policies, chunk 1152; checker: liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.719e-01, max relative 3.247e-05: FAIL | dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 9.305e+01, max relative 3.048e-02: FAIL | cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.690e+02, max relative 3.525e-02: FAIL | twins1050: FAIL"
+    },
+    {
+     "what": "device-order-dv01-twins1050",
+     "ok": true,
+     "detail": "dv01 from the device reductions (block-partial order) vs index order: max rel 0.00e+00"
+    },
+    {
+     "what": "device-order-vs-precision-thresholds-twins1050",
+     "ok": true,
+     "detail": "close -1 (time 0): total DV01 reference 1262924.12 candidate 1262924.12; total CS01 reference 1495455.81 candidate 1495455.81 | total DV01 at time 0 (relative): PASS  0.00e+00, limit 0.005 (ratio 0.000) | total CS01 at time 0 (relative): PASS  0.00e+00, limit 0.005 (ratio 0.000) |   info liability_pv per policy (relative): 0.00e+00 (earlier limit 1e-05, ratio 0.000) |   info liability_pv book totals (relative): 0.00e+00 (earlier limit 1e-05, ratio 0.000) |   info (a) key-rate dv01, error / |close total DV01|: 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info (b) close total DV01, all closes (relative): 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info (c) per policy key-rate dv01, error / its total DV01 (floored): 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info (d) cs01 per close and key (relative): 0.00e+00 (earlier limit 0.001, ratio 0.000) |   info total CS01, all closes (relative): 0.00e+00 (earlier limit 0.001, ratio 0.000) | precision dv01_25bp: PASS"
+    },
+    {
+     "what": "precision-test-twins1050",
+     "ok": true,
+     "detail": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262924.12; total CS01 reference 1495592.81 candidate 1495455.81 | total DV01 at time 0 (relative): PASS  6.66e-05, limit 0.005 (ratio 0.013) | total CS01 at time 0 (relative): PASS  9.16e-05, limit 0.005 (ratio 0.018) |   info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247) |   info liability_pv book totals (relative): 2.48e-05 (earlier limit 1e-05, ratio 2.476) |   info (a) key-rate dv01, error / |close total DV01|: 9.48e-05 (earlier limit 0.001, ratio 0.095) |   info (b) close total DV01, all closes (relative): 3.41e-04 (earlier limit 0.001, ratio 0.341) |   info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.45e-04 (earlier limit 0.001, ratio 0.145) |   info (d) cs01 per close and key (relative): 3.53e-02 (earlier limit 0.001, ratio 35.252) |   info total CS01, all closes (relative): 1.84e-03 (earlier limit 0.001, ratio 1.845) | precision dv01_25bp: PASS"
+    }
+   ],
+   "wall_s": 7.748368684000525,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"dv01_25bp\", \"f32\"]",
+   "resumed": true
+  }
+ ],
+ "precision": [
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.14e-05",
+     "at": "mva_pp policy 10 month 361",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.14e-05",
+     "at": "mva_pp policy 10 month 361",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.02e-06",
+     "at": "claims_death",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.02e-06",
+     "at": "claims_death",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.12e-05",
+     "at": "mgsv_pp policy 4 month 479",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "mixed",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.12e-05, at mgsv_pp policy 4 month 479, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.02e-06",
+     "at": "claims_death",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.02e-06",
+     "at": "claims_death",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.12e-05",
+     "at": "mgsv_pp policy 4 month 479",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "mixed",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.12e-05, at mgsv_pp policy 4 month 479, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.95e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "4.95e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": false,
+     "worst (of policy max)": "4.82e-03",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: FAIL\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.95e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "4.95e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": false,
+     "worst (of policy max)": "4.82e-03",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: FAIL\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "mixed",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "mixed",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.79e-05",
+     "at": "sa_pp_1 policy 5 month 167",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.79e-05",
+     "at": "sa_pp_1 policy 5 month 167",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 6.0390760371438166e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0006583859235069067,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.2472654619914946e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.6248589870245344e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 7.771385692984023e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0002071748825672137,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0775373976714473,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.01264349436816636,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0020073825234958125,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "close -1 (time 0): total DV01 reference 11946.5924 candidate 11947.3138; total CS01 reference 14713.5163 candidate 14703.8291\ntotal DV01 at time 0 (relative): PASS  6.04e-05, limit 0.005 (ratio 0.012)\ntotal CS01 at time 0 (relative): PASS  6.58e-04, limit 0.005 (ratio 0.132)\n  info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247)\n  info liability_pv book totals (relative): 2.62e-06 (earlier limit 1e-05, ratio 0.262)\n  info (a) key-rate dv01, error / |close total DV01|: 7.77e-05 (earlier limit 0.001, ratio 0.078)\n  info (b) close total DV01, all closes (relative): 2.07e-04 (earlier limit 0.001, ratio 0.207)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (earlier limit 0.001, ratio 77.537)\n  info (d) cs01 per close and key (relative): 1.26e-02 (earlier limit 0.001, ratio 12.643)\n  info total CS01, all closes (relative): 2.01e-03 (earlier limit 0.001, ratio 2.007)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 6.0390760371438166e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0006583859235069067,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.2472654619914946e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.6248589870245344e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 7.771385692984023e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0002071748825672137,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0775373976714473,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.01264349436816636,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0020073825234958125,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "close -1 (time 0): total DV01 reference 11946.5924 candidate 11947.3138; total CS01 reference 14713.5163 candidate 14703.8291\ntotal DV01 at time 0 (relative): PASS  6.04e-05, limit 0.005 (ratio 0.012)\ntotal CS01 at time 0 (relative): PASS  6.58e-04, limit 0.005 (ratio 0.132)\n  info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247)\n  info liability_pv book totals (relative): 2.62e-06 (earlier limit 1e-05, ratio 0.262)\n  info (a) key-rate dv01, error / |close total DV01|: 7.77e-05 (earlier limit 0.001, ratio 0.078)\n  info (b) close total DV01, all closes (relative): 2.07e-04 (earlier limit 0.001, ratio 0.207)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (earlier limit 0.001, ratio 77.537)\n  info (d) cs01 per close and key (relative): 1.26e-02 (earlier limit 0.001, ratio 12.643)\n  info total CS01, all closes (relative): 2.01e-03 (earlier limit 0.001, ratio 2.007)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 6.628106158137697e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 9.160667416754212e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.2472654619914946e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.476246019243862e-05,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 9.481443165864796e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0003409340273320581,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0001453073888642118,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.03525240706776036,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0018448448300929009,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262923.68; total CS01 reference 1495592.81 candidate 1495455.81\ntotal DV01 at time 0 (relative): PASS  6.63e-05, limit 0.005 (ratio 0.013)\ntotal CS01 at time 0 (relative): PASS  9.16e-05, limit 0.005 (ratio 0.018)\n  info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247)\n  info liability_pv book totals (relative): 2.48e-05 (earlier limit 1e-05, ratio 2.476)\n  info (a) key-rate dv01, error / |close total DV01|: 9.48e-05 (earlier limit 0.001, ratio 0.095)\n  info (b) close total DV01, all closes (relative): 3.41e-04 (earlier limit 0.001, ratio 0.341)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.45e-04 (earlier limit 0.001, ratio 0.145)\n  info (d) cs01 per close and key (relative): 3.53e-02 (earlier limit 0.001, ratio 35.252)\n  info total CS01, all closes (relative): 1.84e-03 (earlier limit 0.001, ratio 1.845)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 6.628106158137697e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 9.160666746155558e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.2472654619914946e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.476246019243862e-05,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 9.481443165864796e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0003409340273320581,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0001453073888642118,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.03525240715183014,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.001844844834898476,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262923.68; total CS01 reference 1495592.81 candidate 1495455.81\ntotal DV01 at time 0 (relative): PASS  6.63e-05, limit 0.005 (ratio 0.013)\ntotal CS01 at time 0 (relative): PASS  9.16e-05, limit 0.005 (ratio 0.018)\n  info liability_pv per policy (relative): 3.25e-05 (earlier limit 1e-05, ratio 3.247)\n  info liability_pv book totals (relative): 2.48e-05 (earlier limit 1e-05, ratio 2.476)\n  info (a) key-rate dv01, error / |close total DV01|: 9.48e-05 (earlier limit 0.001, ratio 0.095)\n  info (b) close total DV01, all closes (relative): 3.41e-04 (earlier limit 0.001, ratio 0.341)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.45e-04 (earlier limit 0.001, ratio 0.145)\n  info (d) cs01 per close and key (relative): 3.53e-02 (earlier limit 0.001, ratio 35.252)\n  info total CS01, all closes (relative): 1.84e-03 (earlier limit 0.001, ratio 1.845)\nprecision dv01_25bp: PASS\n"
+  }
+ ],
+ "device_order_cpu": [
+  {
+   "book": "shipped",
+   "folder": "rust/build/check/dv01_25bp/f64/shipped",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 8.77018201680901e-14,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 2.3825156879647973e-11,
+   "model": "dv01_25bp",
+   "precision": "f64"
+  },
+  {
+   "book": "twins1050",
+   "folder": "rust/build/check/dv01_25bp/f64/twins1050",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 1.1231860761674466e-12,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 1.7354599522194938e-09,
+   "model": "dv01_25bp",
+   "precision": "f64"
+  },
+  {
+   "book": "shipped",
+   "folder": "rust/build/check/dv01_25bp/f32/shipped",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 0.0,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.0,
+   "model": "dv01_25bp",
+   "precision": "f32"
+  },
+  {
+   "book": "twins1050",
+   "folder": "rust/build/check/dv01_25bp/f32/twins1050",
+   "file": "dv01_device.bin",
+   "total_dv01_t0_rel": 0.0,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.0,
+   "model": "dv01_25bp",
+   "precision": "f32"
+  }
+ ]
+}

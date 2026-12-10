@@ -1,0 +1,242 @@
+# Codon back end, GPU host for a model with one nested item level (BACKEND-SPEC section 10; DV01), hand-written and
+# model independent within section 10. Uses gpu.codon's device layer (driver API or CPU shim, NVRTC, book upload).
+#   cpu  SHIM.so INPUTS BOOK OUT REPS     the kernels' CPU emulation (gpu/shim_dv01.cpp), same host code
+#   cuda PTX     INPUTS BOOK OUT REPS     the device (libcuda.so.1)
+# BOOK: shipped | twins1050 | N. Per chunk of C policies: dv01_policy (C threads), dv01_items (39 x C threads,
+# item-major), dv01_reduce; after the book: dv01_price. Outputs: liability_pv.bin, dv01.bin and cs01.bin from the
+# per-policy liability_pv copied back and summed on the host in policy index order (spec section 10, "CPU dv01",
+# bit-equal to the CPU); dv01_gpu.bin and cs01_gpu.bin from the device reductions (the "GPU dv01").
+from gen_host import *
+from rt import *
+from gpu_main import Dev, dev_open, chk, sym, cstr, iptr, pint, dalloc, dfree, h2d, d2h, dzero, dsync, read_text, \
+    materialise_fields, Book, nvrtc_compile
+import sys
+
+from C import dlopen(cobj, i32) -> cobj
+from C import dlerror() -> cobj
+
+KNAMES = ["dv01_policy", "dv01_items", "dv01_reduce", "dv01_price"]
+
+class Kern:
+    d: Dev
+    f: list[cobj]
+
+def open_kernels(d: Dev, path: str) -> tuple[Kern, float]:
+    f: list[cobj] = []
+    if d.kind == "cpu":
+        for k in KNAMES:
+            f.append(sym(d.h, "shim_" + k))
+        return Kern(d, f), 0.0
+    src = read_text(path)
+    mod = Ptr[cobj](1)
+    a = now()
+    chk(Function[[Ptr[cobj], cobj], i32](sym(d.h, "cuModuleLoadData"))(mod, src.c_str()), "cuModuleLoadData")
+    for k in KNAMES:
+        fp = Ptr[cobj](1)
+        chk(Function[[Ptr[cobj], cobj, cobj], i32](sym(d.h, "cuModuleGetFunction"))(fp, mod[0], k.c_str()), k)
+        f.append(fp[0])
+    return Kern(d, f), now() - a
+
+class Args:
+    # cuLaunchKernel's parameter array: one 8-byte slot per argument (an int argument reads the slot's low half)
+    vals: Ptr[int]
+    ptrs: Ptr[cobj]
+    n: int
+    def __init__(self):
+        self.vals = Ptr[int](16)
+        self.ptrs = Ptr[cobj](16)
+        self.n = 0
+    def add(self, x: int) -> Args:
+        self.vals[self.n] = x
+        self.ptrs[self.n] = (self.vals + self.n).as_byte()
+        self.n += 1
+        return self
+
+def launch(K: Kern, k: int, grid: int, block: int, a: Args):
+    if K.d.kind == "cpu":
+        Function[[Ptr[cobj], u32, u32], i32](K.f[k])(a.ptrs, u32(grid), u32(block))
+        return
+    L = Function[[cobj, u32, u32, u32, u32, u32, u32, u32, cobj, Ptr[cobj], Ptr[cobj]], i32](sym(K.d.h, "cuLaunchKernel"))
+    chk(L(K.f[k], u32(grid), u32(1), u32(1), u32(block), u32(1), u32(1), u32(0), cobj(), a.ptrs, Ptr[cobj]()), KNAMES[k])
+
+class Bufs:
+    imps: int
+    lp: int
+    lppart: int
+    cfpart: int
+    lptot: int
+    cftot: int
+    errinfo: int
+    bpe: int
+    price: int
+
+NC = len(CLOSES)
+NK = len(CURVES)
+
+def run_book(K: Kern, B: Bufs, dbA: int, dbV: int, N: int, C: int) -> int:
+    d = K.d
+    dzero(d, B.lptot, NITEMS * 8)
+    dzero(d, B.cftot, NC * T_V * 8)
+    dzero(d, B.bpe, 8)
+    e0 = Ptr[int](4)
+    e0[0] = 0
+    e0[1] = 0
+    e0[2] = 9223372036854775807
+    e0[3] = 0
+    h2d(d, B.errinfo, Ptr[byte](e0.as_byte()), 32)
+    launches = 0
+    n0 = 0
+    while n0 < N:
+        cnt = min(C, N - n0)
+        nblk = (cnt + 127) // 128
+        launch(K, 0, nblk, 128, Args().add(dbA).add(n0).add(cnt).add(B.imps).add(B.errinfo))
+        launch(K, 1, NITEMS * nblk, 128, Args().add(dbV).add(n0).add(cnt).add(nblk).add(B.imps)
+               .add(B.lp + n0 * NITEMS * 8).add(B.lppart).add(B.cfpart).add(B.errinfo).add(B.bpe))
+        nr = NITEMS + NC * T_V
+        launch(K, 2, (nr + 255) // 256, 256, Args().add(B.lppart).add(B.cfpart).add(nblk).add(B.lptot).add(B.cftot))
+        launches += 3
+        n0 += cnt
+    bp = Ptr[int](1)
+    d2h(d, Ptr[byte](bp.as_byte()), B.bpe, 8)
+    np_ = NC * (NK - 1) * T_V
+    launch(K, 3, (np_ + 255) // 256, 256, Args().add(dbV).add(bp[0]).add(B.price))
+    dsync(d)
+    return launches + 1
+
+def upload(d: Dev, bk: Book, N: int) -> int:
+    daddr: list[int] = []
+    for k in range(len(bk.bufs)):
+        x = dalloc(d, bk.sizes[k])
+        h2d(d, x, bk.bufs[k], bk.sizes[k])
+        daddr.append(x)
+    hb = Ptr[int](1 + len(daddr))
+    hb[0] = N
+    for k in range(len(daddr)):
+        hb[1 + k] = daddr[k]
+    db = dalloc(d, 8 * (1 + len(daddr)))
+    h2d(d, db, Ptr[byte](hb.as_byte()), 8 * (1 + len(daddr)))
+    return db
+
+def alloc_chunk(d: Dev, B: Bufs, C: int):
+    nblk = (C + 127) // 128
+    B.imps = dalloc(d, C * NC * NIMP * 8)
+    B.lppart = dalloc(d, NITEMS * nblk * 8)
+    B.cfpart = dalloc(d, NC * nblk * T_V * 8)
+
+def free_chunk(d: Dev, B: Bufs, C: int):
+    nblk = (C + 127) // 128
+    dfree(d, B.imps, C * NC * NIMP * 8)
+    dfree(d, B.lppart, NITEMS * nblk * 8)
+    dfree(d, B.cfpart, NC * nblk * T_V * 8)
+
+def main():
+    if sys.argv[1] == "compile":
+        print(nvrtc_compile(sys.argv[2], sys.argv[3], sys.argv[4]))
+        return
+    mode, path, inputs, book, out = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+    reps = int(sys.argv[6])
+    if book == "shipped":
+        N, rowmod = P, P
+    elif book == "twins1050":
+        N, rowmod = 1050, 7
+    else:
+        N, rowmod = int(book), P
+    if mode == "cpu":
+        h = dlopen(path.c_str(), i32(2))
+        if not h:
+            raise ValueError("cannot load shim " + path + ": " + cstr(dlerror()))
+        d = Dev("cpu", h, cobj(), cobj(), 0, 0, "cpu-shim")
+    else:
+        d = dev_open("cuda", path)
+    K, compile_s = open_kernels(d, path)
+    BA = materialise_fields(inputs, N, rowmod, FIELDS)
+    BV = materialise_fields(inputs, N, rowmod, FIELDS_V)
+    a = now()
+    dbA = upload(d, BA, N)
+    dbV = upload(d, BV, N)
+    dsync(d)
+    h2d_s = now() - a
+    B = Bufs(0, dalloc(d, N * NITEMS * 8), 0, 0, dalloc(d, NITEMS * 8), dalloc(d, NC * T_V * 8), dalloc(d, 32),
+             dalloc(d, 8), dalloc(d, NC * (NK - 1) * T_V * 8))
+    # chunk: a first chunk of 8,192 (run once untimed, then timed) scaled to about 0.25 s, clamped, multiple of 128
+    C = 262144
+    if d.kind == "cuda":
+        c0 = min(8192, N)
+        alloc_chunk(d, B, c0)
+        run_book(K, B, dbA, dbV, c0, c0)
+        a = now()
+        run_book(K, B, dbA, dbV, c0, c0)
+        dt = now() - a
+        free_chunk(d, B, c0)
+        C = int(float(c0) * 0.25 / dt) if dt > 0 else 262144
+    else:
+        C = 2048
+    C = max(1024, min(262144, (C // 128) * 128))
+    C = min(C, ((N + 127) // 128) * 128)
+    alloc_chunk(d, B, C)
+    a = now()
+    launches = run_book(K, B, dbA, dbV, N, C)
+    warm = now() - a
+    runs: list[float] = []
+    for k in range(reps):
+        a = now()
+        run_book(K, B, dbA, dbV, N, C)
+        runs.append(now() - a)
+    best = min(runs) if runs else warm
+    a = now()
+    lp = Ptr[float](N * NITEMS)
+    d2h(d, Ptr[byte](lp.as_byte()), B.lp, N * NITEMS * 8)
+    lt = Ptr[float](NITEMS)
+    d2h(d, Ptr[byte](lt.as_byte()), B.lptot, NITEMS * 8)
+    cf = Ptr[float](NC * T_V)
+    d2h(d, Ptr[byte](cf.as_byte()), B.cftot, NC * T_V * 8)
+    pr = Ptr[float](NC * (NK - 1) * T_V)
+    d2h(d, Ptr[byte](pr.as_byte()), B.price, NC * (NK - 1) * T_V * 8)
+    ei = Ptr[int](4)
+    d2h(d, Ptr[byte](ei.as_byte()), B.errinfo, 32)
+    bp = Ptr[int](1)
+    d2h(d, Ptr[byte](bp.as_byte()), B.bpe, 8)
+    d2h_s = now() - a
+    # the report (spec section 10): GPU = from the device reductions; CPU = index-order sums of liability_pv
+    bpe = bp[0]
+    dv_g = Ptr[float](NC * (NK - 1))
+    cs_g = Ptr[float](NC * (NK - 1))
+    dv_c = Ptr[float](NC * (NK - 1))
+    cs_c = Ptr[float](NC * (NK - 1))
+    for ci in range(NC):
+        m = CLOSES[ci]
+        base_g = lt[ci * NK]
+        base_c = 0.0
+        for n in range(N):
+            base_c += lp[n * NITEMS + ci * NK]
+        for kk in range(1, NK):
+            s = 0.0
+            for n in range(N):
+                s += lp[n * NITEMS + ci * NK + kk]
+            c = 0.0
+            for j in range(max(0, bpe - m - 1)):
+                c += cf[ci * T_V + m + 1 + j] * pr[(ci * (NK - 1) + kk - 1) * T_V + j]
+            dv_g[ci * (NK - 1) + kk - 1] = base_g - lt[ci * NK + kk]
+            cs_g[ci * (NK - 1) + kk - 1] = base_g + c
+            dv_c[ci * (NK - 1) + kk - 1] = base_c - s
+            cs_c[ci * (NK - 1) + kk - 1] = base_c + c
+    write_bytes(out + "/liability_pv.bin", Ptr[byte](lp.as_byte()), N * NITEMS * 8)
+    write_bytes(out + "/dv01.bin", Ptr[byte](dv_c.as_byte()), NC * (NK - 1) * 8)
+    write_bytes(out + "/cs01.bin", Ptr[byte](cs_c.as_byte()), NC * (NK - 1) * 8)
+    write_bytes(out + "/dv01_gpu.bin", Ptr[byte](dv_g.as_byte()), NC * (NK - 1) * 8)
+    write_bytes(out + "/cs01_gpu.bin", Ptr[byte](cs_g.as_byte()), NC * (NK - 1) * 8)
+    first = "null" if ei[0] == 0 else str(ei[2])
+    cell = "null" if ei[0] == 0 else str(ei[3])
+    print('{"device": "' + d.name + '", "policies": ' + str(N) + ', "items_per_policy": ' + str(NITEMS)
+          + ', "threads_per_policy": ' + str(NITEMS + 1) + ', "book_projection_end": ' + str(bpe)
+          + ', "compile_s": ' + str(compile_s) + ', "h2d_s": ' + str(h2d_s) + ', "warmup_s": ' + str(warm)
+          + ', "runs_s": [' + ", ".join(str(x) for x in runs) + '], "best_s": ' + str(best) + ', "d2h_s": ' + str(d2h_s)
+          + ', "peak_device_mb": ' + str(float(d.peak) / 1048576.0) + ', "chunk": ' + str(C) + ', "launches": '
+          + str(launches) + ', "policies_per_s": ' + str(float(N) / best if best > 0 else 0.0)
+          + ', "errors": {"policies": ' + str(ei[0]) + ', "flags": ' + str(ei[1]) + ', "first_policy": ' + first
+          + ', "first_cell_id": ' + cell + '}, "out": "' + out + '", "dv01_from": "dv01.bin, cs01.bin: liability_pv '
+          + 'copied back and summed on the host in policy index order (spec 10, CPU dv01); dv01_gpu.bin, cs01_gpu.bin: '
+          + 'the device reductions (GPU dv01)"}')
+
+if __name__ == "__main__":
+    main()

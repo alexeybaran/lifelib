@@ -1,0 +1,1 @@
+{"platform": "mojo", "command": "data-prep", "model": "dv01_25bp", "ok": true, "error": null, "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/data/dv01_25bp", "prepare_s": 0.055067, "fields": 27, "shipped_fields": ["esg_P", "shock_key_months"], "note": "native (Mojo) data layer from the product CSVs; no Python"}

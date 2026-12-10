@@ -1,0 +1,160 @@
+
+## myga f32 loop shipped+timing: PASS  worst ratio 0.94
+   PASS  (i) monthly totals, shipped book: worst 1.40e-04  limit 0.001  ratio 0.140
+   PASS  (i) monthly totals, timing book: worst 1.40e-04  limit 0.001  ratio 0.140
+   PASS  (ii) cash-flow sums, shipped book: worst 9.43e-06  limit 1e-05  ratio 0.943
+   PASS  (ii) cash-flow sums, timing book: worst 9.43e-06  limit 1e-05  ratio 0.943
+   PASS  (iii) state per policy, shipped book: worst 2.14e-05  limit 0.001  ratio 0.021
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## myga f32 gpu shipped+timing: PASS  worst ratio 0.94
+   PASS  (i) monthly totals, shipped book: worst 1.40e-04  limit 0.001  ratio 0.140
+   PASS  (i) monthly totals, timing book: worst 1.40e-04  limit 0.001  ratio 0.140
+   PASS  (ii) cash-flow sums, shipped book: worst 9.43e-06  limit 1e-05  ratio 0.943
+   PASS  (ii) cash-flow sums, timing book: worst 9.43e-06  limit 1e-05  ratio 0.943
+   PASS  (iii) state per policy, shipped book: worst 2.14e-05  limit 0.001  ratio 0.021
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## myga mixed loop shipped+timing: PASS  worst ratio 0.30
+   PASS  (i) monthly totals, shipped book: worst 1.27e-04  limit 0.001  ratio 0.127
+   PASS  (i) monthly totals, timing book: worst 1.27e-04  limit 0.001  ratio 0.127
+   PASS  (ii) cash-flow sums, shipped book: worst 3.02e-06  limit 1e-05  ratio 0.302
+   PASS  (ii) cash-flow sums, timing book: worst 3.02e-06  limit 1e-05  ratio 0.302
+   PASS  (iii) state per policy, shipped book: worst 2.12e-05  limit 0.001  ratio 0.021
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## myga mixed gpu shipped+timing: PASS  worst ratio 0.30
+   PASS  (i) monthly totals, shipped book: worst 1.27e-04  limit 0.001  ratio 0.127
+   PASS  (i) monthly totals, timing book: worst 1.27e-04  limit 0.001  ratio 0.127
+   PASS  (ii) cash-flow sums, shipped book: worst 3.02e-06  limit 1e-05  ratio 0.302
+   PASS  (ii) cash-flow sums, timing book: worst 3.02e-06  limit 1e-05  ratio 0.302
+   PASS  (iii) state per policy, shipped book: worst 2.12e-05  limit 0.001  ratio 0.021
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## ulsg f32 loop shipped+timing: FAIL  worst ratio 4.82
+   PASS  (i) monthly totals, shipped book: worst 4.95e-04  limit 0.001  ratio 0.495
+   PASS  (i) monthly totals, timing book: worst 4.95e-04  limit 0.001  ratio 0.495
+   PASS  (ii) cash-flow sums, shipped book: worst 3.50e-06  limit 1e-05  ratio 0.350
+   PASS  (ii) cash-flow sums, timing book: worst 3.50e-06  limit 1e-05  ratio 0.350
+   FAIL  (iii) state per policy, shipped book: worst 4.82e-03  limit 0.001  ratio 4.820
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## ulsg f32 gpu shipped+timing: FAIL  worst ratio 4.82
+   PASS  (i) monthly totals, shipped book: worst 4.95e-04  limit 0.001  ratio 0.495
+   PASS  (i) monthly totals, timing book: worst 4.95e-04  limit 0.001  ratio 0.495
+   PASS  (ii) cash-flow sums, shipped book: worst 3.50e-06  limit 1e-05  ratio 0.350
+   PASS  (ii) cash-flow sums, timing book: worst 3.50e-06  limit 1e-05  ratio 0.350
+   FAIL  (iii) state per policy, shipped book: worst 4.82e-03  limit 0.001  ratio 4.820
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## ulsg mixed loop shipped+timing: PASS  worst ratio 0.35
+   PASS  (i) monthly totals, shipped book: worst 1.21e-04  limit 0.001  ratio 0.121
+   PASS  (i) monthly totals, timing book: worst 1.21e-04  limit 0.001  ratio 0.121
+   PASS  (ii) cash-flow sums, shipped book: worst 3.50e-06  limit 1e-05  ratio 0.350
+   PASS  (ii) cash-flow sums, timing book: worst 3.50e-06  limit 1e-05  ratio 0.350
+   PASS  (iii) state per policy, shipped book: worst 1.29e-04  limit 0.001  ratio 0.129
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## ulsg mixed gpu shipped+timing: PASS  worst ratio 0.35
+   PASS  (i) monthly totals, shipped book: worst 1.21e-04  limit 0.001  ratio 0.121
+   PASS  (i) monthly totals, timing book: worst 1.21e-04  limit 0.001  ratio 0.121
+   PASS  (ii) cash-flow sums, shipped book: worst 3.50e-06  limit 1e-05  ratio 0.350
+   PASS  (ii) cash-flow sums, timing book: worst 3.50e-06  limit 1e-05  ratio 0.350
+   PASS  (iii) state per policy, shipped book: worst 1.29e-04  limit 0.001  ratio 0.129
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## va f32 loop shipped+timing: PASS  worst ratio 0.40
+   PASS  (i) monthly totals, shipped book: worst 1.35e-04  limit 0.001  ratio 0.135
+   PASS  (i) monthly totals, timing book: worst 1.35e-04  limit 0.001  ratio 0.135
+   PASS  (ii) cash-flow sums, shipped book: worst 3.95e-06  limit 1e-05  ratio 0.395
+   PASS  (ii) cash-flow sums, timing book: worst 3.95e-06  limit 1e-05  ratio 0.395
+   PASS  (iii) state per policy, shipped book: worst 1.79e-05  limit 0.001  ratio 0.018
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## va f32 gpu shipped+timing: PASS  worst ratio 0.40
+   PASS  (i) monthly totals, shipped book: worst 1.35e-04  limit 0.001  ratio 0.135
+   PASS  (i) monthly totals, timing book: worst 1.35e-04  limit 0.001  ratio 0.135
+   PASS  (ii) cash-flow sums, shipped book: worst 3.95e-06  limit 1e-05  ratio 0.395
+   PASS  (ii) cash-flow sums, timing book: worst 3.95e-06  limit 1e-05  ratio 0.395
+   PASS  (iii) state per policy, shipped book: worst 1.79e-05  limit 0.001  ratio 0.018
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## va mixed loop shipped+timing: PASS  worst ratio 0.40
+   PASS  (i) monthly totals, shipped book: worst 1.35e-04  limit 0.001  ratio 0.135
+   PASS  (i) monthly totals, timing book: worst 1.35e-04  limit 0.001  ratio 0.135
+   PASS  (ii) cash-flow sums, shipped book: worst 3.95e-06  limit 1e-05  ratio 0.395
+   PASS  (ii) cash-flow sums, timing book: worst 3.95e-06  limit 1e-05  ratio 0.395
+   PASS  (iii) state per policy, shipped book: worst 1.79e-05  limit 0.001  ratio 0.018
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## va mixed gpu shipped+timing: PASS  worst ratio 0.40
+   PASS  (i) monthly totals, shipped book: worst 1.35e-04  limit 0.001  ratio 0.135
+   PASS  (i) monthly totals, timing book: worst 1.35e-04  limit 0.001  ratio 0.135
+   PASS  (ii) cash-flow sums, shipped book: worst 3.95e-06  limit 1e-05  ratio 0.395
+   PASS  (ii) cash-flow sums, timing book: worst 3.95e-06  limit 1e-05  ratio 0.395
+   PASS  (iii) state per policy, shipped book: worst 1.79e-05  limit 0.001  ratio 0.018
+   PASS  (iv) discrete outcomes, shipped book: worst 0.00e+00  limit None  ratio 0.000
+
+## dv01_25bp f32 loop shipped: FAIL  worst ratio 77.54
+   FAIL  liability_pv per policy (relative): worst 3.25e-05  limit 1e-05  ratio 3.247
+   PASS  liability_pv book totals (relative): worst 2.62e-06  limit 1e-05  ratio 0.262
+   PASS  (a) key-rate dv01, error / |close total DV01|: worst 7.77e-05  limit 0.001  ratio 0.078
+   PASS  (b) close total DV01 (relative): worst 2.07e-04  limit 0.001  ratio 0.207
+   FAIL  (c) per policy key-rate dv01, error / its total DV01 (floored): worst 7.75e-02  limit 0.001  ratio 77.537
+   FAIL  (d) cs01 per close and key (relative): worst 1.26e-02  limit 0.001  ratio 12.643
+
+## dv01_25bp f32 loop twins1050: FAIL  worst ratio 35.25
+   FAIL  liability_pv per policy (relative): worst 3.25e-05  limit 1e-05  ratio 3.247
+   FAIL  liability_pv book totals (relative): worst 2.48e-05  limit 1e-05  ratio 2.476
+   PASS  (a) key-rate dv01, error / |close total DV01|: worst 9.48e-05  limit 0.001  ratio 0.095
+   PASS  (b) close total DV01 (relative): worst 3.41e-04  limit 0.001  ratio 0.341
+   PASS  (c) per policy key-rate dv01, error / its total DV01 (floored): worst 1.45e-04  limit 0.001  ratio 0.145
+   FAIL  (d) cs01 per close and key (relative): worst 3.53e-02  limit 0.001  ratio 35.252
+
+## dv01_25bp f32 gpu shipped: FAIL  worst ratio 77.54
+   FAIL  liability_pv per policy (relative): worst 3.25e-05  limit 1e-05  ratio 3.247
+   PASS  liability_pv book totals (relative): worst 2.62e-06  limit 1e-05  ratio 0.262
+   PASS  (a) key-rate dv01, error / |close total DV01|: worst 7.77e-05  limit 0.001  ratio 0.078
+   PASS  (b) close total DV01 (relative): worst 2.07e-04  limit 0.001  ratio 0.207
+   FAIL  (c) per policy key-rate dv01, error / its total DV01 (floored): worst 7.75e-02  limit 0.001  ratio 77.537
+   FAIL  (d) cs01 per close and key (relative): worst 1.26e-02  limit 0.001  ratio 12.643
+
+## dv01_25bp f32 gpu twins1050: FAIL  worst ratio 35.25
+   FAIL  liability_pv per policy (relative): worst 3.25e-05  limit 1e-05  ratio 3.247
+   FAIL  liability_pv book totals (relative): worst 2.48e-05  limit 1e-05  ratio 2.476
+   PASS  (a) key-rate dv01, error / |close total DV01|: worst 9.48e-05  limit 0.001  ratio 0.095
+   PASS  (b) close total DV01 (relative): worst 3.41e-04  limit 0.001  ratio 0.341
+   PASS  (c) per policy key-rate dv01, error / its total DV01 (floored): worst 1.45e-04  limit 0.001  ratio 0.145
+   FAIL  (d) cs01 per close and key (relative): worst 3.53e-02  limit 0.001  ratio 35.252
+
+## dv01_25bp mixed loop shipped: PASS  worst ratio 0.32
+   PASS  liability_pv per policy (relative): worst 1.07e-06  limit 1e-05  ratio 0.107
+   PASS  liability_pv book totals (relative): worst 5.97e-08  limit 1e-05  ratio 0.006
+   PASS  (a) key-rate dv01, error / |close total DV01|: worst 4.55e-06  limit 0.001  ratio 0.005
+   PASS  (b) close total DV01 (relative): worst 9.15e-06  limit 0.001  ratio 0.009
+   PASS  (c) per policy key-rate dv01, error / its total DV01 (floored): worst 3.18e-04  limit 0.001  ratio 0.318
+   PASS  (d) cs01 per close and key (relative): worst 1.38e-06  limit 0.001  ratio 0.001
+
+## dv01_25bp mixed loop twins1050: PASS  worst ratio 0.11
+   PASS  liability_pv per policy (relative): worst 1.07e-06  limit 1e-05  ratio 0.107
+   PASS  liability_pv book totals (relative): worst 8.70e-07  limit 1e-05  ratio 0.087
+   PASS  (a) key-rate dv01, error / |close total DV01|: worst 6.36e-06  limit 0.001  ratio 0.006
+   PASS  (b) close total DV01 (relative): worst 1.26e-05  limit 0.001  ratio 0.013
+   PASS  (c) per policy key-rate dv01, error / its total DV01 (floored): worst 7.14e-06  limit 0.001  ratio 0.007
+   PASS  (d) cs01 per close and key (relative): worst 8.59e-06  limit 0.001  ratio 0.009
+
+## dv01_25bp mixed gpu shipped: PASS  worst ratio 0.32
+   PASS  liability_pv per policy (relative): worst 1.07e-06  limit 1e-05  ratio 0.107
+   PASS  liability_pv book totals (relative): worst 5.97e-08  limit 1e-05  ratio 0.006
+   PASS  (a) key-rate dv01, error / |close total DV01|: worst 4.55e-06  limit 0.001  ratio 0.005
+   PASS  (b) close total DV01 (relative): worst 9.15e-06  limit 0.001  ratio 0.009
+   PASS  (c) per policy key-rate dv01, error / its total DV01 (floored): worst 3.18e-04  limit 0.001  ratio 0.318
+   PASS  (d) cs01 per close and key (relative): worst 1.38e-06  limit 0.001  ratio 0.001
+
+## dv01_25bp mixed gpu twins1050: PASS  worst ratio 0.11
+   PASS  liability_pv per policy (relative): worst 1.07e-06  limit 1e-05  ratio 0.107
+   PASS  liability_pv book totals (relative): worst 8.70e-07  limit 1e-05  ratio 0.087
+   PASS  (a) key-rate dv01, error / |close total DV01|: worst 6.36e-06  limit 0.001  ratio 0.006
+   PASS  (b) close total DV01 (relative): worst 1.26e-05  limit 0.001  ratio 0.013
+   PASS  (c) per policy key-rate dv01, error / its total DV01 (floored): worst 7.14e-06  limit 0.001  ratio 0.007
+   PASS  (d) cs01 per close and key (relative): worst 8.59e-06  limit 0.001  ratio 0.009

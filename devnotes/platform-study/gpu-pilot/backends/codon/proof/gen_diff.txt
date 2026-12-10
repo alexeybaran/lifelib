@@ -1,0 +1,37 @@
+same  myga_f64_codon.out  8ca9c43aae93c4a2
+same  myga_f64_cuda.out  372a5dbc9cf20bac
+same  myga_f64_gpuhost.out  efd30d59e7aaad0a
+same  myga_f32_codon.out  ad2e1935ad0acb3e
+same  myga_f32_cuda.out  e28a24fbf7f37e5d
+same  myga_f32_gpuhost.out  c11f6993473b4aeb
+same  myga_mixed_codon.out  735943a96f76df3a
+same  myga_mixed_cuda.out  a6ee83a4bc48b0ad
+same  myga_mixed_gpuhost.out  5af517af1a53953d
+same  ulsg_f64_codon.out  4cf53bc4ab7427ce
+same  ulsg_f64_cuda.out  b14d6afdbf52ae65
+same  ulsg_f64_gpuhost.out  ec68dd87bda79024
+same  ulsg_f32_codon.out  8daee23716be1fe1
+same  ulsg_f32_cuda.out  2c18ba2837641ebd
+same  ulsg_f32_gpuhost.out  159baa15afd2219c
+same  ulsg_mixed_codon.out  ddfa69436cd3b4e2
+same  ulsg_mixed_cuda.out  5a5f0053b87cf0c4
+same  ulsg_mixed_gpuhost.out  b762be96cfb00f02
+same  va_f64_codon.out  601efacf045b087c
+same  va_f64_cuda.out  fe83b825e365a0ea
+same  va_f64_gpuhost.out  36079bce229c151f
+same  va_f32_codon.out  c675f14c441b822a
+same  va_f32_cuda.out  db0e3a6bf309bb7f
+same  va_f32_gpuhost.out  7cfb2bc9725128d0
+same  va_mixed_codon.out  66d4dfc6d2f9b160
+same  va_mixed_cuda.out  ee6cf06c609fb7f5
+same  va_mixed_gpuhost.out  3084e7e24d2d9fc3
+same  dv01_f64_codon  e3b0c44298fc1c14 (folder: gentop.codon genval.codon )
+same  dv01_f64_cuda  e3b0c44298fc1c14 (folder: model.cuh )
+same  dv01_f64_gpuhost  e3b0c44298fc1c14 (folder: gen_host.codon )
+same  dv01_f32_codon  e3b0c44298fc1c14 (folder: gentop.codon genval.codon )
+same  dv01_f32_cuda  e3b0c44298fc1c14 (folder: model.cuh )
+same  dv01_f32_gpuhost  e3b0c44298fc1c14 (folder: gen_host.codon )
+same  dv01_mixed_codon  e3b0c44298fc1c14 (folder: gentop.codon genval.codon )
+same  dv01_mixed_cuda  e3b0c44298fc1c14 (folder: model.cuh )
+same  dv01_mixed_gpuhost  e3b0c44298fc1c14 (folder: gen_host.codon )
+compared 36, differing 0

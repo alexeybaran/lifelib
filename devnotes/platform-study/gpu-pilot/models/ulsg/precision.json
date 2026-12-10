@@ -1,1 +1,7 @@
-{"double": ["sg_rate_mth"], "evidence": "backends/PRECISION.md: the monthly shadow-account rate (1 + i) ** (1/12) - 1 loses about 4 significant digits in float32 by cancellation and its error compounds through the shadow account"}
+{
+ "double": [],
+ "score": 0.129,
+ "margin_factor": 7.8,
+ "worst_test": "(iii) state per policy, sg_pp: 1.29e-4 of 1e-3",
+ "evidence": "backends/PRECISION.md; the converter's stable forms (looptool/stable_forms.py, REWRITES-ulsg.md) and all single: precision test of the f32 build against f64, both books, reference interpreter; score = largest worst/limit. The earlier sets (MYGA credit_rate, credit_rate_mth; ULSG sg_rate_mth) are no longer needed."
+}

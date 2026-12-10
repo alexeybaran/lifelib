@@ -1247,35 +1247,9 @@
     {
      "s": "return",
      "x": {
-      "op": "sub",
+      "op": "const",
       "type": "f64",
-      "a": {
-       "op": "pow",
-       "type": "f64",
-       "a": {
-        "op": "const",
-        "type": "f64",
-        "value": 1.02,
-        "p": "r"
-       },
-       "b": {
-        "op": "const",
-        "type": "f64",
-        "value": 0.08333333333333333,
-        "p": "r"
-       },
-       "p": "r"
-      },
-      "b": {
-       "op": "cast",
-       "type": "f64",
-       "x": {
-        "op": "const",
-        "type": "i64",
-        "value": 1
-       },
-       "p": "r"
-      },
+      "value": 0.0016515813019202241,
       "p": "r"
      }
     }
@@ -1291,40 +1265,14 @@
     {
      "s": "return",
      "x": {
-      "op": "sub",
+      "op": "const",
       "type": "f64",
-      "a": {
-       "op": "pow",
-       "type": "f64",
-       "a": {
-        "op": "const",
-        "type": "f64",
-        "value": 1.055,
-        "p": "d"
-       },
-       "b": {
-        "op": "const",
-        "type": "f64",
-        "value": 0.08333333333333333,
-        "p": "d"
-       },
-       "p": "d"
-      },
-      "b": {
-       "op": "cast",
-       "type": "f64",
-       "x": {
-        "op": "const",
-        "type": "i64",
-        "value": 1
-       },
-       "p": "d"
-      },
-      "p": "d"
+      "value": 0.004471698917043021,
+      "p": "r"
      }
     }
    ],
-   "p": "d"
+   "p": "r"
   },
   {
    "name": "naar_factor",
@@ -1378,15 +1326,15 @@
         "type": "i64",
         "value": 1
        },
-       "p": "d"
+       "p": "r"
       },
       "b": {
        "op": "const_ref",
        "type": "f64",
        "name": "sg_rate_mth",
-       "p": "d"
+       "p": "r"
       },
-      "p": "d"
+      "p": "r"
      }
     }
    ],
@@ -1401,35 +1349,9 @@
     {
      "s": "return",
      "x": {
-      "op": "sub",
+      "op": "const",
       "type": "f64",
-      "a": {
-       "op": "pow",
-       "type": "f64",
-       "a": {
-        "op": "const",
-        "type": "f64",
-        "value": 1.05,
-        "p": "r"
-       },
-       "b": {
-        "op": "const",
-        "type": "f64",
-        "value": 0.08333333333333333,
-        "p": "r"
-       },
-       "p": "r"
-      },
-      "b": {
-       "op": "cast",
-       "type": "f64",
-       "x": {
-        "op": "const",
-        "type": "i64",
-        "value": 1
-       },
-       "p": "r"
-      },
+      "value": 0.0040741237836483535,
       "p": "r"
      }
     }
@@ -1445,35 +1367,9 @@
     {
      "s": "return",
      "x": {
-      "op": "sub",
+      "op": "const",
       "type": "f64",
-      "a": {
-       "op": "pow",
-       "type": "f64",
-       "a": {
-        "op": "const",
-        "type": "f64",
-        "value": 1.03,
-        "p": "r"
-       },
-       "b": {
-        "op": "const",
-        "type": "f64",
-        "value": 0.08333333333333333,
-        "p": "r"
-       },
-       "p": "r"
-      },
-      "b": {
-       "op": "cast",
-       "type": "f64",
-       "x": {
-        "op": "const",
-        "type": "i64",
-        "value": 1
-       },
-       "p": "r"
-      },
+      "value": 0.0024662697723036864,
       "p": "r"
      }
     }
@@ -2014,47 +1910,27 @@
        "op": "max",
        "type": "f64",
        "a": {
-        "op": "sub",
+        "op": "expm1",
         "type": "f64",
-        "a": {
-         "op": "pow",
+        "x": {
+         "op": "mul",
          "type": "f64",
          "a": {
-          "op": "add",
+          "op": "const",
           "type": "f64",
-          "a": {
-           "op": "cast",
-           "type": "f64",
-           "x": {
-            "op": "const",
-            "type": "i64",
-            "value": 1
-           },
-           "p": "r"
-          },
-          "b": {
+          "value": 0.08333333333333333,
+          "p": "r"
+         },
+         "b": {
+          "op": "log1p",
+          "type": "f64",
+          "x": {
            "op": "cur",
            "type": "f64",
            "name": "crediting_rate_ann",
            "p": "r"
           },
           "p": "r"
-         },
-         "b": {
-          "op": "const",
-          "type": "f64",
-          "value": 0.08333333333333333,
-          "p": "r"
-         },
-         "p": "r"
-        },
-        "b": {
-         "op": "cast",
-         "type": "f64",
-         "x": {
-          "op": "const",
-          "type": "i64",
-          "value": 1
          },
          "p": "r"
         },
@@ -2506,7 +2382,7 @@
      {
       "s": "return",
       "x": {
-       "op": "mul",
+       "op": "sub",
        "type": "f64",
        "a": {
         "op": "cur",
@@ -2515,16 +2391,12 @@
         "p": "r"
        },
        "b": {
-        "op": "sub",
+        "op": "mul",
         "type": "f64",
         "a": {
-         "op": "cast",
+         "op": "cur",
          "type": "f64",
-         "x": {
-          "op": "const",
-          "type": "i64",
-          "value": 1
-         },
+         "name": "premium_pp",
          "p": "r"
         },
         "b": {
@@ -4526,11 +4398,11 @@
              "op": "const_ref",
              "type": "f64",
              "name": "sg_rate_mth",
-             "p": "d"
+             "p": "r"
             },
-            "p": "d"
+            "p": "r"
            },
-           "p": "d"
+           "p": "r"
           }
          }
         ]
@@ -5420,7 +5292,7 @@
          {
           "s": "return",
           "x": {
-           "op": "mul",
+           "op": "add",
            "type": "f64",
            "a": {
             "op": "hist",
@@ -5443,16 +5315,26 @@
             "p": "r"
            },
            "b": {
-            "op": "add",
+            "op": "mul",
             "type": "f64",
             "a": {
-             "op": "cast",
+             "op": "hist",
              "type": "f64",
-             "x": {
-              "op": "const",
+             "name": "loan_bal_pp_at_BEF_INT",
+             "t": {
+              "op": "sub",
               "type": "i64",
-              "value": 1
+              "a": {
+               "op": "month",
+               "type": "i64"
+              },
+              "b": {
+               "op": "const",
+               "type": "i64",
+               "value": 1
+              }
              },
+             "shift": 0,
              "p": "r"
             },
             "b": {
@@ -5605,7 +5487,7 @@
      {
       "s": "return",
       "x": {
-       "op": "mul",
+       "op": "add",
        "type": "f64",
        "a": {
         "op": "cur",
@@ -5614,16 +5496,12 @@
         "p": "r"
        },
        "b": {
-        "op": "add",
+        "op": "mul",
         "type": "f64",
         "a": {
-         "op": "cast",
+         "op": "cur",
          "type": "f64",
-         "x": {
-          "op": "const",
-          "type": "i64",
-          "value": 1
-         },
+         "name": "loan_bal_pp_at_BEF_INT",
          "p": "r"
         },
         "b": {
@@ -5692,9 +5570,9 @@
         "op": "const_ref",
         "type": "f64",
         "name": "sg_rate_mth",
-        "p": "d"
+        "p": "r"
        },
-       "p": "d"
+       "p": "r"
       }
      }
     ],
@@ -7052,7 +6930,7 @@
            {
             "s": "return",
             "x": {
-             "op": "mul",
+             "op": "sub",
              "type": "f64",
              "a": {
               "op": "hist",
@@ -7075,16 +6953,26 @@
               "p": "r"
              },
              "b": {
-              "op": "sub",
+              "op": "mul",
               "type": "f64",
               "a": {
-               "op": "cast",
+               "op": "hist",
                "type": "f64",
-               "x": {
-                "op": "const",
+               "name": "mort_improve_factor",
+               "t": {
+                "op": "sub",
                 "type": "i64",
-                "value": 1
+                "a": {
+                 "op": "month",
+                 "type": "i64"
+                },
+                "b": {
+                 "op": "const",
+                 "type": "i64",
+                 "value": 12
+                }
                },
+               "shift": 0,
                "p": "r"
               },
               "b": {
@@ -7226,46 +7114,36 @@
      {
       "s": "return",
       "x": {
-       "op": "sub",
+       "op": "neg",
        "type": "f64",
-       "a": {
-        "op": "cast",
+       "x": {
+        "op": "expm1",
         "type": "f64",
         "x": {
-         "op": "const",
-         "type": "i64",
-         "value": 1
-        },
-        "p": "r"
-       },
-       "b": {
-        "op": "pow",
-        "type": "f64",
-        "a": {
-         "op": "sub",
+         "op": "mul",
          "type": "f64",
          "a": {
-          "op": "cast",
+          "op": "const",
           "type": "f64",
-          "x": {
-           "op": "const",
-           "type": "i64",
-           "value": 1
-          },
+          "value": 0.08333333333333333,
           "p": "r"
          },
          "b": {
-          "op": "cur",
+          "op": "log1p",
           "type": "f64",
-          "name": "mort_rate",
+          "x": {
+           "op": "neg",
+           "type": "f64",
+           "x": {
+            "op": "cur",
+            "type": "f64",
+            "name": "mort_rate",
+            "p": "r"
+           },
+           "p": "r"
+          },
           "p": "r"
          },
-         "p": "r"
-        },
-        "b": {
-         "op": "const",
-         "type": "f64",
-         "value": 0.08333333333333333,
          "p": "r"
         },
         "p": "r"
@@ -7547,46 +7425,36 @@
      {
       "s": "return",
       "x": {
-       "op": "sub",
+       "op": "neg",
        "type": "f64",
-       "a": {
-        "op": "cast",
+       "x": {
+        "op": "expm1",
         "type": "f64",
         "x": {
-         "op": "const",
-         "type": "i64",
-         "value": 1
-        },
-        "p": "r"
-       },
-       "b": {
-        "op": "pow",
-        "type": "f64",
-        "a": {
-         "op": "sub",
+         "op": "mul",
          "type": "f64",
          "a": {
-          "op": "cast",
+          "op": "const",
           "type": "f64",
-          "x": {
-           "op": "const",
-           "type": "i64",
-           "value": 1
-          },
+          "value": 0.08333333333333333,
           "p": "r"
          },
          "b": {
-          "op": "cur",
+          "op": "log1p",
           "type": "f64",
-          "name": "lapse_rate",
+          "x": {
+           "op": "neg",
+           "type": "f64",
+           "x": {
+            "op": "cur",
+            "type": "f64",
+            "name": "lapse_rate",
+            "p": "r"
+           },
+           "p": "r"
+          },
           "p": "r"
          },
-         "p": "r"
-        },
-        "b": {
-         "op": "const",
-         "type": "f64",
-         "value": 0.08333333333333333,
          "p": "r"
         },
         "p": "r"
@@ -7683,7 +7551,7 @@
          "op": "mul",
          "type": "f64",
          "a": {
-          "op": "mul",
+          "op": "sub",
           "type": "f64",
           "a": {
            "op": "cur",
@@ -7692,16 +7560,12 @@
            "p": "r"
           },
           "b": {
-           "op": "sub",
+           "op": "mul",
            "type": "f64",
            "a": {
-            "op": "cast",
+            "op": "cur",
             "type": "f64",
-            "x": {
-             "op": "const",
-             "type": "i64",
-             "value": 1
-            },
+            "name": "pols_if",
             "p": "r"
            },
            "b": {
@@ -7766,10 +7630,10 @@
          "op": "mul",
          "type": "f64",
          "a": {
-          "op": "mul",
+          "op": "sub",
           "type": "f64",
           "a": {
-           "op": "mul",
+           "op": "sub",
            "type": "f64",
            "a": {
             "op": "cur",
@@ -7778,16 +7642,12 @@
             "p": "r"
            },
            "b": {
-            "op": "sub",
+            "op": "mul",
             "type": "f64",
             "a": {
-             "op": "cast",
+             "op": "cur",
              "type": "f64",
-             "x": {
-              "op": "const",
-              "type": "i64",
-              "value": 1
-             },
+             "name": "pols_if",
              "p": "r"
             },
             "b": {
@@ -7801,15 +7661,33 @@
            "p": "r"
           },
           "b": {
-           "op": "sub",
+           "op": "mul",
            "type": "f64",
            "a": {
-            "op": "cast",
+            "op": "sub",
             "type": "f64",
-            "x": {
-             "op": "const",
-             "type": "i64",
-             "value": 1
+            "a": {
+             "op": "cur",
+             "type": "f64",
+             "name": "pols_if",
+             "p": "r"
+            },
+            "b": {
+             "op": "mul",
+             "type": "f64",
+             "a": {
+              "op": "cur",
+              "type": "f64",
+              "name": "pols_if",
+              "p": "r"
+             },
+             "b": {
+              "op": "cur",
+              "type": "f64",
+              "name": "mort_rate_mth",
+              "p": "r"
+             },
+             "p": "r"
             },
             "p": "r"
            },
@@ -9542,6 +9420,96 @@
    "p": "r"
   }
  ],
+ "rewrites": {
+  "stable_forms": true,
+  "sites": [
+   {
+    "cell": "loan_bal_pp",
+    "rewrite": "growth",
+    "original": "loan_bal_pp_at(t, 9) * (1 + loan_rate_mth())",
+    "emitted": "loan_bal_pp_at(t, 9) + loan_bal_pp_at(t, 9) * loan_rate_mth()"
+   },
+   {
+    "cell": "loan_bal_pp_at_BEF_INT",
+    "rewrite": "growth",
+    "original": "loan_bal_pp_at(t - 1, 9) * (1 + loan_rate_mth())",
+    "emitted": "loan_bal_pp_at(t - 1, 9) + loan_bal_pp_at(t - 1, 9) * loan_rate_mth()"
+   },
+   {
+    "cell": "loan_rate_mth",
+    "rewrite": "fold",
+    "original": "1.05 ** 0.08333333333333333 - 1",
+    "emitted": "0.0040741237836483535"
+   },
+   {
+    "cell": "guar_rate_mth",
+    "rewrite": "fold",
+    "original": "1.02 ** 0.08333333333333333 - 1",
+    "emitted": "0.0016515813019202241"
+   },
+   {
+    "cell": "prem_to_av_pp",
+    "rewrite": "survival",
+    "original": "premium_pp(t) * (1 - load_prem_rate())",
+    "emitted": "premium_pp(t) - premium_pp(t) * load_prem_rate()"
+   },
+   {
+    "cell": "inv_return_mth",
+    "rewrite": "stable_rate",
+    "original": "(1 + crediting_rate_ann(t)) ** 0.08333333333333333 - 1",
+    "emitted": "expm1(0.08333333333333333 * log1p(crediting_rate_ann(t)))"
+   },
+   {
+    "cell": "loan_cr_rate_mth",
+    "rewrite": "fold",
+    "original": "1.03 ** 0.08333333333333333 - 1",
+    "emitted": "0.0024662697723036864"
+   },
+   {
+    "cell": "sg_rate_mth",
+    "rewrite": "fold",
+    "original": "1.055 ** 0.08333333333333333 - 1",
+    "emitted": "0.004471698917043021"
+   },
+   {
+    "cell": "mort_rate_mth",
+    "rewrite": "stable_decrement",
+    "original": "1 - (1 - mort_rate(t)) ** 0.08333333333333333",
+    "emitted": "-expm1(0.08333333333333333 * log1p(-mort_rate(t)))"
+   },
+   {
+    "cell": "mort_improve_factor",
+    "rewrite": "survival",
+    "original": "mort_improve_factor(t - 12) * (1 - mort_improve_rate(t - 12))",
+    "emitted": "mort_improve_factor(t - 12) - mort_improve_factor(t - 12) * mort_improve_rate(t - 12)"
+   },
+   {
+    "cell": "pols_rop",
+    "rewrite": "survival",
+    "original": "pols_if(t) * (1 - mort_rate_mth(t))",
+    "emitted": "pols_if(t) - pols_if(t) * mort_rate_mth(t)"
+   },
+   {
+    "cell": "pols_rop",
+    "rewrite": "survival",
+    "original": "pols_if(t) * (1 - mort_rate_mth(t)) * (1 - lapse_rate_mth(t))",
+    "emitted": "pols_if(t) - pols_if(t) * mort_rate_mth(t) - (pols_if(t) - pols_if(t) * mort_rate_mth(t)) * lapse_rate_mth(t)"
+   },
+   {
+    "cell": "lapse_rate_mth",
+    "rewrite": "stable_decrement",
+    "original": "1 - (1 - lapse_rate(t)) ** 0.08333333333333333",
+    "emitted": "-expm1(0.08333333333333333 * log1p(-lapse_rate(t)))"
+   },
+   {
+    "cell": "pols_lapse",
+    "rewrite": "survival",
+    "original": "pols_if(t) * (1 - mort_rate_mth(t))",
+    "emitted": "pols_if(t) - pols_if(t) * mort_rate_mth(t)"
+   }
+  ],
+  "what": "the converter's stable single-precision forms (looptool/stable_forms.py); the model's formulas are unchanged; `formula` shows them as written"
+ },
  "errors": {
   "flags": {
    "INDEX": 1,
@@ -9579,10 +9547,8 @@
   "timing_out": "unseen_totals.bin"
  },
  "precision": {
-  "double": [
-   "sg_rate_mth"
-  ],
-  "evidence": "backends/PRECISION.md: the monthly shadow-account rate (1 + i) ** (1/12) - 1 loses about 4 significant digits in float32 by cancellation and its error compounds through the shadow account",
+  "double": [],
+  "evidence": "backends/PRECISION.md; the converter's stable forms (looptool/stable_forms.py, REWRITES-ulsg.md) and all single: precision test of the f32 build against f64, both books, reference interpreter; score = largest worst/limit. The earlier sets (MYGA credit_rate, credit_rate_mth; ULSG sg_rate_mth) are no longer needed.",
   "builds": "f64: every floating value binary64; f32: every one binary32; mixed: binary32 except the double set; each floating node's mixed precision is its \"p\" (d or r)"
  }
 }

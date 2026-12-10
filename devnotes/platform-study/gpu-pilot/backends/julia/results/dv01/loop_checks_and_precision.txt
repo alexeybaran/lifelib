@@ -1,0 +1,40 @@
+loop f64 shipped 1w: True best_s 0.042 warm 1.91 errors 0 | shipped: PASS
+loop f64 shipped 4w: True best_s 0.042 warm 1.73 errors 0 | shipped: PASS
+loop f64 twins1050 1w: True best_s 3.348 warm 5.28 errors 0 | twins1050: PASS
+loop f64 twins1050 4w: True best_s 0.934 warm 2.66 errors 0 | twins1050: PASS
+loop f32 shipped 1w: True best_s 0.039 warm 1.95 errors 0 | shipped: FAIL
+loop f32 shipped 4w: True best_s 0.039 warm 1.81 errors 0 | shipped: FAIL
+loop f32 twins1050 1w: True best_s 3.092 warm 4.84 errors 0 | twins1050: FAIL
+loop f32 twins1050 4w: True best_s 0.804 warm 2.55 errors 0 | twins1050: FAIL
+loop mixed shipped 1w: True best_s 0.044 warm 2.02 errors 0 | shipped: FAIL
+loop mixed shipped 4w: True best_s 0.044 warm 1.89 errors 0 | shipped: FAIL
+loop mixed twins1050 1w: True best_s 3.604 warm 5.48 errors 0 | twins1050: FAIL
+loop mixed twins1050 4w: True best_s 0.957 warm 2.79 errors 0 | twins1050: FAIL
+== precision loop f32 shipped
+liability_pv per policy (relative): FAIL  worst 3.12e-05, limit 1e-05 
+liability_pv book totals (relative): PASS  worst 2.17e-06, limit 1e-05 
+dv01 per close and key (relative to the book total): FAIL  worst 6.60e-02, limit 0.001 
+cs01 per close and key (relative to the book total): FAIL  worst 3.14e-01, limit 0.001 
+dv01 per policy (of |liability_pv| x 1 bp): FAIL  worst 1.02e-01, limit 0.001 
+precision dv01: FAIL
+== precision loop f32 twins1050
+liability_pv per policy (relative): FAIL  worst 3.12e-05, limit 1e-05 
+liability_pv book totals (relative): FAIL  worst 2.34e-05, limit 1e-05 
+dv01 per close and key (relative to the book total): FAIL  worst 1.19e-01, limit 0.001 
+cs01 per close and key (relative to the book total): FAIL  worst 8.76e-01, limit 0.001 
+dv01 per policy (of |liability_pv| x 1 bp): FAIL  worst 1.02e-01, limit 0.001 
+precision dv01: FAIL
+== precision loop mixed shipped
+liability_pv per policy (relative): PASS  worst 2.19e-07, limit 1e-05 
+liability_pv book totals (relative): PASS  worst 4.69e-08, limit 1e-05 
+dv01 per close and key (relative to the book total): PASS  worst 1.30e-04, limit 0.001 
+cs01 per close and key (relative to the book total): PASS  worst 1.25e-06, limit 0.001 
+dv01 per policy (of |liability_pv| x 1 bp): PASS  worst 9.09e-04, limit 0.001 
+precision dv01: PASS
+== precision loop mixed twins1050
+liability_pv per policy (relative): PASS  worst 2.19e-07, limit 1e-05 
+liability_pv book totals (relative): PASS  worst 1.77e-07, limit 1e-05 
+dv01 per close and key (relative to the book total): PASS  worst 4.52e-04, limit 0.001 
+cs01 per close and key (relative to the book total): PASS  worst 4.71e-06, limit 0.001 
+dv01 per policy (of |liability_pv| x 1 bp): PASS  worst 9.09e-04, limit 0.001 
+precision dv01: PASS

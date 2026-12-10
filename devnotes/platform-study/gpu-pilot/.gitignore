@@ -14,3 +14,8 @@ backends/*/build/
 backends/precision/work/
 models/dv01/inputs/
 models/dv01/.*_config_*.json
+backends/.venv/
+backends/results-*/*/data/
+backends/results-*/reference-f64/
+backends/results-*/.models-root/
+backends/results-*/*/journal.jsonl.*.old

@@ -1,0 +1,43 @@
+{
+ "model": "myga",
+ "tests": {
+  "(i) monthly totals, shipped book": {
+   "pass": true,
+   "worst rel": "1.27e-04",
+   "at": "mva_pp month 238",
+   "limit": 0.001
+  },
+  "(i) monthly totals, timing book": {
+   "pass": true,
+   "worst rel": "1.27e-04",
+   "at": "mva_pp month 238",
+   "limit": 0.001
+  },
+  "(ii) cash-flow sums, shipped book": {
+   "pass": true,
+   "worst rel": "3.02e-06",
+   "at": "claims_death",
+   "limit": 1e-05
+  },
+  "(ii) cash-flow sums, timing book": {
+   "pass": true,
+   "worst rel": "3.02e-06",
+   "at": "claims_death",
+   "limit": 1e-05
+  },
+  "(iii) state per policy, shipped book": {
+   "pass": true,
+   "worst (of policy max)": "2.12e-05",
+   "at": "mgsv_pp policy 4 month 479",
+   "limit": 0.001
+  },
+  "(iv) discrete outcomes, shipped book": {
+   "pass": true,
+   "differing cell values": 0,
+   "differing discrete quantities": 0,
+   "cells": [],
+   "first": null
+  }
+ },
+ "pass": true
+}

@@ -1,0 +1,5 @@
+build/
+.deps/
+__pycache__/
+asset/out/
+asset/asset_step

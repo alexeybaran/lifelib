@@ -1,0 +1,3159 @@
+{
+ "platform": "jax",
+ "route": null,
+ "data_prep": [
+  {
+   "platform": "jax",
+   "command": "data-prep",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "fields": 56,
+   "prepare_s": 0.9594108660003258,
+   "parse_s": 0.9236720230001083,
+   "data_cells": 75,
+   "model_dir": "fixed_deferred_annuity/MYGA_US_SEC",
+   "out": "<dry-run>/jax/data/myga",
+   "compare_with_old": {
+    "fields": 56,
+    "identical": 52,
+    "max_abs_diff": 1.4551915228366852e-11,
+    "differing": {
+     "av_pp_init": 1.4551915228366852e-11,
+     "interest_credited_pp_init": 1.8189894035458565e-12,
+     "mgsv_pp_init": 1.4551915228366852e-11,
+     "prem_accum_gmir_pp_init": 1.4551915228366852e-11
+    }
+   },
+   "wall_s": 1.115982430999793,
+   "_key": "[\"data-prep\", \"data-prep\", \"myga\", \"<dry-run>/jax/data/myga\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "data-prep",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "fields": 43,
+   "prepare_s": 0.18102781700144988,
+   "parse_s": 0.15439842800151382,
+   "data_cells": 56,
+   "model_dir": "guaranteed_ul/ULSG_US_SEC",
+   "out": "<dry-run>/jax/data/ulsg",
+   "compare_with_old": {
+    "fields": 43,
+    "identical": 43,
+    "max_abs_diff": 0.0,
+    "differing": {}
+   },
+   "wall_s": 0.2989501520005433,
+   "_key": "[\"data-prep\", \"data-prep\", \"ulsg\", \"<dry-run>/jax/data/ulsg\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "data-prep",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "fields": 70,
+   "prepare_s": 0.2724338219995843,
+   "parse_s": 0.19865419999950973,
+   "data_cells": 90,
+   "model_dir": "variable_annuity/VA_US_SEC",
+   "out": "<dry-run>/jax/data/va",
+   "compare_with_old": {
+    "fields": 70,
+    "identical": 67,
+    "max_abs_diff": 1.4551915228366852e-11,
+    "differing": {
+     "rb_pp_init": 1.4551915228366852e-11,
+     "sa_pp_init_array": 7.275957614183426e-12,
+     "stepup_base_pp_ytd_init": 1.4551915228366852e-11
+    }
+   },
+   "wall_s": 0.45790006700008234,
+   "_key": "[\"data-prep\", \"data-prep\", \"va\", \"<dry-run>/jax/data/va\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "data-prep",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "fields": 32,
+   "from_data_layer": [
+    "age_at_entry",
+    "av_pp_init",
+    "credit_rate_init",
+    "declared_rate_initial",
+    "duration_mth",
+    "gmir",
+    "guar_period",
+    "is_annual_redeclare",
+    "is_rollover",
+    "mort_age_firsts",
+    "mort_age_lasts",
+    "mort_schedule",
+    "mort_table_array",
+    "point_id",
+    "policy_count",
+    "premium",
+    "premium_tax_rate",
+    "surr_charge_age_cap_array",
+    "surr_charge_age_cap_first",
+    "surr_charge_age_cap_last",
+    "surr_charge_array",
+    "surr_charge_last_years",
+    "wd_amount_array",
+    "wd_last_mth",
+    "wd_schedule_number"
+   ],
+   "shipped": [
+    "esg_P",
+    "imp_av_pp_open",
+    "imp_credit_rate_open",
+    "imp_pols_if_open",
+    "shock",
+    "shock_key_months",
+    "valuation_month"
+   ],
+   "max_abs_diff_vs_shipped": {
+    "av_pp_init": 1.4551915228366852e-11
+   },
+   "prepare_s": 0.2373217559998011,
+   "out": "<dry-run>/jax/data/dv01_25bp",
+   "wall_s": 0.3912636309996742,
+   "_key": "[\"data-prep\", \"data-prep\", \"dv01_25bp\", \"<dry-run>/jax/data/dv01_25bp\"]",
+   "resumed": true
+  }
+ ],
+ "builds": [
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.0042195829992124345,
+   "build_s": 4.756976806000239,
+   "trace_s": 0.2844218850004836,
+   "xla_compile_s": 4.472554920999755,
+   "chunk": 4096,
+   "generated_lines": 2405,
+   "xla_memory": {
+    "temp_bytes": 5864912,
+    "argument_bytes": 1346520,
+    "output_bytes": 63408
+   },
+   "peak_host_mb": 472.70703125,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 5.901856951999434,
+   "_key": "[\"build\", \"loop-build\", \"myga\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.003832393998891348,
+   "build_s": 4.5422028270004375,
+   "trace_s": 0.2590757880007004,
+   "xla_compile_s": 4.283127038999737,
+   "chunk": 4096,
+   "generated_lines": 2405,
+   "xla_memory": {
+    "temp_bytes": 3849680,
+    "argument_bytes": 1049080,
+    "output_bytes": 63408
+   },
+   "peak_host_mb": 468.2890625,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 5.569514499000434,
+   "_key": "[\"build\", \"loop-build\", \"myga\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "generate_s": 0.0049385399997845525,
+   "build_s": 5.605960697001137,
+   "trace_s": 0.3109943250001379,
+   "xla_compile_s": 5.294966372000999,
+   "chunk": 4096,
+   "generated_lines": 2420,
+   "xla_memory": {
+    "temp_bytes": 4046288,
+    "argument_bytes": 1049080,
+    "output_bytes": 63408
+   },
+   "peak_host_mb": 474.25,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 6.713375380000798,
+   "_key": "[\"build\", \"loop-build\", \"myga\", \"mixed\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.003553855000063777,
+   "build_s": 3.986064126000201,
+   "trace_s": 0.3416531490001944,
+   "xla_compile_s": 3.644410977000007,
+   "chunk": 4096,
+   "generated_lines": 2148,
+   "xla_memory": {
+    "temp_bytes": 7008200,
+    "argument_bytes": 982824,
+    "output_bytes": 90888
+   },
+   "peak_host_mb": 414.328125,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 4.999090213999807,
+   "_key": "[\"build\", \"loop-build\", \"ulsg\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.0031979289997252636,
+   "build_s": 3.3514551620010025,
+   "trace_s": 0.2373357020005642,
+   "xla_compile_s": 3.1141194600004383,
+   "chunk": 4096,
+   "generated_lines": 2152,
+   "xla_memory": {
+    "temp_bytes": 4149192,
+    "argument_bytes": 767588,
+    "output_bytes": 90888
+   },
+   "peak_host_mb": 414.85546875,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 4.233794619000037,
+   "_key": "[\"build\", \"loop-build\", \"ulsg\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "generate_s": 0.0042888469997706125,
+   "build_s": 3.694733106000058,
+   "trace_s": 0.2452764549998392,
+   "xla_compile_s": 3.4494566510002187,
+   "chunk": 4096,
+   "generated_lines": 2160,
+   "xla_memory": {
+    "temp_bytes": 4149192,
+    "argument_bytes": 767588,
+    "output_bytes": 90888
+   },
+   "peak_host_mb": 413.79296875,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 4.693321697999636,
+   "_key": "[\"build\", \"loop-build\", \"ulsg\", \"mixed\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.017942253000001074,
+   "build_s": 14.941683469000054,
+   "trace_s": 0.9438573139996151,
+   "xla_compile_s": 13.997826155000439,
+   "chunk": 4096,
+   "generated_lines": 6614,
+   "xla_memory": {
+    "temp_bytes": 24600568,
+    "argument_bytes": 3891056,
+    "output_bytes": 117648
+   },
+   "peak_host_mb": 914.9453125,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 16.307957753000665,
+   "_key": "[\"build\", \"loop-build\", \"va\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.011895688001459348,
+   "build_s": 16.568247662999056,
+   "trace_s": 0.9976666729999124,
+   "xla_compile_s": 15.570580989999144,
+   "chunk": 4096,
+   "generated_lines": 6614,
+   "xla_memory": {
+    "temp_bytes": 14671864,
+    "argument_bytes": 2398572,
+    "output_bytes": 117648
+   },
+   "peak_host_mb": 920.17578125,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 17.971503307999228,
+   "_key": "[\"build\", \"loop-build\", \"va\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.006096905000958941,
+   "build_s": 13.074816965001446,
+   "trace_s": 0.8426937189997261,
+   "xla_compile_s": 12.23212324600172,
+   "chunk": 512,
+   "valuation_items_per_launch": 19968,
+   "generated_lines": 2806,
+   "xla_memory": {
+    "temp_bytes": 13616080,
+    "argument_bytes": 3583152,
+    "output_bytes": 174536
+   },
+   "peak_host_mb": 823.328125,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 14.121350596000411,
+   "_key": "[\"build\", \"loop-build\", \"dv01_25bp\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-build",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.006372194999130443,
+   "build_s": 12.127283642999828,
+   "trace_s": 0.8083013840005151,
+   "xla_compile_s": 11.318982258999313,
+   "chunk": 512,
+   "valuation_items_per_launch": 19968,
+   "generated_lines": 2806,
+   "xla_memory": {
+    "temp_bytes": 9542608,
+    "argument_bytes": 3358680,
+    "output_bytes": 174536
+   },
+   "peak_host_mb": 813.00390625,
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "wall_s": 13.370535603999087,
+   "_key": "[\"build\", \"loop-build\", \"dv01_25bp\", \"f32\"]",
+   "resumed": true
+  }
+ ],
+ "cases": [
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "precision": "f64",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
+   "warmup_s": 0.045082593000188353,
+   "runs_s": [
+    0.037899723000009544
+   ],
+   "best_s": 0.037899723000009544,
+   "policies_per_s": 369.39583964760044,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/myga/loop-f64/myga_results.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 5.876373634000629,
+   "trace_s": 0.2587373349997506,
+   "xla_compile_s": 5.617636299000878,
+   "h2d_s": 0.0016301189989462728,
+   "d2h_s": 0.005907288001253619,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.3721999494009651e-05,
+   "peak_host_mb": 557.06640625,
+   "xla_memory": {
+    "temp_bytes": 13816928,
+    "argument_bytes": 108504,
+    "output_bytes": 13749184
+   },
+   "book_bytes_per_policy": 320,
+   "peak_device_mb": 26.39257049560547,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 6.930337637999401,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"f64\", \"<dry-run>/jax/tmp/myga/loop-f64\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 110880,
+    "bit_equal": 107236,
+    "pass": true,
+    "max_abs_diff": 1.1641532182693481e-10,
+    "max_rel_diff": 1.2926764893197814e-15,
+    "max_rel_diff_significant": 1.2926764893197814e-15
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "precision": "f64",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
+   "warmup_s": 0.663696900001014,
+   "runs_s": [
+    0.6313168880005833
+   ],
+   "best_s": 0.6313168880005833,
+   "policies_per_s": 17740.694432349246,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/myga/loop-f64/myga_totals.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 2.2581889530010812,
+   "trace_s": 0.29658524700062117,
+   "xla_compile_s": 1.96160370600046,
+   "h2d_s": 0.008865406998666003,
+   "d2h_s": 0.00018763500156637747,
+   "chunk": 11264,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.569599953654688e-05,
+   "peak_host_mb": 463.4375,
+   "xla_memory": {
+    "temp_bytes": 4245152,
+    "argument_bytes": 3582936,
+    "output_bytes": 63408
+   },
+   "book_bytes_per_policy": 320,
+   "peak_device_mb": 7.525917053222656,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 4.614237002000664,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"4\", \"f64\", \"<dry-run>/jax/tmp/myga/loop-f64\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2959,
+    "pass": true,
+    "max_abs_diff": 0.0005741119384765625,
+    "max_rel_diff": 1.7187598433816128e-13,
+    "max_rel_diff_significant": 1.5337963936127214e-13
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "precision": "f32",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
+   "warmup_s": 0.03665026099952229,
+   "runs_s": [
+    0.03134332800073025
+   ],
+   "best_s": 0.03134332800073025,
+   "policies_per_s": 446.66603366668085,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/myga/loop-f32/myga_results.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 5.6616332630001125,
+   "trace_s": 0.2659734990011202,
+   "xla_compile_s": 5.395659763998992,
+   "h2d_s": 0.0014404789999389322,
+   "d2h_s": 0.004434500999195734,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.3791999663226306e-05,
+   "peak_host_mb": 573.81640625,
+   "xla_memory": {
+    "temp_bytes": 13816928,
+    "argument_bytes": 96760,
+    "output_bytes": 13749184
+   },
+   "book_bytes_per_policy": 248,
+   "peak_device_mb": 26.381370544433594,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 6.659156188999987,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"f32\", \"<dry-run>/jax/tmp/myga/loop-f32\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 81099,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 7.953109158435836,
+    "max_rel_diff": 0.0001395848607335903,
+    "max_rel_diff_significant": 3.382344827427647e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "precision": "f32",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
+   "warmup_s": 0.5395020399992063,
+   "runs_s": [
+    0.550000524999632
+   ],
+   "best_s": 0.550000524999632,
+   "policies_per_s": 20363.61692565201,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/myga/loop-f32/myga_totals.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 2.328909723999459,
+   "trace_s": 0.2982209479996527,
+   "xla_compile_s": 2.0306887759998062,
+   "h2d_s": 0.007032588000583928,
+   "d2h_s": 0.0002436219983792398,
+   "chunk": 11264,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.3901000784244388e-05,
+   "peak_host_mb": 438.6171875,
+   "xla_memory": {
+    "temp_bytes": 2769504,
+    "argument_bytes": 2769400,
+    "output_bytes": 63408
+   },
+   "book_bytes_per_policy": 248,
+   "peak_device_mb": 5.342781066894531,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 4.580188048999844,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"4\", \"f32\", \"<dry-run>/jax/tmp/myga/loop-f32\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3354,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 53785.28147792816,
+    "max_rel_diff": 0.00013958486073261232,
+    "max_rel_diff_significant": 2.4614306144548573e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "precision": "mixed",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
+   "warmup_s": 0.0395246660009434,
+   "runs_s": [
+    0.038634933000139426
+   ],
+   "best_s": 0.038634933000139426,
+   "policies_per_s": 362.36635896196526,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/myga/loop-mixed/myga_results.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 6.212886101999175,
+   "trace_s": 0.304566763999901,
+   "xla_compile_s": 5.908319337999274,
+   "h2d_s": 0.0014714699991600355,
+   "d2h_s": 0.005422758998975041,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.8404000002192333e-05,
+   "peak_host_mb": 558.75390625,
+   "xla_memory": {
+    "temp_bytes": 13816928,
+    "argument_bytes": 96760,
+    "output_bytes": 13749184
+   },
+   "book_bytes_per_policy": 248,
+   "peak_device_mb": 26.381370544433594,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 7.319607355000699,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"mixed\", \"<dry-run>/jax/tmp/myga/loop-mixed\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 81617,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 5.4650689249974675,
+    "max_rel_diff": 0.00012735264441647215,
+    "max_rel_diff_significant": 2.1945378539308464e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "precision": "mixed",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/myga",
+   "warmup_s": 0.5224714209998638,
+   "runs_s": [
+    0.5104548760009493
+   ],
+   "best_s": 0.5104548760009493,
+   "policies_per_s": 21941.214643190462,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/myga/loop-mixed/myga_totals.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 2.2603669139989506,
+   "trace_s": 0.49716932299998007,
+   "xla_compile_s": 1.7631975909989706,
+   "h2d_s": 0.007169033000536729,
+   "d2h_s": 0.00013298399971972685,
+   "chunk": 11264,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.5038000128697604e-05,
+   "peak_host_mb": 475.30078125,
+   "xla_memory": {
+    "temp_bytes": 2825824,
+    "argument_bytes": 2769400,
+    "output_bytes": 63408
+   },
+   "book_bytes_per_policy": 248,
+   "peak_device_mb": 5.396492004394531,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 4.24062215199956,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"timing\", \"4\", \"mixed\", \"<dry-run>/jax/tmp/myga/loop-mixed\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3359,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 42526.964772224426,
+    "max_rel_diff": 0.00012727449137617543,
+    "max_rel_diff_significant": 2.0819725889056235e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "precision": "f64",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
+   "warmup_s": 0.06128727000032086,
+   "runs_s": [
+    0.05880835700008902
+   ],
+   "best_s": 0.05880835700008902,
+   "policies_per_s": 153.03947362423978,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/ulsg/loop-f64/unseen_results.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 4.919864559999041,
+   "trace_s": 0.26938126499953796,
+   "xla_compile_s": 4.650483294999503,
+   "h2d_s": 0.001095927000278607,
+   "d2h_s": 0.008445474000836839,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.6474999938509427e-05,
+   "peak_host_mb": 539.9453125,
+   "xla_memory": {
+    "temp_bytes": 22664024,
+    "argument_bytes": 125736,
+    "output_bytes": 22570776
+   },
+   "book_bytes_per_policy": 224,
+   "peak_device_mb": 43.259178161621094,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 6.016187416000321,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"<dry-run>/jax/tmp/ulsg/loop-f64\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 102195,
+    "bit_equal": 96586,
+    "pass": true,
+    "max_abs_diff": 5.2852556109428406e-08,
+    "max_rel_diff": 1.1609345568665454e-12,
+    "max_rel_diff_significant": 1.9638538011944072e-13
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "precision": "f64",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
+   "warmup_s": 0.6869305349991919,
+   "runs_s": [
+    0.6249998589992174
+   ],
+   "best_s": 0.6249998589992174,
+   "policies_per_s": 14400.003248658764,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/ulsg/loop-f64/unseen_totals.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 1.755850683999597,
+   "trace_s": 0.30192270999941684,
+   "xla_compile_s": 1.4539279740001803,
+   "h2d_s": 0.005693965998943895,
+   "d2h_s": 0.00012255200090294238,
+   "chunk": 9216,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.4675999409519136e-05,
+   "peak_host_mb": 434.53515625,
+   "xla_memory": {
+    "temp_bytes": 4188000,
+    "argument_bytes": 2088744,
+    "output_bytes": 90888
+   },
+   "book_bytes_per_policy": 224,
+   "peak_device_mb": 6.0726470947265625,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 4.018740880999758,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"4\", \"f64\", \"<dry-run>/jax/tmp/ulsg/loop-f64\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6199,
+    "pass": true,
+    "max_abs_diff": 0.0018825531005859375,
+    "max_rel_diff": 2.1655718260437588e-13,
+    "max_rel_diff_significant": 1.1970157702407182e-13
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "precision": "f32",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
+   "warmup_s": 0.05027994000010949,
+   "runs_s": [
+    0.04439816900048754
+   ],
+   "best_s": 0.04439816900048754,
+   "policies_per_s": 202.71106224901234,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/ulsg/loop-f32/unseen_results.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 4.728884964999452,
+   "trace_s": 0.2501217690005433,
+   "xla_compile_s": 4.4787631959989085,
+   "h2d_s": 0.0010428890000184765,
+   "d2h_s": 0.006522117000713479,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.324400000157766e-05,
+   "peak_host_mb": 547.921875,
+   "xla_memory": {
+    "temp_bytes": 22664024,
+    "argument_bytes": 116836,
+    "output_bytes": 22570776
+   },
+   "book_bytes_per_policy": 172,
+   "peak_device_mb": 43.25069046020508,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 5.715879138000673,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f32\", \"<dry-run>/jax/tmp/ulsg/loop-f32\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 85348,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 4548.253152729245,
+    "max_rel_diff": 0.04122429213363699,
+    "max_rel_diff_significant": 0.006966253253076872,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "precision": "f32",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
+   "warmup_s": 0.5222931850003079,
+   "runs_s": [
+    0.5230452429987054
+   ],
+   "best_s": 0.5230452429987054,
+   "policies_per_s": 17206.92448783494,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/ulsg/loop-f32/unseen_totals.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 1.8034060760001012,
+   "trace_s": 0.27740247400106455,
+   "xla_compile_s": 1.5260036019990366,
+   "h2d_s": 0.004083391000676784,
+   "d2h_s": 0.00018945000010717195,
+   "chunk": 9216,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.3393999324762262e-05,
+   "peak_host_mb": 424.58984375,
+   "xla_memory": {
+    "temp_bytes": 2487648,
+    "argument_bytes": 1607268,
+    "output_bytes": 90888
+   },
+   "book_bytes_per_policy": 172,
+   "peak_device_mb": 3.991893768310547,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 3.761211473000003,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"4\", \"f32\", \"<dry-run>/jax/tmp/ulsg/loop-f32\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6448,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 4854111.7214279175,
+    "max_rel_diff": 0.005351928860120034,
+    "max_rel_diff_significant": 0.0004964076518550916,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "precision": "mixed",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
+   "warmup_s": 0.0547630979999667,
+   "runs_s": [
+    0.0467660110007273
+   ],
+   "best_s": 0.0467660110007273,
+   "policies_per_s": 192.4474593281012,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/ulsg/loop-mixed/unseen_results.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 4.98742957200011,
+   "trace_s": 0.2611195619992941,
+   "xla_compile_s": 4.726310010000816,
+   "h2d_s": 0.0010607240001263563,
+   "d2h_s": 0.006308762000116985,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.4302999261417426e-05,
+   "peak_host_mb": 543.8203125,
+   "xla_memory": {
+    "temp_bytes": 22664024,
+    "argument_bytes": 116836,
+    "output_bytes": 22570776
+   },
+   "book_bytes_per_policy": 172,
+   "peak_device_mb": 43.25069046020508,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 6.018939034000141,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"mixed\", \"<dry-run>/jax/tmp/ulsg/loop-mixed\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 85348,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 122.0656527292449,
+    "max_rel_diff": 0.012385648110276624,
+    "max_rel_diff_significant": 0.00012940846665595562,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "precision": "mixed",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/ulsg",
+   "warmup_s": 0.5009670870003902,
+   "runs_s": [
+    0.47997879099966667
+   ],
+   "best_s": 0.47997879099966667,
+   "policies_per_s": 18750.828513183722,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/ulsg/loop-mixed/unseen_totals.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 1.9693096110004262,
+   "trace_s": 0.3229177909997816,
+   "xla_compile_s": 1.6463918200006447,
+   "h2d_s": 0.004959075000442681,
+   "d2h_s": 0.0001600639989192132,
+   "chunk": 9216,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.9097999029327184e-05,
+   "peak_host_mb": 413.4453125,
+   "xla_memory": {
+    "temp_bytes": 2487648,
+    "argument_bytes": 1607268,
+    "output_bytes": 90888
+   },
+   "book_bytes_per_policy": 172,
+   "peak_device_mb": 3.991893768310547,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 3.991292634000274,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"4\", \"mixed\", \"<dry-run>/jax/tmp/ulsg/loop-mixed\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6448,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 116924.22142791748,
+    "max_rel_diff": 0.0006250113195553828,
+    "max_rel_diff_significant": 4.789015426228004e-05,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "precision": "f64",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/va",
+   "warmup_s": 0.1838218759985466,
+   "runs_s": [
+    0.17310981700029515
+   ],
+   "best_s": 0.17310981700029515,
+   "policies_per_s": 132.8636376523972,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/va/loop-f64/va_results.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 27.51811693700074,
+   "trace_s": 0.8438228190007067,
+   "xla_compile_s": 26.674294118000034,
+   "h2d_s": 0.0016253409994533285,
+   "d2h_s": 0.01127269100106787,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.4326000382425264e-05,
+   "peak_host_mb": 1086.68359375,
+   "xla_memory": {
+    "temp_bytes": 48540808,
+    "argument_bytes": 2208624,
+    "output_bytes": 31728544
+   },
+   "book_bytes_per_policy": 432,
+   "peak_device_mb": 78.6571273803711,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 29.203782140999465,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"<dry-run>/jax/tmp/va/loop-f64\"]",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 338100,
+    "bit_equal": 333622,
+    "pass": true,
+    "max_abs_diff": 2.9103830456733704e-11,
+    "max_rel_diff": 2.2391959699673872e-13,
+    "max_rel_diff_significant": 3.529551301109017e-14
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "precision": "f64",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/va",
+   "warmup_s": 2.0358596480000415,
+   "runs_s": [
+    1.680226741000297
+   ],
+   "best_s": 1.680226741000297,
+   "policies_per_s": 3956.013696129376,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/va/loop-f64/va_totals.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 8.57629591300065,
+   "trace_s": 1.3577187930004584,
+   "xla_compile_s": 7.218577120000191,
+   "h2d_s": 0.008692616000189446,
+   "d2h_s": 0.00017047599976649508,
+   "chunk": 6656,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 2.112199945258908e-05,
+   "peak_host_mb": 772.46484375,
+   "xla_memory": {
+    "temp_bytes": 10125600,
+    "argument_bytes": 4976496,
+    "output_bytes": 117648
+   },
+   "book_bytes_per_policy": 432,
+   "peak_device_mb": 14.514678955078125,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 13.749713711000368,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"4\", \"f64\", \"<dry-run>/jax/tmp/va/loop-f64\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3477,
+    "pass": true,
+    "max_abs_diff": 6.520748138427734e-05,
+    "max_rel_diff": 7.993389623028225e-14,
+    "max_rel_diff_significant": 7.993389623028225e-14
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "precision": "f32",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/va",
+   "warmup_s": 0.17898508899997978,
+   "runs_s": [
+    0.15550105599868402
+   ],
+   "best_s": 0.15550105599868402,
+   "policies_per_s": 147.90896339761605,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/va/loop-f32/va_results.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 26.410745744999076,
+   "trace_s": 0.8895297689996369,
+   "xla_compile_s": 25.52121597599944,
+   "h2d_s": 0.0019588169998314697,
+   "d2h_s": 0.008863871000357904,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.4590001228498295e-05,
+   "peak_host_mb": 1121.671875,
+   "xla_memory": {
+    "temp_bytes": 48540808,
+    "argument_bytes": 1176428,
+    "output_bytes": 31728544
+   },
+   "book_bytes_per_policy": 316,
+   "peak_device_mb": 77.67274856567383,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 28.099335516999417,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f32\", \"<dry-run>/jax/tmp/va/loop-f32\"]",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 258238,
+    "bit_equal": 225952,
+    "pass": false,
+    "max_abs_diff": 1.6737460820149863,
+    "max_rel_diff": 0.02584014270459101,
+    "max_rel_diff_significant": 0.0019322468707976936,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "precision": "f32",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/va",
+   "warmup_s": 1.5034515499992267,
+   "runs_s": [
+    1.519651814000099
+   ],
+   "best_s": 1.519651814000099,
+   "policies_per_s": 4374.028273294693,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/va/loop-f32/va_totals.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 7.593425995999496,
+   "trace_s": 1.0066307449997112,
+   "xla_compile_s": 6.586795250999785,
+   "h2d_s": 0.007150384000851773,
+   "d2h_s": 0.00019822500144073274,
+   "chunk": 6656,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 1.6046000382630154e-05,
+   "peak_host_mb": 733.33203125,
+   "xla_memory": {
+    "temp_bytes": 6047136,
+    "argument_bytes": 3187052,
+    "output_bytes": 117648
+   },
+   "book_bytes_per_policy": 316,
+   "peak_device_mb": 8.91860580444336,
+   "peak_device_mb_note": "XLA memory analysis of the launch (arguments incl. the whole book + temporaries + outputs)",
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 11.934725019000325,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"4\", \"f32\", \"<dry-run>/jax/tmp/va/loop-f32\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4612,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1784.7123475074768,
+    "max_rel_diff": 0.023976517754236887,
+    "max_rel_diff_significant": 0.0001025493044363325,
+    "float32": true
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "valuation_items": 546,
+   "precision": "f64",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/dv01_25bp",
+   "warmup_s": 3.916248307001297,
+   "runs_s": [
+    1.7371619400000782
+   ],
+   "best_s": 1.7371619400000782,
+   "policies_per_s": 8.059121995269692,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/dv01_25bp/loop-f64/shipped/dv01.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 12.279808025999955,
+   "trace_s": 0.6791764849986066,
+   "xla_compile_s": 11.600631541001349,
+   "h2d_s": 0.0010131349990842864,
+   "d2h_s": null,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 2.7471998691908084e-05,
+   "peak_host_mb": 820.3046875,
+   "xla_memory": {
+    "temp_bytes": 3423504,
+    "argument_bytes": 1210032,
+    "output_bytes": 54728
+   },
+   "book_projection_end": 495,
+   "book_bytes_per_policy": 216,
+   "dv01_device_order_vs_index_order_rel": 7.560129315313207e-14,
+   "timing_note": "best_s covers the device launches over the book and the host report (index-order sums, cs01)",
+   "peak_device_mb": 4.471076965332031,
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 18.97695891500007,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"shipped\", \"1\", \"f64\", \"<dry-run>/jax/tmp/dv01_25bp/loop-f64/shipped\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 216 bit-equal; max abs difference 2.910e-11, max relative 2.529e-15: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 23 bit-equal; max abs difference 2.328e-10, max relative 2.954e-12: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 35 bit-equal; max abs difference 1.164e-10, max relative 3.288e-14: PASS",
+     "shipped: PASS"
+    ],
+    "device_order": {
+     "file": "dv01_device_order.bin",
+     "total_dv01_t0_rel": 2.923394005602946e-14,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 1.8627579641943075e-11
+    }
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "valuation_items": 40950,
+   "precision": "f64",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/dv01_25bp",
+   "warmup_s": 7.134248555999875,
+   "runs_s": [
+    4.590808441000263
+   ],
+   "best_s": 4.590808441000263,
+   "policies_per_s": 228.7178856391625,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/dv01_25bp/loop-f64/twins1050/dv01.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 9.084386505999646,
+   "trace_s": 0.9015335610001785,
+   "xla_compile_s": 8.182852944999468,
+   "h2d_s": 0.001986218001547968,
+   "d2h_s": null,
+   "chunk": 1088,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 3.427999763516709e-05,
+   "peak_host_mb": 625.7578125,
+   "xla_memory": {
+    "temp_bytes": 6941968,
+    "argument_bytes": 2263152,
+    "output_bytes": 99656
+   },
+   "book_projection_end": 480,
+   "book_bytes_per_policy": 216,
+   "dv01_device_order_vs_index_order_rel": 4.6634212712372764e-12,
+   "timing_note": "best_s covers the device launches over the book and the host report (index-order sums, cs01)",
+   "peak_device_mb": 8.873725891113281,
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 21.887008512998364,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"4\", \"f64\", \"<dry-run>/jax/tmp/dv01_25bp/loop-f64/twins1050\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 12000 bit-equal; max abs difference 2.910e-11, max relative 2.529e-15: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 21 bit-equal; max abs difference 1.863e-07, max relative 4.120e-11: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.065e-07, max relative 1.394e-10: PASS",
+     "twins1050: PASS"
+    ],
+    "device_order": {
+     "file": "dv01_device_order.bin",
+     "total_dv01_t0_rel": 1.237495886939743e-12,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 1.7493436318129625e-09
+    }
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "valuation_items": 546,
+   "precision": "f32",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/dv01_25bp",
+   "warmup_s": 4.1074307869985205,
+   "runs_s": [
+    1.5664324429999397
+   ],
+   "best_s": 1.5664324429999397,
+   "policies_per_s": 8.937506409908123,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/dv01_25bp/loop-f32/shipped/dv01.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 13.25237496599948,
+   "trace_s": 0.8283901560007507,
+   "xla_compile_s": 12.423984809998728,
+   "h2d_s": 0.0011384170011297101,
+   "d2h_s": null,
+   "chunk": 128,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 3.915100205631461e-05,
+   "peak_host_mb": 818.80859375,
+   "xla_memory": {
+    "temp_bytes": 2405136,
+    "argument_bytes": 1002456,
+    "output_bytes": 54728
+   },
+   "book_projection_end": 495,
+   "book_bytes_per_policy": 172,
+   "dv01_device_order_vs_index_order_rel": 0.0,
+   "timing_note": "best_s covers the device launches over the book and the host report (index-order sums, cs01)",
+   "peak_device_mb": 3.3019256591796875,
+   "workers": 1,
+   "thread_control": "1 XLA CPU device(s) (--xla_force_host_platform_device_count=1), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 1 core(s) with sched_setaffinity",
+   "wall_s": 20.17247362099988,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"shipped\", \"1\", \"f32\", \"<dry-run>/jax/tmp/dv01_25bp/loop-f32/shipped\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.915e-01, max relative 3.134e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 7.371e-01, max relative 7.349e-03: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.754e+00, max relative 1.264e-02: FAIL",
+     "shipped: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.01264,
+    "device_order": {
+     "file": "dv01_device_order.bin",
+     "total_dv01_t0_rel": 0.0,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 0.0
+    }
+   },
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "loop-run",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "valuation_items": 40950,
+   "precision": "f32",
+   "data_source": "data layer (data_layer.py): <dry-run>/jax/data/dv01_25bp",
+   "warmup_s": 6.570370209999965,
+   "runs_s": [
+    3.4362534629999573
+   ],
+   "best_s": 3.4362534629999573,
+   "policies_per_s": 305.5653522960198,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "<dry-run>/jax/tmp/dv01_25bp/loop-f32/twins1050/dv01.bin",
+   "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5",
+   "compile_s": 9.734970360999796,
+   "trace_s": 0.9516971760003798,
+   "xla_compile_s": 8.783273184999416,
+   "h2d_s": 0.0020207990000926657,
+   "d2h_s": null,
+   "chunk": 1088,
+   "launches": 1,
+   "device": "cpu:cpu",
+   "generate_s": 3.438800013100263e-05,
+   "peak_host_mb": 645.48828125,
+   "xla_memory": {
+    "temp_bytes": 4976720,
+    "argument_bytes": 2013336,
+    "output_bytes": 99656
+   },
+   "book_projection_end": 480,
+   "book_bytes_per_policy": 172,
+   "dv01_device_order_vs_index_order_rel": 0.0,
+   "timing_note": "best_s covers the device launches over the book and the host report (index-order sums, cs01)",
+   "peak_device_mb": 6.7612762451171875,
+   "workers": 4,
+   "thread_control": "4 XLA CPU device(s) (--xla_force_host_platform_device_count=4), Eigen pool single-threaded (--xla_cpu_multi_thread_eigen=false), process pinned to 4 core(s) with sched_setaffinity",
+   "wall_s": 20.932865315999152,
+   "part": "loop",
+   "_key": "[\"run\", \"loop-run\", \"dv01_25bp\", \"twins1050\", \"4\", \"f32\", \"<dry-run>/jax/tmp/dv01_25bp/loop-f32/twins1050\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.719e-01, max relative 3.134e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.958e+01, max relative 3.048e-02: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.701e+02, max relative 3.549e-02: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.03549,
+    "device_order": {
+     "file": "dv01_device_order.bin",
+     "total_dv01_t0_rel": 0.0,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 0.0
+    }
+   },
+   "resumed": true
+  }
+ ],
+ "checks_cpu": [
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, shipped book: 110880/110880 within tolerance, 107236 bit-equal, max rel diff 1.29e-15"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book, chunk 1024 x 11 launches: 7920/7920 within tolerance, max rel diff 1.72e-13, kernel 2.314 s, compile 10.5 s"
+    },
+    {
+     "what": "flags",
+     "ok": true,
+     "detail": "{\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}"
+    },
+    {
+     "what": "float64-ops-in-month-body",
+     "ok": true,
+     "detail": "1171 of 2734 vector operations of the month body are float64: {'mul': 46, 'broadcast_in_dim': 249, 'select_n': 314, 'jit': 367, 'gather': 14, 'add': 25, 'dynamic_slice': 24, 'squeeze': 27, 'sub': 47, 'abs': 10, 'pow': 7, 'neg': 11, 'dynamic_update_slice': 12, 'convert_element_type': 5, 'div': 5, 'floor': 3, 'rem': 3, 'stack': 1, 'reduce_sum': 1}; by origin {'prem_to_av_pp': 3, 'totals': 744, 'wd_scheduled_pp': 4, 'wd_pp': 3, 'av_pp': 8, 'credit_rate': 6, 'scenario_rate_MARKET_RATE': 6, 'credit_rate_mth': 13, 'av_pp_at_BEF_WD': 5, 'av_pp_at_BEF_INV': 1, 'inv_income_pp': 1, 'interest_credited_pp': 5, 'prem_accum_gmir_pp': 20, 'free_wd_avail': 7, 'free_wd_allow': 12, 'free_wd_base': 4, 'wd_free_pp': 1, 'free_wd_remain': 1, 'wd_excess_pp': 4, 'surr_excess_pp': 4, 'surr_charge_age_cap': 2, 'surr_charge_age_cap_at': 3, 'surr_charge_rate': 6, 'mva_term': 14, 'surr_charge_pp': 1, 'mva_rate': 32, 'mva_ref_yield_locked': 4, 'scenario_rate_MVA_REF_YIELD': 6, 'mva_duration_factor': 11, 'mva_pp': 18, 'wd_charge_pp': 1, 'wd_mva_pp': 18, 'wd_payment_pp': 2, 'surr_value_pp': 2, 'prem_to_mgsv_pp': 3, 'mgsv_charge_pp': 3, 'mgsv_wd_deduct_pp': 3, 'mgsv_pp': 9, 'surr_benefit_pp': 1, 'mort_rate': 2, 'mort_rate_at': 3, 'mort_rate_mth': 13, 'lapse_rate_base': 8, 'lapse_dyn_rate': 12, 'lapse_dyn_market': 38, 'lapse_dyn_exponent': 3, 'mva_lapse_factor_at': 1, 'lapse_rate': 7, 'lapse_rate_mth': 13, 'annuitization_rate': 1, 'pols_new_biz': 1, 'pols_if_at_BEF_NB': 15, 'pols_if_at_BEF_DECR': 1, 'pols_if_at_AFT_DECR': 8, 'pols_if_at_BEF_LAPSE': 6, 'pols_if_at_BEF_MORT': 4, 'pols_annuitization': 3, 'pols_death': 3, 'pols_lapse': 3, 'pols_maturity': 2, 'annuitization_pp': 7, 'claim_pp_DEATH': 1, 'claim_pp_MATURITY': 1, 'premiums': 1, 'withdrawals': 3, 'claims_ANNUITIZATION': 1, 'claims_DEATH': 1, 'claims_LAPSE': 1, 'claims_MATURITY': 1, 'claims_ALL': 3, 'commissions': 1, 'premium_taxes': 1, 'expenses': 6, 'net_cf': 5}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 6.399970665999717,
+     "best_s": 0.04500427499988291,
+     "chunk": 128,
+     "launches": 1,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     }
+    },
+    "timing": {
+     "compile_s": 10.483733390001362,
+     "best_s": 2.3141108630006784,
+     "chunk": 1024,
+     "launches": 11,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "calibration": {
+      "first_chunk": 8192,
+      "first_chunk_s": 3.5422824420002144,
+      "target_s": 0.25,
+      "wanted": 578,
+      "device_bytes_limit": 8589934592.0,
+      "temp_bytes_per_policy": 1423.431640625,
+      "book_bytes": 3584000,
+      "memory_cap": 2097152
+     },
+     "peak_host_mb": 578.421875,
+     "xla_memory": {
+      "temp_bytes": 1673680,
+      "argument_bytes": 3582936,
+      "output_bytes": 63408
+     }
+    }
+   },
+   "wall_s": 30.724717910001345,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"myga\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, shipped book: 81099/110880 within tolerance, 54971 bit-equal, max rel diff 1.40e-04"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book, chunk 1024 x 11 launches: 3354/7920 within tolerance, max rel diff 1.40e-04, kernel 1.810 s, compile 10.1 s"
+    },
+    {
+     "what": "flags",
+     "ok": true,
+     "detail": "{\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}"
+    },
+    {
+     "what": "float64-ops-in-month-body",
+     "ok": true,
+     "detail": "18 of 2750 vector operations of the month body are float64: {'convert_element_type': 16, 'stack': 1, 'reduce_sum': 1}; by origin {'totals': 18}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 6.024588185999164,
+     "best_s": 0.03953533200001402,
+     "chunk": 128,
+     "launches": 1,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     }
+    },
+    "timing": {
+     "compile_s": 10.059977365001032,
+     "best_s": 1.809952167001029,
+     "chunk": 1024,
+     "launches": 11,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "calibration": {
+      "first_chunk": 8192,
+      "first_chunk_s": 2.4605725330002315,
+      "target_s": 0.25,
+      "wanted": 832,
+      "device_bytes_limit": 8589934592.0,
+      "temp_bytes_per_policy": 931.431640625,
+      "book_bytes": 2777600,
+      "memory_cap": 4194304
+     },
+     "peak_host_mb": 578.73828125,
+     "xla_memory": {
+      "temp_bytes": 1104336,
+      "argument_bytes": 2769400,
+      "output_bytes": 63408
+     }
+    }
+   },
+   "wall_s": 25.6876416970008,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"myga\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, shipped book: 81617/110880 within tolerance, 54971 bit-equal, max rel diff 1.27e-04"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book, chunk 1024 x 11 launches: 3359/7920 within tolerance, max rel diff 1.27e-04, kernel 1.984 s, compile 9.2 s"
+    },
+    {
+     "what": "flags",
+     "ok": true,
+     "detail": "{\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}"
+    },
+    {
+     "what": "float64-ops-in-month-body",
+     "ok": null,
+     "detail": "70 of 2762 vector operations of the month body are float64: {'convert_element_type': 24, 'broadcast_in_dim': 8, 'select_n': 13, 'jit': 13, 'add': 2, 'abs': 1, 'pow': 1, 'neg': 1, 'sub': 2, 'mul': 3, 'stack': 1, 'reduce_sum': 1}; by origin {'av_pp': 3, 'totals': 39, 'credit_rate': 9, 'credit_rate_mth': 13, 'inv_income_pp': 2, 'mva_rate': 4}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 5.518180936000135,
+     "best_s": 0.03287144499881833,
+     "chunk": 128,
+     "launches": 1,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     }
+    },
+    "timing": {
+     "compile_s": 9.229243216999748,
+     "best_s": 1.9836900560003414,
+     "chunk": 1024,
+     "launches": 11,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "calibration": {
+      "first_chunk": 8192,
+      "first_chunk_s": 2.462059577999753,
+      "target_s": 0.25,
+      "wanted": 831,
+      "device_bytes_limit": 8589934592.0,
+      "temp_bytes_per_policy": 979.431640625,
+      "book_bytes": 2777600,
+      "memory_cap": 4194304
+     },
+     "peak_host_mb": 569.47265625,
+     "xla_memory": {
+      "temp_bytes": 1141200,
+      "argument_bytes": 2769400,
+      "output_bytes": 63408
+     }
+    }
+   },
+   "wall_s": 24.84097490199929,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"myga\", \"mixed\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, shipped book: 102195/102195 within tolerance, 96586 bit-equal, max rel diff 1.16e-12"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book, chunk 1024 x 9 launches: 11355/11355 within tolerance, max rel diff 2.17e-13, kernel 2.283 s, compile 7.5 s"
+    },
+    {
+     "what": "flags",
+     "ok": true,
+     "detail": "{\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}"
+    },
+    {
+     "what": "float64-ops-in-month-body",
+     "ok": true,
+     "detail": "1091 of 2044 vector operations of the month body are float64: {'broadcast_in_dim': 228, 'select_n': 248, 'jit': 323, 'div': 13, 'add': 33, 'abs': 8, 'pow': 3, 'neg': 3, 'sub': 52, 'dynamic_slice': 46, 'squeeze': 46, 'dynamic_update_slice': 21, 'mul': 49, 'convert_element_type': 6, 'gather': 8, 'round': 2, 'stack': 1, 'reduce_sum': 1}; by origin {'totals': 744, 'sum_assured_at': 1, 'units': 1, 'inv_return_mth': 14, 'prem_persistency': 4, 'premium_pp': 11, 'prem_to_av_pp': 2, 'prem_to_sg_pp': 1, 'pols_if_at_BEF_NB': 15, 'pols_new_biz': 1, 'pols_if_at_BEF_DECR': 1, 'premiums': 1, 'cum_prem_pp': 5, 'wd_pp': 4, 'wd_fee_pp': 1, 'corridor_factor_at': 1, 'corridor_factor': 1, 'maint_fee_pp': 5, 'av_pp_at_BEF_PREM': 22, 'av_pp_at_BEF_WD': 3, 'av_pp_at_BEF_FEE': 2, 'av_pp_at_BEF_COI': 1, 'db_pp': 5, 'net_amt_at_risk': 5, 'sg_maint_fee_pp': 3, 'sg_pp_at_BEF_PREM': 14, 'sg_pp_at_BEF_WD': 3, 'sg_pp_at_BEF_FEE': 1, 'sg_pp_at_BEF_COI': 1, 'sg_net_amt_at_risk': 5, 'coi_rate_guar_at': 3, 'coi_rate_guar': 2, 'coi_rate': 7, 'sg_coi_rate': 7, 'coi_pp': 4, 'sg_coi_pp': 4, 'mth_deduction_pp': 1, 'maint_fee_taken_pp': 2, 'coi_taken_pp': 2, 'mth_deduction_taken_pp': 1, 'mth_deduction_forgone_pp': 1, 'av_pp_at_BEF_INV': 2, 'loan_bal_pp_at_BEF_INT': 5, 'inv_income_pp': 4, 'av_pp': 1, 'loan_bal_pp': 1, 'sg_pp_at_BEF_INV': 1, 'sg_inv_income_pp': 1, 'sg_pp': 1, 'sg_net_pp': 1, 'is_guar_supported': 1, 'surr_charge_rate': 11, 'surr_charge_pp': 2, 'csv_pp': 2, 'ncsv_pp': 2, 'is_shortfall': 1, 'rop_ratio': 2, 'rop_ratio_anniv': 3, 'rop_rate': 2, 'rop_rate_anniv': 3, 'mort_improve_rate': 6, 'mort_improve_factor': 9, 'mort_rate': 6, 'mort_rate_base_at': 1, 'mort_rate_mth': 13, 'lapse_rate_base_py': 3, 'lapse_rate_base': 1, 'lapse_rate_dyn_mult': 4, 'lapse_rate': 7, 'lapse_rate_mth': 13, 'pols_death': 2, 'pols_lapse': 5, 'pols_rop': 7, 'pols_lapse_grace': 6, 'claim_pp_DEATH': 1, 'claim_pp_REFUND': 5, 'claims_death': 1, 'claims_lapse': 1, 'claims_refund': 1, 'claims': 24, 'withdrawals': 1, 'expenses': 11, 'premium_taxes': 1, 'net_cf': 4}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 5.699386352000147,
+     "best_s": 0.061170434000814566,
+     "chunk": 128,
+     "launches": 1,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     }
+    },
+    "timing": {
+     "compile_s": 7.549978228002146,
+     "best_s": 2.2832324280007015,
+     "chunk": 1024,
+     "launches": 9,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "calibration": {
+      "first_chunk": 8192,
+      "first_chunk_s": 3.9374177589998,
+      "target_s": 0.25,
+      "wanted": 520,
+      "device_bytes_limit": 8589934592.0,
+      "temp_bytes_per_policy": 1698.9931640625,
+      "book_bytes": 2016000,
+      "memory_cap": 2097152
+     },
+     "peak_host_mb": 549.8359375,
+     "xla_memory": {
+      "temp_bytes": 1932232,
+      "argument_bytes": 2088744,
+      "output_bytes": 90888
+     }
+    }
+   },
+   "wall_s": 29.102325343999837,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"ulsg\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, shipped book: 85348/102195 within tolerance, 81834 bit-equal, max rel diff 4.12e-02"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book, chunk 1024 x 9 launches: 6448/11355 within tolerance, max rel diff 5.35e-03, kernel 1.597 s, compile 7.4 s"
+    },
+    {
+     "what": "flags",
+     "ok": true,
+     "detail": "{\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}"
+    },
+    {
+     "what": "float64-ops-in-month-body",
+     "ok": true,
+     "detail": "33 of 2060 vector operations of the month body are float64: {'convert_element_type': 17, 'gather': 2, 'mul': 2, 'round': 2, 'jit': 4, 'div': 2, 'select_n': 2, 'stack': 1, 'reduce_sum': 1}; by origin {'coi_rate': 6, 'totals': 21, 'sg_coi_rate': 6}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 4.797600546000467,
+     "best_s": 0.045500263000576524,
+     "chunk": 128,
+     "launches": 1,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     }
+    },
+    "timing": {
+     "compile_s": 7.391468756000904,
+     "best_s": 1.5968766400001186,
+     "chunk": 1024,
+     "launches": 9,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "calibration": {
+      "first_chunk": 8192,
+      "first_chunk_s": 2.517917717999808,
+      "target_s": 0.25,
+      "wanted": 813,
+      "device_bytes_limit": 8589934592.0,
+      "temp_bytes_per_policy": 1000.9931640625,
+      "book_bytes": 1548000,
+      "memory_cap": 4194304
+     },
+     "peak_host_mb": 550.015625,
+     "xla_memory": {
+      "temp_bytes": 1176520,
+      "argument_bytes": 1607268,
+      "output_bytes": 90888
+     }
+    }
+   },
+   "wall_s": 21.276414600000862,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"ulsg\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, shipped book: 85348/102195 within tolerance, 81834 bit-equal, max rel diff 1.24e-02"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book, chunk 1024 x 9 launches: 6448/11355 within tolerance, max rel diff 6.25e-04, kernel 1.941 s, compile 7.5 s"
+    },
+    {
+     "what": "flags",
+     "ok": true,
+     "detail": "{\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}"
+    },
+    {
+     "what": "float64-ops-in-month-body",
+     "ok": null,
+     "detail": "39 of 2065 vector operations of the month body are float64: {'convert_element_type': 20, 'mul': 4, 'add': 1, 'gather': 2, 'round': 2, 'jit': 4, 'div': 2, 'select_n': 2, 'stack': 1, 'reduce_sum': 1}; by origin {'sg_pp_at_BEF_PREM': 4, 'coi_rate': 6, 'totals': 21, 'sg_coi_rate': 6, 'sg_inv_income_pp': 2}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 5.308572263000315,
+     "best_s": 0.057145597000271664,
+     "chunk": 128,
+     "launches": 1,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     }
+    },
+    "timing": {
+     "compile_s": 7.459043893999478,
+     "best_s": 1.941178539998873,
+     "chunk": 1024,
+     "launches": 9,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "calibration": {
+      "first_chunk": 8192,
+      "first_chunk_s": 2.0265202819991828,
+      "target_s": 0.25,
+      "wanted": 1010,
+      "device_bytes_limit": 8589934592.0,
+      "temp_bytes_per_policy": 1000.9931640625,
+      "book_bytes": 1548000,
+      "memory_cap": 4194304
+     },
+     "peak_host_mb": 556.26953125,
+     "xla_memory": {
+      "temp_bytes": 1176520,
+      "argument_bytes": 1607268,
+      "output_bytes": 90888
+     }
+    }
+   },
+   "wall_s": 22.47220417599965,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"ulsg\", \"mixed\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, shipped book: 338100/338100 within tolerance, 333622 bit-equal, max rel diff 2.24e-13"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book, chunk 1024 x 7 launches: 14700/14700 within tolerance, max rel diff 8.01e-14, kernel 8.696 s, compile 32.8 s"
+    },
+    {
+     "what": "flags",
+     "ok": true,
+     "detail": "{\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}"
+    },
+    {
+     "what": "float64-ops-in-month-body",
+     "ok": true,
+     "detail": "3934 of 11696 vector operations of the month body are float64: {'broadcast_in_dim': 785, 'select_n': 977, 'jit': 1220, 'gather': 45, 'add': 147, 'dynamic_slice': 150, 'squeeze': 160, 'dynamic_update_slice': 49, 'sub': 105, 'mul': 210, 'div': 74, 'convert_element_type': 1, 'rem': 1, 'sign': 1, 'round': 1, 'abs': 2, 'pow': 2, 'neg': 2, 'stack': 1, 'reduce_sum': 1}; by origin {'totals': 2424, 'prem_scheduled_pp': 2, 'prem_scheduled_pm': 4, 'premium_pp': 4, 'prem_to_av_pp': 2, 'sa_pos_at_0_BEF_WD': 7, 'sa_pp_init': 36, 'alloc': 27, 'sa_pos_at_1_BEF_WD': 7, 'sa_pos_at_2_BEF_WD': 7, 'sa_pos_at_3_BEF_WD': 7, 'sa_pos_at_4_BEF_WD': 7, 'sa_pos_at_5_BEF_WD': 7, 'sa_pos_at_6_BEF_WD': 7, 'sa_pos_at_7_BEF_WD': 7, 'sa_pos_at_8_BEF_WD': 7, 'av_pp_at_BEF_WD': 18, 'wd_scheduled_pp': 2, 'wd_scheduled_pm': 4, 'gwb_pp_at_BEF_WD': 7, 'gawa_pp_at_BEF_WD': 11, 'wd_limit_pp': 4, 'gawa_pct_at_age': 6, 'wd_glwb_pp': 2, 'wd_pp_due': 3, 'wd_pp': 1, 'sa_pos_at_0_BEF_FEE': 15, 'inv_return_mth_any': 45, 'unit_growth_any': 45, 'fund_expense_rate': 27, 'sa_pos_at_1_BEF_FEE': 15, 'sa_pos_at_2_BEF_FEE': 15, 'sa_pos_at_3_BEF_FEE': 15, 'sa_pos_at_4_BEF_FEE': 15, 'sa_pos_at_5_BEF_FEE': 15, 'sa_pos_at_6_BEF_FEE': 15, 'sa_pos_at_7_BEF_FEE': 15, 'sa_pos_at_8_BEF_FEE': 15, 'av_pp_at_BEF_FEE': 18, 'phi_glwb_vix_at': 17, 'scenario_rate_VIX_SQ': 4, 'phi_glwb': 9, 'sum_wd_pp': 6, 'wd_excess_pp': 5, 'wd_nonexcess_pp': 1, 'cv_pre_excess_pp': 1, 'excess_factor': 8, 'gwb_pp_at_BEF_ANNIV': 14, 'fee_glwb_pp_due': 4, 'phi_gmdb': 3, 'rb_pp_at_BEF_ANNIV': 16, 'fee_gmdb_pp_due': 4, 'maint_fee_pp_due': 5, 'charge_pp_due': 2, 'charge_scale': 7, 'charge_pp': 1, 'sa_pos_0': 22, 'sa_pos_1': 22, 'sa_pos_2': 22, 'sa_pos_3': 22, 'sa_pos_4': 22, 'sa_pos_5': 22, 'sa_pos_6': 22, 'sa_pos_7': 22, 'sa_pos_8': 22, 'sa_pp_1': 9, 'av_pp': 18, 'sa_pos_at_0_BEF_INV': 14, 'sa_pos_at_1_BEF_INV': 14, 'sa_pos_at_2_BEF_INV': 14, 'sa_pos_at_3_BEF_INV': 14, 'sa_pos_at_4_BEF_INV': 14, 'sa_pos_at_5_BEF_INV': 14, 'sa_pos_at_6_BEF_INV': 14, 'sa_pos_at_7_BEF_INV': 14, 'sa_pos_at_8_BEF_INV': 14, 'fund_expense_pp': 56, 'asset_charge_pp': 74, 'free_wd_allow': 9, 'free_wd_avail': 7, 'wd_free_pp': 1, 'free_wd_used_cum_pp': 6, 'wd_exempt_pp': 2, 'wd_chargeable_pp': 1, 'surr_charge_rate': 2, 'surr_charge_rate_at': 4, 'wd_charge_pp': 1, 'wd_payment_pp': 1, 'rp_reduction_pp': 10, 'rp_pp': 8, 'surr_free_pp': 6, 'surr_chargeable_pp': 3, 'surr_charge_pp': 1, 'surr_benefit_pp': 1, 'rollup_rate': 18, 'scenario_rate_CMT10': 4, 'fee_glwb_pp': 1, 'fee_gmdb_pp': 1, 'maint_fee_pp': 1, 'bb_pp_bef_anniv': 9, 'bonus_pp': 4, 'gwb_pp_aft_bonus': 1, 'stepup_base_pp': 15, 'gwb_pp_aft_stepup': 3, 'adj_pp_bef_anniv': 8, 'adj_pp': 9, 'glwb_payment_pp': 9, 'gwb_pp': 11, 'bb_pp': 8, 'gawa_pct_fixed': 6, 'gawa_pp_at_BEF_ANNIV': 18, 'gawa_pp': 17, 'np_pp': 6, 'rb_pp_at_BEF_WD': 6, 'rb_entry_bef_wd': 3, 'rb_prior_anniv_pp': 6, 'gmdb_allow_pp': 1, 'gmdb_wd_dfd_pp': 8, 'gmdb_wd_excess_pp': 3, 'gmdb_wd_factor': 10, 'gmdb_dfd_acc_pp': 6, 'gmdb_factor_acc': 6, 'rb_pp': 17, 'gmdb_guarantee_pp': 3, 'db_pp': 3, 'mort_rate': 2, 'mort_rate_base_at': 4, 'mort_rate_mth': 13, 'lapse_rate_base': 4, 'moneyness_glwb': 5, 'moneyness_gmdb': 5, 'lapse_dyn_mult': 13, 'lapse_wd_factor': 3, 'lapse_rate': 9, 'lapse_rate_mth': 13, 'pols_if_at_BEF_NB': 11, 'pols_if_at_BEF_DECR': 2, 'pols_if_at_AFT_DECR': 8, 'pols_if_at_BEF_LAPSE': 5, 'pols_new_biz': 1, 'pols_death': 4, 'pols_lapse': 4, 'pols_maturity': 2, 'premiums': 4, 'asset_charges': 4, 'fees_glwb': 4, 'fees_gmdb': 4, 'maint_fees': 4, 'charge_income': 3, 'withdrawals': 4, 'glwb_payments': 4, 'claims_LAPSE': 2, 'claims_MATURITY': 2, 'claims_ALL': 3, 'claims_DEATH': 2, 'commissions': 1, 'premium_taxes': 1, 'expenses': 8, 'net_cf': 14}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 25.08863101699899,
+     "best_s": 0.15694499799974437,
+     "chunk": 128,
+     "launches": 1,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     }
+    },
+    "timing": {
+     "compile_s": 32.820344619000025,
+     "best_s": 8.69616994000171,
+     "chunk": 1024,
+     "launches": 7,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "calibration": {
+      "first_chunk": 8192,
+      "first_chunk_s": 17.238805441000295,
+      "target_s": 0.25,
+      "wanted": 118,
+      "device_bytes_limit": 8589934592.0,
+      "temp_bytes_per_policy": 5989.9990234375,
+      "book_bytes": 2871504,
+      "memory_cap": 524288
+     },
+     "peak_host_mb": 1122.65625,
+     "xla_memory": {
+      "temp_bytes": 6428664,
+      "argument_bytes": 5193584,
+      "output_bytes": 117648
+     }
+    }
+   },
+   "wall_s": 115.869456421,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"va\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, shipped book: 258238/338100 within tolerance, 225952 bit-equal, max rel diff 2.58e-02"
+    },
+    {
+     "what": "cpu-execution-timing",
+     "ok": true,
+     "detail": "timing book, chunk 1024 x 7 launches: 4612/14700 within tolerance, max rel diff 2.40e-02, kernel 7.119 s, compile 35.5 s"
+    },
+    {
+     "what": "flags",
+     "ok": true,
+     "detail": "{\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}"
+    },
+    {
+     "what": "float64-ops-in-month-body",
+     "ok": true,
+     "detail": "22 of 11716 vector operations of the month body are float64: {'convert_element_type': 20, 'stack': 1, 'reduce_sum': 1}; by origin {'totals': 22}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 25.189727932000096,
+     "best_s": 0.1377004770001804,
+     "chunk": 128,
+     "launches": 1,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     }
+    },
+    "timing": {
+     "compile_s": 35.45963042400035,
+     "best_s": 7.118672992999564,
+     "chunk": 1024,
+     "launches": 7,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "calibration": {
+      "first_chunk": 8192,
+      "first_chunk_s": 11.873219306000465,
+      "target_s": 0.25,
+      "wanted": 172,
+      "device_bytes_limit": 8589934592.0,
+      "temp_bytes_per_policy": 3565.9990234375,
+      "book_bytes": 2100452,
+      "memory_cap": 1048576
+     },
+     "peak_host_mb": 1118.55859375,
+     "xla_memory": {
+      "temp_bytes": 3868664,
+      "argument_bytes": 3344748,
+      "output_bytes": 117648
+     }
+    }
+   },
+   "wall_s": 101.62259889600136,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"va\", \"f32\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, chunk 128 x 1 launches, 2.08 s, compile 14.3 s; checker: liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 216 bit-equal; max abs difference 2.910e-11, max relative 2.529e-15: PASS | dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 23 bit-equal; max abs difference 2.328e-10, max relative 2.954e-12: PASS | cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 35 bit-equal; max abs difference 1.164e-10, max relative 3.288e-14: PASS; device-order dv01 vs index order: 7.6e-14"
+    },
+    {
+     "what": "flags-shipped",
+     "ok": true,
+     "detail": "{'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution-twins1050",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, chunk 128 x 9 launches, 16.84 s, compile 28.2 s; checker: liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 12000 bit-equal; max abs difference 2.910e-11, max relative 2.529e-15: PASS | dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 21 bit-equal; max abs difference 1.863e-07, max relative 4.120e-11: PASS | cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.196e-07, max relative 1.420e-10: PASS; device-order dv01 vs index order: 4.6e-12"
+    },
+    {
+     "what": "flags-twins1050",
+     "ok": true,
+     "detail": "{'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 14.30093327600116,
+     "best_s": 2.076709019000191,
+     "chunk": 128,
+     "launches": 1,
+     "calibration": null,
+     "xla_memory": {
+      "temp_bytes": 3423504,
+      "argument_bytes": 1210032,
+      "output_bytes": 54728
+     }
+    },
+    "twins1050": {
+     "compile_s": 28.225369224001042,
+     "best_s": 16.838526882000224,
+     "chunk": 128,
+     "launches": 9,
+     "calibration": {
+      "first_chunk": 1024,
+      "first_chunk_s": 25.890017319001345,
+      "target_s": 0.25,
+      "wanted": 9,
+      "temp_bytes_per_policy": 26568.578125,
+      "memory_cap": 131072
+     },
+     "xla_memory": {
+      "temp_bytes": 3423504,
+      "argument_bytes": 1414832,
+      "output_bytes": 54728
+     }
+    }
+   },
+   "wall_s": 137.51160865100064,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"dv01_25bp\", \"f64\"]",
+   "resumed": true
+  },
+  {
+   "platform": "jax",
+   "command": "gpu-check-cpu",
+   "model": "dv01_25bp",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "cpu-execution-shipped",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, chunk 128 x 1 launches, 1.62 s, compile 13.6 s; checker: liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.915e-01, max relative 3.134e-05: FAIL | dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 7.371e-01, max relative 7.349e-03: FAIL | cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.754e+00, max relative 1.264e-02: FAIL; device-order dv01 vs index order: 0.0e+00"
+    },
+    {
+     "what": "flags-shipped",
+     "ok": true,
+     "detail": "{'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution-twins1050",
+     "ok": true,
+     "detail": "the GPU program on the CPU device, chunk 128 x 9 launches, 13.21 s, compile 25.9 s; checker: liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.719e-01, max relative 3.134e-05: FAIL | dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.958e+01, max relative 3.048e-02: FAIL | cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.701e+02, max relative 3.549e-02: FAIL; device-order dv01 vs index order: 0.0e+00"
+    },
+    {
+     "what": "flags-twins1050",
+     "ok": true,
+     "detail": "{'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "xla-gpu-compile-sm_86",
+     "ok": null,
+     "detail": "not checked: the CUDA plugin (jax[cuda13]) is not installed in this Python; set PILOT_JAX_AOT_PYTHON to a Python that has it"
+    },
+    {
+     "what": "gpu-execution",
+     "ok": null,
+     "detail": "no GPU execution was done in the cloud"
+    }
+   ],
+   "runs": {
+    "shipped": {
+     "compile_s": 13.644913202999305,
+     "best_s": 1.6217987340005493,
+     "chunk": 128,
+     "launches": 1,
+     "calibration": null,
+     "xla_memory": {
+      "temp_bytes": 2405136,
+      "argument_bytes": 1002456,
+      "output_bytes": 54728
+     }
+    },
+    "twins1050": {
+     "compile_s": 25.929758150001362,
+     "best_s": 13.212673863999953,
+     "chunk": 128,
+     "launches": 9,
+     "calibration": {
+      "first_chunk": 1024,
+      "first_chunk_s": 18.637127903000874,
+      "target_s": 0.25,
+      "wanted": 13,
+      "temp_bytes_per_policy": 18612.578125,
+      "memory_cap": 131072
+     },
+     "xla_memory": {
+      "temp_bytes": 2405136,
+      "argument_bytes": 1162200,
+      "output_bytes": 54728
+     }
+    }
+   },
+   "wall_s": 112.01327684200078,
+   "_key": "[\"check-cpu\", \"gpu-check-cpu\", \"dv01_25bp\", \"f32\"]",
+   "resumed": true
+  }
+ ],
+ "precision": [
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.14e-05",
+     "at": "mva_pp policy 10 month 361",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.14e-05",
+     "at": "mva_pp policy 10 month 361",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.02e-06",
+     "at": "claims_death",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.02e-06",
+     "at": "claims_death",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.12e-05",
+     "at": "mgsv_pp policy 4 month 479",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "mixed",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.12e-05, at mgsv_pp policy 4 month 479, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.02e-06",
+     "at": "claims_death",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.02e-06",
+     "at": "claims_death",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.12e-05",
+     "at": "mgsv_pp policy 4 month 479",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "mixed",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.02e-06, at claims_death, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.12e-05, at mgsv_pp policy 4 month 479, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.96e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "4.96e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.48e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.48e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": false,
+     "worst (of policy max)": "4.82e-03",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 4.96e-04, at sg_pp month 588, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 4.96e-04, at sg_pp month 588, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.48e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.48e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: FAIL\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.96e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "4.96e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.48e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.48e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": false,
+     "worst (of policy max)": "4.82e-03",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 4.96e-04, at sg_pp month 588, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 4.96e-04, at sg_pp month 588, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.48e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.48e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: FAIL\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.48e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.48e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "mixed",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.15e-04, at av_pp month 268, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.15e-04, at av_pp month 268, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.48e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.48e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.15e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.48e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.48e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "mixed",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.15e-04, at av_pp month 268, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.15e-04, at av_pp month 268, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.48e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.48e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.79e-05",
+     "at": "sa_pp_1 policy 5 month 167",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.79e-05",
+     "at": "sa_pp_1 policy 5 month 167",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 4.170714251971519e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0006811505961428834,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.134164797055029e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.611244622943773e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 7.554463085489654e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0002033468366134566,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.07753739768294413,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.01264404424512269,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0020074710233979427,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "close -1 (time 0): total DV01 reference 11946.5924 candidate 11947.0906; total CS01 reference 14713.5163 candidate 14703.4942\ntotal DV01 at time 0 (relative): PASS  4.17e-05, limit 0.005 (ratio 0.008)\ntotal CS01 at time 0 (relative): PASS  6.81e-04, limit 0.005 (ratio 0.136)\n  info liability_pv per policy (relative): 3.13e-05 (earlier limit 1e-05, ratio 3.134)\n  info liability_pv book totals (relative): 2.61e-06 (earlier limit 1e-05, ratio 0.261)\n  info (a) key-rate dv01, error / |close total DV01|: 7.55e-05 (earlier limit 0.001, ratio 0.076)\n  info (b) close total DV01, all closes (relative): 2.03e-04 (earlier limit 0.001, ratio 0.203)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (earlier limit 0.001, ratio 77.537)\n  info (d) cs01 per close and key (relative): 1.26e-02 (earlier limit 0.001, ratio 12.644)\n  info total CS01, all closes (relative): 2.01e-03 (earlier limit 0.001, ratio 2.007)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 4.17071425392053e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0006811505961507901,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.1341647972393675e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.611244622943773e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 7.554463085489195e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.00020334683655259906,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0775373976714473,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.01264404424512269,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0020074710233979427,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "close -1 (time 0): total DV01 reference 11946.5924 candidate 11947.0906; total CS01 reference 14713.5163 candidate 14703.4942\ntotal DV01 at time 0 (relative): PASS  4.17e-05, limit 0.005 (ratio 0.008)\ntotal CS01 at time 0 (relative): PASS  6.81e-04, limit 0.005 (ratio 0.136)\n  info liability_pv per policy (relative): 3.13e-05 (earlier limit 1e-05, ratio 3.134)\n  info liability_pv book totals (relative): 2.61e-06 (earlier limit 1e-05, ratio 0.261)\n  info (a) key-rate dv01, error / |close total DV01|: 7.55e-05 (earlier limit 0.001, ratio 0.076)\n  info (b) close total DV01, all closes (relative): 2.03e-04 (earlier limit 0.001, ratio 0.203)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 7.75e-02 (earlier limit 0.001, ratio 77.537)\n  info (d) cs01 per close and key (relative): 1.26e-02 (earlier limit 0.001, ratio 12.644)\n  info total CS01, all closes (relative): 2.01e-03 (earlier limit 0.001, ratio 2.007)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 3.56001220687499e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.00013463034068419215,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.134164797055029e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.4730684584368704e-05,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 9.202195778652761e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.00032138671029820903,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0001361229451560286,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.03548715837330981,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0018571559472322485,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262884.94; total CS01 reference 1495592.81 candidate 1495391.46\ntotal DV01 at time 0 (relative): PASS  3.56e-05, limit 0.005 (ratio 0.007)\ntotal CS01 at time 0 (relative): PASS  1.35e-04, limit 0.005 (ratio 0.027)\n  info liability_pv per policy (relative): 3.13e-05 (earlier limit 1e-05, ratio 3.134)\n  info liability_pv book totals (relative): 2.47e-05 (earlier limit 1e-05, ratio 2.473)\n  info (a) key-rate dv01, error / |close total DV01|: 9.20e-05 (earlier limit 0.001, ratio 0.092)\n  info (b) close total DV01, all closes (relative): 3.21e-04 (earlier limit 0.001, ratio 0.321)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.36e-04 (earlier limit 0.001, ratio 0.136)\n  info (d) cs01 per close and key (relative): 3.55e-02 (earlier limit 0.001, ratio 35.487)\n  info total CS01, all closes (relative): 1.86e-03 (earlier limit 0.001, ratio 1.857)\nprecision dv01_25bp: PASS\n"
+  },
+  {
+   "model": "dv01_25bp",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 3.560012193452328e-05,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.00013463033428731737,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 3.1341647972393675e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.4730684584368704e-05,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 9.202195778652108e-05,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.00032138671022716994,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0001361229451389166,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.03548715844835385,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0018571559515219182,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "close -1 (time 0): total DV01 reference 1262839.98 candidate 1262884.94; total CS01 reference 1495592.81 candidate 1495391.46\ntotal DV01 at time 0 (relative): PASS  3.56e-05, limit 0.005 (ratio 0.007)\ntotal CS01 at time 0 (relative): PASS  1.35e-04, limit 0.005 (ratio 0.027)\n  info liability_pv per policy (relative): 3.13e-05 (earlier limit 1e-05, ratio 3.134)\n  info liability_pv book totals (relative): 2.47e-05 (earlier limit 1e-05, ratio 2.473)\n  info (a) key-rate dv01, error / |close total DV01|: 9.20e-05 (earlier limit 0.001, ratio 0.092)\n  info (b) close total DV01, all closes (relative): 3.21e-04 (earlier limit 0.001, ratio 0.321)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.36e-04 (earlier limit 0.001, ratio 0.136)\n  info (d) cs01 per close and key (relative): 3.55e-02 (earlier limit 0.001, ratio 35.487)\n  info total CS01, all closes (relative): 1.86e-03 (earlier limit 0.001, ratio 1.857)\nprecision dv01_25bp: PASS\n"
+  }
+ ],
+ "device_order_cpu": [
+  {
+   "book": "shipped",
+   "folder": "jax/build/check/dv01_25bp/f64/shipped",
+   "file": "dv01_device_order.bin",
+   "total_dv01_t0_rel": 2.923394005602946e-14,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 1.8627579641943075e-11,
+   "model": "dv01_25bp",
+   "precision": "f64"
+  },
+  {
+   "book": "twins1050",
+   "folder": "jax/build/check/dv01_25bp/f64/twins1050",
+   "file": "dv01_device_order.bin",
+   "total_dv01_t0_rel": 1.2360209216394573e-12,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 1.7215762725778359e-09,
+   "model": "dv01_25bp",
+   "precision": "f64"
+  },
+  {
+   "book": "shipped",
+   "folder": "jax/build/check/dv01_25bp/f32/shipped",
+   "file": "dv01_device_order.bin",
+   "total_dv01_t0_rel": 0.0,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.0,
+   "model": "dv01_25bp",
+   "precision": "f32"
+  },
+  {
+   "book": "twins1050",
+   "folder": "jax/build/check/dv01_25bp/f32/twins1050",
+   "file": "dv01_device_order.bin",
+   "total_dv01_t0_rel": 0.0,
+   "limit": 0.005,
+   "pass": true,
+   "max_rel_per_value": 0.0,
+   "model": "dv01_25bp",
+   "precision": "f32"
+  }
+ ]
+}

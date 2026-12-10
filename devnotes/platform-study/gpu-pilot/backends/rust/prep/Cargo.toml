@@ -1,0 +1,13 @@
+[package]
+name = "prep"
+version = "0.1.0"
+edition = "2024"
+
+# The task-P2 native data layer (pilot/rust/prep on the toolkit's pilot/rust branch), copied: the Data values of
+# MYGA, ULSG and VA from the model folder's CSVs, written as data.json + data/*.bin. Added: the dv01 mode.
+
+[dependencies]
+serde_json = "=1.0.145"
+
+[profile.release]
+opt-level = 3

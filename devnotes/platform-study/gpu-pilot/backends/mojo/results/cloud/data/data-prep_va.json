@@ -1,0 +1,1 @@
+{"platform": "mojo", "command": "data-prep", "model": "va", "ok": true, "error": null, "out": "/tmp/claude-0/s/529420036554/scratchpad/dp/va", "prepare_s": 0.020151, "fields": 70, "shipped_fields": [], "note": "native (Mojo) data layer from the product CSVs; no Python"}

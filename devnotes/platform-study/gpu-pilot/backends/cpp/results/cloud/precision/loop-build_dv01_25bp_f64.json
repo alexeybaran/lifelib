@@ -1,0 +1,1 @@
+{"platform": "cpp", "command": "loop-build", "model": "dv01_25bp", "ok": true, "error": null, "precision": "f64", "generate_s": 0.046, "compile_s": 5.056, "link_s": 0.067, "build_s": 5.123, "toolchain": {"cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "cxxflags": "-std=gnu++17 -O3 -march=native -fno-fast-math -fopenmp"}}

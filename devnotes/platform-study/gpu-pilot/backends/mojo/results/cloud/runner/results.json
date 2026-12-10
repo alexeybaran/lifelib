@@ -1,0 +1,2890 @@
+{
+ "platform": "mojo",
+ "route": null,
+ "cases": [
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-f64/myga_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0014053820004846784,
+   "runs_s": [
+    0.0008023810005397536,
+    0.000780823000241071,
+    0.0007627530003446736
+   ],
+   "best_s": 0.0007627530003446736,
+   "policies_per_s": 18354.565624355022,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.0330142849998083,
+   "part": "loop",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 110880,
+    "bit_equal": 110880,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-f64/myga_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.6408699450003041,
+   "runs_s": [
+    0.5911784179997994,
+    0.5927216340005543,
+    0.5930641719996856
+   ],
+   "best_s": 0.5911784179997994,
+   "policies_per_s": 18945.21122387083,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 1400,
+   "wall_s": 2.446278338000411,
+   "part": "loop",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 7920,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 4,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-f64/myga_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.1573353430003408,
+   "runs_s": [
+    0.16171163900071406,
+    0.15644026500012842,
+    0.15608694799993827
+   ],
+   "best_s": 0.15608694799993827,
+   "policies_per_s": 71754.8785693755,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 350,
+   "wall_s": 0.6610886779999419,
+   "part": "loop",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2965,
+    "pass": true,
+    "max_abs_diff": 0.0005550384521484375,
+    "max_rel_diff": 2.0437509080405e-13,
+    "max_rel_diff_significant": 1.7496269029976985e-13
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-f32/myga_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0011418730000514188,
+   "runs_s": [
+    0.0006763070005035843,
+    0.0005759149998993962,
+    0.0006050510000932263
+   ],
+   "best_s": 0.0005759149998993962,
+   "policies_per_s": 24309.142846506154,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.02988033300061943,
+   "part": "loop",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 81095,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 7.953109158435836,
+    "max_rel_diff": 0.0001395848607335903,
+    "max_rel_diff_significant": 3.382344827427647e-05,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-f32/myga_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.4555005230004099,
+   "runs_s": [
+    0.4507787319998897,
+    0.45159635999971215,
+    0.45176057099979516
+   ],
+   "best_s": 0.4507787319998897,
+   "policies_per_s": 24845.89268511173,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 1400,
+   "wall_s": 1.8376975660003154,
+   "part": "loop",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3354,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 53785.28147792816,
+    "max_rel_diff": 0.00013958486073261232,
+    "max_rel_diff_significant": 2.4614306144548573e-05,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 4,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-f32/myga_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.12364066400004958,
+   "runs_s": [
+    0.12679191900042497,
+    0.12351513700014038,
+    0.11724481900000683
+   ],
+   "best_s": 0.11724481900000683,
+   "policies_per_s": 95526.60915446804,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 350,
+   "wall_s": 0.5206218959992839,
+   "part": "loop",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3354,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 53785.28147792816,
+    "max_rel_diff": 0.00013958486073261232,
+    "max_rel_diff_significant": 2.4614306144548573e-05,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-mixed/myga_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0011274979997324408,
+   "runs_s": [
+    0.0006487109994850471,
+    0.0005888750001759036,
+    0.0005984149993309984
+   ],
+   "best_s": 0.0005888750001759036,
+   "policies_per_s": 23774.145609540297,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.029975593000017398,
+   "part": "loop",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 81095,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 7.953109158435836,
+    "max_rel_diff": 0.0001395848607335903,
+    "max_rel_diff_significant": 3.382344827427647e-05,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 1,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-mixed/myga_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.4615934740004377,
+   "runs_s": [
+    0.4536562209996191,
+    0.45236306200058607,
+    0.46928150900021137
+   ],
+   "best_s": 0.45236306200058607,
+   "policies_per_s": 24758.873879904655,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 1400,
+   "wall_s": 1.8641962840001725,
+   "part": "loop",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3354,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 53785.28147792816,
+    "max_rel_diff": 0.00013958486073261232,
+    "max_rel_diff_significant": 2.4614306144548573e-05,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 4,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/myga/loop-mixed/myga_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.1207120830003987,
+   "runs_s": [
+    0.1147144919996208,
+    0.12110143700010667,
+    0.11549985500005278
+   ],
+   "best_s": 0.1147144919996208,
+   "policies_per_s": 97633.69740622677,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 350,
+   "wall_s": 0.4996402549995764,
+   "part": "loop",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 3354,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 53785.28147792816,
+    "max_rel_diff": 0.00013958486073261232,
+    "max_rel_diff_significant": 2.4614306144548573e-05,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-f64/unseen_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0010925639999186387,
+   "runs_s": [
+    0.00046245099929365097,
+    0.00041874899943650234,
+    0.0004478390001168009
+   ],
+   "best_s": 0.00041874899943650234,
+   "policies_per_s": 21492.588667939563,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.033994359999269363,
+   "part": "loop",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 102195,
+    "bit_equal": 102195,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-f64/unseen_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.40607343800002127,
+   "runs_s": [
+    0.4053882630005319,
+    0.40579023999998753,
+    0.4053444829996806
+   ],
+   "best_s": 0.4053444829996806,
+   "policies_per_s": 22203.3366123478,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 1125,
+   "wall_s": 1.6539684489998763,
+   "part": "loop",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 11355,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 4,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-f64/unseen_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.1113636950003638,
+   "runs_s": [
+    0.10154726600012509,
+    0.10149718899992877,
+    0.10265338099998189
+   ],
+   "best_s": 0.10149718899992877,
+   "policies_per_s": 88672.40648414723,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 282,
+   "wall_s": 0.4477497179996135,
+   "part": "loop",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6223,
+    "pass": true,
+    "max_abs_diff": 0.0018253326416015625,
+    "max_rel_diff": 1.2488597868449361e-13,
+    "max_rel_diff_significant": 1.2488597868449361e-13
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-f32/unseen_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0008277610004370217,
+   "runs_s": [
+    0.00035715099966182606,
+    0.0003719400001500617,
+    0.00037813100061612204
+   ],
+   "best_s": 0.00035715099966182606,
+   "policies_per_s": 25199.425476960136,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.026920722999420832,
+   "part": "loop",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 85336,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 4546.565652729245,
+    "max_rel_diff": 0.0397281489749983,
+    "max_rel_diff_significant": 0.006713456865286885,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-f32/unseen_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.349782776000211,
+   "runs_s": [
+    0.3446267019999141,
+    0.3408965400003581,
+    0.3406686649996118
+   ],
+   "best_s": 0.3406686649996118,
+   "policies_per_s": 26418.631722439914,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 1125,
+   "wall_s": 1.4021439609996378,
+   "part": "loop",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6448,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 4833424.2214279175,
+    "max_rel_diff": 0.005304866339020228,
+    "max_rel_diff_significant": 0.0004945743586325755,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 4,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-f32/unseen_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.08837993999986793,
+   "runs_s": [
+    0.0861663799996677,
+    0.08760034900024039,
+    0.08860549500059278
+   ],
+   "best_s": 0.0861663799996677,
+   "policies_per_s": 104449.09023722139,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 282,
+   "wall_s": 0.37929287499991915,
+   "part": "loop",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6448,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 4833424.2214279175,
+    "max_rel_diff": 0.005304866339020228,
+    "max_rel_diff_significant": 0.0004945743586325755,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-mixed/unseen_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0011561999999685213,
+   "runs_s": [
+    0.0004108760003873613,
+    0.00035504800052876817,
+    0.0004494049999266281
+   ],
+   "best_s": 0.00035504800052876817,
+   "policies_per_s": 25348.68521044034,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.03257341400058067,
+   "part": "loop",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 85336,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 122.0656527292449,
+    "max_rel_diff": 0.012982318276329697,
+    "max_rel_diff_significant": 0.00012940846665595562,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 1,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-mixed/unseen_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.359740451000107,
+   "runs_s": [
+    0.34472143099992536,
+    0.3604275459993005,
+    0.36018626800068887
+   ],
+   "best_s": 0.34472143099992536,
+   "policies_per_s": 26108.037361918323,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 1125,
+   "wall_s": 1.4514755449999939,
+   "part": "loop",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6448,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 109424.22142791748,
+    "max_rel_diff": 0.0006273644456103731,
+    "max_rel_diff_significant": 4.844850536024297e-05,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 4,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/ulsg/loop-mixed/unseen_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.09009076700021978,
+   "runs_s": [
+    0.08664474299985159,
+    0.08755751199987571,
+    0.08969558299941127
+   ],
+   "best_s": 0.08664474299985159,
+   "policies_per_s": 103872.42997553141,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 282,
+   "wall_s": 0.38092363999930967,
+   "part": "loop",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 6448,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 109424.22142791748,
+    "max_rel_diff": 0.0006273644456103731,
+    "max_rel_diff_significant": 4.844850536024297e-05,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-f64/va_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.005576818000008643,
+   "runs_s": [
+    0.003859227000248211,
+    0.0028214389994900557,
+    0.002872405999369221
+   ],
+   "best_s": 0.0028214389994900557,
+   "policies_per_s": 8151.868604693207,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.05658406800012017,
+   "part": "loop",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 338100,
+    "bit_equal": 338100,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-f64/va_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.6974998310006413,
+   "runs_s": [
+    0.6831404680006017,
+    0.7015550589994746,
+    0.701967453999714
+   ],
+   "best_s": 0.6831404680006017,
+   "policies_per_s": 9730.063305214917,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 831,
+   "wall_s": 2.8208437630000844,
+   "part": "loop",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 14700,
+    "pass": true,
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "max_rel_diff_significant": 0.0
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "workers": 4,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-f64/va_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.18469019799977104,
+   "runs_s": [
+    0.17805031899933965,
+    0.17750076999982412,
+    0.193179199000042
+   ],
+   "best_s": 0.17750076999982412,
+   "policies_per_s": 37447.7248746954,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 208,
+   "wall_s": 0.7657859920000192,
+   "part": "loop",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3523,
+    "pass": true,
+    "max_abs_diff": 6.747245788574219e-05,
+    "max_rel_diff": 8.271039353992642e-14,
+    "max_rel_diff_significant": 8.271039353992642e-14
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-f32/va_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.0044230339999558055,
+   "runs_s": [
+    0.002845322000212036,
+    0.002446339000016451,
+    0.002485549999619252
+   ],
+   "best_s": 0.002446339000016451,
+   "policies_per_s": 9401.804083508187,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.045050097999592253,
+   "part": "loop",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 258230,
+    "bit_equal": 225952,
+    "pass": false,
+    "max_abs_diff": 1.6737460820149863,
+    "max_rel_diff": 0.02584014270459101,
+    "max_rel_diff_significant": 0.0019322468707976936,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-f32/va_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.6613166449997152,
+   "runs_s": [
+    0.6767568419991221,
+    0.6796708769998077,
+    0.6730682729994442
+   ],
+   "best_s": 0.6730682729994442,
+   "policies_per_s": 9875.669774744365,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 831,
+   "wall_s": 2.7233783720002975,
+   "part": "loop",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4612,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1784.7123475074768,
+    "max_rel_diff": 0.023976517754236887,
+    "max_rel_diff_significant": 0.0001025493044363325,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "workers": 4,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-f32/va_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.17418548000023293,
+   "runs_s": [
+    0.17696432900083892,
+    0.18040552500042395,
+    0.184909921000326
+   ],
+   "best_s": 0.17696432900083892,
+   "policies_per_s": 37561.24207364123,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 208,
+   "wall_s": 0.7515729490005469,
+   "part": "loop",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4612,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1784.7123475074768,
+    "max_rel_diff": 0.023976517754236887,
+    "max_rel_diff_significant": 0.0001025493044363325,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "workers": 1,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-mixed/va_results.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.005096013999718707,
+   "runs_s": [
+    0.0029693629994653747,
+    0.0027652170001601917,
+    0.0024642749995109625
+   ],
+   "best_s": 0.0024642749995109625,
+   "policies_per_s": 9333.373915072129,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "wall_s": 0.050968956999895454,
+   "part": "loop",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 258230,
+    "bit_equal": 225952,
+    "pass": false,
+    "max_abs_diff": 1.6737460820149863,
+    "max_rel_diff": 0.02584014270459101,
+    "max_rel_diff_significant": 0.0019322468707976936,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "workers": 1,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-mixed/va_totals.bin",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.6831667559999914,
+   "runs_s": [
+    0.7602426900002683,
+    0.6549306470005831,
+    0.6644737010001336
+   ],
+   "best_s": 0.6549306470005831,
+   "policies_per_s": 10149.166221555795,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 831,
+   "wall_s": 2.795271667999259,
+   "part": "loop",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4612,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1784.7123475074768,
+    "max_rel_diff": 0.023976517754236887,
+    "max_rel_diff_significant": 0.0001025493044363325,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 6647,
+   "workers": 4,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/va/loop-mixed/va_totals.bin",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.16843304299982265,
+   "runs_s": [
+    0.1709642519999761,
+    0.18948363999970752,
+    0.181735380999271
+   ],
+   "best_s": 0.1709642519999761,
+   "policies_per_s": 38879.47288536628,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 208,
+   "wall_s": 0.7444292449999921,
+   "part": "loop",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 4612,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 1784.7123475074768,
+    "max_rel_diff": 0.023976517754236887,
+    "max_rel_diff_significant": 0.0001025493044363325,
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-f64/shipped",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.04225470799974573,
+   "runs_s": [
+    0.0407989200002703,
+    0.04114935300003708,
+    0.04058647299916629
+   ],
+   "best_s": 0.04058647299916629,
+   "policies_per_s": 344.94251324296107,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 495,
+   "wall_s": 0.19611217800047598,
+   "part": "loop",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 546 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 4 bit-equal; max abs difference 1.863e-09, max relative 3.342e-10: PASS",
+     "shipped: PASS"
+    ]
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "workers": 1,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-f64/twins1050",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 3.3539165699994555,
+   "runs_s": [
+    3.3427769159998206,
+    3.3795001470007264,
+    3.3472675070006517
+   ],
+   "best_s": 3.3427769159998206,
+   "policies_per_s": 314.1101025839609,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 132,
+   "book_projection_end": 480,
+   "wall_s": 13.454085852999924,
+   "part": "loop",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.788e-07, max relative 6.213e-10: PASS",
+     "twins1050: PASS"
+    ]
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "workers": 4,
+   "precision": "f64",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-f64/twins1050",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.9016598389998762,
+   "runs_s": [
+    0.9000042779998694,
+    0.9044206190001205,
+    0.9142763200006812
+   ],
+   "best_s": 0.9000042779998694,
+   "policies_per_s": 1166.6611211376403,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 480,
+   "wall_s": 3.6500667350001095,
+   "part": "loop",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 40950 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.512e-07, max relative 3.935e-09: PASS",
+     "twins1050: PASS"
+    ]
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-f32/shipped",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.029142651000256592,
+   "runs_s": [
+    0.030381984999621636,
+    0.031384199999592965,
+    0.029103351999765437
+   ],
+   "best_s": 0.029103351999765437,
+   "policies_per_s": 481.0442453540347,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 495,
+   "wall_s": 0.14581755200015323,
+   "part": "loop",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 5.437e-01, max relative 6.601e-02: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.779e+00, max relative 3.144e-01: FAIL",
+     "shipped: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.3144
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "workers": 1,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-f32/twins1050",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 2.4847464330005096,
+   "runs_s": [
+    2.413528219,
+    2.3903002750002997,
+    2.4016867170003025
+   ],
+   "best_s": 2.3903002750002997,
+   "policies_per_s": 439.27535422296194,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 132,
+   "book_projection_end": 480,
+   "wall_s": 9.720117804999973,
+   "part": "loop",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.110e+01, max relative 1.191e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.722e+02, max relative 8.765e-01: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.8765
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "workers": 4,
+   "precision": "f32",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-f32/twins1050",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.6351357220000864,
+   "runs_s": [
+    0.638152075999642,
+    0.633461688999887,
+    0.6519003690000318
+   ],
+   "best_s": 0.633461688999887,
+   "policies_per_s": 1657.558804633862,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 480,
+   "wall_s": 2.5898369670003376,
+   "part": "loop",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.110e+01, max relative 1.191e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.722e+02, max relative 8.765e-01: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.8765
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-mixed/shipped",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.03203767200011498,
+   "runs_s": [
+    0.03185232699979679,
+    0.029681395000807242,
+    0.02919537100024172
+   ],
+   "best_s": 0.02919537100024172,
+   "policies_per_s": 479.52807312789713,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 495,
+   "wall_s": 0.14945514800001547,
+   "part": "loop",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 5.437e-01, max relative 6.601e-02: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.779e+00, max relative 3.144e-01: FAIL",
+     "shipped: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.3144
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "workers": 1,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-mixed/twins1050",
+   "worker_kind": "none (W = 1)",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 2.4134550280004987,
+   "runs_s": [
+    2.5469269420000273,
+    2.4232034679998833,
+    2.42859671899987
+   ],
+   "best_s": 2.4232034679998833,
+   "policies_per_s": 433.31070372999756,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 132,
+   "book_projection_end": 480,
+   "wall_s": 9.842846270000337,
+   "part": "loop",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.110e+01, max relative 1.191e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.722e+02, max relative 8.765e-01: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.8765
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "book": "twins1050",
+   "policies": 1050,
+   "workers": 4,
+   "precision": "mixed",
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/runner3/mojo/tmp/dv01/loop-mixed/twins1050",
+   "worker_kind": "forked processes",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "warmup_s": 0.6456362220005758,
+   "runs_s": [
+    0.6417631089998395,
+    0.6346337820004919,
+    0.6345026429999052
+   ],
+   "best_s": 0.6345026429999052,
+   "policies_per_s": 1654.839442489378,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "task": 64,
+   "book_projection_end": 480,
+   "wall_s": 2.5924578040003325,
+   "part": "loop",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.110e+01, max relative 1.191e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.722e+02, max relative 8.765e-01: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.8765
+   }
+  }
+ ],
+ "builds": [
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.032440353000311006,
+   "build_s": 2.0970963940008005,
+   "data_prep_build_s": 1.578855590000785,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 3.888782023999738
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.03195270999913191,
+   "build_s": 6.041341282999383,
+   "data_prep_build_s": 1.5990999650002777,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 7.85962071799986
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "generate_s": 0.029865653999877395,
+   "build_s": 5.6140446319996045,
+   "data_prep_build_s": 1.3114432069996838,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 7.123670822999884
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.030099163000159024,
+   "build_s": 2.0711832550005056,
+   "data_prep_build_s": 1.4301829669993822,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 3.7131361510000715
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.032115858999532065,
+   "build_s": 5.571921664000001,
+   "data_prep_build_s": 1.6032507979998627,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 7.3811887649999335
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "generate_s": 0.03307845499966788,
+   "build_s": 5.655378325000129,
+   "data_prep_build_s": 1.4007119559992134,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 7.260416544000691
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.04064644700065401,
+   "build_s": 3.367294839000351,
+   "data_prep_build_s": 1.58851717700054,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 5.189241581000715
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.03767955100011022,
+   "build_s": 12.512675545999628,
+   "data_prep_build_s": 1.606173640000634,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 14.32081719100006
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "generate_s": 0.051376774000345904,
+   "build_s": 13.111144616999809,
+   "data_prep_build_s": 1.6091791250000824,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 14.975470331999531
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "generate_s": 0.03660269800002425,
+   "build_s": 2.2640995609999663,
+   "data_prep_build_s": 1.474932639999679,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 3.962811284000054
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "generate_s": 0.029883769999287324,
+   "build_s": 6.03985801700037,
+   "data_prep_build_s": 1.3510405010001705,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 7.585283944999901
+  },
+  {
+   "platform": "mojo",
+   "command": "loop-build",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "generate_s": 0.0297626269993998,
+   "build_s": 5.916302366999844,
+   "data_prep_build_s": 1.5896676089996618,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --fp-mode contract=off --disable-warnings",
+   "wall_s": 7.696221797000362
+  }
+ ],
+ "checks_cpu": [
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "7360 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "1408 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 80 registers, used 1 barriers, 1408 bytes cumulative stack size, 544 bytes smem, 440 bytes cmem[0], 384 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 110880/110880 within tolerance, 110878 bit-equal, max diff relative to the policy's largest value 6.80e-16; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (11200 policies, chunk 8192, 4 launches): max rel diff 1.72e-13; 2961/7920 bit-equal"
+    },
+    {
+     "what": "checker check_myga.py shipped (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00\nmyga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110878 bit-equal; max abs difference 2.910e-11\ntiming_myga.json: missing (information)\nshipped: PASS"
+    },
+    {
+     "what": "checker check_myga.py timing (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 495 of 495 within tolerance, 0 bit-equal, max abs difference 1.152e-09\nmyga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2961 bit-equal; max abs difference 5.736e-04\ntiming_myga.json: missing (information)\ntiming: PASS"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/myga/f64",
+   "wall_s": 9.669490594000308
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "8247 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "904 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 72 registers, used 1 barriers, 904 bytes cumulative stack size, 544 bytes smem, 440 bytes cmem[0], 296 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 81095/110880 within tolerance, 54971 bit-equal, max diff relative to the policy's largest value 2.14e-05; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (11200 policies, chunk 8192, 4 launches): max rel diff 1.40e-04; 2952/7920 bit-equal"
+    },
+    {
+     "what": "checker check_myga.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "t_cf: 3459 of 6930 within tolerance, 882 bit-equal, max abs difference 4.958e-02\n  av_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 7.953e+00\n  mgsv_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 5.465e+00\n  mva_pp: 5541 of 6930 within tolerance, 5541 bit-equal, max abs difference 1.170e-01\n  surr_value_pp: 883 of 6930 within tolerance, 882 bit-equal, max abs difference 7.953e+00\nmyga_results.bin: 81095 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 54971 bit-equal; max abs difference 7.953e+00\ntiming_myga.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_myga.py timing (CPU execution)",
+     "ok": null,
+     "detail": " difference 2.689e+02\n  av_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 5.379e+04\n  mgsv_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 4.253e+04\n  mva_pp: 28 of 495 within tolerance, 28 bit-equal, max abs difference 1.563e+02\n  surr_value_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 5.334e+04\n  pols_lapse: 324 of 495 within tolerance, 0 bit-equal, max abs difference 4.030e-04\nmyga_totals.bin: 3354 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2952 bit-equal; max abs difference 5.379e+04\ntiming_myga.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/myga/f32",
+   "wall_s": 7.488834938000764
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "8247 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "904 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 72 registers, used 1 barriers, 904 bytes cumulative stack size, 544 bytes smem, 440 bytes cmem[0], 296 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 81095/110880 within tolerance, 54971 bit-equal, max diff relative to the policy's largest value 2.14e-05; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (11200 policies, chunk 8192, 4 launches): max rel diff 1.40e-04; 2952/7920 bit-equal"
+    },
+    {
+     "what": "checker check_myga.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "t_cf: 3459 of 6930 within tolerance, 882 bit-equal, max abs difference 4.958e-02\n  av_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 7.953e+00\n  mgsv_pp: 882 of 6930 within tolerance, 882 bit-equal, max abs difference 5.465e+00\n  mva_pp: 5541 of 6930 within tolerance, 5541 bit-equal, max abs difference 1.170e-01\n  surr_value_pp: 883 of 6930 within tolerance, 882 bit-equal, max abs difference 7.953e+00\nmyga_results.bin: 81095 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 54971 bit-equal; max abs difference 7.953e+00\ntiming_myga.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_myga.py timing (CPU execution)",
+     "ok": null,
+     "detail": " difference 2.689e+02\n  av_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 5.379e+04\n  mgsv_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 4.253e+04\n  mva_pp: 28 of 495 within tolerance, 28 bit-equal, max abs difference 1.563e+02\n  surr_value_pp: 0 of 495 within tolerance, 0 bit-equal, max abs difference 5.334e+04\n  pols_lapse: 324 of 495 within tolerance, 0 bit-equal, max abs difference 4.030e-04\nmyga_totals.bin: 3354 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2952 bit-equal; max abs difference 5.379e+04\ntiming_myga.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/myga/mixed",
+   "wall_s": 7.8807338120004715
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "3554 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "1808 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 90 registers, used 1 barriers, 1808 bytes cumulative stack size, 512 bytes smem, 440 bytes cmem[0], 392 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 102195/102195 within tolerance, 102195 bit-equal, max diff relative to the policy's largest value 0.00e+00; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (9000 policies, chunk 8192, 4 launches): max rel diff 1.20e-13; 6200/11355 bit-equal"
+    },
+    {
+     "what": "checker check_unseen.py shipped (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 6813 of 6813 within tolerance, 6813 bit-equal, max abs difference 0.000e+00\nunseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00\ntiming_unseen.json: missing (information)\nshipped: PASS"
+    },
+    {
+     "what": "checker check_unseen.py timing (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 757 of 757 within tolerance, 27 bit-equal, max abs difference 4.275e-10\nunseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6200 bit-equal; max abs difference 1.886e-03\ntiming_unseen.json: missing (information)\ntiming: PASS"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/ulsg/f64",
+   "wall_s": 7.967662721000124
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "3717 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "1040 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 76 registers, used 1 barriers, 1040 bytes cumulative stack size, 512 bytes smem, 440 bytes cmem[0], 296 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 85336/102195 within tolerance, 81834 bit-equal, max diff relative to the policy's largest value 4.82e-03; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (9000 policies, chunk 8192, 4 launches): max rel diff 5.30e-03; 6184/11355 bit-equal"
+    },
+    {
+     "what": "checker check_unseen.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "ithin tolerance, 4290 bit-equal, max abs difference 4.486e-03\n  net_cf: 4384 of 6813 within tolerance, 4290 bit-equal, max abs difference 1.481e-02\n  av_pp: 5797 of 6813 within tolerance, 5796 bit-equal, max abs difference 8.329e-01\n  sg_pp: 2182 of 6813 within tolerance, 2182 bit-equal, max abs difference 4.547e+03\n  mth_deduction_forgone_pp: 3199 of 6813 within tolerance, 3199 bit-equal, max abs difference 8.356e-01\nunseen_results.bin: 85336 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 81834 bit-equal; max abs difference 4.547e+03\ntiming_unseen.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_unseen.py timing (CPU execution)",
+     "ok": null,
+     "detail": "e+01\n  expenses: 111 of 757 within tolerance, 25 bit-equal, max abs difference 3.799e+00\n  net_cf: 41 of 757 within tolerance, 25 bit-equal, max abs difference 3.911e+01\n  av_pp: 446 of 757 within tolerance, 445 bit-equal, max abs difference 1.194e+03\n  sg_pp: 0 of 757 within tolerance, 0 bit-equal, max abs difference 4.833e+06\n  mth_deduction_forgone_pp: 0 of 757 within tolerance, 0 bit-equal, max abs difference 8.348e+02\nunseen_totals.bin: 6448 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6184 bit-equal; max abs difference 4.833e+06\ntiming_unseen.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/ulsg/f32",
+   "wall_s": 5.171232819000579
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "3720 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "1048 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 76 registers, used 1 barriers, 1048 bytes cumulative stack size, 512 bytes smem, 440 bytes cmem[0], 296 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 85336/102195 within tolerance, 81834 bit-equal, max diff relative to the policy's largest value 1.29e-04; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (9000 policies, chunk 8192, 4 launches): max rel diff 6.27e-04; 6184/11355 bit-equal"
+    },
+    {
+     "what": "checker check_unseen.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "ithin tolerance, 4290 bit-equal, max abs difference 4.486e-03\n  net_cf: 4384 of 6813 within tolerance, 4290 bit-equal, max abs difference 1.481e-02\n  av_pp: 5797 of 6813 within tolerance, 5796 bit-equal, max abs difference 8.329e-01\n  sg_pp: 2182 of 6813 within tolerance, 2182 bit-equal, max abs difference 1.221e+02\n  mth_deduction_forgone_pp: 3199 of 6813 within tolerance, 3199 bit-equal, max abs difference 8.356e-01\nunseen_results.bin: 85336 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 81834 bit-equal; max abs difference 1.221e+02\ntiming_unseen.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_unseen.py timing (CPU execution)",
+     "ok": null,
+     "detail": "e+01\n  expenses: 111 of 757 within tolerance, 25 bit-equal, max abs difference 3.799e+00\n  net_cf: 41 of 757 within tolerance, 25 bit-equal, max abs difference 3.911e+01\n  av_pp: 446 of 757 within tolerance, 445 bit-equal, max abs difference 1.194e+03\n  sg_pp: 0 of 757 within tolerance, 0 bit-equal, max abs difference 1.094e+05\n  mth_deduction_forgone_pp: 0 of 757 within tolerance, 0 bit-equal, max abs difference 8.348e+02\nunseen_totals.bin: 6448 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6184 bit-equal; max abs difference 1.094e+05\ntiming_unseen.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/ulsg/mixed",
+   "wall_s": 5.270825871999477
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "18432 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "4736 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 94 registers, used 1 barriers, 4736 bytes cumulative stack size, 672 bytes smem, 440 bytes cmem[0], 480 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 338100/338100 within tolerance, 333834 bit-equal, max diff relative to the policy's largest value 2.16e-14; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (6647 policies, chunk 8192, 2 launches): max rel diff 8.01e-14; 3537/14700 bit-equal"
+    },
+    {
+     "what": "checker check_va.py shipped (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 16905 of 16905 within tolerance, 16251 bit-equal, max abs difference 1.110e-16\nva_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 333834 bit-equal; max abs difference 9.862e-12\ntiming_va.json: missing (information)\nshipped: PASS"
+    },
+    {
+     "what": "checker check_va.py timing (CPU execution)",
+     "ok": true,
+     "detail": "pols_if: 735 of 735 within tolerance, 1 bit-equal, max abs difference 3.083e-10\nva_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3537 bit-equal; max abs difference 6.533e-05\ntiming_va.json: missing (information)\ntiming: PASS"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/va/f64",
+   "wall_s": 11.238043588000437
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "18715 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "2736 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 93 registers, used 1 barriers, 2736 bytes cumulative stack size, 672 bytes smem, 440 bytes cmem[0], 304 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 258230/338100 within tolerance, 225952 bit-equal, max diff relative to the policy's largest value 1.47e-04; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (6647 policies, chunk 8192, 2 launches): max rel diff 2.40e-02; 3385/14700 bit-equal"
+    },
+    {
+     "what": "checker check_va.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "5 within tolerance, 11774 bit-equal, max abs difference 1.232e+00\n  fund_expense_pp: 11814 of 16905 within tolerance, 11772 bit-equal, max abs difference 1.065e-03\n  gwb_pp: 5130 of 16905 within tolerance, 4753 bit-equal, max abs difference 1.375e+00\n  gawa_pp: 10569 of 16905 within tolerance, 9220 bit-equal, max abs difference 7.781e-03\n  db_pp: 12667 of 16905 within tolerance, 12667 bit-equal, max abs difference 1.674e+00\nva_results.bin: 258230 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 225952 bit-equal; max abs difference 1.674e+00\ntiming_va.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_va.py timing (CPU execution)",
+     "ok": null,
+     "detail": " difference 1.501e+03\n  sa_pp_1: 15 of 735 within tolerance, 15 bit-equal, max abs difference 7.092e+02\n  fund_expense_pp: 15 of 735 within tolerance, 15 bit-equal, max abs difference 9.941e-01\n  gwb_pp: 0 of 735 within tolerance, 0 bit-equal, max abs difference 1.785e+03\n  gawa_pp: 0 of 735 within tolerance, 0 bit-equal, max abs difference 1.272e+01\n  db_pp: 181 of 735 within tolerance, 181 bit-equal, max abs difference 1.169e+03\nva_totals.bin: 4612 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3385 bit-equal; max abs difference 1.785e+03\ntiming_va.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/va/f32",
+   "wall_s": 10.552951014999962
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "18715 PTX lines, .target sm_86, entries 2, unresolved externs none, fma.rn instructions 0 (contraction off)"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) main kernel",
+     "ok": true,
+     "detail": "2736 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 93 registers, used 1 barriers, 2736 bytes cumulative stack size, 672 bytes smem, 440 bytes cmem[0], 304 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 376 bytes cmem[0]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "kernel code on the CPU, shipped book: 258230/338100 within tolerance, 225952 bit-equal, max diff relative to the policy's largest value 1.47e-04; errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}"
+    },
+    {
+     "what": "cpu-execution timing",
+     "ok": true,
+     "detail": "kernel code on the CPU, timing book (6647 policies, chunk 8192, 2 launches): max rel diff 2.40e-02; 3385/14700 bit-equal"
+    },
+    {
+     "what": "checker check_va.py shipped (CPU execution)",
+     "ok": null,
+     "detail": "5 within tolerance, 11774 bit-equal, max abs difference 1.232e+00\n  fund_expense_pp: 11814 of 16905 within tolerance, 11772 bit-equal, max abs difference 1.065e-03\n  gwb_pp: 5130 of 16905 within tolerance, 4753 bit-equal, max abs difference 1.375e+00\n  gawa_pp: 10569 of 16905 within tolerance, 9220 bit-equal, max abs difference 7.781e-03\n  db_pp: 12667 of 16905 within tolerance, 12667 bit-equal, max abs difference 1.674e+00\nva_results.bin: 258230 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 225952 bit-equal; max abs difference 1.674e+00\ntiming_va.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "checker check_va.py timing (CPU execution)",
+     "ok": null,
+     "detail": " difference 1.501e+03\n  sa_pp_1: 15 of 735 within tolerance, 15 bit-equal, max abs difference 7.092e+02\n  fund_expense_pp: 15 of 735 within tolerance, 15 bit-equal, max abs difference 9.941e-01\n  gwb_pp: 0 of 735 within tolerance, 0 bit-equal, max abs difference 1.785e+03\n  gawa_pp: 0 of 735 within tolerance, 0 bit-equal, max abs difference 1.272e+01\n  db_pp: 181 of 735 within tolerance, 181 bit-equal, max abs difference 1.169e+03\nva_totals.bin: 4612 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3385 bit-equal; max abs difference 1.785e+03\ntiming_va.json: missing (information)\ntiming: FAIL"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/va/mixed",
+   "wall_s": 9.508760004000578
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "f64",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "10303 PTX lines, entries 3, unresolved externs none, fma.rn instructions 0"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) policy kernel",
+     "ok": true,
+     "detail": "632 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 56 registers, used 0 barriers, 632 bytes cumulative stack size, 416 bytes cmem[0], 320 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) item kernel",
+     "ok": true,
+     "detail": "928 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 112 registers, used 1 barriers, 928 bytes cumulative stack size, 64 bytes smem, 456 bytes cmem[0], 368 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 400 bytes cmem[0], 8 bytes cmem[2]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": true,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 128, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 3.05e-10; checker: liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 533 bit-equal; max abs difference 1.455e-11, max relative 2.278e-16: PASS\ndv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS\ncs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 2 bit-equal; max abs difference 1.863e-09, max relative 2.925e-10: PASS\ntiming_dv01.json: missing (information)\nshipped: PASS"
+    },
+    {
+     "what": "cpu-execution twins1050",
+     "ok": true,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 1152, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 5.26e-08; checker: liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 39600 bit-equal; max abs difference 1.455e-11, max relative 2.278e-16: PASS\ndv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 36 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS\ncs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 9.071e-07, max relative 3.700e-09: PASS\ntiming_dv01.json: missing (information)\ntwins1050: PASS"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/dv01/f64",
+   "wall_s": 9.692135674999918
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "f32",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "12787 PTX lines, entries 3, unresolved externs none, fma.rn instructions 0"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) policy kernel",
+     "ok": true,
+     "detail": "440 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 58 registers, used 0 barriers, 440 bytes cumulative stack size, 416 bytes cmem[0], 280 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) item kernel",
+     "ok": true,
+     "detail": "592 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 112 registers, used 1 barriers, 592 bytes cumulative stack size, 64 bytes smem, 456 bytes cmem[0], 288 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 400 bytes cmem[0], 8 bytes cmem[2]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": null,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 128, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 0.00e+00; checker: liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL\ndv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 5.437e-01, max relative 6.601e-02: FAIL\ncs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.779e+00, max relative 3.144e-01: FAIL\ntiming_dv01.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "cpu-execution twins1050",
+     "ok": null,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 1152, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 0.00e+00; checker: liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL\ndv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.110e+01, max relative 1.191e-01: FAIL\ncs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.722e+02, max relative 8.765e-01: FAIL\ntiming_dv01.json: missing (information)\ntwins1050: FAIL"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/dv01/f32",
+   "wall_s": 6.642122225999628
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-check-cpu",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "precision": "mixed",
+   "checks": [
+    {
+     "what": "build for nvidia:sm_86",
+     "ok": true,
+     "detail": "mojo build --target-accelerator nvidia:sm_86 (kernel compiled into the binary)"
+    },
+    {
+     "what": "PTX for sm_86 (no device)",
+     "ok": true,
+     "detail": "12787 PTX lines, entries 3, unresolved externs none, fma.rn instructions 0"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) policy kernel",
+     "ok": true,
+     "detail": "440 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 58 registers, used 0 barriers, 440 bytes cumulative stack size, 416 bytes cmem[0], 280 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) item kernel",
+     "ok": true,
+     "detail": "592 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 112 registers, used 1 barriers, 592 bytes cumulative stack size, 64 bytes smem, 456 bytes cmem[0], 288 bytes cmem[2]"
+    },
+    {
+     "what": "ptxas sm_86 (registers, spills) reduce kernel",
+     "ok": true,
+     "detail": "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads; ptxas info    : Used 20 registers, used 0 barriers, 400 bytes cmem[0], 8 bytes cmem[2]"
+    },
+    {
+     "what": "cpu-execution shipped",
+     "ok": null,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 128, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 0.00e+00; checker: liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL\ndv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 5.437e-01, max relative 6.601e-02: FAIL\ncs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.779e+00, max relative 3.144e-01: FAIL\ntiming_dv01.json: missing (information)\nshipped: FAIL"
+    },
+    {
+     "what": "cpu-execution twins1050",
+     "ok": null,
+     "detail": "policy, item (item-major) and reduce kernels' code on the CPU, chunk 1152, errors {'policies': 0, 'flags': 0, 'first_policy': None, 'first_cell_id': None}; device-order dv01 against index-order dv01: max rel 0.00e+00; checker: liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.658e-01, max relative 3.119e-05: FAIL\ndv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 8.110e+01, max relative 1.191e-01: FAIL\ncs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-09); 0 bit-equal; max abs difference 1.722e+02, max relative 8.765e-01: FAIL\ntiming_dv01.json: missing (information)\ntwins1050: FAIL"
+    }
+   ],
+   "out": "/home/user/gpuwork/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/build/check/dv01/mixed",
+   "wall_s": 6.766730815000301
+  }
+ ],
+ "precision": [
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.14e-05",
+     "at": "mva_pp policy 10 month 361",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.14e-05",
+     "at": "mva_pp policy 10 month 361",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.14e-05",
+     "at": "mva_pp policy 10 month 361",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "mixed",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.40e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "9.43e-06",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "2.14e-05",
+     "at": "mva_pp policy 10 month 361",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "mixed",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.95e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "4.95e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": false,
+     "worst (of policy max)": "4.82e-03",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "loop",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: FAIL\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.95e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "4.95e-04",
+     "at": "sg_pp month 588",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": false,
+     "worst (of policy max)": "4.82e-03",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "loop",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 4.95e-04, at sg_pp month 588, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: FAIL  worst (of policy max) 4.82e-03, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: FAIL\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "mixed",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.21e-04",
+     "at": "av_pp month 268",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.50e-06",
+     "at": "claims_lapse",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "mixed",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.21e-04, at av_pp month 268, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.50e-06, at claims_lapse, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.79e-05",
+     "at": "sa_pp_1 policy 5 month 167",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.79e-05",
+     "at": "sa_pp_1 policy 5 month 167",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.79e-05",
+     "at": "sa_pp_1 policy 5 month 167",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "mixed",
+   "against": "own f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(i) monthly totals, timing book": {
+     "pass": true,
+     "worst rel": "1.35e-04",
+     "at": "withdrawals month 163",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(ii) cash-flow sums, timing book": {
+     "pass": true,
+     "worst rel": "3.95e-06",
+     "at": "net_cf",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.79e-05",
+     "at": "sa_pp_1 policy 5 month 167",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "precision": "mixed",
+   "against": "reference f64",
+   "text": "(i) monthly totals, shipped book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(i) monthly totals, timing book: PASS  worst rel 1.35e-04, at withdrawals month 163, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(ii) cash-flow sums, timing book: PASS  worst rel 3.95e-06, at net_cf, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.79e-05, at sa_pp_1 policy 5 month 167, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": false,
+     "worst": 3.1191555188762686e-05,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 2.171881674206475e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.06601116964438548,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.31437355606538947,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.10159135228522033,
+     "limit": 0.001
+    }
+   },
+   "pass": false,
+   "part": "loop",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "liability_pv per policy (relative): FAIL  worst 3.12e-05, limit 1e-05 \nliability_pv book totals (relative): PASS  worst 2.17e-06, limit 1e-05 \ndv01 per close and key (relative to the book total): FAIL  worst 6.60e-02, limit 0.001 \ncs01 per close and key (relative to the book total): FAIL  worst 3.14e-01, limit 0.001 \ndv01 per policy (of |liability_pv| x 1 bp): FAIL  worst 1.02e-01, limit 0.001 \nprecision dv01: FAIL\n"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "liability_pv per policy (relative)": {
+     "pass": false,
+     "worst": 3.1191555188762686e-05,
+     "limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "pass": true,
+     "worst": 2.171881674206475e-06,
+     "limit": 1e-05
+    },
+    "dv01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.06601116964438548,
+     "limit": 0.001
+    },
+    "cs01 per close and key (relative to the book total)": {
+     "pass": false,
+     "worst": 0.31437355606538947,
+     "limit": 0.001
+    },
+    "dv01 per policy (of |liability_pv| x 1 bp)": {
+     "pass": false,
+     "worst": 0.10159135228522033,
+     "limit": 0.001
+    }
+   },
+   "pass": false,
+   "part": "loop",
+   "precision": "mixed",
+   "against": "own f64",
+   "text": "liability_pv per policy (relative): FAIL  worst 3.12e-05, limit 1e-05 \nliability_pv book totals (relative): PASS  worst 2.17e-06, limit 1e-05 \ndv01 per close and key (relative to the book total): FAIL  worst 6.60e-02, limit 0.001 \ncs01 per close and key (relative to the book total): FAIL  worst 3.14e-01, limit 0.001 \ndv01 per policy (of |liability_pv| x 1 bp): FAIL  worst 1.02e-01, limit 0.001 \nprecision dv01: FAIL\n"
+  }
+ ]
+}

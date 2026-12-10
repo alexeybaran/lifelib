@@ -1,0 +1,11 @@
+drop group fields 74 {'liability_pv per policy': 2.01e-07, 'liability_pv book totals': 1.3e-08, 'dv01 per close and key': 2.09e-07, 'cs01 per close and key': 2.21e-07, 'dv01 per policy': 1.249e-06}
+drop group policy-level outputs 71 {'liability_pv per policy': 2.01e-07, 'liability_pv book totals': 1.3e-08, 'dv01 per close and key': 2.09e-07, 'cs01 per close and key': 2.21e-07, 'dv01 per policy': 1.249e-06}
+drop group constants 68 {'liability_pv per policy': 2.01e-07, 'liability_pv book totals': 1.3e-08, 'dv01 per close and key': 2.09e-07, 'cs01 per close and key': 2.21e-07, 'dv01 per policy': 1.249e-06}
+drop annuitization_pp 67 {'liability_pv per policy': 2.01e-07, 'liability_pv book totals': 1.3e-08, 'dv01 per close and key': 2.311e-06, 'cs01 per close and key': 2.21e-07, 'dv01 per policy': 7.973e-06}
+drop annuitization_rate 66 {'liability_pv per policy': 1.48e-07, 'liability_pv book totals': 2.6e-08, 'dv01 per close and key': 2.331e-06, 'cs01 per close and key': 2.15e-07, 'dv01 per policy': 7.904e-06}
+keep av_pp 65 {'liability_pv per policy': 2.533e-06, 'liability_pv book totals': 5e-08, 'dv01 per close and key': 0.004711131, 'cs01 per close and key': 2.66e-07, 'dv01 per policy': 0.009863512}
+drop av_pp_at_BEF_INV 65 {'liability_pv per policy': 1.48e-07, 'liability_pv book totals': 2.6e-08, 'dv01 per close and key': 2.331e-06, 'cs01 per close and key': 2.15e-07, 'dv01 per policy': 7.904e-06}
+drop av_pp_at_BEF_WD 64 {'liability_pv per policy': 1.48e-07, 'liability_pv book totals': 2.6e-08, 'dv01 per close and key': 2.331e-06, 'cs01 per close and key': 2.15e-07, 'dv01 per policy': 7.904e-06}
+drop claim_pp_ANNUITIZATION 63 {'liability_pv per policy': 1.48e-07, 'liability_pv book totals': 2.6e-08, 'dv01 per close and key': 2.331e-06, 'cs01 per close and key': 2.15e-07, 'dv01 per policy': 7.904e-06}
+drop claim_pp_DEATH 62 {'liability_pv per policy': 1.47e-07, 'liability_pv book totals': 2.6e-08, 'dv01 per close and key': 3.0685e-05, 'cs01 per close and key': 2.15e-07, 'dv01 per policy': 1.4382e-05}
+keep claim_pp_LAPSE 61 {'liability_pv per policy': 2.01e-07, 'liability_pv book totals': 3.1e-08, 'dv01 per close and key': 0.001781654, 'cs01 per close and key': 2.11e-07, 'dv01 per policy': 0.002066974}

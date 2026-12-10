@@ -1,0 +1,14 @@
+# sha256 of the wheels for CPython 3.12, manylinux x86_64 (Ubuntu 24.04), as downloaded from PyPI on 2026-12-10
+8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37  click-8.5.1-py3-none-any.whl
+59bd4c95b0e41ae1f006f65ab6e6270413b84a673b9ffc7fb6849eaf67c4119a  max_core-26.7.0-py3-none-manylinux_2_34_x86_64.whl
+c9eeaef01a19565b8467da9c6b7cd57fa787759ce5954140b0e031d095c630b9  max_mojo_libs-26.7.0-py3-none-any.whl
+73a2108a76974eb75b061a27b793343a0fdafeca620fe548933b09797b48a6b4  max_shmem_libs-26.7.0-py3-none-manylinux_2_34_x86_64.whl
+a7dcf3cf1a8439bacd0fc692eb75783b8fd315fcfd5260e0f74e8e5ba77e5133  mblack-26.7.0-py3-none-any.whl
+92e21c709072e1443b81709635583c62e17c1b32e34f0e6a89e5e8b47f9352f9  mojo-1.2.0-py3-none-manylinux_2_34_x86_64.whl
+3ee34a3b26c6cccaa9523a0e8db8f67bea954497d782d97c9e61c3c4ecbdac7b  mojo_compiler-1.2.0-py3-none-manylinux_2_34_x86_64.whl
+3d631f7e798c11d0029c4a892ebae1f5742751fac0c526af74b45a8ae07c3acb  mojo_compiler_mojo_libs-1.2.0-py3-none-any.whl
+25b9f186eef9e50d0d331b2e9666b0d550cd277f62223979bd025a8f8b90efca  mojo_lldb_libs-1.2.0-py3-none-manylinux_2_34_x86_64.whl
+993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768  mypy_extensions-1.2.0-py3-none-any.whl
+fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249  numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189  pathspec-1.1.1-py3-none-any.whl
+07e98f10d92bf06a67da3ed7c0ddaf972b44d2325294e42e63bf7ac56eb98207  platformdirs-4.14.10-py3-none-any.whl

@@ -33,7 +33,7 @@ def _sccs(nodes, edges):
 
 
 SUPPORTED_STMTS = (ast.Return, ast.Assign, ast.If, ast.Raise, ast.Pass, ast.Expr)
-BUILTINS = {"int", "float", "bool", "min", "max", "abs", "round"}
+BUILTINS = {"int", "float", "bool", "min", "max", "abs", "round", "expm1", "log1p"}
 
 
 def unsupported(inst, model):

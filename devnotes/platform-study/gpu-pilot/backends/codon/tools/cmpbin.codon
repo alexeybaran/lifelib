@@ -1,0 +1,32 @@
+# Codon back end: compare two float64 result files (candidate, reference) value by value; prints one JSON object:
+# the largest relative difference |a - r| / |r| (where they differ), its position [row, quantity, month] for a
+# [rows][Q][T] layout, the bit-equal count and the value count.   usage: cmpbin CAND REF Q T QNAMES_CSV
+import sys
+from rt import read_f64
+
+def main():
+    a = read_f64(sys.argv[1])
+    r = read_f64(sys.argv[2])
+    Q = int(sys.argv[3])
+    T = int(sys.argv[4])
+    names = sys.argv[5].split(",")
+    if len(a) != len(r):
+        print('{"error": "sizes differ: ' + str(len(a)) + ' and ' + str(len(r)) + '"}')
+        return
+    best = 0.0
+    at = 0
+    eq = 0
+    for k in range(len(a)):
+        if a[k] == r[k]:
+            eq += 1
+            continue
+        d = abs(a[k] - r[k])
+        den = abs(r[k]) if abs(r[k]) > 1e-300 else 1e-300
+        x = d / den
+        if x > best:
+            best = x
+            at = k
+    print('{"max_rel": ' + str(best) + ', "at": [' + str(at // (Q * T)) + ', "' + names[(at // T) % Q] + '", '
+          + str(at % T) + '], "bit_equal": ' + str(eq) + ', "values": ' + str(len(a)) + '}')
+
+main()

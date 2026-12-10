@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- the generator: schedule/<model>.json -> C# model text (Gen.cs); built once by run.sh / setup.sh -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AssemblyName>Gen</AssemblyName>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the task P2 native data layer (data-prep), from pilot/dotnet src/Runtime -->
+    <Compile Include="../../data/DataLayer.cs" />
+    <Compile Include="../../data/DataLayerModels.cs" />
+    <Compile Include="../../data/DataShim.cs" />
+  </ItemGroup>
+</Project>

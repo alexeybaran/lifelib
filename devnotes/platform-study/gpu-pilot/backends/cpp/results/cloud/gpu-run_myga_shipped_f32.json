@@ -1,0 +1,1 @@
+{"platform": "cpp", "command": "gpu-run", "model": "myga", "ok": false, "error": "cannot load libcuda.so.1 (tried /home/user/gpu-lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/.deps/lib/libcuda.so.1 /home/user/gpu-lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/.deps/lib/libcuda.so libcuda.so.1 libcuda.so ; set PILOT_CUDA_LIBS or run setup.sh)"}
