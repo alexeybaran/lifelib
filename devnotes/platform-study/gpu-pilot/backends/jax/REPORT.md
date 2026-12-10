@@ -646,8 +646,88 @@ compiler does it; no fast-math; no PGO; settings only. For JAX nothing had to ch
 | async dispatch | JAX's default (on); every timed pass ends with `block_until_ready` | standard; the timer covers completed work |
 | PGO, tuning | none | not available in XLA's CPU JIT; no tuning search |
 
-MYGA timing book with these settings (the after-figures of the alignment round): f64 1.78–2.62 s on 1 worker, 0.387 s
-on 4; f32 1.680 s and 0.483 s. No setting changed for the owner's rule, so before and after are the same build.
+For the owner's rule (contraction on, no fast-math, no PGO) nothing had to change. The speed round (next section)
+changed three rows: CPU chunk, book order and month loop, all in the CPU loop form only. The GPU form is as before.
+
+## Speed round (owner decision, PILOT-EVALUATION.md at e4f91ce6)
+
+Fixed and unchanged: the arithmetic as written (stable forms included, no fast-math), caching only where the schedule
+declares it (`PILOT_JAX_MEMO_ALL` off), the outputs, the GPU form's blocks of 128 and its reduction order, and the
+R4/R5 fields. Method: profile first, then A/B on the timing book (twins1050 for DV01): 1 worker, f64, interleaved,
+best of 5. A change is kept if it gains at least 3% on some model and loses on none.
+
+**Profile.** The CPU loop form ran every chunk for all T + DMAX months. Policies past their horizon are masked but
+still computed. The mean share of useful months, L / (T + DMAX), over the timing book: MYGA 0.87, ULSG 0.68,
+VA 0.84. With a book in its own order, a chunk of 4,096 nearly always holds one long-horizon policy, so masking
+saved nothing.
+
+**Before / after** (f64, best of 5, one interleaved round per cell; "before" is the same commit with
+`PILOT_JAX_SORT=0 PILOT_JAX_DYN_MONTHS=0 PILOT_JAX_CPU_CHUNK=4096 PILOT_JAX_DV01_CHUNK=512`, which is the code path
+of b34b754; this VM's noise is about ±10–30% between runs):
+
+| model (book) | 1 worker before | 1 worker after | gain | 4 workers before | 4 workers after | gain |
+|---|---|---|---|---|---|---|
+| MYGA (timing) | 2.457 s | 1.459 s | 41% | 0.470 s | 0.295 s | 37% |
+| ULSG (timing) | 2.063 s | 0.788 s | 62% | 0.451 s | 0.298 s | 34% |
+| VA (timing) | 6.958 s | 4.110 s | 41% | 1.754 s | 0.874 s | 50% |
+| DV01 (twins1050) | 15.92 s | 15.05 s (13.67 in the chunk A/B) | 5–14% | 5.467 s | 5.481 s | 0% |
+
+CPU f32, 1 worker (same method): measurement in progress.
+
+**Kept** (each pushed after the f64 shipped checkers and the f32 precision test on the shipped books passed):
+
+| change | commit | gain in its A/B (f64, 1 worker, best) |
+|---|---|---|
+| book ordered by horizon, longest first (stable `argsort` of −L, computed once outside the timer; outputs and the first flagged policy mapped back) **and** the month loop of a chunk runs to that chunk's longest horizon + DMAX (`fori_loop` instead of a full-length `scan`), CPU loop form only | c0877dc | MYGA 1.943 → 1.639 s (16%), ULSG 1.947 → 1.367 s (30%), at chunk 4,096; VA together with the chunk below |
+| CPU chunk 4,096 → 512 policies per device (sweep 256 / 512 / 1,024 / 4,096 with the change above) | c0877dc | VA 7.70 → 3.82–4.27 s; MYGA 1.48 → 1.23–1.26 s; ULSG 1.15 → 0.82 s |
+| DV01 CPU chunk 512 → 128 policies per device (its level loop already stopped at the chunk's longest horizon) | b0c6e46 | 15.92 → 13.67 s (14%); compile 25 → 14 s |
+
+Both are layout and loop-structure changes. Each policy's arithmetic is unchanged; the totals add the same values
+in float64, in another policy order (as with W > 1). The timing checkers pass (MYGA, ULSG and VA timing totals within
+tolerance).
+
+**Tried and dropped:**
+
+| change | result |
+|---|---|
+| CPU chunk 256 | ULSG 0.83 s (as 512), MYGA 1.255 s (as 512), VA 4.91 s (worse than 512) |
+| CPU chunk 1,024 | MYGA 1.33 vs 1.23 s, ULSG 1.15 vs 0.82 s against 512 (interleaved) |
+| DV01 chunk 256 | 16.40 s against 15.60 s at 128 |
+| gather index mode `promise_in_bounds` instead of `clip` (offsets are in range by construction: `ix()`-clamped indices, masked ring slots); bulletins 1 and 2 | MYGA 1.261 → 1.241 s (2%), ULSG 0.799 → 0.819 s (−2.5%), VA 3.545 → 3.510 s (1%), DV01 13.83 → 14.16 s (−2%): no gain; kept as the option `PILOT_JAX_GATHER_MODE`, default `clip` |
+| month loop to the chunk's horizon **without** the sort (VA) | 7.23 s against 7.70 s; with chunk 1,024 5.93 s: most of the gain needs the sort |
+
+**Checked, nothing to change:** the host ISA is used (XLA targets the host CPU's features, AVX-512 here); the timed
+passes run fully compiled code (XLA compiles once, before the timer); the thread pool is reused (one process, no
+threads started in the timer); data scalars are literals in the generated code; one fused program per chunk, with
+no host round trip inside the month loop. **Maths calls** (bulletin 2): in the compiled CPU code `exp`, `log`,
+`expm1` and `log1p` are XLA's inline vectorised polynomials, while f64 `pow` is a call to the C library's scalar
+`pow`, once per element (`nm -u` on XLA's object files). pow is the largest open cost (DV01 especially). A
+vectorised pow within last-bit accuracy would need a custom call. Not done.
+
+**GPU candidates not done** (no device here; only clear-benefit changes were allowed, and none of these is clear
+without a measurement):
+- the horizon sort for the GPU form: it would change which 128 policies share a block (rule 3 fixes blocks of
+  consecutive policies), so it needs the owner's consent first;
+- the month loop to each chunk's horizon on the GPU: a data-dependent trip count makes the month loop an XLA while
+  loop (possibly a device-to-host sync per month and no command buffer), so it could lose; to measure on the laptop
+  with `PILOT_JAX_DYN_MONTHS` extended to the GPU form;
+- `promise_in_bounds` gathers on the GPU (fewer clamps; no gain on the CPU);
+- the GPU chunk calibration after the sort (smaller chunks of similar horizon), and DV01's first GPU chunk (1,024)
+  against the CPU optimum of 128;
+- f32 `pow` / int64 index arithmetic on the RTX 3070 (int64 is emulated): 32-bit indices where the converter proves
+  the range.
+
+### Transferable ideas
+
+- **Order the book by horizon and stop each chunk at its own longest horizon** (kept; 16–30% at chunk 4,096, more
+  with smaller chunks). Any vectorised or SIMT platform that runs a chunk of policies in step to the chunk's longest
+  horizon gains from it. Sort policy indices by −L (stable) once, outside the timer. Run chunks in that order.
+  Map per-policy outputs and the first flagged policy back to book order. The totals are then added in another policy
+  order (float64, within tolerance). On the GPU this changes block membership, so it needs consent there. Scalar
+  per-policy loops (C/C++, Rust, .NET loop form) already stop at each policy's own L and gain nothing.
+- **Smaller chunks once the loop stops early** (kept; 512 for the three models, 128 for DV01). The best chunk size
+  moves down when chunks end at their own horizon, so retune it after the sort.
+- **Gather index modes** gave nothing on XLA's CPU backend (the clamp is cheap next to the gather itself).
 
 ## Open points for the coordinator
 

@@ -19,7 +19,9 @@ Models: `myga`, `ulsg`, `va`, `dv01_25bp` (scored DV01), `dv01` (1 bp). Books: `
 
 Environment variables (besides the common `PILOT_REPS`, `PILOT_BUILD_DIR`):
 - `PILOT_JAX_PLATFORM` (`cuda` by default for `gpu-run`; `cpu` runs the GPU program on the CPU device);
-- `PILOT_JAX_CPU_CHUNK` (CPU loop chunk per worker, default 4096); `PILOT_JAX_CPU_OFFSET` (first core to pin to);
+- `PILOT_JAX_CPU_CHUNK` (CPU loop chunk per worker, default 512);
+- `PILOT_JAX_SORT` (CPU loop form: book ordered by horizon, default 1) and `PILOT_JAX_DYN_MONTHS` (CPU loop form: month loop to each chunk's longest horizon, default 1);
+- `PILOT_JAX_GATHER_MODE` (`clip` by default; `promise_in_bounds` was measured without gain); `PILOT_JAX_CPU_OFFSET` (first core to pin to);
 - `PILOT_JAX_CACHE=1` (XLA persistent compilation cache in `build/xla-cache`; off by default);
 - `PILOT_JAX_AOT_PYTHON` (a Python with `jax[cuda13]` for the sm_86 check of `gpu-check-cpu`);
 - `PILOT_JAX_DEVICE_BYTES` (device memory assumed by the chunk cap when the device does not report it);
