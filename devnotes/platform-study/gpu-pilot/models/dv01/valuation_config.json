@@ -1,0 +1,19 @@
+{
+ "_comment": "DV01, the valuation item level (the Valuation Space): one item per (close, curve) of each policy, its month loop from valuation_month + 1 to proj_len() - 1; outputs the monthly net cash flow and the running present value.",
+ "name": "dv01_valuation",
+ "model_dir": "inputs",
+ "space": "Valuation",
+ "results": "results_valuation.json",
+ "horizon_cell": "proj_len",
+ "start_cell": "loop_start",
+ "time_param": "t",
+ "item_param": "idx",
+ "fold_references": true,
+ "lookback_bounds": {},
+ "adjustments": "adjustments_valuation.json",
+ "namespace": "Pilot.Generated.Valuation",
+ "mutable_book": true,
+ "export_functions": [
+  "mkt_price"
+ ]
+}

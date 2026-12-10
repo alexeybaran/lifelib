@@ -310,6 +310,8 @@ def specialise(model, problems):
         k = key_for(callee, nodes, "results")
         roots[q] = ensure(k)
     ensure((model.horizon_cell, (), ()))
+    if model.cfg.get("start_cell"):                  # the first month of the month loop (a constant)
+        ensure((model.cfg["start_cell"], (), ()))
     while work:
         inst = insts[work.pop()]
         for n in cell_calls(inst.fdef, cells):
