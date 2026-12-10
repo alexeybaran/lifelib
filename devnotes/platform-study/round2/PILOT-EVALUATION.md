@@ -565,3 +565,7 @@ Fixed and identical on every platform: the model arithmetic (the schedule's oper
 Free, and to be made as fast as each platform allows: compiler settings, bounds checks, inlining, data layout, loop structure and vectorising across policies, threading and scheduling, GPU state layout and register use, the implementation of maths functions within the specified accuracy, profile-guided optimisation where it gains (not for the modelx incumbent, whose builds take too long). Back ends may be rebuilt for this.
 
 This supersedes the "settings only" limit of the section above. The memo options of .NET and JAX stay off by default and are run as labelled extras.
+
+### Correction: summation order is not fixed (owner, 10 December 2026)
+
+Correctness is by tolerance: the f64 checkers and the f32 precision tests. The order in which policies are summed, the GPU block size and reduction tree, and the order of policies in a book on the device are therefore free, like the rest of the execution. What stays fixed is the per-policy arithmetic, the extent of caching, the set of outputs and the tests they must pass. In f32 a platform may accumulate however it likes provided the precision tests pass. Bit-equality between forms, platforms and runs is reported as information only.
