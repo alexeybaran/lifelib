@@ -51,6 +51,15 @@ def setup_jax(platform, workers=1):
         os.environ.setdefault("JAX_COMPILATION_CACHE_DIR", os.path.join(BUILD, "xla-cache"))
     import jax
     jax.config.update("jax_enable_x64", True)          # explicitly: i64 months, f64 totals, f64 / mixed builds
+    if platform != "cpu":
+        try:
+            devs = jax.devices(platform)
+        except Exception as e:
+            raise RuntimeError(f"no {platform} device for JAX ({type(e).__name__}: {e}). Is jax[cuda13] installed "
+                               f"(PILOT_JAX_CUDA=cuda13 ./setup.sh) and the NVIDIA driver visible? For a test without "
+                               f"a GPU set PILOT_JAX_PLATFORM=cpu") from None
+        if not devs:
+            raise RuntimeError(f"no {platform} device for JAX")
     return jax
 
 

@@ -1,0 +1,31 @@
+# JAX back end
+
+The JAX entry of the back-end pilot (`backends/BACKEND-TASK.md`). Results and discussion: `REPORT.md`.
+
+| file | what |
+|---|---|
+| `run.sh` | the common commands (`loop-build`, `loop-run`, `gpu-build`, `gpu-run`, `gpu-check-cpu`, `gpu-routes`) |
+| `setup.sh` | installs pinned JAX into `.venv` (`PILOT_JAX_CUDA=auto|cuda13|cuda12|cpu`; auto picks cuda13 when `nvidia-smi` sees a GPU) |
+| `constraints.txt` | the pinned versions of every package `setup.sh` may install |
+| `gen.py` | generator: `schedule/<model>.json` → Python/JAX source, one function per body, per precision (`build/gen/`) |
+| `rt.py` | run-time helpers of the generated code: built-ins, checked indices, rings, flag events |
+| `jaxrun.py` | the driver: book materialisation, the chunk program (constants, `lax.scan` over the months, float64 totals), CPU workers, GPU chunk calibration, the commands |
+| `aot_sm86.py` | compiles the GPU program for an RTX 3070 Laptop GPU (sm_86) without a GPU and reports PTX registers and spills (needs `jax[cuda13]`, no driver) |
+| `rtx3070_laptop.txtpb` | the device description used by `aot_sm86.py` |
+
+Environment variables (besides the common `PILOT_REPS`, `PILOT_BUILD_DIR`):
+- `PILOT_JAX_PLATFORM` (`cuda` by default for `gpu-run`; `cpu` runs the GPU program on the CPU device);
+- `PILOT_JAX_CPU_CHUNK` (CPU loop chunk per worker, default 4096); `PILOT_JAX_CPU_OFFSET` (first core to pin to);
+- `PILOT_JAX_CACHE=1` (XLA persistent compilation cache in `build/xla-cache`; off by default);
+- `PILOT_JAX_AOT_PYTHON` (a Python with `jax[cuda13]` for the sm_86 check of `gpu-check-cpu`);
+- `PILOT_JAX_DEVICE_BYTES` (device memory assumed by the chunk cap when the device does not report it);
+- `PILOT_JAX_NOFLAGS=1` (measurement only: drops the error flags; never for results).
+
+Example, without a GPU:
+
+```
+./setup.sh                                   # CPU-only JAX when no GPU is visible
+./run.sh loop-run va timing 4 f32 /tmp/out   # the loop form on 4 CPU workers
+PILOT_JAX_PLATFORM=cpu ./run.sh gpu-run ulsg shipped mixed /tmp/out
+./run.sh gpu-check-cpu myga f32
+```
