@@ -594,7 +594,7 @@ f64 are also faster than before (1.7 s against 2.6 s for MYGA): the stable forms
 | (c) R4 for DV01 | yes | `best_s` = the launches over the book, synchronised; the copy-back of the per-policy liability_pv is `transfer_s`, the host report (index-order sums, dv01, one-route cs01 with `mkt_price`) is `report_s`. The other models: `transfer_s` = the copy-back of totals or per-policy results, outside the timer as before; `report_s` null (no report) |
 | (d) padding | yes | chunks a multiple of 128; full chunks of C, then one remainder chunk padded only to a multiple of 128, each size compiled once (`programs_compiled`); `policies_computed` against `policies` in the JSON (MYGA timing: 11,264 for 11,200; DV01 twins1050 at 512: 1,152 for 1,050). The GPU calibration's C is now a multiple of 128 in [1,024, 262,144] (DV01: first chunk 1,024, C in [128, 65,536]), not a power of two |
 | (e) single-precision sums | yes | **GPU form** (`gpu-run`, `gpu-check-cpu`): every per-month sum over policies (quantities, DV01's base net_cf) and DV01's device-order liability_pv sums are taken in **blocks of 128 policies** in the build's precision, one float64 conversion per block, the block sums added in float64. **CPU loop form** (`loop-run`): each policy's value is added in float64 (BACKEND-TASK section 2) |
-| (f) R1 contraction off | **not possible with the host ISA** | XLA has no CPU contraction flag (`xla_cpu_enable_fast_math` is already off; LLVM's `fp-contract` is not accepted through `xla_backend_extra_options`). Only `--xla_cpu_max_isa=AVX` removes the FMA (verified with the a·b + c probe), at the cost of AVX2 / AVX-512: available as `PILOT_JAX_CPU_NO_FMA=1`, off by default. MYGA f64 timing book, 1 worker: 2.84 s with it (checker PASS) against 1.4–1.8 s without |
+| (f) R1 contraction off (since replaced by the owner's rule: contraction on, see "Settings used for the benchmark") | **not possible with the host ISA**; now not wanted | XLA has no CPU contraction flag (`xla_cpu_enable_fast_math` is already off; LLVM's `fp-contract` is not accepted through `xla_backend_extra_options`). Only `--xla_cpu_max_isa=AVX` removes the FMA (verified with the a·b + c probe), at the cost of AVX2 / AVX-512: available as `PILOT_JAX_CPU_NO_FMA=1`, off by default. MYGA f64 timing book, 1 worker: 2.84 s with it (checker PASS) against 1.4–1.8 s without |
 | R5 DV01 GPU chunking | yes, within static shapes | first chunk 1,024 timed, C scaled to 0.25 s per launch, a multiple of 128 clamped to [128, 65,536], capped by device memory; the remainder compiled separately; C and launches reported |
 | R3 no memo beyond the schedule | yes | the trace-time memo now covers only the schedule's month-cached pure functions; `PILOT_JAX_MEMO_ALL=1` restores the memo of every call (an option, off). Its cost on MYGA f64, 1 worker: 1.78 s without against 1.41 s with, compile 10.8 s against 6.6 s |
 
@@ -618,6 +618,34 @@ measured 2.62 s and 1.78 s for f64 on one worker):
 After, one worker runs on one thread (`threads_busy` 1.00) and four on about 3.5. The f32 loop form is slower than
 before because each policy's value is again converted and added in float64 every month (the CPU loop rule), and the
 memo is off (R3).
+
+## Settings used for the benchmark
+
+Owner's rule (replacing R1): each platform at the settings a competent user would choose; contraction on where the
+compiler does it; no fast-math; no PGO; settings only. For JAX nothing had to change: these are the defaults of
+`run.sh`.
+
+| setting | value | why |
+|---|---|---|
+| compiler | XLA (jaxlib 0.12.1), JIT at the first launch, measured apart as `compile_s` | JAX's only compiler |
+| target ISA (CPU) | XLA's default: the host CPU's features (AVX-512 here); `xla_cpu_max_isa` not set | the host instruction set |
+| optimisation level | XLA's default backend optimisation (no flag changed) | XLA's standard, highest supported pipeline; no tuning |
+| FMA contraction | on (XLA's default on CPU and GPU; measured on the CPU with an a·b + c probe) | the owner's rule; `PILOT_JAX_CPU_NO_FMA=1` (off) would cap the ISA at AVX to remove it |
+| fast-math | off (`xla_cpu_enable_fast_math` false, XLA's default); NaN semantics verified | forbidden; `expm1`/`log1p` evaluated as written |
+| float64 / int64 | `jax_enable_x64` on; the f32 build's floating types written explicitly | int64 months and indices, float64 totals |
+| CPU workers | W XLA CPU devices (`--xla_force_host_platform_device_count=W`), one chunk each per launch via `shard_map` | JAX's way to run W independent workers in one process |
+| CPU threads | Eigen pool single-threaded (`--xla_cpu_multi_thread_eigen=false`); process confined to W logical CPUs on distinct physical cores | XLA otherwise sizes its pool to the machine; one thread per worker, no SMT sharing |
+| CPU chunk | 4,096 policies per device (DV01: 512), remainder padded to 128 | independent of W; large enough to amortise per-launch overhead |
+| GPU chunk | calibrated: first chunk 8,192 (DV01 1,024) timed, scaled to about 0.25 s per launch, multiple of 128, capped by device memory | BACKEND-TASK section 3 rule 6, R5 |
+| GPU memory | `XLA_PYTHON_CLIENT_PREALLOCATE=false` | so that `peak_device_mb` is the real use |
+| GPU kernels | XLA's defaults (command buffers / CUDA graphs for the month body, libdevice maths, contraction on) | R2 |
+| memoisation | only the schedule's month-cached pure functions (`PILOT_JAX_MEMO_ALL` off) | R3 |
+| compilation cache | off (`PILOT_JAX_CACHE` unset) | so that `compile_s` is the real compile per process |
+| async dispatch | JAX's default (on); every timed pass ends with `block_until_ready` | standard; the timer covers completed work |
+| PGO, tuning | none | not available in XLA's CPU JIT; no tuning search |
+
+MYGA timing book with these settings (the after-figures of the alignment round): f64 1.78–2.62 s on 1 worker, 0.387 s
+on 4; f32 1.680 s and 0.483 s. No setting changed for the owner's rule, so before and after are the same build.
 
 ## Open points for the coordinator
 
