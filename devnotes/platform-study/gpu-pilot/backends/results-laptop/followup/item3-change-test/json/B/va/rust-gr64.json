@@ -1,0 +1,59 @@
+{
+ "platform": "rust",
+ "step": "gr64",
+ "wall_s": 4.717680723000058,
+ "check_s": 0.014992242000062106,
+ "rc": 0,
+ "json": {
+  "platform": "rust",
+  "command": "gpu-run",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+  "route": "native",
+  "maths": "libdevice",
+  "book": "shipped",
+  "policies": 23,
+  "precision": "f64",
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "compile_s": 6.185931,
+  "kernel_build_s": 3.213278,
+  "jit_load_s": 2.972653,
+  "h2d_s": 0.020029,
+  "warmup_s": 0.072265,
+  "runs_s": [
+   0.058442,
+   0.058471,
+   0.057852
+  ],
+  "best_s": 0.057852,
+  "d2h_s": 0.001454,
+  "transfer_s": 0.021483,
+  "report_s": null,
+  "peak_device_mb": 34.0,
+  "allocated_mb": 7.595,
+  "chunk": 23,
+  "launches": 2,
+  "policies_per_s": 397.6,
+  "device_order": "horizon",
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/B/va/rust/gpu-f64/va_results.bin"
+ },
+ "check": {
+  "pass": true,
+  "values": 338100,
+  "within_tolerance": 338100,
+  "bit_equal": 304500,
+  "max_abs_diff": 2.9103830456733704e-11,
+  "max_err_over_tolerance": 6.227191669578056e-06,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"rust\", \"command\": \"gpu-run\", \"model\": \"va\", \"ok\": true, \"error\": null, \"toolchain\": \"rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15\", \"route\": \"native\", \"maths\": \"libdevice\", \"book\": \"shipped\", \"policies\": 23, \"precision\": \"f64\", \"device\": \"NVIDIA GeForce RTX 3070 Laptop GPU\", \"compile_s\": 6.185931, \"kernel_build_s\": 3.213278, \"jit_load_s\": 2.972653, \"h2d_s\": 0.020029, \"warmup_s\": 0.072265, \"runs_s\": [0.058442, 0.058471, 0.057852], \"best_s\": 0.057852, \"d2h_s\": 0.001454, \"transfer_s\": 0.021483, \"report_s\": null, \"peak_device_mb\": 34.000000, \"allocated_mb\": 7.595, \"chunk\": 23, \"launches\": 2, \"policies_per_s\": 397.6, \"device_order\": \"horizon\", \"errors\": {\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}, \"out\": \"~/ctest/results/B/va/rust/gpu-f64/va_results.bin\"}\n"
+}

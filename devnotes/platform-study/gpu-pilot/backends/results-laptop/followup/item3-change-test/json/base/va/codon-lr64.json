@@ -1,0 +1,57 @@
+{
+ "platform": "codon",
+ "step": "lr64",
+ "wall_s": 0.0646284619999733,
+ "check_s": 0.017790821000005508,
+ "rc": 0,
+ "json": {
+  "platform": "codon",
+  "command": "loop-run",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "book": "shipped",
+  "workers": 1,
+  "precision": "f64",
+  "inputs": "~/ctest/lifelib/devnotes/platform-study/round2/va-inputs",
+  "toolchain": {
+   "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
+   "generator": "gen.codon (Codon-compiled)",
+   "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
+   "flags": {
+    "codon_loop": "build -release --fp-contract=fast (host-native target; FMA contraction on; no fast-math flags; owner R1)",
+    "codon_hosts_and_tools": "build -release",
+    "nvrtc": "--gpu-architecture=compute_86 -default-device --std=c++17 (--fmad default true: FMA contraction on, R2; no --use_fast_math)",
+    "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
+   },
+   "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
+  },
+  "policies": 23,
+  "warmup_s": 0.0065240200000289406,
+  "runs_s": [
+   0.006593665999957921,
+   0.004916392999973596,
+   0.0037799520000021403
+  ],
+  "best_s": 0.0037799520000021403,
+  "policies_per_s": 6084.733351107891,
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base/va/codon/loop-f64/va_results.bin"
+ },
+ "check": {
+  "pass": true,
+  "values": 338100,
+  "within_tolerance": 338100,
+  "bit_equal": 306696,
+  "max_abs_diff": 2.9103830456733704e-11,
+  "max_err_over_tolerance": 6.227191669578056e-06,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"codon\", \"command\": \"loop-run\", \"model\": \"va\", \"ok\": true, \"error\": null, \"book\": \"shipped\", \"workers\": 1, \"precision\": \"f64\", \"inputs\": \"~/ctest/lifelib/devnotes/platform-study/round2/va-inputs\", \"toolchain\": {\"codon\": \"0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)\", \"generator\": \"gen.codon (Codon-compiled)\", \"nvrtc\": \"13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)\", \"flags\": {\"codon_loop\": \"build -release --fp-contract=fast (host-native target; FMA contraction on; no fast-math flags; owner R1)\", \"codon_hosts_and_tools\": \"build -release\", \"nvrtc\": \"--gpu-architecture=compute_86 -default-device --std=c++17 (--fmad default true: FMA contraction on, R2; no --use_fast_math)\", \"gxx_shim\": \"-O2 -std=c++17 -ffp-contract=off -fno-fast-math\"}, \"python\": \"none in generate, build or run; the evaluator checkers only in gpu-check-cpu\"}, \"policies\": 23, \"warmup_s\": 0.0065240200000289406, \"runs_s\": [0.006593665999957921, 0.004916392999973596, 0.0037799520000021403], \"best_s\": 0.0037799520000021403, \"policies_per_s\": 6084.733351107891, \"errors\": {\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}, \"out\": \"~/ctest/results/base/va/codon/loop-f64/va_results.bin\"}\n"
+}

@@ -1,0 +1,34 @@
+{
+ "platform": "codon",
+ "step": "dp",
+ "wall_s": 13.174197927000023,
+ "rc": 0,
+ "json": {
+  "platform": "codon",
+  "command": "data-prep",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "out": "~/ctest/data/codon/myga",
+  "prepare_s": 0.023982,
+  "prep_tool_build_s": 12.584132,
+  "files": 51,
+  "shipped_fields": [],
+  "models": "~/ctest/lifelib/lifelib/libraries/uslib/products",
+  "note": "loop-run, gpu-run and gpu-check-cpu now read this folder (build/inputs_myga.env)",
+  "toolchain": {
+   "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
+   "generator": "gen.codon (Codon-compiled)",
+   "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
+   "flags": {
+    "codon_loop": "build -release --fp-contract=fast (host-native target; FMA contraction on; no fast-math flags; owner R1)",
+    "codon_hosts_and_tools": "build -release",
+    "nvrtc": "--gpu-architecture=compute_86 -default-device --std=c++17 (--fmad default true: FMA contraction on, R2; no --use_fast_math)",
+    "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
+   },
+   "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
+  }
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"codon\", \"command\": \"data-prep\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"out\": \"~/ctest/data/codon/myga\", \"prepare_s\": 0.023982, \"prep_tool_build_s\": 12.584132, \"files\": 51, \"shipped_fields\": [], \"models\": \"~/ctest/lifelib/lifelib/libraries/uslib/products\", \"note\": \"loop-run, gpu-run and gpu-check-cpu now read this folder (build/inputs_myga.env)\", \"toolchain\": {\"codon\": \"0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)\", \"generator\": \"gen.codon (Codon-compiled)\", \"nvrtc\": \"13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)\", \"flags\": {\"codon_loop\": \"build -release --fp-contract=fast (host-native target; FMA contraction on; no fast-math flags; owner R1)\", \"codon_hosts_and_tools\": \"build -release\", \"nvrtc\": \"--gpu-architecture=compute_86 -default-device --std=c++17 (--fmad default true: FMA contraction on, R2; no --use_fast_math)\", \"gxx_shim\": \"-O2 -std=c++17 -ffp-contract=off -fno-fast-math\"}, \"python\": \"none in generate, build or run; the evaluator checkers only in gpu-check-cpu\"}}\n"
+}

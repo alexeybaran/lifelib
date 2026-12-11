@@ -1,0 +1,20 @@
+{
+ "platform": "julia",
+ "step": "lb64",
+ "wall_s": 34.08280531799994,
+ "rc": 0,
+ "json": {
+  "build_s": 31.623729831,
+  "command": "loop-build",
+  "error": null,
+  "generate_s": 0.000856097,
+  "model": "va",
+  "note": "build_s = loading the generated source and the JIT compile of one policy; Julia compiles again in each process (loop-run's warmup_s includes it)",
+  "ok": true,
+  "platform": "julia",
+  "precision": "f64",
+  "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math"
+ },
+ "stderr": "WARNING: Detected access to binding `GM.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\n",
+ "stdout_tail": "{\"build_s\":31.623729831,\"command\":\"loop-build\",\"error\":null,\"generate_s\":0.000856097,\"model\":\"va\",\"note\":\"build_s = loading the generated source and the JIT compile of one policy; Julia compiles again in each process (loop-run's warmup_s includes it)\",\"ok\":true,\"platform\":\"julia\",\"precision\":\"f64\",\"toolchain\":\"Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math\"}\n"
+}

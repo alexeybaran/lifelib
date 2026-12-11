@@ -1,0 +1,26 @@
+{
+ "platform": "julia",
+ "step": "lr64",
+ "wall_s": 2.841755680999995,
+ "check_s": 0.0010958020000089164,
+ "rc": 0,
+ "json": {
+  "command": "loop-run",
+  "error": "no prepared data for myga: run ./run.sh data-prep myga OUT first (or PILOT_DATA=legacy for the old prepared folder)",
+  "model": "myga",
+  "ok": false,
+  "platform": "julia",
+  "traceback": "\nStacktrace:\n [1] error(s::String)\n   @ Base ./error.jl:44\n [2] data_dir(m::String, meta::JSON.Object{String, Any})\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:55\n [3] loop_run(m::String, book::String, workers::String, prec::String, out::String)\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:178\n [4] main(args::Vector{String})\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:359\n [5] top-level scope\n   @ ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:378\n [6] include(mod::Module, _path::String)\n   @ Base ./Base.jl:309\n [7] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:344\n [8] _start()\n   @ Base ./client.jl:577"
+ },
+ "check": {
+  "pass": false,
+  "values": null,
+  "within_tolerance": null,
+  "bit_equal": null,
+  "max_abs_diff": null,
+  "max_err_over_tolerance": null,
+  "error": "missing myga_results.bin"
+ },
+ "stderr": "",
+ "stdout_tail": "{\"command\":\"loop-run\",\"error\":\"no prepared data for myga: run ./run.sh data-prep myga OUT first (or PILOT_DATA=legacy for the old prepared folder)\",\"model\":\"myga\",\"ok\":false,\"platform\":\"julia\",\"traceback\":\"\\nStacktrace:\\n [1] error(s::String)\\n   @ Base ./error.jl:44\\n [2] data_dir(m::String, meta::JSON.Object{String, Any})\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:55\\n [3] loop_run(m::String, book::String, workers::String, prec::String, out::String)\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:178\\n [4] main(args::Vector{String})\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:359\\n [5] top-level scope\\n   @ ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:378\\n [6] include(mod::Module, _path::String)\\n   @ Base ./Base.jl:309\\n [7] exec_options(opts::Base.JLOptions)\\n   @ Base ./client.jl:344\\n [8] _start()\\n   @ Base ./client.jl:577\"}\n"
+}

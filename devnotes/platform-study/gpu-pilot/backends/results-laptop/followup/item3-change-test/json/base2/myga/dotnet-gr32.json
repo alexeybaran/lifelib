@@ -1,0 +1,60 @@
+{
+ "platform": "dotnet",
+ "step": "gr32",
+ "wall_s": 2.832673051000029,
+ "check_s": 0.27346245100000033,
+ "rc": 0,
+ "json": {
+  "platform": "dotnet",
+  "command": "gpu-run",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "precision": "f32",
+  "toolchain": "ILGPU 1.5.3.0 + ILGPU.Algorithms; pow: libdevice __nv_pow/__nv_powf via libNVVM (~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/.toolchain/nvvm/nvidia/cu13/lib/libnvvm.so.4); .NET 10.0.16; MathMode.Default, OptimizationLevel.O2",
+  "route": "ilgpu-libdevice",
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "accelerator_type": "Cuda",
+  "fma_contraction": "left to ptxas (driver default: a multiply and an add may be fused)",
+  "compile_s": 2.0794125,
+  "h2d_s": 0.0117699,
+  "book_order": "sorted by projection horizon",
+  "sort_s": 0.012617,
+  "first_launch_s": 0.0260474,
+  "warmup_s": 0.015711,
+  "d2h_s": 0.0023437,
+  "transfer_s": 0.0141136,
+  "book": "shipped",
+  "policies": 14,
+  "runs_s": [
+   0.0160116,
+   0.0157107,
+   0.0157325
+  ],
+  "best_s": 0.0157107,
+  "policies_per_s": 891.1124265627884,
+  "chunk": 1024,
+  "launches": 2,
+  "peak_device_mb": 125.2440185546875,
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base2/myga/dotnet/gpu-f32/myga_results.bin",
+  "device_bytes_per_policy": 248
+ },
+ "check": {
+  "own f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  "interpreter f64": {
+   "pass": false,
+   "text": "files: shipped per-policy results: FAIL  missing in reference (~/ctest/results/base2/myga/interp-shipped)\nfiles: timing totals: not compared (missing in both folders)\nfiles: discrete cells: FAIL  missing in reference (~/ctest/results/base2/myga/interp-shipped)\nfiles: any book to compare: FAIL  missing in both: no shipped or timing book in both folders\nprecision myga: FAIL\n"
+  }
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\":\"dotnet\",\"command\":\"gpu-run\",\"model\":\"myga\",\"ok\":true,\"error\":null,\"precision\":\"f32\",\"toolchain\":\"ILGPU 1.5.3.0 \\u002B ILGPU.Algorithms; pow: libdevice __nv_pow/__nv_powf via libNVVM (~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/.toolchain/nvvm/nvidia/cu13/lib/libnvvm.so.4); .NET 10.0.16; MathMode.Default, OptimizationLevel.O2\",\"route\":\"ilgpu-libdevice\",\"device\":\"NVIDIA GeForce RTX 3070 Laptop GPU\",\"accelerator_type\":\"Cuda\",\"fma_contraction\":\"left to ptxas (driver default: a multiply and an add may be fused)\",\"compile_s\":2.0794125,\"h2d_s\":0.0117699,\"book_order\":\"sorted by projection horizon\",\"sort_s\":0.012617,\"first_launch_s\":0.0260474,\"warmup_s\":0.015711,\"d2h_s\":0.0023437,\"transfer_s\":0.0141136,\"book\":\"shipped\",\"policies\":14,\"runs_s\":[0.0160116,0.0157107,0.0157325],\"best_s\":0.0157107,\"policies_per_s\":891.1124265627884,\"chunk\":1024,\"launches\":2,\"peak_device_mb\":125.2440185546875,\"errors\":{\"policies\":0,\"flags\":0,\"first_policy\":null,\"first_cell_id\":null},\"out\":\"~/ctest/results/base2/myga/dotnet/gpu-f32/myga_results.bin\",\"device_bytes_per_policy\":248}\n"
+}

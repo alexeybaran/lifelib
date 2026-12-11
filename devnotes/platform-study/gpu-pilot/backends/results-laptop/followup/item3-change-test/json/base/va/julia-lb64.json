@@ -1,0 +1,16 @@
+{
+ "platform": "julia",
+ "step": "lb64",
+ "wall_s": 8.648251326000036,
+ "rc": 0,
+ "json": {
+  "command": "loop-build",
+  "error": "no prepared data for va: run ./run.sh data-prep va OUT first (or PILOT_DATA=legacy for the old prepared folder)",
+  "model": "va",
+  "ok": false,
+  "platform": "julia",
+  "traceback": "\nStacktrace:\n [1] error(s::String)\n   @ Base ./error.jl:44\n [2] data_dir(m::String, meta::Dict{String, Any})\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:55\n [3] loop_build(m::String, prec::String)\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:163\n [4] main(args::Vector{String})\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:359\n [5] top-level scope\n   @ ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:378\n [6] include(mod::Module, _path::String)\n   @ Base ./Base.jl:309\n [7] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:344\n [8] _start()\n   @ Base ./client.jl:577"
+ },
+ "stderr": "",
+ "stdout_tail": "{\"command\":\"loop-build\",\"error\":\"no prepared data for va: run ./run.sh data-prep va OUT first (or PILOT_DATA=legacy for the old prepared folder)\",\"model\":\"va\",\"ok\":false,\"platform\":\"julia\",\"traceback\":\"\\nStacktrace:\\n [1] error(s::String)\\n   @ Base ./error.jl:44\\n [2] data_dir(m::String, meta::Dict{String, Any})\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:55\\n [3] loop_build(m::String, prec::String)\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:163\\n [4] main(args::Vector{String})\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:359\\n [5] top-level scope\\n   @ ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:378\\n [6] include(mod::Module, _path::String)\\n   @ Base ./Base.jl:309\\n [7] exec_options(opts::Base.JLOptions)\\n   @ Base ./client.jl:344\\n [8] _start()\\n   @ Base ./client.jl:577\"}\n"
+}

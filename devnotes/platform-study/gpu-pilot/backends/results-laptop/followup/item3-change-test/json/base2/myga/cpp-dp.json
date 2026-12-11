@@ -1,0 +1,18 @@
+{
+ "platform": "cpp",
+ "step": "dp",
+ "wall_s": 0.014168738999956076,
+ "rc": 0,
+ "json": {
+  "platform": "cpp",
+  "command": "data-prep",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "fields": 56,
+  "prepare_s": 0.003081,
+  "out": "~/ctest/data/cpp/myga"
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"cpp\", \"command\": \"data-prep\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"fields\": 56, \"prepare_s\": 0.003081, \"out\": \"~/ctest/data/cpp/myga\"}\n"
+}

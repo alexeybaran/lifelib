@@ -1,0 +1,27 @@
+{
+ "platform": "julia",
+ "step": "gr32",
+ "wall_s": 8.620155463999993,
+ "check_s": 0.29957594199998994,
+ "rc": 0,
+ "json": {
+  "command": "gpu-run",
+  "error": "no prepared data for va: run ./run.sh data-prep va OUT first (or PILOT_DATA=legacy for the old prepared folder)",
+  "model": "va",
+  "ok": false,
+  "platform": "julia",
+  "traceback": "\nStacktrace:\n [1] error(s::String)\n   @ Base ./error.jl:44\n [2] data_dir(m::String, meta::JSON.Object{String, Any})\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:55\n [3] gpu_run(m::String, book::String, prec::String, out::String)\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:261\n [4] main(args::Vector{String})\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:363\n [5] top-level scope\n   @ ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:378\n [6] include(mod::Module, _path::String)\n   @ Base ./Base.jl:309\n [7] exec_options(opts::Base.JLOptions)\n   @ Base ./client.jl:344\n [8] _start()\n   @ Base ./client.jl:577"
+ },
+ "check": {
+  "own f64": {
+   "pass": false,
+   "text": "files: shipped per-policy results: not compared (missing in both folders)\nfiles: timing totals: not compared (missing in both folders)\nfiles: discrete cells: not compared (missing in both folders)\nfiles: any book to compare: FAIL  missing in both: no shipped or timing book in both folders\nprecision va: FAIL\n"
+  },
+  "interpreter f64": {
+   "pass": false,
+   "text": "files: shipped per-policy results: FAIL  missing in candidate (~/ctest/results/base/va/julia/gpu-f32)\nfiles: timing totals: not compared (missing in both folders)\nfiles: discrete cells: FAIL  missing in candidate (~/ctest/results/base/va/julia/gpu-f32)\nfiles: any book to compare: FAIL  missing in both: no shipped or timing book in both folders\nprecision va: FAIL\n"
+  }
+ },
+ "stderr": "",
+ "stdout_tail": "{\"command\":\"gpu-run\",\"error\":\"no prepared data for va: run ./run.sh data-prep va OUT first (or PILOT_DATA=legacy for the old prepared folder)\",\"model\":\"va\",\"ok\":false,\"platform\":\"julia\",\"traceback\":\"\\nStacktrace:\\n [1] error(s::String)\\n   @ Base ./error.jl:44\\n [2] data_dir(m::String, meta::JSON.Object{String, Any})\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:55\\n [3] gpu_run(m::String, book::String, prec::String, out::String)\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:261\\n [4] main(args::Vector{String})\\n   @ Main ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:363\\n [5] top-level scope\\n   @ ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/src/cli.jl:378\\n [6] include(mod::Module, _path::String)\\n   @ Base ./Base.jl:309\\n [7] exec_options(opts::Base.JLOptions)\\n   @ Base ./client.jl:344\\n [8] _start()\\n   @ Base ./client.jl:577\"}\n"
+}

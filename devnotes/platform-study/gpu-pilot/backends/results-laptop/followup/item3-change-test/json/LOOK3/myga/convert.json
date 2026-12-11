@@ -1,0 +1,6 @@
+{
+ "wall_s": 0.14879211800007397,
+ "rc": 1,
+ "stdout": "",
+ "stderr": "Traceback (most recent call last):\n  File \"~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/export_schedules.py\", line 24, in <module>\n    d = export(cfg, os.path.relpath(in_dir, os.path.dirname(out)).replace(os.sep, \"/\"), SF)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"~/ctest/lifelib/devnotes/platform-study/gpu-pilot/looptool/export_schedule.py\", line 396, in export\n    raise RuntimeError(\"not schedulable: \" + \"; \".join(f\"{p['cell']}: {p['what']}\" for p in S.problems))\nRuntimeError: not schedulable: av_pp: reads a later month on a cycle of references across months (no delay of the readers can order it)\n"
+}

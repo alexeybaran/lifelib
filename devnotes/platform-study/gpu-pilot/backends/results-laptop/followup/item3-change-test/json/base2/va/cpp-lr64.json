@@ -1,0 +1,54 @@
+{
+ "platform": "cpp",
+ "step": "lr64",
+ "wall_s": 0.03656584999998813,
+ "check_s": 0.019074383999964084,
+ "rc": 0,
+ "json": {
+  "platform": "cpp",
+  "command": "loop-run",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "book": "shipped",
+  "policies": 23,
+  "workers": 1,
+  "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+  "task_policies": 64,
+  "precision": "f64",
+  "data": "~/ctest/data/cpp/va",
+  "warmup_s": 0.003355180999960794,
+  "runs_s": [
+   0.00336791400002312,
+   0.0032266250000247965,
+   0.003163814000004095
+  ],
+  "best_s": 0.003163814000004095,
+  "policies_per_s": 7269.706752663156,
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base2/va/cpp/loop-f64",
+  "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+  "toolchain": {
+   "cxx": "g++ 13.3.0",
+   "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp",
+   "cplusplus": 201703,
+   "openmp": 201511
+  }
+ },
+ "check": {
+  "pass": true,
+  "values": 338100,
+  "within_tolerance": 338100,
+  "bit_equal": 306655,
+  "max_abs_diff": 2.9103830456733704e-11,
+  "max_err_over_tolerance": 6.227191669578056e-06,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"cpp\", \"command\": \"loop-run\", \"model\": \"va\", \"ok\": true, \"error\": null, \"book\": \"shipped\", \"policies\": 23, \"workers\": 1, \"workers_kind\": \"OpenMP threads (schedule dynamic, chunk 1: a shared task counter)\", \"task_policies\": 64, \"precision\": \"f64\", \"data\": \"~/ctest/data/cpp/va\", \"warmup_s\": 0.003355180999960794, \"runs_s\": [0.00336791400002312, 0.0032266250000247965, 0.0031638140000040949], \"best_s\": 0.0031638140000040949, \"policies_per_s\": 7269.7067526631563, \"errors\": {\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}, \"out\": \"~/ctest/results/base2/va/cpp/loop-f64\", \"worker_buffers\": \"per worker, allocated by the worker, 64-byte aligned and padded\", \"toolchain\": {\"cxx\": \"g++ 13.3.0\", \"cflags\": \"-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp\", \"cplusplus\": 201703, \"openmp\": 201511}}\n"
+}

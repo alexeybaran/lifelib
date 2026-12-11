@@ -1,0 +1,23 @@
+{
+ "model": "va",
+ "tests": {
+  "files: shipped per-policy results": {
+   "pass": false,
+   "missing in": "reference (~/ctest/results/base2/va/interp-shipped)"
+  },
+  "files: timing totals": {
+   "pass": true,
+   "missing in": "both",
+   "compared": false
+  },
+  "files: discrete cells": {
+   "pass": false,
+   "missing in": "reference (~/ctest/results/base2/va/interp-shipped)"
+  },
+  "files: any book to compare": {
+   "pass": false,
+   "missing in": "both: no shipped or timing book in both folders"
+  }
+ },
+ "pass": false
+}

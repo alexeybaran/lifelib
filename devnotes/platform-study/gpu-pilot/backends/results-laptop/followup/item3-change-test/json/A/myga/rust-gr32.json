@@ -1,0 +1,60 @@
+{
+ "platform": "rust",
+ "step": "gr32",
+ "wall_s": 1.01443666199998,
+ "check_s": 0.2534507830000621,
+ "rc": 0,
+ "json": {
+  "platform": "rust",
+  "command": "gpu-run",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+  "route": "native",
+  "maths": "libdevice",
+  "book": "shipped",
+  "policies": 14,
+  "precision": "f32",
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "compile_s": 2.561513,
+  "kernel_build_s": 1.941266,
+  "jit_load_s": 0.620247,
+  "h2d_s": 0.020742,
+  "warmup_s": 0.008663,
+  "runs_s": [
+   0.00744,
+   0.007472,
+   0.007453
+  ],
+  "best_s": 0.00744,
+  "d2h_s": 0.001036,
+  "transfer_s": 0.021778,
+  "report_s": null,
+  "peak_device_mb": 34.0,
+  "allocated_mb": 1.556,
+  "chunk": 14,
+  "launches": 2,
+  "policies_per_s": 1881.8,
+  "device_order": "horizon",
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/A/myga/rust/gpu-f32/myga_results.bin"
+ },
+ "check": {
+  "own f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  "interpreter f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  }
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"rust\", \"command\": \"gpu-run\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"toolchain\": \"rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15\", \"route\": \"native\", \"maths\": \"libdevice\", \"book\": \"shipped\", \"policies\": 14, \"precision\": \"f32\", \"device\": \"NVIDIA GeForce RTX 3070 Laptop GPU\", \"compile_s\": 2.561513, \"kernel_build_s\": 1.941266, \"jit_load_s\": 0.620247, \"h2d_s\": 0.020742, \"warmup_s\": 0.008663, \"runs_s\": [0.007440, 0.007472, 0.007453], \"best_s\": 0.007440, \"d2h_s\": 0.001036, \"transfer_s\": 0.021778, \"report_s\": null, \"peak_device_mb\": 34.000000, \"allocated_mb\": 1.556, \"chunk\": 14, \"launches\": 2, \"policies_per_s\": 1881.8, \"device_order\": \"horizon\", \"errors\": {\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}, \"out\": \"~/ctest/results/A/myga/rust/gpu-f32/myga_results.bin\"}\n"
+}

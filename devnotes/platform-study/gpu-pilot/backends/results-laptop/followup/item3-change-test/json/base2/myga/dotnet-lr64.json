@@ -1,0 +1,46 @@
+{
+ "platform": "dotnet",
+ "step": "lr64",
+ "wall_s": 0.1747863049999978,
+ "check_s": 0.006844254000043293,
+ "rc": 0,
+ "json": {
+  "platform": "dotnet",
+  "command": "loop-run",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "precision": "f64",
+  "toolchain": ".NET 10.0.16 (.NET 10.0.16), RyuJIT, server GC False, no FMA contraction (RyuJIT never contracts), no fast-math",
+  "warmup_s": 0.0186457,
+  "book": "shipped",
+  "policies": 14,
+  "workers": 1,
+  "runs_s": [
+   0.0087168,
+   0.0092717,
+   0.0087055
+  ],
+  "best_s": 0.0087055,
+  "policies_per_s": 1608.178737579691,
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base2/myga/dotnet/loop-f64/myga_results.bin",
+  "workers_kind": "the calling thread (no parallel machinery)"
+ },
+ "check": {
+  "pass": true,
+  "values": 110880,
+  "within_tolerance": 110880,
+  "bit_equal": 110880,
+  "max_abs_diff": 0.0,
+  "max_err_over_tolerance": 0.0,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\":\"dotnet\",\"command\":\"loop-run\",\"model\":\"myga\",\"ok\":true,\"error\":null,\"precision\":\"f64\",\"toolchain\":\".NET 10.0.16 (.NET 10.0.16), RyuJIT, server GC False, no FMA contraction (RyuJIT never contracts), no fast-math\",\"warmup_s\":0.0186457,\"book\":\"shipped\",\"policies\":14,\"workers\":1,\"runs_s\":[0.0087168,0.0092717,0.0087055],\"best_s\":0.0087055,\"policies_per_s\":1608.178737579691,\"errors\":{\"policies\":0,\"flags\":0,\"first_policy\":null,\"first_cell_id\":null},\"out\":\"~/ctest/results/base2/myga/dotnet/loop-f64/myga_results.bin\",\"workers_kind\":\"the calling thread (no parallel machinery)\"}\n"
+}

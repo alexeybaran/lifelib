@@ -1,0 +1,45 @@
+{
+ "platform": "julia",
+ "step": "lr64",
+ "wall_s": 33.45014574200002,
+ "check_s": 0.021555684000077235,
+ "rc": 0,
+ "json": {
+  "best_s": 0.004776318,
+  "book": "shipped",
+  "command": "loop-run",
+  "error": null,
+  "errors": {
+   "first_cell_id": null,
+   "first_policy": null,
+   "flags": 0,
+   "policies": 0
+  },
+  "model": "va",
+  "ok": true,
+  "out": "~/ctest/results/base2/va/julia/loop-f64/va_results.bin",
+  "platform": "julia",
+  "policies": 23,
+  "policies_per_s": 4815.42476861884,
+  "precision": "f64",
+  "runs_s": [
+   0.004776318,
+   0.005207764,
+   0.005262295
+  ],
+  "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
+  "warmup_s": 29.451464736,
+  "workers": 1
+ },
+ "check": {
+  "pass": true,
+  "values": 338100,
+  "within_tolerance": 338100,
+  "bit_equal": 334495,
+  "max_abs_diff": 1.1368683772161603e-13,
+  "max_err_over_tolerance": 1.1046180928117989e-07,
+  "error": null
+ },
+ "stderr": "WARNING: Detected access to binding `GM.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\n",
+ "stdout_tail": "{\"best_s\":0.004776318,\"book\":\"shipped\",\"command\":\"loop-run\",\"error\":null,\"errors\":{\"first_cell_id\":null,\"first_policy\":null,\"flags\":0,\"policies\":0},\"model\":\"va\",\"ok\":true,\"out\":\"~/ctest/results/base2/va/julia/loop-f64/va_results.bin\",\"platform\":\"julia\",\"policies\":23,\"policies_per_s\":4815.42476861884,\"precision\":\"f64\",\"runs_s\":[0.004776318,0.005207764,0.005262295],\"toolchain\":\"Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter\",\"warmup_s\":29.451464736,\"workers\":1}\n"
+}

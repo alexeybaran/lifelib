@@ -1,0 +1,8 @@
+--- formulas.json Projection/expenses (original)
++++ formulas.json Projection/expenses (change LOOK)
+@@ -16,4 +16,4 @@
+         return 0.0
+     acquisition = expense_acq * pols_new_biz(t)                      # noqa: F821
+     maintenance = (expense_maint / 12.0) * inflation_factor(t)       # noqa: F821
+-    return acquisition + maintenance * pols_if(t)
++    return acquisition + maintenance * pols_if(t + 1)

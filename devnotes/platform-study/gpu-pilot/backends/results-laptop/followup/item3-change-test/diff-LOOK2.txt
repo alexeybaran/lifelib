@@ -1,0 +1,8 @@
+--- formulas.json Projection/pols_lapse (original)
++++ formulas.json Projection/pols_lapse (change LOOK2)
+@@ -5,4 +5,4 @@
+     """
+     if not is_active(t):
+         return 0.0
+-    return pols_if_at(t, BEF_LAPSE) * lapse_rate_mth(t)
++    return min(pols_if_at(t, BEF_LAPSE), pols_if(t + 1)) * lapse_rate_mth(t)

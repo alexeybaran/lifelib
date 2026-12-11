@@ -1,0 +1,6 @@
+{
+ "wall_s": 0.1734709429999839,
+ "rc": 0,
+ "stdout": "myga: ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/schedule/myga.json {'constants': 47, 'month_cells': 79, 'pure_functions': 22, 'keyed_functions': 4, 'rings': 23, 'delayed_cells': 5} (0.1 s)\n",
+ "stderr": ""
+}

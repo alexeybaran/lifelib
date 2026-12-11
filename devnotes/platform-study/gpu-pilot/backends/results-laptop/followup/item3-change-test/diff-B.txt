@@ -1,0 +1,20 @@
+--- formulas.json Projection/expense_year_load (original)
++++ formulas.json Projection/expense_year_load (change B)
+@@ -0,0 +1,9 @@
++def expense_year_load(t):
++    """Per-contract monthly expense load that grows with the policy year (change test B).
++
++    0.25 a month per contract in the first contract year and 0.25 more in each later
++    year, level from the tenth contract year. Zero outside cover.
++    """
++    if not is_active(t):
++        return 0.0
++    return 0.25 * min(policy_year(t), 10)
+--- formulas.json Projection/expenses (original)
++++ formulas.json Projection/expenses (change B)
+@@ -14,4 +14,4 @@
+     acq = expense_acq if duration_mth(t) == 0 else 0.0               # noqa: F821
+     per_contract = (expense_maint / 12.0) * inflation_factor(t)      # noqa: F821
+     per_av = (expense_av_rate / 12.0) * av_pp(t)                     # noqa: F821
+-    return (acq + per_contract + per_av) * pols_if(t)
++    return (acq + per_contract + per_av + expense_year_load(t)) * pols_if(t)

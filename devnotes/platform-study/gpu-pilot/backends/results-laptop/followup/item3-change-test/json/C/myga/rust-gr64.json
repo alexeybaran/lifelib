@@ -1,0 +1,59 @@
+{
+ "platform": "rust",
+ "step": "gr64",
+ "wall_s": 1.1068145560000175,
+ "check_s": 0.005241385000090304,
+ "rc": 0,
+ "json": {
+  "platform": "rust",
+  "command": "gpu-run",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+  "route": "native",
+  "maths": "libdevice",
+  "book": "shipped",
+  "policies": 14,
+  "precision": "f64",
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "compile_s": 2.537477,
+  "kernel_build_s": 1.88677,
+  "jit_load_s": 0.650707,
+  "h2d_s": 0.020188,
+  "warmup_s": 0.026001,
+  "runs_s": [
+   0.018638,
+   0.018643,
+   0.018624
+  ],
+  "best_s": 0.018624,
+  "d2h_s": 0.000989,
+  "transfer_s": 0.021177,
+  "report_s": null,
+  "peak_device_mb": 34.0,
+  "allocated_mb": 1.56,
+  "chunk": 14,
+  "launches": 2,
+  "policies_per_s": 751.7,
+  "device_order": "horizon",
+  "errors": {
+   "policies": 2,
+   "flags": 2,
+   "first_policy": 8,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/C/myga/rust/gpu-f64/myga_results.bin"
+ },
+ "check": {
+  "pass": true,
+  "values": 110880,
+  "within_tolerance": 110880,
+  "bit_equal": 77088,
+  "max_abs_diff": 3.4924596548080444e-10,
+  "max_err_over_tolerance": 6.988896521739055e-06,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"rust\", \"command\": \"gpu-run\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"toolchain\": \"rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15\", \"route\": \"native\", \"maths\": \"libdevice\", \"book\": \"shipped\", \"policies\": 14, \"precision\": \"f64\", \"device\": \"NVIDIA GeForce RTX 3070 Laptop GPU\", \"compile_s\": 2.537477, \"kernel_build_s\": 1.886770, \"jit_load_s\": 0.650707, \"h2d_s\": 0.020188, \"warmup_s\": 0.026001, \"runs_s\": [0.018638, 0.018643, 0.018624], \"best_s\": 0.018624, \"d2h_s\": 0.000989, \"transfer_s\": 0.021177, \"report_s\": null, \"peak_device_mb\": 34.000000, \"allocated_mb\": 1.560, \"chunk\": 14, \"launches\": 2, \"policies_per_s\": 751.7, \"device_order\": \"horizon\", \"errors\": {\"policies\": 2, \"flags\": 2, \"first_policy\": 8, \"first_cell_id\": null}, \"out\": \"~/ctest/results/C/myga/rust/gpu-f64/myga_results.bin\"}\n"
+}

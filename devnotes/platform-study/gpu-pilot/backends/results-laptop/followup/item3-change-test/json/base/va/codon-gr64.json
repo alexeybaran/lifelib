@@ -1,0 +1,76 @@
+{
+ "platform": "codon",
+ "step": "gr64",
+ "wall_s": 0.662945805999982,
+ "check_s": 0.01730777299997044,
+ "rc": 0,
+ "json": {
+  "platform": "codon",
+  "command": "gpu-run",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "route": "cuda-cpp-hosted",
+  "book": "shipped",
+  "precision": "f64",
+  "ptx": "~/ctest/results/base/va/codon/gpu-f64/kernel.ptx",
+  "inputs": "~/ctest/lifelib/devnotes/platform-study/round2/va-inputs",
+  "toolchain": {
+   "codon": "0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)",
+   "generator": "gen.codon (Codon-compiled)",
+   "nvrtc": "13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)",
+   "flags": {
+    "codon_loop": "build -release --fp-contract=fast (host-native target; FMA contraction on; no fast-math flags; owner R1)",
+    "codon_hosts_and_tools": "build -release",
+    "nvrtc": "--gpu-architecture=compute_86 -default-device --std=c++17 (--fmad default true: FMA contraction on, R2; no --use_fast_math)",
+    "gxx_shim": "-O2 -std=c++17 -ffp-contract=off -fno-fast-math"
+   },
+   "python": "none in generate, build or run; the evaluator checkers only in gpu-check-cpu"
+  },
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "policies": 23,
+  "compile_s": 5.512758184999996,
+  "nvrtc_s": 5.505297301999974,
+  "module_load_s": 0.007460883000021568,
+  "h2d_s": 0.005186304999995173,
+  "warmup_s": 0.050466905999996925,
+  "runs_s": [
+   0.04076518199997281,
+   0.04076893300003803,
+   0.0407496460000516
+  ],
+  "best_s": 0.0407496460000516,
+  "best_s_is": "kernels only (R4)",
+  "d2h_s": 0.004805823000026521,
+  "transfer_s": 0.009992128000021694,
+  "report_s": 0.00264074299997219,
+  "book_order": "descending projection horizon",
+  "sort_s": 0.06386225899996134,
+  "warp_lane_use": {
+   "as_given": 0.6121598639455782,
+   "sorted": 0.6121598639455782
+  },
+  "peak_device_mb": 7.593971252441406,
+  "chunk": 128,
+  "launches": 2,
+  "policies_per_s": 564.4220811138059,
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base/va/codon/gpu-f64/va_results.bin"
+ },
+ "check": {
+  "pass": true,
+  "values": 338100,
+  "within_tolerance": 338100,
+  "bit_equal": 303901,
+  "max_abs_diff": 2.9103830456733704e-11,
+  "max_err_over_tolerance": 6.227191669578056e-06,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"codon\", \"command\": \"gpu-run\", \"model\": \"va\", \"ok\": true, \"error\": null, \"route\": \"cuda-cpp-hosted\", \"book\": \"shipped\", \"precision\": \"f64\", \"ptx\": \"~/ctest/results/base/va/codon/gpu-f64/kernel.ptx\", \"inputs\": \"~/ctest/lifelib/devnotes/platform-study/round2/va-inputs\", \"toolchain\": {\"codon\": \"0.20.8 (LLVM 20.1.7, X86 target only; relocatable build from the toolkit repository)\", \"generator\": \"gen.codon (Codon-compiled)\", \"nvrtc\": \"13.0.88 (nvidia-cuda-nvrtc wheel, unpacked by setup.sh)\", \"flags\": {\"codon_loop\": \"build -release --fp-contract=fast (host-native target; FMA contraction on; no fast-math flags; owner R1)\", \"codon_hosts_and_tools\": \"build -release\", \"nvrtc\": \"--gpu-architecture=compute_86 -default-device --std=c++17 (--fmad default true: FMA contraction on, R2; no --use_fast_math)\", \"gxx_shim\": \"-O2 -std=c++17 -ffp-contract=off -fno-fast-math\"}, \"python\": \"none in generate, build or run; the evaluator checkers only in gpu-check-cpu\"}, \"device\": \"NVIDIA GeForce RTX 3070 Laptop GPU\", \"policies\": 23, \"compile_s\": 5.512758184999996, \"nvrtc_s\": 5.505297301999974, \"module_load_s\": 0.007460883000021568, \"h2d_s\": 0.005186304999995173, \"warmup_s\": 0.050466905999996925, \"runs_s\": [0.04076518199997281, 0.04076893300003803, 0.0407496460000516], \"best_s\": 0.0407496460000516, \"best_s_is\": \"kernels only (R4)\", \"d2h_s\": 0.004805823000026521, \"transfer_s\": 0.009992128000021694, \"report_s\": 0.00264074299997219, \"book_order\": \"descending projection horizon\", \"sort_s\": 0.06386225899996134, \"warp_lane_use\": {\"as_given\": 0.6121598639455782, \"sorted\": 0.6121598639455782}, \"peak_device_mb\": 7.593971252441406, \"chunk\": 128, \"launches\": 2, \"policies_per_s\": 564.4220811138059, \"errors\": {\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}, \"out\": \"~/ctest/results/base/va/codon/gpu-f64/va_results.bin\"}\n"
+}

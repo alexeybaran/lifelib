@@ -1,0 +1,64 @@
+{
+ "platform": "cpp",
+ "step": "gr64",
+ "wall_s": 1.139377356999944,
+ "check_s": 0.007760701999927733,
+ "rc": 0,
+ "json": {
+  "platform": "cpp",
+  "command": "gpu-run",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "route": "cuda-cpp-native",
+  "book": "shipped",
+  "policies": 14,
+  "precision": "f64",
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "compute_capability": "8.6",
+  "driver_version": 13050,
+  "book_order": "horizon (longest first)",
+  "compile_s": 0.6984672390000242,
+  "h2d_s": 0.006410853999909705,
+  "warmup_s": 0.01759935800009771,
+  "runs_s": [
+   0.017576961000031588,
+   0.01763031600000886,
+   0.017649857000037628
+  ],
+  "best_s": 0.017576961000031588,
+  "d2h_s": 0.0008427239999946323,
+  "transfer_s": 0.007253577999904337,
+  "report_s": null,
+  "peak_device_mb": 1.9810562133789062,
+  "chunk": 1024,
+  "launches": 2,
+  "timing_note": "best_s: kernel execution of one pass (all chunks and reduce kernels, synchronised); compile_s: NVRTC to the device's cubin and module load; report_s null: no host report for this model",
+  "policies_per_s": 796.4971874247682,
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base2/myga/cpp/gpu-f64",
+  "toolchain": {
+   "cxx": "g++ 13.3.0",
+   "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp",
+   "cplusplus": 201703,
+   "openmp": 201511,
+   "nvrtc": "13.0"
+  }
+ },
+ "check": {
+  "pass": true,
+  "values": 110880,
+  "within_tolerance": 110880,
+  "bit_equal": 77097,
+  "max_abs_diff": 3.4924596548080444e-10,
+  "max_err_over_tolerance": 6.988896521739055e-06,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"cpp\", \"command\": \"gpu-run\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"route\": \"cuda-cpp-native\", \"book\": \"shipped\", \"policies\": 14, \"precision\": \"f64\", \"device\": \"NVIDIA GeForce RTX 3070 Laptop GPU\", \"compute_capability\": \"8.6\", \"driver_version\": 13050, \"book_order\": \"horizon (longest first)\", \"compile_s\": 0.69846723900002416, \"h2d_s\": 0.0064108539999097047, \"warmup_s\": 0.017599358000097709, \"runs_s\": [0.017576961000031588, 0.017630316000008861, 0.017649857000037628], \"best_s\": 0.017576961000031588, \"d2h_s\": 0.00084272399999463232, \"transfer_s\": 0.007253577999904337, \"report_s\": null, \"peak_device_mb\": 1.9810562133789062, \"chunk\": 1024, \"launches\": 2, \"timing_note\": \"best_s: kernel execution of one pass (all chunks and reduce kernels, synchronised); compile_s: NVRTC to the device's cubin and module load; report_s null: no host report for this model\", \"policies_per_s\": 796.49718742476819, \"errors\": {\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}, \"out\": \"~/ctest/results/base2/myga/cpp/gpu-f64\", \"toolchain\": {\"cxx\": \"g++ 13.3.0\", \"cflags\": \"-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp\", \"cplusplus\": 201703, \"openmp\": 201511, \"nvrtc\": \"13.0\"}}\n"
+}

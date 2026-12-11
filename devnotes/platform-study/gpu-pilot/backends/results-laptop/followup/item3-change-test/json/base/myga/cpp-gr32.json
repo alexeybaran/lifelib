@@ -1,0 +1,20 @@
+{
+ "platform": "cpp",
+ "step": "gr32",
+ "wall_s": 0.010450735999999239,
+ "check_s": 0.2805283050000007,
+ "rc": 1,
+ "json": null,
+ "check": {
+  "own f64": {
+   "pass": false,
+   "text": "files: shipped per-policy results: not compared (missing in both folders)\nfiles: timing totals: not compared (missing in both folders)\nfiles: discrete cells: not compared (missing in both folders)\nfiles: any book to compare: FAIL  missing in both: no shipped or timing book in both folders\nprecision myga: FAIL\n"
+  },
+  "interpreter f64": {
+   "pass": false,
+   "text": "files: shipped per-policy results: FAIL  missing in candidate (~/ctest/results/base/myga/cpp/gpu-f32)\nfiles: timing totals: not compared (missing in both folders)\nfiles: discrete cells: FAIL  missing in candidate (~/ctest/results/base/myga/cpp/gpu-f32)\nfiles: any book to compare: FAIL  missing in both: no shipped or timing book in both folders\nprecision myga: FAIL\n"
+  }
+ },
+ "stderr": "",
+ "stdout_tail": ""
+}

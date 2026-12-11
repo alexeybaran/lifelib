@@ -1,0 +1,22 @@
+{
+ "platform": "dotnet",
+ "step": "gb32",
+ "wall_s": 3.823508160000074,
+ "rc": 0,
+ "json": {
+  "platform": "dotnet",
+  "command": "gpu-build",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "precision": "f32",
+  "route": "ilgpu-libdevice",
+  "generate_s": 0.113,
+  "build_s": 3.571,
+  "generator_build_s": 0,
+  "memoised_sites": 0,
+  "toolchain": ".NET SDK 10.0.405, C# (Roslyn), RyuJIT, generator gen/Gen (C#), ILGPU 1.5.3 for the gpu form"
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"dotnet\", \"command\": \"gpu-build\", \"model\": \"va\", \"ok\": true, \"error\": null, \"precision\": \"f32\", \"route\": \"ilgpu-libdevice\", \"generate_s\": 0.113, \"build_s\": 3.571, \"generator_build_s\": 0, \"memoised_sites\": 0, \"toolchain\": \".NET SDK 10.0.405, C# (Roslyn), RyuJIT, generator gen/Gen (C#), ILGPU 1.5.3 for the gpu form\"}\n"
+}

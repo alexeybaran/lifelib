@@ -1,0 +1,60 @@
+{
+ "platform": "rust",
+ "step": "gr32",
+ "wall_s": 0.5326531779999755,
+ "check_s": 0.328575810000018,
+ "rc": 0,
+ "json": {
+  "platform": "rust",
+  "command": "gpu-run",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+  "route": "native",
+  "maths": "libdevice",
+  "book": "shipped",
+  "policies": 23,
+  "precision": "f32",
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "compile_s": 3.457912,
+  "kernel_build_s": 3.4496,
+  "jit_load_s": 0.008312,
+  "h2d_s": 0.020445,
+  "warmup_s": 0.039497,
+  "runs_s": [
+   0.03026,
+   0.030383,
+   0.03065
+  ],
+  "best_s": 0.03026,
+  "d2h_s": 0.004509,
+  "transfer_s": 0.024955,
+  "report_s": null,
+  "peak_device_mb": 34.0,
+  "allocated_mb": 6.622,
+  "chunk": 23,
+  "launches": 2,
+  "policies_per_s": 760.1,
+  "device_order": "horizon",
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base/va/rust/gpu-f32/va_results.bin"
+ },
+ "check": {
+  "own f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 9.95e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.95e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.36e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  "interpreter f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 9.95e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.95e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.36e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  }
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"rust\", \"command\": \"gpu-run\", \"model\": \"va\", \"ok\": true, \"error\": null, \"toolchain\": \"rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15\", \"route\": \"native\", \"maths\": \"libdevice\", \"book\": \"shipped\", \"policies\": 23, \"precision\": \"f32\", \"device\": \"NVIDIA GeForce RTX 3070 Laptop GPU\", \"compile_s\": 3.457912, \"kernel_build_s\": 3.449600, \"jit_load_s\": 0.008312, \"h2d_s\": 0.020445, \"warmup_s\": 0.039497, \"runs_s\": [0.030260, 0.030383, 0.030650], \"best_s\": 0.030260, \"d2h_s\": 0.004509, \"transfer_s\": 0.024955, \"report_s\": null, \"peak_device_mb\": 34.000000, \"allocated_mb\": 6.622, \"chunk\": 23, \"launches\": 2, \"policies_per_s\": 760.1, \"device_order\": \"horizon\", \"errors\": {\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}, \"out\": \"~/ctest/results/base/va/rust/gpu-f32/va_results.bin\"}\n"
+}

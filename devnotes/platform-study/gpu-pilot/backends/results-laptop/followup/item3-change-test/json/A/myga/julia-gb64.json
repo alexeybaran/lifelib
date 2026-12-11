@@ -1,0 +1,21 @@
+{
+ "platform": "julia",
+ "step": "gb64",
+ "wall_s": 11.016753000000108,
+ "rc": 0,
+ "json": {
+  "build_s": 4.042925254,
+  "command": "gpu-build",
+  "error": null,
+  "generate_s": 0.000680781,
+  "model": "myga",
+  "note": "build = generate + PTX for sm_86 (no device needed); CUDA.jl compiles again at the first launch (compile_s)",
+  "ok": true,
+  "platform": "julia",
+  "ptx_bytes": 4631598,
+  "route": "native",
+  "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths"
+ },
+ "stderr": "",
+ "stdout_tail": "{\"build_s\":4.042925254,\"command\":\"gpu-build\",\"error\":null,\"generate_s\":0.000680781,\"model\":\"myga\",\"note\":\"build = generate + PTX for sm_86 (no device needed); CUDA.jl compiles again at the first launch (compile_s)\",\"ok\":true,\"platform\":\"julia\",\"ptx_bytes\":4631598,\"route\":\"native\",\"toolchain\":\"CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths\"}\n"
+}

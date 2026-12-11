@@ -1,0 +1,28 @@
+{
+ "platform": "cpp",
+ "step": "lb64",
+ "wall_s": 18.93740668299995,
+ "rc": 0,
+ "json": {
+  "platform": "cpp",
+  "command": "loop-build",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "precision": "f64",
+  "generate_s": 0.061,
+  "compile_s": 3.197,
+  "link_s": 15.656,
+  "build_s": 18.853,
+  "wall_s": 18.914,
+  "pgo": "off",
+  "pgo_train_s": 0,
+  "switches": " (defaults: 5a on, 5b on)",
+  "toolchain": {
+   "cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+   "cxxflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp"
+  }
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"cpp\", \"command\": \"loop-build\", \"model\": \"va\", \"ok\": true, \"error\": null, \"precision\": \"f64\", \"generate_s\": 0.061, \"compile_s\": 3.197, \"link_s\": 15.656, \"build_s\": 18.853, \"wall_s\": 18.914, \"pgo\": \"off\", \"pgo_train_s\": 0, \"switches\": \" (defaults: 5a on, 5b on)\", \"toolchain\": {\"cxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\", \"cxxflags\": \"-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp\"}}\n"
+}

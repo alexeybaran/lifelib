@@ -1,0 +1,65 @@
+{
+ "platform": "cpp",
+ "step": "gr32",
+ "wall_s": 0.8363883349998105,
+ "check_s": 0.28757099900008143,
+ "rc": 0,
+ "json": {
+  "platform": "cpp",
+  "command": "gpu-run",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "route": "cuda-cpp-native",
+  "book": "shipped",
+  "policies": 14,
+  "precision": "f32",
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "compute_capability": "8.6",
+  "driver_version": 13050,
+  "book_order": "horizon (longest first)",
+  "compile_s": 0.511601034000023,
+  "h2d_s": 0.0031487940000261005,
+  "warmup_s": 0.006955930000003718,
+  "runs_s": [
+   0.006908803000214903,
+   0.006966740999814647,
+   0.006905936000066504
+  ],
+  "best_s": 0.006905936000066504,
+  "d2h_s": 0.0008015149999209825,
+  "transfer_s": 0.003950308999947083,
+  "report_s": null,
+  "peak_device_mb": 1.9776840209960938,
+  "chunk": 1024,
+  "launches": 2,
+  "timing_note": "best_s: kernel execution of one pass (all chunks and reduce kernels, synchronised); compile_s: NVRTC to the device's cubin and module load; report_s null: no host report for this model",
+  "policies_per_s": 2027.241491937542,
+  "errors": {
+   "policies": 2,
+   "flags": 2,
+   "first_policy": 8,
+   "first_cell_id": 0
+  },
+  "out": "~/ctest/results/C/myga/cpp/gpu-f32",
+  "toolchain": {
+   "cxx": "g++ 13.3.0",
+   "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp",
+   "cplusplus": 201703,
+   "openmp": 201511,
+   "nvrtc": "13.0"
+  }
+ },
+ "check": {
+  "own f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  "interpreter f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  }
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"cpp\", \"command\": \"gpu-run\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"route\": \"cuda-cpp-native\", \"book\": \"shipped\", \"policies\": 14, \"precision\": \"f32\", \"device\": \"NVIDIA GeForce RTX 3070 Laptop GPU\", \"compute_capability\": \"8.6\", \"driver_version\": 13050, \"book_order\": \"horizon (longest first)\", \"compile_s\": 0.51160103400002299, \"h2d_s\": 0.0031487940000261005, \"warmup_s\": 0.0069559300000037183, \"runs_s\": [0.0069088030002149026, 0.0069667409998146468, 0.0069059360000665038], \"best_s\": 0.0069059360000665038, \"d2h_s\": 0.00080151499992098252, \"transfer_s\": 0.0039503089999470831, \"report_s\": null, \"peak_device_mb\": 1.9776840209960938, \"chunk\": 1024, \"launches\": 2, \"timing_note\": \"best_s: kernel execution of one pass (all chunks and reduce kernels, synchronised); compile_s: NVRTC to the device's cubin and module load; report_s null: no host report for this model\", \"policies_per_s\": 2027.2414919375419, \"errors\": {\"policies\": 2, \"flags\": 2, \"first_policy\": 8, \"first_cell_id\": 0}, \"out\": \"~/ctest/results/C/myga/cpp/gpu-f32\", \"toolchain\": {\"cxx\": \"g++ 13.3.0\", \"cflags\": \"-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp\", \"cplusplus\": 201703, \"openmp\": 201511, \"nvrtc\": \"13.0\"}}\n"
+}

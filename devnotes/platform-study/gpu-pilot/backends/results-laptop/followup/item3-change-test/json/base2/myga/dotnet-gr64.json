@@ -1,0 +1,59 @@
+{
+ "platform": "dotnet",
+ "step": "gr64",
+ "wall_s": 2.902333383000041,
+ "check_s": 0.0059405550000519725,
+ "rc": 0,
+ "json": {
+  "platform": "dotnet",
+  "command": "gpu-run",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "precision": "f64",
+  "toolchain": "ILGPU 1.5.3.0 + ILGPU.Algorithms; pow: libdevice __nv_pow/__nv_powf via libNVVM (~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/.toolchain/nvvm/nvidia/cu13/lib/libnvvm.so.4); .NET 10.0.16; MathMode.Default, OptimizationLevel.O2",
+  "route": "ilgpu-libdevice",
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "accelerator_type": "Cuda",
+  "fma_contraction": "left to ptxas (driver default: a multiply and an add may be fused)",
+  "compile_s": 2.060353,
+  "h2d_s": 0.0120163,
+  "book_order": "sorted by projection horizon",
+  "sort_s": 0.0124543,
+  "first_launch_s": 0.0370638,
+  "warmup_s": 0.0264422,
+  "d2h_s": 0.002828,
+  "transfer_s": 0.014844300000000001,
+  "book": "shipped",
+  "policies": 14,
+  "runs_s": [
+   0.0264596,
+   0.021647,
+   0.0210361
+  ],
+  "best_s": 0.0210361,
+  "policies_per_s": 665.5226016229244,
+  "chunk": 1024,
+  "launches": 2,
+  "peak_device_mb": 125.24739074707031,
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base2/myga/dotnet/gpu-f64/myga_results.bin",
+  "device_bytes_per_policy": 320
+ },
+ "check": {
+  "pass": true,
+  "values": 110880,
+  "within_tolerance": 110880,
+  "bit_equal": 77089,
+  "max_abs_diff": 3.4924596548080444e-10,
+  "max_err_over_tolerance": 6.988896521739055e-06,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\":\"dotnet\",\"command\":\"gpu-run\",\"model\":\"myga\",\"ok\":true,\"error\":null,\"precision\":\"f64\",\"toolchain\":\"ILGPU 1.5.3.0 \\u002B ILGPU.Algorithms; pow: libdevice __nv_pow/__nv_powf via libNVVM (~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/.toolchain/nvvm/nvidia/cu13/lib/libnvvm.so.4); .NET 10.0.16; MathMode.Default, OptimizationLevel.O2\",\"route\":\"ilgpu-libdevice\",\"device\":\"NVIDIA GeForce RTX 3070 Laptop GPU\",\"accelerator_type\":\"Cuda\",\"fma_contraction\":\"left to ptxas (driver default: a multiply and an add may be fused)\",\"compile_s\":2.060353,\"h2d_s\":0.0120163,\"book_order\":\"sorted by projection horizon\",\"sort_s\":0.0124543,\"first_launch_s\":0.0370638,\"warmup_s\":0.0264422,\"d2h_s\":0.002828,\"transfer_s\":0.014844300000000001,\"book\":\"shipped\",\"policies\":14,\"runs_s\":[0.0264596,0.021647,0.0210361],\"best_s\":0.0210361,\"policies_per_s\":665.5226016229244,\"chunk\":1024,\"launches\":2,\"peak_device_mb\":125.24739074707031,\"errors\":{\"policies\":0,\"flags\":0,\"first_policy\":null,\"first_cell_id\":null},\"out\":\"~/ctest/results/base2/myga/dotnet/gpu-f64/myga_results.bin\",\"device_bytes_per_policy\":320}\n"
+}

@@ -1,0 +1,11 @@
+{
+ "wall_s": 5.432398142000011,
+ "rc": 0,
+ "install_s": 0.001899666000014122,
+ "stdout": "{\"schedule\": \"va.json\", \"book\": \"shipped\", \"precision\": \"f64\", \"double\": null, \"policies\": 23, \"out\": \"~/ctest/results/base/va/interp-shipped/va_results.bin\", \"policies_with_errors\": 0, \"first_error\": null, \"seconds\": 5.3}\n",
+ "stderr": "",
+ "files": [
+  "discrete_shipped.bin",
+  "va_results.bin"
+ ]
+}

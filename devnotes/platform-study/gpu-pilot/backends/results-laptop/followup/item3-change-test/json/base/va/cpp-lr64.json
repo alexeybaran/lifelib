@@ -1,0 +1,19 @@
+{
+ "platform": "cpp",
+ "step": "lr64",
+ "wall_s": 0.012871590000003152,
+ "check_s": 0.005860197000004064,
+ "rc": 1,
+ "json": null,
+ "check": {
+  "pass": false,
+  "values": null,
+  "within_tolerance": null,
+  "bit_equal": null,
+  "max_abs_diff": null,
+  "max_err_over_tolerance": null,
+  "error": "missing va_results.bin"
+ },
+ "stderr": "",
+ "stdout_tail": ""
+}

@@ -1,0 +1,56 @@
+{
+ "platform": "julia",
+ "step": "gr64",
+ "wall_s": 22.766192746000115,
+ "check_s": 0.015182394000021304,
+ "rc": 0,
+ "json": {
+  "best_s": 0.05912266,
+  "book": "shipped",
+  "book_order": "book",
+  "chunk": 128,
+  "command": "gpu-run",
+  "compile_s": 10.260382992,
+  "d2h_s": 0.079881623,
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "error": null,
+  "errors": {
+   "first_cell_id": null,
+   "first_policy": null,
+   "flags": 0,
+   "policies": 0
+  },
+  "h2d_s": 1.286175071,
+  "launches": 2,
+  "model": "va",
+  "ok": true,
+  "out": "~/ctest/results/base2/va/julia/gpu-f64/va_results.bin",
+  "peak_device_mb": 44.0,
+  "platform": "julia",
+  "policies": 23,
+  "policies_per_s": 389.021738873048,
+  "precision": "f64",
+  "report_s": null,
+  "route": "native",
+  "runs_s": [
+   0.09136139,
+   0.059172022,
+   0.05912266
+  ],
+  "timing_note": "best_s: kernel launches of one pass (all chunks, main and reduce kernels), synchronised; compile_s: @cuda launch=false (Julia -> PTX -> cubin -> loaded module); peak_device_mb: driver free memory before allocation minus the lowest seen; report_s: null (no host report for this model)",
+  "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+  "transfer_s": 1.3660566939999998,
+  "warmup_s": 0.49151174
+ },
+ "check": {
+  "pass": true,
+  "values": 338100,
+  "within_tolerance": 338100,
+  "bit_equal": 316048,
+  "max_abs_diff": 1.8189894035458565e-12,
+  "max_err_over_tolerance": 1.3491916696401556e-06,
+  "error": null
+ },
+ "stderr": "WARNING: Detected access to binding `GM.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.T` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.Q` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\n",
+ "stdout_tail": "{\"best_s\":0.05912266,\"book\":\"shipped\",\"book_order\":\"book\",\"chunk\":128,\"command\":\"gpu-run\",\"compile_s\":10.260382992,\"d2h_s\":0.079881623,\"device\":\"NVIDIA GeForce RTX 3070 Laptop GPU\",\"error\":null,\"errors\":{\"first_cell_id\":null,\"first_policy\":null,\"flags\":0,\"policies\":0},\"h2d_s\":1.286175071,\"launches\":2,\"model\":\"va\",\"ok\":true,\"out\":\"~/ctest/results/base2/va/julia/gpu-f64/va_results.bin\",\"peak_device_mb\":44.0,\"platform\":\"julia\",\"policies\":23,\"policies_per_s\":389.021738873048,\"precision\":\"f64\",\"report_s\":null,\"route\":\"native\",\"runs_s\":[0.09136139,0.059172022,0.05912266],\"timing_note\":\"best_s: kernel launches of one pass (all chunks, main and reduce kernels), synchronised; compile_s: @cuda launch=false (Julia -> PTX -> cubin -> loaded module); peak_device_mb: driver free memory before allocation minus the lowest seen; report_s: null (no host report for this model)\",\"toolchain\":\"CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths\",\"transfer_s\":1.3660566939999998,\"warmup_s\":0.49151174}\n"
+}

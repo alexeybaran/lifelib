@@ -1,0 +1,11 @@
+{
+ "wall_s": 1.4813643769998635,
+ "rc": 0,
+ "install_s": 0.0010909570000876556,
+ "stdout": "{\"schedule\": \"myga.json\", \"book\": \"shipped\", \"precision\": \"f64\", \"double\": null, \"policies\": 14, \"out\": \"~/ctest/results/C/myga/interp-shipped/myga_results.bin\", \"policies_with_errors\": 2, \"first_error\": {\"policy\": 8, \"flags\": 2, \"cell_id\": 0}, \"seconds\": 1.3}\n",
+ "stderr": "",
+ "files": [
+  "discrete_shipped.bin",
+  "myga_results.bin"
+ ]
+}

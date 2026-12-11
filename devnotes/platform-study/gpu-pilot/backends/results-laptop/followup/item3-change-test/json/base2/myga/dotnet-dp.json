@@ -1,0 +1,26 @@
+{
+ "platform": "dotnet",
+ "step": "dp",
+ "wall_s": 0.1416044680000823,
+ "rc": 0,
+ "json": {
+  "platform": "dotnet",
+  "command": "data-prep",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "process_s": 0.122,
+  "result": {
+   "prepare_s": 0.0432406,
+   "model_dir": "~/ctest/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC",
+   "out": "~/ctest/data/dotnet/myga",
+   "fields_from_data_layer": 56,
+   "fields_equal_to_shipped": 56,
+   "max_abs_difference": 0,
+   "fields_differing": [],
+   "fields_kept_as_shipped_files": []
+  }
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"dotnet\", \"command\": \"data-prep\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"process_s\": 0.122, \"result\": {\"prepare_s\":0.0432406,\"model_dir\":\"~/ctest/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC\",\"out\":\"~/ctest/data/dotnet/myga\",\"fields_from_data_layer\":56,\"fields_equal_to_shipped\":56,\"max_abs_difference\":0,\"fields_differing\":[],\"fields_kept_as_shipped_files\":[]}}\n"
+}

@@ -1,0 +1,19 @@
+{
+ "platform": "rust",
+ "step": "dp",
+ "wall_s": 0.021827916000006553,
+ "rc": 0,
+ "json": {
+  "platform": "rust",
+  "command": "data-prep",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "out": "~/ctest/data/rust/myga",
+  "model_dir": "~/ctest/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC",
+  "prepare_s": 0.0057,
+  "log": "prep myga: 56 values in 0.0027 s "
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"rust\", \"command\": \"data-prep\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"out\": \"~/ctest/data/rust/myga\", \"model_dir\": \"~/ctest/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC\", \"prepare_s\": 0.0057, \"log\": \"prep myga: 56 values in 0.0027 s \"}\n"
+}

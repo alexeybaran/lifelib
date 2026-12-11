@@ -1,0 +1,45 @@
+{
+ "platform": "rust",
+ "step": "lr64",
+ "wall_s": 0.022969922999998005,
+ "check_s": 0.007367344999998693,
+ "rc": 0,
+ "json": {
+  "platform": "rust",
+  "command": "loop-run",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+  "book": "shipped",
+  "policies": 14,
+  "workers": 1,
+  "precision": "f64",
+  "warmup_s": 0.000891,
+  "runs_s": [
+   0.001591,
+   0.000932,
+   0.00092
+  ],
+  "best_s": 0.00092,
+  "policies_per_s": 15210.8,
+  "errors": {
+   "policies": 0,
+   "flags": 0,
+   "first_policy": null,
+   "first_cell_id": null
+  },
+  "out": "~/ctest/results/base/myga/rust/loop-f64/myga_results.bin"
+ },
+ "check": {
+  "pass": true,
+  "values": 110880,
+  "within_tolerance": 110880,
+  "bit_equal": 77276,
+  "max_abs_diff": 3.4924596548080444e-10,
+  "max_err_over_tolerance": 6.309095461571326e-06,
+  "error": null
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"rust\", \"command\": \"loop-run\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"toolchain\": \"rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15\", \"book\": \"shipped\", \"policies\": 14, \"workers\": 1, \"precision\": \"f64\", \"warmup_s\": 0.000891, \"runs_s\": [0.001591, 0.000932, 0.000920], \"best_s\": 0.000920, \"policies_per_s\": 15210.8, \"errors\": {\"policies\": 0, \"flags\": 0, \"first_policy\": null, \"first_cell_id\": null}, \"out\": \"~/ctest/results/base/myga/rust/loop-f64/myga_results.bin\"}\n"
+}

@@ -1,0 +1,22 @@
+{
+ "platform": "rust",
+ "step": "lb64",
+ "wall_s": 7.299241632999838,
+ "rc": 0,
+ "json": {
+  "platform": "rust",
+  "command": "loop-build",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "precision": "f64",
+  "generate_s": 0.034366738000016994,
+  "build_s": 7.208279651999874,
+  "wall_s": 7.244643756999949,
+  "pgo": "off",
+  "pgo_train_s": null,
+  "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15"
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"rust\", \"command\": \"loop-build\", \"model\": \"myga\", \"ok\": true, \"error\": null, \"precision\": \"f64\", \"generate_s\": 0.034366738000016994, \"build_s\": 7.208279651999874, \"wall_s\": 7.244643756999949, \"pgo\": \"off\", \"pgo_train_s\": null, \"toolchain\": \"rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15\"}\n"
+}

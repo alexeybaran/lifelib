@@ -1,0 +1,8 @@
+--- formulas.json Projection/av_pp (original)
++++ formulas.json Projection/av_pp (change LOOK3)
+@@ -14,4 +14,4 @@
+     if not is_active(t):
+         return 0.0
+     opening = av_pp(t - 1) if t > t_entry() else av_pp_init()
+-    return (opening + prem_to_av_pp(t) - wd_pp(t)) * (1.0 + credit_rate_mth(t))
++    return (opening + prem_to_av_pp(t) - wd_pp(t)) * (1.0 + credit_rate_mth(t)) + 0.0 * av_pp(t + 1)

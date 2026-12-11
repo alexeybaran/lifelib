@@ -1,0 +1,57 @@
+{
+ "platform": "julia",
+ "step": "gr32",
+ "wall_s": 22.283658420999927,
+ "check_s": 0.29800585299994964,
+ "rc": 0,
+ "json": {
+  "best_s": 0.038109305,
+  "book": "shipped",
+  "book_order": "book",
+  "chunk": 128,
+  "command": "gpu-run",
+  "compile_s": 9.724231059,
+  "d2h_s": 0.086074179,
+  "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "error": null,
+  "errors": {
+   "first_cell_id": null,
+   "first_policy": null,
+   "flags": 0,
+   "policies": 0
+  },
+  "h2d_s": 1.267278527,
+  "launches": 2,
+  "model": "va",
+  "ok": true,
+  "out": "~/ctest/results/B/va/julia/gpu-f32/va_results.bin",
+  "peak_device_mb": 32.0,
+  "platform": "julia",
+  "policies": 23,
+  "policies_per_s": 603.5271438300961,
+  "precision": "f32",
+  "report_s": null,
+  "route": "native",
+  "runs_s": [
+   0.137437923,
+   0.038109305,
+   0.038133587
+  ],
+  "timing_note": "best_s: kernel launches of one pass (all chunks, main and reduce kernels), synchronised; compile_s: @cuda launch=false (Julia -> PTX -> cubin -> loaded module); peak_device_mb: driver free memory before allocation minus the lowest seen; report_s: null (no host report for this model)",
+  "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+  "transfer_s": 1.353352706,
+  "warmup_s": 0.425165339
+ },
+ "check": {
+  "own f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 9.95e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.95e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.36e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  "interpreter f64": {
+   "pass": true,
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 9.95e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.95e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.36e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  }
+ },
+ "stderr": "WARNING: Detected access to binding `GM.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.T` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.Q` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\n",
+ "stdout_tail": "{\"best_s\":0.038109305,\"book\":\"shipped\",\"book_order\":\"book\",\"chunk\":128,\"command\":\"gpu-run\",\"compile_s\":9.724231059,\"d2h_s\":0.086074179,\"device\":\"NVIDIA GeForce RTX 3070 Laptop GPU\",\"error\":null,\"errors\":{\"first_cell_id\":null,\"first_policy\":null,\"flags\":0,\"policies\":0},\"h2d_s\":1.267278527,\"launches\":2,\"model\":\"va\",\"ok\":true,\"out\":\"~/ctest/results/B/va/julia/gpu-f32/va_results.bin\",\"peak_device_mb\":32.0,\"platform\":\"julia\",\"policies\":23,\"policies_per_s\":603.5271438300961,\"precision\":\"f32\",\"report_s\":null,\"route\":\"native\",\"runs_s\":[0.137437923,0.038109305,0.038133587],\"timing_note\":\"best_s: kernel launches of one pass (all chunks, main and reduce kernels), synchronised; compile_s: @cuda launch=false (Julia -> PTX -> cubin -> loaded module); peak_device_mb: driver free memory before allocation minus the lowest seen; report_s: null (no host report for this model)\",\"toolchain\":\"CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths\",\"transfer_s\":1.353352706,\"warmup_s\":0.425165339}\n"
+}

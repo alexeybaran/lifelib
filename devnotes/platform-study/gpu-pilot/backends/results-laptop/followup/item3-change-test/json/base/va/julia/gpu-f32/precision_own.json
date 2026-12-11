@@ -1,0 +1,25 @@
+{
+ "model": "va",
+ "tests": {
+  "files: shipped per-policy results": {
+   "pass": true,
+   "missing in": "both",
+   "compared": false
+  },
+  "files: timing totals": {
+   "pass": true,
+   "missing in": "both",
+   "compared": false
+  },
+  "files: discrete cells": {
+   "pass": true,
+   "missing in": "both",
+   "compared": false
+  },
+  "files: any book to compare": {
+   "pass": false,
+   "missing in": "both: no shipped or timing book in both folders"
+  }
+ },
+ "pass": false
+}

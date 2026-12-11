@@ -1,0 +1,19 @@
+{
+ "platform": "rust",
+ "step": "dp",
+ "wall_s": 0.03572749299996758,
+ "rc": 0,
+ "json": {
+  "platform": "rust",
+  "command": "data-prep",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "out": "~/ctest/data/rust/va",
+  "model_dir": "~/ctest/lifelib/lifelib/libraries/uslib/products/variable_annuity/VA_US_SEC",
+  "prepare_s": 0.0127,
+  "log": "prep va: 70 values in 0.0093 s "
+ },
+ "stderr": "",
+ "stdout_tail": "{\"platform\": \"rust\", \"command\": \"data-prep\", \"model\": \"va\", \"ok\": true, \"error\": null, \"out\": \"~/ctest/data/rust/va\", \"model_dir\": \"~/ctest/lifelib/lifelib/libraries/uslib/products/variable_annuity/VA_US_SEC\", \"prepare_s\": 0.0127, \"log\": \"prep va: 70 values in 0.0093 s \"}\n"
+}

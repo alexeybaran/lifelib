@@ -1,0 +1,22 @@
+{
+ "platform": "julia",
+ "step": "dp",
+ "wall_s": 7.400885426000059,
+ "rc": 0,
+ "json": {
+  "built_values": 60,
+  "command": "data-prep",
+  "error": null,
+  "fields": 56,
+  "model": "myga",
+  "model_dir": "~/ctest/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC",
+  "ok": true,
+  "out": "~/ctest/data/julia/myga",
+  "platform": "julia",
+  "prepare_s": 3.366739444,
+  "problems": [],
+  "schedule_fields": 56
+ },
+ "stderr": "WARNING: Detected access to binding `Main.DataPrep` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `DataPrep.prepare` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `Builder.build_data` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\n",
+ "stdout_tail": "{\"built_values\":60,\"command\":\"data-prep\",\"error\":null,\"fields\":56,\"model\":\"myga\",\"model_dir\":\"~/ctest/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC\",\"ok\":true,\"out\":\"~/ctest/data/julia/myga\",\"platform\":\"julia\",\"prepare_s\":3.366739444,\"problems\":[],\"schedule_fields\":56}\n"
+}

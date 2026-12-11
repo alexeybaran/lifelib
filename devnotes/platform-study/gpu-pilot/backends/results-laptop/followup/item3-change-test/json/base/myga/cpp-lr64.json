@@ -1,0 +1,19 @@
+{
+ "platform": "cpp",
+ "step": "lr64",
+ "wall_s": 9.59138158,
+ "check_s": 0.0018065209999988951,
+ "rc": 1,
+ "json": null,
+ "check": {
+  "pass": false,
+  "values": null,
+  "within_tolerance": null,
+  "bit_equal": null,
+  "max_abs_diff": null,
+  "max_err_over_tolerance": null,
+  "error": "missing myga_results.bin"
+ },
+ "stderr": "",
+ "stdout_tail": ""
+}

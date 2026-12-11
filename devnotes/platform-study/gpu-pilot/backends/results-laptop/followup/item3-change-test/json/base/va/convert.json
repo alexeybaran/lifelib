@@ -1,0 +1,6 @@
+{
+ "wall_s": 4.015279456999991,
+ "rc": 0,
+ "stdout": "va: ~/ctest/lifelib/devnotes/platform-study/gpu-pilot/backends/schedule/va.json {'constants': 54, 'month_cells': 175, 'pure_functions': 6, 'keyed_functions': 11, 'rings': 57, 'delayed_cells': 30} (4.0 s)\n",
+ "stderr": ""
+}
