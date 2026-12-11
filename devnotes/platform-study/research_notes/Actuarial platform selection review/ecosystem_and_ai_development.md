@@ -9,6 +9,8 @@ How these notes were made: version numbers and release dates come from direct qu
 
 Registry-derived versions and dates are all [V], and the tag is omitted on them. Statements labelled "background knowledge" are [U].
 
+Weighting note for Part A, at the owner's direction (11 Dec 2026): A1 (pricing libraries) and A2 (actuarial libraries) are now low-weight. Those libraries are immature, often slow and easy to port, so the mature general-purpose ecosystem around the engine (Part C) counts for much more in the ratings.
+
 ## A1. Asset and derivative pricing libraries; reusability for multi-period ALM projection
 
 ### Takeaway
