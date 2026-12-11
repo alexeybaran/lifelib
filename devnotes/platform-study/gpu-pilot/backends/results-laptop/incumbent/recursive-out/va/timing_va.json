@@ -1,0 +1,20 @@
+{
+ "platform": "incumbent",
+ "variant": "release",
+ "task": "va",
+ "book": "shipped",
+ "threads": 1,
+ "workers_kind": "threads",
+ "cores": 16,
+ "load_average_at_start": 1.57,
+ "process_s": 0.6965305805206299,
+ "load_inputs_s": 0.11860503799834987,
+ "first_run_s": 0.013079370000923518,
+ "warm_run_s": 0.014104712005064357,
+ "peak_rss_mb": 111.1875,
+ "n_projection_items": 23,
+ "n_cell_evaluations": "not counted",
+ "cpu_user_s": 0.536127,
+ "cpu_sys_s": 0.067512,
+ "rss_after_load_mb": 97.74609375
+}

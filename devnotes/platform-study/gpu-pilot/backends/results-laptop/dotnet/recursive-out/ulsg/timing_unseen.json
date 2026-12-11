@@ -1,0 +1,19 @@
+{
+  "platform": "dotnet",
+  "variant": "tuned-pgo",
+  "task": "unseen",
+  "book": "shipped",
+  "threads": 1,
+  "workers_kind": "threads",
+  "cores": 1,
+  "load_average_at_start": 1.15,
+  "process_s": 0.198892,
+  "load_inputs_s": 0.0167967,
+  "first_run_s": 0.063669,
+  "warm_run_s": 0.02496190000000001,
+  "peak_rss_mb": 47.515625,
+  "n_projection_items": 9,
+  "n_cell_evaluations": null,
+  "rss_after_load_mb": 31.58984375,
+  "allocated_bytes_per_warm_run": 2458069.3333333335
+}

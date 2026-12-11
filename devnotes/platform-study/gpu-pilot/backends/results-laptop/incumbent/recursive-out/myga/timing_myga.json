@@ -1,0 +1,20 @@
+{
+ "platform": "incumbent",
+ "variant": "release",
+ "task": "myga",
+ "book": "shipped",
+ "threads": 1,
+ "workers_kind": "threads",
+ "cores": 16,
+ "load_average_at_start": 1.57,
+ "process_s": 0.5108039379119873,
+ "load_inputs_s": 0.07308919099887135,
+ "first_run_s": 0.004284574999473989,
+ "warm_run_s": 0.00426270900061354,
+ "peak_rss_mb": 91.75,
+ "n_projection_items": 14,
+ "n_cell_evaluations": "not counted",
+ "cpu_user_s": 0.359325,
+ "cpu_sys_s": 0.087835,
+ "rss_after_load_mb": 89.0703125
+}

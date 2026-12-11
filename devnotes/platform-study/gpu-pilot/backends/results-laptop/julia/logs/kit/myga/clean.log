@@ -1,0 +1,6 @@
+prepared 60 data values in 7.174 s
+wrote ~/claude/toolkit-recursive/src/pilot/julia/model/myga.jl: 127 cells in 1 spaces
+{"translate_s": 0.624661922454834, "cells_in_model": 160, "cells_kept": 127}
+Precompiling packages...
+  11.4 s  ✓ PilotMYGA
+  1 dependency successfully precompiled in 11 seconds. 12 already precompiled.

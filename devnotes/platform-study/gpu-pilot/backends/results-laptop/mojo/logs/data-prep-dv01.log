@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh data-prep dv01 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/data/dv01
+--- stdout
+{"platform": "mojo", "command": "data-prep", "model": "dv01", "ok": false, "error": "field sources missing: run.sh loop-build dv01 f64"}
+
+--- stderr
+

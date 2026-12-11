@@ -1,0 +1,19 @@
+{
+ "platform": "mojo",
+ "variant": "tuned",
+ "task": "dv01",
+ "book": "shipped",
+ "threads": 1,
+ "workers_kind": "processes",
+ "cores": 16,
+ "load_average_at_start": 1.0,
+ "process_s": 1.3513963222503662,
+ "load_inputs_s": 0.0008143439990817569,
+ "first_run_s": 0.36303205900185276,
+ "warm_run_s": 0.3185043539997423,
+ "peak_rss_mb": 72.95703125,
+ "n_market_items": 61,
+ "n_actual_items": 14,
+ "n_valuation_items": 546,
+ "n_cell_evaluations": 16498567
+}

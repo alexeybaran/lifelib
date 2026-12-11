@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/run.sh data-prep ulsg ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/data/ulsg
+--- stdout
+{"platform": "cpp", "command": "data-prep", "model": "ulsg", "ok": true, "error": null, "fields": 43, "prepare_s": 0.002663, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/data/ulsg"}
+
+--- stderr
+

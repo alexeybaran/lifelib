@@ -1,0 +1,10 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh loop-build ulsg f32
+--- stdout
+{"platform": "jax", "command": "loop-build", "model": "ulsg", "ok": true, "error": null, "precision": "f32", "generate_s": 0.0066180689973407425, "build_s": 4.332092823002313, "trace_s": 0.5858783180010505, "xla_compile_s": 3.7462145050012623, "chunk": 4096, "generated_lines": 2127, "xla_memory": {"temp_bytes": 3975304, "argument_bytes": 767588, "output_bytes": 90888}, "peak_host_mb": 694.4375, "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5"}
+
+--- stderr
+~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/build/gen/ulsg_f32.py:51: RuntimeWarning: overflow encountered in cast
+  _L41 = np.float32(1.7976931348623157e+308)
+~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/rt.py:150: RuntimeWarning: overflow encountered in cast
+  p10 = jnp.asarray(_P10.astype(jnp.result_type(x)))[jnp.clip(n, 0, 308)]   # in x's precision
+

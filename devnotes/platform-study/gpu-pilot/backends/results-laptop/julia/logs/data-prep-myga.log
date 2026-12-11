@@ -1,0 +1,24 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh data-prep myga ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/data/myga
+--- stdout
+{"built_values":60,"command":"data-prep","error":null,"fields":56,"model":"myga","model_dir":"~/claude/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC","ok":true,"out":"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/data/myga","platform":"julia","prepare_s":3.034667654,"problems":[],"schedule_fields":56}
+
+--- stderr
+WARNING: Detected access to binding `Main.DataPrep` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `DataPrep.prepare` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Builder.build_data` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+

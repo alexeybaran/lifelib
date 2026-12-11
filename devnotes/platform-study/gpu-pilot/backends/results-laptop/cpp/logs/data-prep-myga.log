@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/run.sh data-prep myga ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/data/myga
+--- stdout
+{"platform": "cpp", "command": "data-prep", "model": "myga", "ok": true, "error": null, "fields": 56, "prepare_s": 0.003206, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/data/myga"}
+
+--- stderr
+

@@ -1,0 +1,18 @@
+{
+ "platform": "codon",
+ "variant": "tuned",
+ "task": "va",
+ "book": "shipped",
+ "threads": 1,
+ "workers_kind": "threads",
+ "cores": 16,
+ "load_average_at_start": 2.87,
+ "process_s": 0.0900876522064209,
+ "load_inputs_s": 0.0028732589998980984,
+ "first_run_s": 0.022584917998756282,
+ "warm_run_s": 0.01683164099813439,
+ "peak_rss_mb": 36.65625,
+ "n_projection_items": 23,
+ "rss_after_load_mb": 10.87109375,
+ "n_cell_evaluations": 1413886
+}

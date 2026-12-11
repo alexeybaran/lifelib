@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh gpu-build myga f32
+--- stdout
+{"platform": "jax", "command": "gpu-build", "model": "myga", "ok": true, "error": null, "route": "native", "generate_s": 2.7252004656475037e-05, "build_s": 0.5302718759994605, "stablehlo": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/build/hlo/myga_f32.stablehlo.mlir", "stablehlo_bytes": 406762, "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5 (lowering only; XLA compiles for the GPU at gpu-run)"}
+
+--- stderr
+

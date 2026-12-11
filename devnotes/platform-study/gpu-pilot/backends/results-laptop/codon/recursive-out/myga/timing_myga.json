@@ -1,0 +1,18 @@
+{
+ "platform": "codon",
+ "variant": "tuned",
+ "task": "myga",
+ "book": "shipped",
+ "threads": 1,
+ "workers_kind": "threads",
+ "cores": 16,
+ "load_average_at_start": 2.87,
+ "process_s": 0.0347747802734375,
+ "load_inputs_s": 0.0010475699964445084,
+ "first_run_s": 0.008143450002535246,
+ "warm_run_s": 0.004918821003229823,
+ "peak_rss_mb": 15.4296875,
+ "n_projection_items": 14,
+ "rss_after_load_mb": 8.8671875,
+ "n_cell_evaluations": 520106
+}

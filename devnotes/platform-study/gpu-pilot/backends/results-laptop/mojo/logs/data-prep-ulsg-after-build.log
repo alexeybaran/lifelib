@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh data-prep ulsg ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/data/ulsg
+--- stdout
+{"platform": "mojo", "command": "data-prep", "model": "ulsg", "ok": true, "error": null, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/data/ulsg", "prepare_s": 0.014828, "fields": 43, "shipped_fields": [], "note": "native (Mojo) data layer from the product CSVs; no Python"}
+
+--- stderr
+

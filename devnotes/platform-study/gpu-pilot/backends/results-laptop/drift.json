@@ -1,0 +1,175 @@
+{
+ "cpu cpp myga timing x1 f64": [
+  {
+   "when": "phase 2 start",
+   "time": "2026-12-11T00:34:28Z",
+   "ok": true,
+   "best_s": 0.5791629429950262,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after julia",
+   "time": "2026-12-11T00:42:27Z",
+   "ok": true,
+   "best_s": 0.5698539869990782,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after rust",
+   "time": "2026-12-11T00:45:14Z",
+   "ok": true,
+   "best_s": 0.565713373995095,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after dotnet",
+   "time": "2026-12-11T00:49:11Z",
+   "ok": true,
+   "best_s": 0.5641677300009178,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after codon",
+   "time": "2026-12-11T00:52:56Z",
+   "ok": true,
+   "best_s": 0.5684537179986364,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after mojo",
+   "time": "2026-12-11T00:56:19Z",
+   "ok": true,
+   "best_s": 0.565748861998145,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after cpp",
+   "time": "2026-12-11T00:57:30Z",
+   "ok": true,
+   "best_s": 0.5676207290016464,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after jax",
+   "time": "2026-12-11T01:04:36Z",
+   "ok": true,
+   "best_s": 0.5660613879954326,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after incumbent",
+   "time": "2026-12-11T01:06:20Z",
+   "ok": true,
+   "best_s": 0.574354559998028,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "phase 2 end",
+   "time": "2026-12-11T01:06:22Z",
+   "ok": true,
+   "best_s": 0.5564162459995714,
+   "flags": [
+    "disturbed"
+   ]
+  }
+ ],
+ "gpu cpp myga 100000 f32": [
+  {
+   "when": "phase 3 start",
+   "time": "2026-12-11T01:06:23Z",
+   "ok": true,
+   "best_s": 0.06727970200154232,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after julia",
+   "time": "2026-12-11T01:16:42Z",
+   "ok": true,
+   "best_s": 0.0666357660011272,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after rust",
+   "time": "2026-12-11T01:19:13Z",
+   "ok": true,
+   "best_s": 0.06885749899811344,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after dotnet",
+   "time": "2026-12-11T01:22:35Z",
+   "ok": true,
+   "best_s": 0.06896976999996696,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after codon",
+   "time": "2026-12-11T01:24:51Z",
+   "ok": true,
+   "best_s": 0.06818814999860479,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after mojo",
+   "time": "2026-12-11T01:26:28Z",
+   "ok": true,
+   "best_s": 0.06862871599878417,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "after cpp",
+   "time": "2026-12-11T01:27:54Z",
+   "ok": true,
+   "best_s": 0.08392333400115604,
+   "flags": []
+  },
+  {
+   "when": "after jax",
+   "time": "2026-12-11T01:39:42Z",
+   "ok": true,
+   "best_s": 0.07130328100174665,
+   "flags": [
+    "disturbed"
+   ]
+  },
+  {
+   "when": "phase 3 end",
+   "time": "2026-12-11T01:39:43Z",
+   "ok": true,
+   "best_s": 0.0713516960022389,
+   "flags": [
+    "disturbed"
+   ]
+  }
+ ]
+}

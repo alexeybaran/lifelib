@@ -1,0 +1,18 @@
+{
+  "book": "shipped",
+  "cores": 1,
+  "first_run_s": 0.00453309,
+  "load_average_at_start": 1.03,
+  "load_inputs_s": 0.000582906,
+  "n_cell_evaluations": 424860,
+  "n_projection_items": 9,
+  "peak_rss_mb": 7.1328125,
+  "platform": "rust",
+  "process_s": 0.019297838,
+  "rss_after_load_mb": 3.59765625,
+  "task": "unseen",
+  "threads": 1,
+  "variant": "tuned",
+  "warm_run_s": 0.003115088,
+  "workers_kind": "threads"
+}

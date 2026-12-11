@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh data-prep va ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/data/va
+--- stdout
+{"platform": "dotnet", "command": "data-prep", "model": "va", "ok": true, "error": null, "process_s": 0.215, "result": {"prepare_s":0.0932552,"model_dir":"~/claude/lifelib/lifelib/libraries/uslib/products/variable_annuity/VA_US_SEC","out":"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/data/va","fields_from_data_layer":70,"fields_equal_to_shipped":70,"max_abs_difference":0,"fields_differing":[],"fields_kept_as_shipped_files":[]}}
+
+--- stderr
+

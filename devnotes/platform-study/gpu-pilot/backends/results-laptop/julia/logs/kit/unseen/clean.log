@@ -1,0 +1,6 @@
+prepared 47 data values in 6.039 s
+wrote ~/claude/toolkit-recursive/src/pilot/julia/model/unseen.jl: 130 cells in 1 spaces
+{"translate_s": 0.512709379196167, "cells_in_model": 165, "cells_kept": 130}
+Precompiling packages...
+   9.6 s  ✓ PilotUnseen
+  1 dependency successfully precompiled in 10 seconds. 12 already precompiled.

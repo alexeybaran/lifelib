@@ -1,0 +1,82 @@
+{
+ "loop-build myga f64": {
+  "schedule_sha256": "33583d3505b0f9e6",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:18:02Z"
+ },
+ "loop-build myga f32": {
+  "schedule_sha256": "33583d3505b0f9e6",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:18:19Z"
+ },
+ "gpu-build myga f64": {
+  "schedule_sha256": "33583d3505b0f9e6",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:18:32Z"
+ },
+ "gpu-build myga f32": {
+  "schedule_sha256": "33583d3505b0f9e6",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:18:47Z"
+ },
+ "loop-build ulsg f64": {
+  "schedule_sha256": "2f37724977822af1",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:19:20Z"
+ },
+ "loop-build ulsg f32": {
+  "schedule_sha256": "2f37724977822af1",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:19:28Z"
+ },
+ "gpu-build ulsg f64": {
+  "schedule_sha256": "2f37724977822af1",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:19:39Z"
+ },
+ "gpu-build ulsg f32": {
+  "schedule_sha256": "2f37724977822af1",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:19:52Z"
+ },
+ "loop-build va f64": {
+  "schedule_sha256": "79f56dc27f78ddae",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:20:18Z"
+ },
+ "loop-build va f32": {
+  "schedule_sha256": "79f56dc27f78ddae",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:20:31Z"
+ },
+ "gpu-build va f64": {
+  "schedule_sha256": "79f56dc27f78ddae",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:20:51Z"
+ },
+ "gpu-build va f32": {
+  "schedule_sha256": "79f56dc27f78ddae",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:21:16Z"
+ },
+ "loop-build dv01 f64": {
+  "schedule_sha256": "4f26d9bc162b637e",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:21:39Z"
+ },
+ "loop-build dv01 f32": {
+  "schedule_sha256": "4f26d9bc162b637e",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:22:01Z"
+ },
+ "gpu-build dv01 f64": {
+  "schedule_sha256": "4f26d9bc162b637e",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:22:15Z"
+ },
+ "gpu-build dv01 f32": {
+  "schedule_sha256": "4f26d9bc162b637e",
+  "commit": "a0571511",
+  "time": "2026-12-11T00:22:31Z"
+ }
+}

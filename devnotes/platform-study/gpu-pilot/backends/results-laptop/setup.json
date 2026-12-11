@@ -1,0 +1,96 @@
+{
+ "parts": [
+  {
+   "part": "loop/GPU back end",
+   "platform": "julia",
+   "wall_s": 10,
+   "disk_mb": 4114.0,
+   "result": "ok"
+  },
+  {
+   "part": "loop/GPU back end",
+   "platform": "rust",
+   "wall_s": 12,
+   "disk_mb": 1774.4,
+   "result": "ok"
+  },
+  {
+   "part": "loop/GPU back end",
+   "platform": "dotnet",
+   "wall_s": 10,
+   "disk_mb": 981.3,
+   "result": "ok"
+  },
+  {
+   "part": "loop/GPU back end",
+   "platform": "codon",
+   "wall_s": 431,
+   "disk_mb": 525.7,
+   "result": "ok"
+  },
+  {
+   "part": "loop/GPU back end",
+   "platform": "mojo",
+   "wall_s": 1,
+   "disk_mb": 1069.4,
+   "result": "ok"
+  },
+  {
+   "part": "loop/GPU back end",
+   "platform": "cpp",
+   "wall_s": 3,
+   "disk_mb": 437.4,
+   "result": "ok"
+  },
+  {
+   "part": "loop/GPU back end",
+   "platform": "jax",
+   "wall_s": 5,
+   "disk_mb": 4430.0,
+   "result": "ok"
+  },
+  {
+   "part": "recursive (kit set-up)",
+   "platform": "julia",
+   "wall_s": 238.073,
+   "disk_mb": 1178.3,
+   "result": "ok"
+  },
+  {
+   "part": "recursive (kit set-up)",
+   "platform": "rust",
+   "wall_s": 48.017,
+   "disk_mb": 706.5,
+   "result": "ok"
+  },
+  {
+   "part": "recursive (kit set-up)",
+   "platform": "dotnet",
+   "wall_s": 80.735,
+   "disk_mb": 656.9,
+   "result": "ok"
+  },
+  {
+   "part": "recursive (kit set-up)",
+   "platform": "codon",
+   "wall_s": 149.37,
+   "disk_mb": 200.9,
+   "result": "ok"
+  },
+  {
+   "part": "recursive (kit set-up)",
+   "platform": "mojo",
+   "wall_s": 153.659,
+   "disk_mb": 936.4,
+   "result": "ok"
+  },
+  {
+   "part": "recursive (kit set-up)",
+   "platform": "incumbent",
+   "wall_s": 924.336,
+   "disk_mb": 900.3,
+   "result": "ok"
+  }
+ ],
+ "note": "disk: the platform's folder with its tool chain where it installs it there; tool chains installed elsewhere (rustup and dotnet in the home folder, uv's Python) are not counted"
+}

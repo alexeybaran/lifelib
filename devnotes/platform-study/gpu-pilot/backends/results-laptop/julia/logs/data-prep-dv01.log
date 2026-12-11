@@ -1,0 +1,24 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh data-prep dv01 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/data/dv01
+--- stdout
+{"command":"data-prep","error":null,"fields_from_data_layer":["age_at_entry","av_pp_init","credit_rate_init","declared_rate_initial","duration_mth","gmir","guar_period","is_annual_redeclare","is_rollover","mort_age_firsts","mort_age_lasts","mort_schedule","mort_table_array","point_id","policy_count","premium","premium_tax_rate","surr_charge_age_cap_array","surr_charge_age_cap_first","surr_charge_age_cap_last","surr_charge_array","surr_charge_last_years","wd_amount_array","wd_last_mth","wd_schedule_number"],"fields_shipped":["esg_P","shock_key_months"],"model":"dv01","ok":true,"out":"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/data/dv01","platform":"julia","prepare_s":3.012996435,"problems":[],"run_time_fields":["imp_av_pp_open","imp_credit_rate_open","imp_pols_if_open","shock","valuation_month"]}
+
+--- stderr
+WARNING: Detected access to binding `Main.DataPrep` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `DataPrep.prepare_dv01` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Builder.build_data` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+

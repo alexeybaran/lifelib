@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh loop-build ulsg f64
+--- stdout
+{"platform": "jax", "command": "loop-build", "model": "ulsg", "ok": true, "error": null, "precision": "f64", "generate_s": 0.005212053001741879, "build_s": 3.70857328800048, "trace_s": 0.36438772499968763, "xla_compile_s": 3.344185563000792, "chunk": 4096, "generated_lines": 2127, "xla_memory": {"temp_bytes": 7039112, "argument_bytes": 985296, "output_bytes": 90888}, "peak_host_mb": 692.44140625, "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5"}
+
+--- stderr
+

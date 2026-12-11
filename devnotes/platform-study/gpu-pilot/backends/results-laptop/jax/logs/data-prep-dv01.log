@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh data-prep dv01 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/data/dv01
+--- stdout
+{"platform": "jax", "command": "data-prep", "model": "dv01", "ok": true, "error": null, "fields": 32, "from_data_layer": ["age_at_entry", "av_pp_init", "credit_rate_init", "declared_rate_initial", "duration_mth", "gmir", "guar_period", "is_annual_redeclare", "is_rollover", "mort_age_firsts", "mort_age_lasts", "mort_schedule", "mort_table_array", "point_id", "policy_count", "premium", "premium_tax_rate", "surr_charge_age_cap_array", "surr_charge_age_cap_first", "surr_charge_age_cap_last", "surr_charge_array", "surr_charge_last_years", "wd_amount_array", "wd_last_mth", "wd_schedule_number"], "shipped": ["esg_P", "imp_av_pp_open", "imp_credit_rate_open", "imp_pols_if_open", "shock", "shock_key_months", "valuation_month"], "max_abs_diff_vs_shipped": {"av_pp_init": 1.4551915228366852e-11}, "prepare_s": 0.2601424309978029, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/data/dv01"}
+
+--- stderr
+

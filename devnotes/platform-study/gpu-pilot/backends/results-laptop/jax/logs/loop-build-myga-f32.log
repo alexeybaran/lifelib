@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh loop-build myga f32
+--- stdout
+{"platform": "jax", "command": "loop-build", "model": "myga", "ok": true, "error": null, "precision": "f32", "generate_s": 0.006262875998800155, "build_s": 4.86093492800137, "trace_s": 0.45742713200161234, "xla_compile_s": 4.403507795999758, "chunk": 4096, "generated_lines": 2529, "xla_memory": {"temp_bytes": 3547248, "argument_bytes": 1049080, "output_bytes": 63408}, "peak_host_mb": 757.71875, "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5"}
+
+--- stderr
+

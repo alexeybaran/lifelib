@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh loop-build myga f64
+--- stdout
+{"platform": "dotnet", "command": "loop-build", "model": "myga", "ok": true, "error": null, "precision": "f64", "generate_s": 0.087, "build_s": 3.159, "generator_build_s": 0, "memoised_sites": 0, "toolchain": ".NET SDK 10.0.405, C# (Roslyn), RyuJIT, generator gen/Gen (C#), ILGPU 1.5.3 for the gpu form"}
+
+--- stderr
+

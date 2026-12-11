@@ -1,0 +1,19 @@
+{
+ "platform": "incumbent",
+ "variant": "tuned",
+ "task": "dv01",
+ "book": "shipped",
+ "threads": 1,
+ "workers_kind": "threads",
+ "cores": 16,
+ "load_average_at_start": 1.57,
+ "process_s": 1.550403356552124,
+ "load_inputs_s": 0.2085554459990817,
+ "first_run_s": 0.17667213800450554,
+ "warm_run_s": 0.17771065499982797,
+ "peak_rss_mb": 406.36328125,
+ "n_market_items": 61,
+ "n_actual_items": 14,
+ "n_valuation_items": 546,
+ "n_cell_evaluations": "not counted"
+}

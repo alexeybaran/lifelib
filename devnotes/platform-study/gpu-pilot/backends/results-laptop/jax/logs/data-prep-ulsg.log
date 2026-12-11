@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh data-prep ulsg ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/data/ulsg
+--- stdout
+{"platform": "jax", "command": "data-prep", "model": "ulsg", "ok": true, "error": null, "fields": 43, "prepare_s": 0.23621286100387806, "parse_s": 0.1976534970017383, "data_cells": 56, "model_dir": "guaranteed_ul/ULSG_US_SEC", "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/data/ulsg", "compare_with_old": {"fields": 43, "identical": 43, "max_abs_diff": 0.0, "differing": {}}}
+
+--- stderr
+

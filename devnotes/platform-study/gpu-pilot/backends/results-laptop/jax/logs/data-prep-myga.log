@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh data-prep myga ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/data/myga
+--- stdout
+{"platform": "jax", "command": "data-prep", "model": "myga", "ok": true, "error": null, "fields": 56, "prepare_s": 0.4119404380035121, "parse_s": 0.35089429700019537, "data_cells": 75, "model_dir": "fixed_deferred_annuity/MYGA_US_SEC", "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/data/myga", "compare_with_old": {"fields": 56, "identical": 52, "max_abs_diff": 1.4551915228366852e-11, "differing": {"av_pp_init": 1.4551915228366852e-11, "interest_credited_pp_init": 1.8189894035458565e-12, "mgsv_pp_init": 1.4551915228366852e-11, "prem_accum_gmir_pp_init": 1.4551915228366852e-11}}}
+
+--- stderr
+

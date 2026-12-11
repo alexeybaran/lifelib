@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh data-prep va ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/data/va
+--- stdout
+{"platform": "jax", "command": "data-prep", "model": "va", "ok": true, "error": null, "fields": 70, "prepare_s": 0.3036544069982483, "parse_s": 0.21161531299730996, "data_cells": 90, "model_dir": "variable_annuity/VA_US_SEC", "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/data/va", "compare_with_old": {"fields": 70, "identical": 67, "max_abs_diff": 1.4551915228366852e-11, "differing": {"rb_pp_init": 1.4551915228366852e-11, "sa_pp_init_array": 7.275957614183426e-12, "stepup_base_pp_ytd_init": 1.4551915228366852e-11}}}
+
+--- stderr
+

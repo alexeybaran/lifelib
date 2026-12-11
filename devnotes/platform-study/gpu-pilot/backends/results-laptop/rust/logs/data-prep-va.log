@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/run.sh data-prep va ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/data/va
+--- stdout
+{"platform": "rust", "command": "data-prep", "model": "va", "ok": true, "error": null, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/data/va", "model_dir": "~/claude/lifelib/lifelib/libraries/uslib/products/variable_annuity/VA_US_SEC", "prepare_s": 0.0125, "log": "prep va: 70 values in 0.0095 s "}
+
+--- stderr
+

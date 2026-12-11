@@ -1,0 +1,17 @@
+{
+  "book": "shipped",
+  "cores": 1,
+  "first_run_s": 0.005181452,
+  "load_average_at_start": 1.03,
+  "load_inputs_s": 0.000743475,
+  "n_cell_evaluations": 520106,
+  "n_projection_items": 14,
+  "peak_rss_mb": 7.07421875,
+  "platform": "rust",
+  "process_s": 0.021751404,
+  "task": "myga",
+  "threads": 1,
+  "variant": "tuned",
+  "warm_run_s": 0.003619544,
+  "workers_kind": "threads"
+}

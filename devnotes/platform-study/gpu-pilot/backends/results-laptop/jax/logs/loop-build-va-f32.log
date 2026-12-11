@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh loop-build va f32
+--- stdout
+{"platform": "jax", "command": "loop-build", "model": "va", "ok": true, "error": null, "precision": "f32", "generate_s": 0.01707487300154753, "build_s": 19.15651624200109, "trace_s": 2.5489347930051736, "xla_compile_s": 16.607581448995916, "chunk": 4096, "generated_lines": 6676, "xla_memory": {"temp_bytes": 15350464, "argument_bytes": 2398572, "output_bytes": 117648}, "peak_host_mb": 1189.6875, "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5"}
+
+--- stderr
+

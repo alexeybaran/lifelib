@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/run.sh data-prep myga ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/data/myga
+--- stdout
+{"platform": "rust", "command": "data-prep", "model": "myga", "ok": true, "error": null, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/data/myga", "model_dir": "~/claude/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC", "prepare_s": 0.0063, "log": "prep myga: 56 values in 0.0035 s "}
+
+--- stderr
+

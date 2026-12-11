@@ -1,0 +1,20 @@
+{
+ "platform": "codon",
+ "variant": "tuned",
+ "task": "dv01",
+ "book": "shipped",
+ "threads": 1,
+ "workers_kind": "threads",
+ "cores": 16,
+ "load_average_at_start": 2.87,
+ "process_s": 0.5442969799041748,
+ "load_inputs_s": 0.0006127480010036379,
+ "first_run_s": 0.13916367600177182,
+ "warm_run_s": 0.11729863499931525,
+ "peak_rss_mb": 58.43359375,
+ "n_market_items": 61,
+ "n_actual_items": 14,
+ "n_valuation_items": 546,
+ "n_shared_valuation_items": 0,
+ "n_cell_evaluations": 16501134
+}

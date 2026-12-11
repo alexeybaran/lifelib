@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh data-prep ulsg ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/data/ulsg
+--- stdout
+{"platform": "mojo", "command": "data-prep", "model": "ulsg", "ok": false, "error": "data preparation not built: run.sh loop-build ulsg f64 builds it"}
+
+--- stderr
+

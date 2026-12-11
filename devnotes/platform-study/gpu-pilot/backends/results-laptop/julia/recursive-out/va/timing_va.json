@@ -1,0 +1,18 @@
+{
+ "book": "shipped",
+ "cores": 16,
+ "first_run_s": 0.055203914642333984,
+ "load_average_at_start": 1.1,
+ "load_inputs_s": 0.014217853546142578,
+ "n_cell_evaluations": null,
+ "n_projection_items": 23,
+ "peak_rss_mb": 280.7109375,
+ "platform": "julia",
+ "process_s": 0.509706,
+ "rss_after_load_mb": 248.91796875,
+ "task": "va",
+ "threads": 1,
+ "variant": "tuned",
+ "warm_run_s": 0.05531501770019531,
+ "workers_kind": "threads"
+}

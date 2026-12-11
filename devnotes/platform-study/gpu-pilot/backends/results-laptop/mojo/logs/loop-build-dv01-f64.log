@@ -1,0 +1,7 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh loop-build dv01 f64
+--- stdout
+{"platform": "mojo", "command": "loop-build", "model": "dv01", "ok": true, "error": null, "precision": "f64", "generate_s": 0.03302317899942864, "build_s": 7.7159939679986564, "data_prep_build_s": 1.7737172880006256, "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings", "cpu_target": "host CPU (mojo build default): znver3", "fp": "-O3, contract=fast (FMA fusion on), no fast-math"}
+
+--- stderr
+{"fields": 56, "translated": 36, "reference": 0, "hand": 20}
+

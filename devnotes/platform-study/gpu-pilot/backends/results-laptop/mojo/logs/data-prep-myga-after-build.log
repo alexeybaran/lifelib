@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh data-prep myga ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/data/myga
+--- stdout
+{"platform": "mojo", "command": "data-prep", "model": "myga", "ok": true, "error": null, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/data/myga", "prepare_s": 0.017121, "fields": 56, "shipped_fields": [], "note": "native (Mojo) data layer from the product CSVs; no Python"}
+
+--- stderr
+

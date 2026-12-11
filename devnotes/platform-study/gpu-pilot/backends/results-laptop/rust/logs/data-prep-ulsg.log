@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/run.sh data-prep ulsg ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/data/ulsg
+--- stdout
+{"platform": "rust", "command": "data-prep", "model": "ulsg", "ok": true, "error": null, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/data/ulsg", "model_dir": "~/claude/lifelib/lifelib/libraries/uslib/products/guaranteed_ul/ULSG_US_SEC", "prepare_s": 0.0051, "log": "prep ulsg: 43 values in 0.0026 s "}
+
+--- stderr
+

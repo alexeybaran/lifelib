@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh data-prep dv01 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/data/dv01
+--- stdout
+{"platform": "mojo", "command": "data-prep", "model": "dv01", "ok": true, "error": null, "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/data/dv01", "prepare_s": 0.068449, "fields": 27, "shipped_fields": ["esg_P", "shock_key_months"], "note": "native (Mojo) data layer from the product CSVs; no Python"}
+
+--- stderr
+

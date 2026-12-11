@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/run.sh gpu-build myga f32
+--- stdout
+{"platform": "rust", "command": "gpu-build", "model": "myga", "ok": true, "error": null, "route": "native", "maths": "libdevice", "precision": "f32", "generate_s": 0.03255283599719405, "build_s": 8.931768037997244, "build_host_s": 6.989794957997219, "build_kernel_s": 1.9419730800000252, "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15"}
+
+--- stderr
+

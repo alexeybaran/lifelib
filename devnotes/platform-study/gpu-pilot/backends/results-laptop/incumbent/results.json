@@ -1,0 +1,2150 @@
+{
+ "platform": "incumbent",
+ "route": null,
+ "data_prep": [],
+ "builds": [],
+ "cases": [],
+ "checks_cpu": [],
+ "precision": [],
+ "recursive": [
+  {
+   "command": "taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/incumbent/myga_shipped_1/out shipped 1",
+   "wall_s": 0.5759976099943742,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T00:34:21Z",
+   "end": "2026-12-11T00:34:22Z",
+   "rusage": {
+    "user_s": 0.435363,
+    "sys_s": 0.10463499999999999,
+    "peak_rss_mb": 91.7,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": true,
+   "placement": "core 3 (taskset), as the kit",
+   "peak_rss_mb_measured": 91.68359375,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "myga",
+    "book": "shipped",
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 1.57,
+    "process_s": 0.5108039379119873,
+    "load_inputs_s": 0.07308919099887135,
+    "first_run_s": 0.004284574999473989,
+    "warm_run_s": 0.00426270900061354,
+    "peak_rss_mb": 91.75,
+    "n_projection_items": 14,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 0.359325,
+    "cpu_sys_s": 0.087835,
+    "rss_after_load_mb": 89.0703125
+   },
+   "load_inputs_s": 0.07308919099887135,
+   "first_run_s": 0.004284574999473989,
+   "warm_run_s": 0.00426270900061354,
+   "process_s": 0.5108039379119873,
+   "peak_rss_mb": 91.75,
+   "variant": "release",
+   "workers_kind": "threads",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00",
+     "myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110865 bit-equal; max abs difference 1.455e-11",
+     "timing_myga.json: all fields present (information)",
+     "shipped: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "myga",
+   "book": "shipped",
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "runs_s": [
+    0.00426270900061354
+   ],
+   "warmup_s": 0.004284574999473989,
+   "best_s": 0.00426270900061354,
+   "startup_s": 0.4937312359106727,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.57,
+     "mean": 1.57,
+     "max": 1.57
+    },
+    "mem_avail_mb": {
+     "min": 23182,
+     "mean": 23182.0,
+     "max": 23182
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 9.0,
+     "mean": 9.0,
+     "max": 9.0
+    },
+    "gpu_mem_mb": {
+     "min": 1236.0,
+     "mean": 1236.0,
+     "max": 1236.0
+    },
+    "gpu_temp_c": {
+     "min": 64.3,
+     "mean": 64.3,
+     "max": 64.3
+    },
+    "gpu_power_w": {
+     "min": 23.5,
+     "mean": 23.5,
+     "max": 23.5
+    },
+    "gpu_sm_mhz": {
+     "min": 240.0,
+     "mean": 240.0,
+     "max": 240.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 1,
+    "load1_before": 1.57
+   },
+   "_key": "[\"rec\", \"myga\", \"shipped\", 1]"
+  },
+  {
+   "command": "taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/incumbent/unseen_shipped_1/out shipped 1",
+   "wall_s": 0.5733381059981184,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T00:34:22Z",
+   "end": "2026-12-11T00:34:23Z",
+   "rusage": {
+    "user_s": 0.437505,
+    "sys_s": 0.087781,
+    "peak_rss_mb": 89.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": true,
+   "placement": "core 3 (taskset), as the kit",
+   "peak_rss_mb_measured": 89.24609375,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "unseen",
+    "book": "shipped",
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 1.57,
+    "process_s": 0.49741101264953613,
+    "load_inputs_s": 0.0640847210015636,
+    "first_run_s": 0.004385104002722073,
+    "warm_run_s": 0.0040051059986581095,
+    "peak_rss_mb": 89.3671875,
+    "n_projection_items": 9,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 0.34379,
+    "cpu_sys_s": 0.063961,
+    "rss_after_load_mb": 86.1953125
+   },
+   "load_inputs_s": 0.0640847210015636,
+   "first_run_s": 0.004385104002722073,
+   "warm_run_s": 0.0040051059986581095,
+   "process_s": 0.49741101264953613,
+   "peak_rss_mb": 89.3671875,
+   "variant": "release",
+   "workers_kind": "threads",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 6813 of 6813 within tolerance, 6813 bit-equal, max abs difference 0.000e+00",
+     "unseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00",
+     "timing_unseen.json: all fields present (information)",
+     "shipped: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "ulsg",
+   "book": "shipped",
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "runs_s": [
+    0.0040051059986581095
+   ],
+   "warmup_s": 0.004385104002722073,
+   "best_s": 0.0040051059986581095,
+   "startup_s": 0.48101059065083973,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.57,
+     "mean": 1.57,
+     "max": 1.57
+    },
+    "mem_avail_mb": {
+     "min": 23078,
+     "mean": 23078.0,
+     "max": 23078
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 7.0,
+     "mean": 7.0,
+     "max": 7.0
+    },
+    "gpu_mem_mb": {
+     "min": 1237.0,
+     "mean": 1237.0,
+     "max": 1237.0
+    },
+    "gpu_temp_c": {
+     "min": 64.1,
+     "mean": 64.1,
+     "max": 64.1
+    },
+    "gpu_power_w": {
+     "min": 20.2,
+     "mean": 20.2,
+     "max": 20.2
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 1,
+    "load1_before": 1.57
+   },
+   "_key": "[\"rec\", \"unseen\", \"shipped\", 1]"
+  },
+  {
+   "command": "taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/incumbent/va_shipped_1/out shipped 1",
+   "wall_s": 0.7710634879986173,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T00:34:23Z",
+   "end": "2026-12-11T00:34:24Z",
+   "rusage": {
+    "user_s": 0.620154,
+    "sys_s": 0.093944,
+    "peak_rss_mb": 111.5,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": true,
+   "placement": "core 3 (taskset), as the kit",
+   "peak_rss_mb_measured": 111.4609375,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "va",
+    "book": "shipped",
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 1.57,
+    "process_s": 0.6965305805206299,
+    "load_inputs_s": 0.11860503799834987,
+    "first_run_s": 0.013079370000923518,
+    "warm_run_s": 0.014104712005064357,
+    "peak_rss_mb": 111.1875,
+    "n_projection_items": 23,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 0.536127,
+    "cpu_sys_s": 0.067512,
+    "rss_after_load_mb": 97.74609375
+   },
+   "load_inputs_s": 0.11860503799834987,
+   "first_run_s": 0.013079370000923518,
+   "warm_run_s": 0.014104712005064357,
+   "process_s": 0.6965305805206299,
+   "peak_rss_mb": 111.1875,
+   "variant": "release",
+   "workers_kind": "threads",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 16905 of 16905 within tolerance, 16905 bit-equal, max abs difference 0.000e+00",
+     "va_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 338100 bit-equal; max abs difference 0.000e+00",
+     "timing_va.json: all fields present (information)",
+     "shipped: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "va",
+   "book": "shipped",
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "runs_s": [
+    0.014104712005064357
+   ],
+   "warmup_s": 0.013079370000923518,
+   "best_s": 0.014104712005064357,
+   "startup_s": 0.6411370745045133,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.57,
+     "mean": 1.57,
+     "max": 1.57
+    },
+    "mem_avail_mb": {
+     "min": 23056,
+     "mean": 23056.0,
+     "max": 23056
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 6.0,
+     "mean": 6.0,
+     "max": 6.0
+    },
+    "gpu_mem_mb": {
+     "min": 1262.0,
+     "mean": 1262.0,
+     "max": 1262.0
+    },
+    "gpu_temp_c": {
+     "min": 64.1,
+     "mean": 64.1,
+     "max": 64.1
+    },
+    "gpu_power_w": {
+     "min": 21.59,
+     "mean": 21.59,
+     "max": 21.59
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 1,
+    "load1_before": 1.57
+   },
+   "_key": "[\"rec\", \"va\", \"shipped\", 1]"
+  },
+  {
+   "command": "taskset -c 3 ./run.sh dv01 SRC/pilot-package/inputs ~/claude/toolkit-recursive/laptop/incumbent/dv01_shipped_1/out shipped 1",
+   "wall_s": 1.6238994279992767,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T00:34:24Z",
+   "end": "2026-12-11T00:34:25Z",
+   "rusage": {
+    "user_s": 1.233058,
+    "sys_s": 0.303651,
+    "peak_rss_mb": 406.3,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": true,
+   "placement": "core 3 (taskset), as the kit",
+   "peak_rss_mb_measured": 406.26171875,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "tuned",
+    "task": "dv01",
+    "book": "shipped",
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 1.57,
+    "process_s": 1.550403356552124,
+    "load_inputs_s": 0.2085554459990817,
+    "first_run_s": 0.17667213800450554,
+    "warm_run_s": 0.17771065499982797,
+    "peak_rss_mb": 406.36328125,
+    "n_market_items": 61,
+    "n_actual_items": 14,
+    "n_valuation_items": 546,
+    "n_cell_evaluations": "not counted"
+   },
+   "load_inputs_s": 0.2085554459990817,
+   "first_run_s": 0.17667213800450554,
+   "warm_run_s": 0.17771065499982797,
+   "process_s": 1.550403356552124,
+   "peak_rss_mb": 406.36328125,
+   "variant": "tuned",
+   "workers_kind": "threads",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 511 bit-equal; max abs difference 2.910e-11, max relative 3.177e-15: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 34 bit-equal; max abs difference 2.328e-10, max relative 2.182e-11: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 17 bit-equal; max abs difference 3.492e-10, max relative 4.504e-11: PASS",
+     "timing_dv01.json: all fields present (information)",
+     "shipped: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "dv01",
+   "book": "shipped",
+   "workers": 1,
+   "n": 0,
+   "predicted_pass_s": null,
+   "runs_s": [
+    0.17771065499982797
+   ],
+   "warmup_s": 0.17667213800450554,
+   "best_s": 0.17771065499982797,
+   "startup_s": 0.8405992535481346,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.52,
+     "mean": 1.54,
+     "max": 1.57
+    },
+    "mem_avail_mb": {
+     "min": 22743,
+     "mean": 22884.5,
+     "max": 23026
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 7.0,
+     "mean": 25.5,
+     "max": 44.0
+    },
+    "gpu_mem_mb": {
+     "min": 1263.0,
+     "mean": 1263.5,
+     "max": 1264.0
+    },
+    "gpu_temp_c": {
+     "min": 64.1,
+     "mean": 64.15,
+     "max": 64.2
+    },
+    "gpu_power_w": {
+     "min": 21.35,
+     "mean": 21.82,
+     "max": 22.28
+    },
+    "gpu_sm_mhz": {
+     "min": 240.0,
+     "mean": 240.0,
+     "max": 240.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 2,
+    "load1_before": 1.57
+   },
+   "_key": "[\"rec\", \"dv01\", \"shipped\", 1]"
+  },
+  {
+   "command": "taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/incumbent/myga_timing11200_1/out timing11200 1",
+   "wall_s": 13.189971167994372,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:04:36Z",
+   "end": "2026-12-11T01:04:49Z",
+   "rusage": {
+    "user_s": 13.103316,
+    "sys_s": 0.131835,
+    "peak_rss_mb": 115.6,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": true,
+   "placement": "core 3 (taskset), as the kit",
+   "peak_rss_mb_measured": 115.56640625,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "myga",
+    "book": "timing11200",
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 3.88,
+    "process_s": 13.112271785736084,
+    "load_inputs_s": 0.2773914780045743,
+    "first_run_s": 3.0136167660020874,
+    "warm_run_s": 3.069747481997183,
+    "peak_rss_mb": 115.56640625,
+    "n_projection_items": 11200,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 13.029246,
+    "cpu_sys_s": 0.10904699999999999,
+    "rss_after_load_mb": 89.38671875
+   },
+   "load_inputs_s": 0.2773914780045743,
+   "first_run_s": 3.0136167660020874,
+   "warm_run_s": 3.069747481997183,
+   "process_s": 13.112271785736084,
+   "peak_rss_mb": 115.56640625,
+   "variant": "release",
+   "workers_kind": "threads",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 495 of 495 within tolerance, 495 bit-equal, max abs difference 0.000e+00",
+     "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00",
+     "timing_myga.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "myga",
+   "book": "timing11200",
+   "workers": 1,
+   "n": 11200,
+   "predicted_pass_s": 2.3657997684999827,
+   "runs_s": [
+    3.069747481997183
+   ],
+   "warmup_s": 3.0136167660020874,
+   "best_s": 3.069747481997183,
+   "startup_s": 0.8894125737424474,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 3.24,
+     "mean": 3.5,
+     "max": 3.88
+    },
+    "mem_avail_mb": {
+     "min": 23098,
+     "mean": 23109.14,
+     "max": 23161
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 60.7,
+     "mean": 61.02,
+     "max": 61.3
+    },
+    "gpu_power_w": {
+     "min": 6.1,
+     "mean": 14.45,
+     "max": 17.85
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 225.0,
+     "max": 420.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 14,
+    "load1_before": 3.88
+   },
+   "_key": "[\"rec\", \"myga\", \"timing11200\", 1]"
+  },
+  {
+   "command": "./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/incumbent/myga_timing11200_8/out timing11200 8",
+   "wall_s": 3.5404880800051615,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:04:49Z",
+   "end": "2026-12-11T01:04:52Z",
+   "rusage": {
+    "user_s": 21.073963,
+    "sys_s": 0.48189299999999996,
+    "peak_rss_mb": 86.9,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": false,
+   "placement": "left to the operating system",
+   "peak_rss_mb_measured": 84.37890625,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "myga",
+    "book": "timing11200",
+    "threads": 8,
+    "workers_kind": "processes",
+    "cores": 16,
+    "load_average_at_start": 3.24,
+    "process_s": 3.476424217224121,
+    "load_inputs_s": 0.5219986280062585,
+    "first_run_s": 0.5570803759983392,
+    "warm_run_s": 0.5971220339997672,
+    "peak_rss_mb": 749.09375,
+    "n_projection_items": 11200,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 21.009676000000002,
+    "cpu_sys_s": 0.395279,
+    "rss_after_load_mb": 715.39453125
+   },
+   "load_inputs_s": 0.5219986280062585,
+   "first_run_s": 0.5570803759983392,
+   "warm_run_s": 0.5971220339997672,
+   "process_s": 3.476424217224121,
+   "peak_rss_mb": 749.09375,
+   "variant": "release",
+   "workers_kind": "processes",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 495 of 495 within tolerance, 3 bit-equal, max abs difference 1.073e-09",
+     "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2971 bit-equal; max abs difference 5.560e-04",
+     "timing_myga.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "myga",
+   "book": "timing11200",
+   "workers": 8,
+   "n": 11200,
+   "predicted_pass_s": 0.5292668072408936,
+   "runs_s": [
+    0.5971220339997672
+   ],
+   "warmup_s": 0.5570803759983392,
+   "best_s": 0.5971220339997672,
+   "startup_s": 1.1279777392264805,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 3.14,
+     "mean": 3.22,
+     "max": 3.24
+    },
+    "mem_avail_mb": {
+     "min": 22879,
+     "mean": 22955.75,
+     "max": 23161
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 60.7,
+     "mean": 60.83,
+     "max": 61.0
+    },
+    "gpu_power_w": {
+     "min": 6.1,
+     "mean": 14.02,
+     "max": 20.67
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 262.5,
+     "max": 420.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 4,
+    "load1_before": 3.24
+   },
+   "_key": "[\"rec\", \"myga\", \"timing11200\", 8]"
+  },
+  {
+   "command": "taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/incumbent/unseen_timing9000_1/out timing9000 1",
+   "wall_s": 14.328258162997372,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:04:53Z",
+   "end": "2026-12-11T01:05:07Z",
+   "rusage": {
+    "user_s": 14.085854,
+    "sys_s": 0.105975,
+    "peak_rss_mb": 99.1,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": true,
+   "placement": "core 3 (taskset), as the kit",
+   "peak_rss_mb_measured": 99.1015625,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "unseen",
+    "book": "timing9000",
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 3.14,
+    "process_s": 14.265632152557373,
+    "load_inputs_s": 0.2125924979991396,
+    "first_run_s": 3.371518066000135,
+    "warm_run_s": 3.3821587190032005,
+    "peak_rss_mb": 99.1015625,
+    "n_projection_items": 9000,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 14.014352,
+    "cpu_sys_s": 0.091389,
+    "rss_after_load_mb": 87.859375
+   },
+   "load_inputs_s": 0.2125924979991396,
+   "first_run_s": 3.371518066000135,
+   "warm_run_s": 3.3821587190032005,
+   "process_s": 14.265632152557373,
+   "peak_rss_mb": 99.1015625,
+   "variant": "release",
+   "workers_kind": "threads",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 757 of 757 within tolerance, 757 bit-equal, max abs difference 0.000e+00",
+     "unseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 11355 bit-equal; max abs difference 0.000e+00",
+     "timing_unseen.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "ulsg",
+   "book": "timing9000",
+   "workers": 1,
+   "n": 9000,
+   "predicted_pass_s": 3.0325542889997905,
+   "runs_s": [
+    3.3821587190032005
+   ],
+   "warmup_s": 3.371518066000135,
+   "best_s": 3.3821587190032005,
+   "startup_s": 0.7476379295476363,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.67,
+     "mean": 2.94,
+     "max": 3.14
+    },
+    "mem_avail_mb": {
+     "min": 23041,
+     "mean": 23070.2,
+     "max": 23158
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 60.1,
+     "mean": 60.45,
+     "max": 60.7
+    },
+    "gpu_power_w": {
+     "min": 14.48,
+     "mean": 14.76,
+     "max": 16.49
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 15,
+    "load1_before": 3.14
+   },
+   "_key": "[\"rec\", \"unseen\", \"timing9000\", 1]"
+  },
+  {
+   "command": "./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/incumbent/unseen_timing9000_8/out timing9000 8",
+   "wall_s": 3.6099716699973214,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:05:07Z",
+   "end": "2026-12-11T01:05:11Z",
+   "rusage": {
+    "user_s": 22.909176,
+    "sys_s": 0.441662,
+    "peak_rss_mb": 86.9,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": false,
+   "placement": "left to the operating system",
+   "peak_rss_mb_measured": 78.4921875,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "unseen",
+    "book": "timing9000",
+    "threads": 8,
+    "workers_kind": "processes",
+    "cores": 16,
+    "load_average_at_start": 2.67,
+    "process_s": 3.5486557483673096,
+    "load_inputs_s": 0.3228126079993672,
+    "first_run_s": 0.7174577590049012,
+    "warm_run_s": 0.6655409390004934,
+    "peak_rss_mb": 694.828125,
+    "n_projection_items": 9000,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 22.848592,
+    "cpu_sys_s": 0.360396,
+    "rss_after_load_mb": 656.19921875
+   },
+   "load_inputs_s": 0.3228126079993672,
+   "first_run_s": 0.7174577590049012,
+   "warm_run_s": 0.6655409390004934,
+   "process_s": 3.5486557483673096,
+   "peak_rss_mb": 694.828125,
+   "variant": "release",
+   "workers_kind": "processes",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 757 of 757 within tolerance, 32 bit-equal, max abs difference 4.284e-10",
+     "unseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6214 bit-equal; max abs difference 1.930e-03",
+     "timing_unseen.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "ulsg",
+   "book": "timing9000",
+   "workers": 8,
+   "n": 9000,
+   "predicted_pass_s": 0.5831308136212415,
+   "runs_s": [
+    0.6655409390004934
+   ],
+   "warmup_s": 0.7174577590049012,
+   "best_s": 0.6655409390004934,
+   "startup_s": 0.8345751723609283,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.67,
+     "mean": 2.67,
+     "max": 2.67
+    },
+    "mem_avail_mb": {
+     "min": 22933,
+     "mean": 22998.5,
+     "max": 23158
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 60.0,
+     "mean": 60.08,
+     "max": 60.2
+    },
+    "gpu_power_w": {
+     "min": 14.47,
+     "mean": 14.49,
+     "max": 14.51
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 4,
+    "load1_before": 2.67
+   },
+   "_key": "[\"rec\", \"unseen\", \"timing9000\", 8]"
+  },
+  {
+   "command": "taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/incumbent/va_timing6647_1/out timing6647 1",
+   "wall_s": 23.64381560900074,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:05:11Z",
+   "end": "2026-12-11T01:05:34Z",
+   "rusage": {
+    "user_s": 23.487664,
+    "sys_s": 0.10722899999999999,
+    "peak_rss_mb": 126.9,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": true,
+   "placement": "core 3 (taskset), as the kit",
+   "peak_rss_mb_measured": 126.91015625,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "va",
+    "book": "timing6647",
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 2.67,
+    "process_s": 23.567918062210083,
+    "load_inputs_s": 2.376073791005183,
+    "first_run_s": 3.5916229089998524,
+    "warm_run_s": 3.554372799000703,
+    "peak_rss_mb": 127.13671875,
+    "n_projection_items": 6647,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 23.409041,
+    "cpu_sys_s": 0.09208899999999999,
+    "rss_after_load_mb": 97.18359375
+   },
+   "load_inputs_s": 2.376073791005183,
+   "first_run_s": 3.5916229089998524,
+   "warm_run_s": 3.554372799000703,
+   "process_s": 23.567918062210083,
+   "peak_rss_mb": 127.13671875,
+   "variant": "release",
+   "workers_kind": "threads",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 735 of 735 within tolerance, 735 bit-equal, max abs difference 0.000e+00",
+     "va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 14700 bit-equal; max abs difference 0.000e+00",
+     "timing_va.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "va",
+   "book": "timing6647",
+   "workers": 1,
+   "n": 6647,
+   "predicted_pass_s": 3.739528537499836,
+   "runs_s": [
+    3.554372799000703
+   ],
+   "warmup_s": 3.5916229089998524,
+   "best_s": 3.554372799000703,
+   "startup_s": 9.313176756208122,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.29,
+     "mean": 2.5,
+     "max": 2.67
+    },
+    "mem_avail_mb": {
+     "min": 23008,
+     "mean": 23047.96,
+     "max": 23069
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 59.8,
+     "mean": 60.09,
+     "max": 60.5
+    },
+    "gpu_power_w": {
+     "min": 6.1,
+     "mean": 14.42,
+     "max": 20.18
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 236.25,
+     "max": 420.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 24,
+    "load1_before": 2.67
+   },
+   "_key": "[\"rec\", \"va\", \"timing6647\", 1]"
+  },
+  {
+   "command": "./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/incumbent/va_timing6647_8/out timing6647 8",
+   "wall_s": 5.944997086000512,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:05:34Z",
+   "end": "2026-12-11T01:05:40Z",
+   "rusage": {
+    "user_s": 38.281325,
+    "sys_s": 0.58053,
+    "peak_rss_mb": 94.6,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": false,
+   "placement": "left to the operating system",
+   "peak_rss_mb_measured": 94.5546875,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "release",
+    "task": "va",
+    "book": "timing6647",
+    "threads": 8,
+    "workers_kind": "processes",
+    "cores": 16,
+    "load_average_at_start": 2.29,
+    "process_s": 5.868078947067261,
+    "load_inputs_s": 0.8756974999923841,
+    "first_run_s": 0.8147962540024309,
+    "warm_run_s": 0.7541607259990997,
+    "peak_rss_mb": 839.1640625,
+    "n_projection_items": 6647,
+    "n_cell_evaluations": "not counted",
+    "cpu_user_s": 38.195927,
+    "cpu_sys_s": 0.49571599999999993,
+    "rss_after_load_mb": 760.765625
+   },
+   "load_inputs_s": 0.8756974999923841,
+   "first_run_s": 0.8147962540024309,
+   "warm_run_s": 0.7541607259990997,
+   "process_s": 5.868078947067261,
+   "peak_rss_mb": 839.1640625,
+   "variant": "release",
+   "workers_kind": "processes",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "pols_if: 735 of 735 within tolerance, 2 bit-equal, max abs difference 3.047e-10",
+     "va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3522 bit-equal; max abs difference 6.866e-05",
+     "timing_va.json: all fields present (information)",
+     "timing: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "va",
+   "book": "timing6647",
+   "workers": 8,
+   "n": 6647,
+   "predicted_pass_s": 0.6128228963794315,
+   "runs_s": [
+    0.7541607259990997
+   ],
+   "warmup_s": 0.8147962540024309,
+   "best_s": 0.7541607259990997,
+   "startup_s": 2.790800515067531,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.29,
+     "mean": 2.55,
+     "max": 2.74
+    },
+    "mem_avail_mb": {
+     "min": 22770,
+     "mean": 22895.14,
+     "max": 23126
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 59.7,
+     "mean": 59.84,
+     "max": 60.0
+    },
+    "gpu_power_w": {
+     "min": 14.39,
+     "mean": 15.62,
+     "max": 20.18
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 240.0,
+     "max": 420.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 7,
+    "load1_before": 2.29
+   },
+   "_key": "[\"rec\", \"va\", \"timing6647\", 8]"
+  },
+  {
+   "command": "taskset -c 3 ./run.sh dv01 SRC/pilot-package/inputs ~/claude/toolkit-recursive/laptop/incumbent/dv01_twins1050_1/out twins1050 1",
+   "wall_s": 26.27199811799801,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:05:40Z",
+   "end": "2026-12-11T01:06:07Z",
+   "rusage": {
+    "user_s": 25.611338,
+    "sys_s": 0.626904,
+    "peak_rss_mb": 623.8,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": true,
+   "placement": "core 3 (taskset), as the kit",
+   "peak_rss_mb_measured": 623.796875,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "tuned",
+    "task": "dv01",
+    "book": "twins1050",
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 2.74,
+    "process_s": 26.208986520767212,
+    "load_inputs_s": 0.18640323400177294,
+    "first_run_s": 6.30393088600249,
+    "warm_run_s": 6.308147967996774,
+    "peak_rss_mb": 623.796875,
+    "n_market_items": 61,
+    "n_actual_items": 1050,
+    "n_valuation_items": 40950,
+    "n_cell_evaluations": "not counted"
+   },
+   "load_inputs_s": 0.18640323400177294,
+   "first_run_s": 6.30393088600249,
+   "warm_run_s": 6.308147967996774,
+   "process_s": 26.208986520767212,
+   "peak_rss_mb": 623.796875,
+   "variant": "tuned",
+   "workers_kind": "threads",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 36600 bit-equal; max abs difference 2.910e-11, max relative 1.711e-15: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 33 bit-equal; max abs difference 1.490e-08, max relative 1.196e-11: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 7 bit-equal; max abs difference 2.980e-08, max relative 1.497e-10: PASS",
+     "timing_dv01.json: all fields present (information)",
+     "twins1050: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "dv01",
+   "book": "twins1050",
+   "workers": 1,
+   "n": 1050,
+   "predicted_pass_s": 5.9868600940001215,
+   "runs_s": [
+    6.308147967996774
+   ],
+   "warmup_s": 6.30393088600249,
+   "best_s": 6.308147967996774,
+   "startup_s": 0.9806117307743989,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.15,
+     "mean": 2.39,
+     "max": 2.74
+    },
+    "mem_avail_mb": {
+     "min": 22532,
+     "mean": 22674.85,
+     "max": 22930
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 59.5,
+     "mean": 59.9,
+     "max": 60.3
+    },
+    "gpu_power_w": {
+     "min": 6.1,
+     "mean": 14.32,
+     "max": 17.81
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 225.56,
+     "max": 420.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 27,
+    "load1_before": 2.74
+   },
+   "_key": "[\"rec\", \"dv01\", \"twins1050\", 1]"
+  },
+  {
+   "command": "./run.sh dv01 SRC/pilot-package/inputs ~/claude/toolkit-recursive/laptop/incumbent/dv01_twins1050_8/out twins1050 8",
+   "wall_s": 6.981960054996307,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:06:07Z",
+   "end": "2026-12-11T01:06:14Z",
+   "rusage": {
+    "user_s": 43.745012,
+    "sys_s": 4.792882,
+    "peak_rss_mb": 459.8,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": false,
+   "placement": "left to the operating system",
+   "peak_rss_mb_measured": 459.80078125,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "tuned",
+    "task": "dv01",
+    "book": "twins1050",
+    "threads": 8,
+    "workers_kind": "processes",
+    "cores": 16,
+    "load_average_at_start": 2.06,
+    "process_s": 6.901718616485596,
+    "load_inputs_s": 0.30881908599985763,
+    "first_run_s": 1.3806771710005705,
+    "warm_run_s": 1.3606021829982637,
+    "peak_rss_mb": 3779.1015625,
+    "n_market_items": 488,
+    "n_actual_items": 1050,
+    "n_valuation_items": 40950,
+    "n_market_items_per_process": [
+     61,
+     61,
+     61,
+     61,
+     61,
+     61,
+     61,
+     61
+    ],
+    "n_cell_evaluations": "not counted"
+   },
+   "load_inputs_s": 0.30881908599985763,
+   "first_run_s": 1.3806771710005705,
+   "warm_run_s": 1.3606021829982637,
+   "process_s": 6.901718616485596,
+   "peak_rss_mb": 3779.1015625,
+   "variant": "tuned",
+   "workers_kind": "processes",
+   "warm_median_s": null,
+   "warm_runs_s": null,
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 36600 bit-equal; max abs difference 2.910e-11, max relative 1.711e-15: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 33 bit-equal; max abs difference 1.490e-08, max relative 1.196e-11: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-09); 7 bit-equal; max abs difference 2.980e-08, max relative 1.497e-10: PASS",
+     "timing_dv01.json: all fields present (information)",
+     "twins1050: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "recursive",
+   "model": "dv01",
+   "book": "twins1050",
+   "workers": 8,
+   "n": 1050,
+   "predicted_pass_s": 1.0876117186201337,
+   "runs_s": [
+    1.3606021829982637
+   ],
+   "warmup_s": 1.3806771710005705,
+   "best_s": 1.3606021829982637,
+   "startup_s": 1.439234896490234,
+   "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.06,
+     "mean": 2.19,
+     "max": 2.53
+    },
+    "mem_avail_mb": {
+     "min": 19792,
+     "mean": 21309.57,
+     "max": 23112
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 59.5,
+     "mean": 59.67,
+     "max": 59.9
+    },
+    "gpu_power_w": {
+     "min": 14.05,
+     "mean": 15.47,
+     "max": 20.05
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 240.0,
+     "max": 420.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 7,
+    "load1_before": 2.06
+   },
+   "_key": "[\"rec\", \"dv01\", \"twins1050\", 8]"
+  }
+ ],
+ "recursive_builds": [
+  {
+   "clean_build_s": 113.495,
+   "clean_build_ok": true,
+   "clean_build_peak_mb": 544.8984375,
+   "clean_build_user_s": 118.94472,
+   "clean_build_sys_s": 2.771643,
+   "model": "myga",
+   "concurrent": true
+  },
+  {
+   "clean_build_s": 82.169,
+   "clean_build_ok": true,
+   "clean_build_peak_mb": 535.0703125,
+   "clean_build_user_s": 88.526795,
+   "clean_build_sys_s": 2.019134,
+   "model": "ulsg",
+   "concurrent": true
+  },
+  {
+   "clean_build_s": 153.952,
+   "clean_build_ok": true,
+   "clean_build_peak_mb": 822.140625,
+   "clean_build_user_s": 161.34481,
+   "clean_build_sys_s": 2.866677,
+   "model": "va",
+   "concurrent": true
+  }
+ ],
+ "skipped": [],
+ "part_minutes": {
+  "recursive": {
+   "elapsed": 1.7148386667666877,
+   "predicted": 3.236379540625014
+  },
+  "asset": {
+   "elapsed": 0.05405742216656411,
+   "predicted": 0.1621
+  }
+ },
+ "phase_minutes": {
+  "1": {
+   "elapsed": 0.07514124655002281,
+   "predicted": 3.236379540625014
+  }
+ },
+ "pgo": {
+  "fail": false,
+  "text": "incumbent PGO: none (verified from compile log: 2 compile command lines (asset_first.log, asset_tuned.log), none with -fprofile-generate or -fprofile-use; the model builds print no compile commands, so also: no -fprofile in the build code (src/pgo.py not run) or in CFLAGS, 0 .gcda profile files, 0 built modules with gcov instrumentation)",
+  "compile_lines": 2,
+  "hits": [],
+  "code": [],
+  "env": [],
+  "gcda_files": 0,
+  "gcov_modules": 0
+ },
+ "asset": [
+  {
+   "command": "./run.sh asset SRC/pilot-package/inputs ~/claude/toolkit-recursive/laptop/incumbent/asset_0/out",
+   "wall_s": 0.9785405270013143,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:06:14Z",
+   "end": "2026-12-11T01:06:15Z",
+   "rusage": {
+    "user_s": 0.907088,
+    "sys_s": 0.050952,
+    "peak_rss_mb": 86.9,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": false,
+   "placement": "left to the operating system",
+   "peak_rss_mb_measured": 33.94140625,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "tuned",
+    "task": "asset",
+    "book": null,
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 2.53,
+    "process_s": 0.9159252643585205,
+    "load_inputs_s": 0.02626256399526028,
+    "first_run_s": 0.03273389599780785,
+    "warm_run_s": 0.0314539489991148,
+    "peak_rss_mb": 34.00390625,
+    "warm_median_s": 0.03279946199472761,
+    "warm_runs_s": [
+     0.03281047999917064,
+     0.03460909999557771,
+     0.0338754490003339,
+     0.033560768999450374,
+     0.03232349499739939,
+     0.03223347399762133,
+     0.03214122200006386,
+     0.0314539489991148,
+     0.03176810900185956,
+     0.033455046999733895,
+     0.03236147000279743,
+     0.031599061003362294,
+     0.03414179099490866,
+     0.03235113900154829,
+     0.03253757600032259,
+     0.032604822001303546,
+     0.0326057589991251,
+     0.033766656000807416,
+     0.032690187996195164,
+     0.03300710499752313,
+     0.03279946199472761,
+     0.03319707099581137,
+     0.033138738006528,
+     0.03306923399941297,
+     0.032870750001166016
+    ]
+   },
+   "load_inputs_s": 0.02626256399526028,
+   "first_run_s": 0.03273389599780785,
+   "warm_run_s": 0.0314539489991148,
+   "process_s": 0.9159252643585205,
+   "peak_rss_mb": 34.00390625,
+   "variant": "tuned",
+   "workers_kind": "threads",
+   "warm_median_s": 0.03279946199472761,
+   "warm_runs_s": [
+    0.03281047999917064,
+    0.03460909999557771,
+    0.0338754490003339,
+    0.033560768999450374,
+    0.03232349499739939,
+    0.03223347399762133,
+    0.03214122200006386,
+    0.0314539489991148,
+    0.03176810900185956,
+    0.033455046999733895,
+    0.03236147000279743,
+    0.031599061003362294,
+    0.03414179099490866,
+    0.03235113900154829,
+    0.03253757600032259,
+    0.032604822001303546,
+    0.0326057589991251,
+    0.033766656000807416,
+    0.032690187996195164,
+    0.03300710499752313,
+    0.03279946199472761,
+    0.03319707099581137,
+    0.033138738006528,
+    0.03306923399941297,
+    0.032870750001166016
+   ],
+   "check": {
+    "pass": true,
+    "lines": [
+     "asset_months.bin: 102000 of 102000 within tolerance (abs 1e-06 + rel 1e-10); 102000 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "asset_units.bin: 1125 of 1125 within tolerance (abs 1e-06 + rel 1e-10); 1125 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "asset_solve.json: answer 544069.9179081807, reference 544069.9179081807, bit-equal True: PASS",
+     "timing_asset.json: all fields present (information)",
+     "asset: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "asset",
+   "model": "asset",
+   "process": 0,
+   "runs_s": [
+    0.03281047999917064,
+    0.03460909999557771,
+    0.0338754490003339,
+    0.033560768999450374,
+    0.03232349499739939,
+    0.03223347399762133,
+    0.03214122200006386,
+    0.0314539489991148,
+    0.03176810900185956,
+    0.033455046999733895,
+    0.03236147000279743,
+    0.031599061003362294,
+    0.03414179099490866,
+    0.03235113900154829,
+    0.03253757600032259,
+    0.032604822001303546,
+    0.0326057589991251,
+    0.033766656000807416,
+    0.032690187996195164,
+    0.03300710499752313,
+    0.03279946199472761,
+    0.03319707099581137,
+    0.033138738006528,
+    0.03306923399941297,
+    0.032870750001166016
+   ],
+   "warmup_s": 0.03273389599780785,
+   "best_s": 0.0314539489991148,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.53,
+     "mean": 2.53,
+     "max": 2.53
+    },
+    "mem_avail_mb": {
+     "min": 22181,
+     "mean": 22208.0,
+     "max": 22235
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 59.9,
+     "mean": 59.95,
+     "max": 60.0
+    },
+    "gpu_power_w": {
+     "min": 14.36,
+     "mean": 14.37,
+     "max": 14.38
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 2,
+    "load1_before": 2.53
+   },
+   "_key": "[\"asset\", 0]"
+  },
+  {
+   "command": "./run.sh asset SRC/pilot-package/inputs ~/claude/toolkit-recursive/laptop/incumbent/asset_1/out",
+   "wall_s": 0.955884912997135,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:06:15Z",
+   "end": "2026-12-11T01:06:16Z",
+   "rusage": {
+    "user_s": 0.895934,
+    "sys_s": 0.03845,
+    "peak_rss_mb": 86.9,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": false,
+   "placement": "left to the operating system",
+   "peak_rss_mb_measured": 34.01171875,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "tuned",
+    "task": "asset",
+    "book": null,
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 2.53,
+    "process_s": 0.8977019786834717,
+    "load_inputs_s": 0.018401841996819712,
+    "first_run_s": 0.03308659500180511,
+    "warm_run_s": 0.0322391050067381,
+    "peak_rss_mb": 34.15625,
+    "warm_median_s": 0.03242008999950485,
+    "warm_runs_s": [
+     0.032643655002175365,
+     0.032414273999165744,
+     0.03238952800165862,
+     0.03226802000426687,
+     0.03270351699757157,
+     0.03279046100215055,
+     0.03265886699955445,
+     0.032302851002896205,
+     0.03242008999950485,
+     0.032650722001562826,
+     0.0322391050067381,
+     0.032406186997832265,
+     0.03247623099741759,
+     0.032356561001506634,
+     0.03258931699383538,
+     0.032431933999760076,
+     0.03270277800038457,
+     0.03236525199463358,
+     0.03254709699831437,
+     0.03238868500193348,
+     0.032328667999536265,
+     0.032328726003470365,
+     0.03243953800119925,
+     0.0325216260025627,
+     0.032324850995792076
+    ]
+   },
+   "load_inputs_s": 0.018401841996819712,
+   "first_run_s": 0.03308659500180511,
+   "warm_run_s": 0.0322391050067381,
+   "process_s": 0.8977019786834717,
+   "peak_rss_mb": 34.15625,
+   "variant": "tuned",
+   "workers_kind": "threads",
+   "warm_median_s": 0.03242008999950485,
+   "warm_runs_s": [
+    0.032643655002175365,
+    0.032414273999165744,
+    0.03238952800165862,
+    0.03226802000426687,
+    0.03270351699757157,
+    0.03279046100215055,
+    0.03265886699955445,
+    0.032302851002896205,
+    0.03242008999950485,
+    0.032650722001562826,
+    0.0322391050067381,
+    0.032406186997832265,
+    0.03247623099741759,
+    0.032356561001506634,
+    0.03258931699383538,
+    0.032431933999760076,
+    0.03270277800038457,
+    0.03236525199463358,
+    0.03254709699831437,
+    0.03238868500193348,
+    0.032328667999536265,
+    0.032328726003470365,
+    0.03243953800119925,
+    0.0325216260025627,
+    0.032324850995792076
+   ],
+   "check": {
+    "pass": true,
+    "lines": [
+     "asset_months.bin: 102000 of 102000 within tolerance (abs 1e-06 + rel 1e-10); 102000 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "asset_units.bin: 1125 of 1125 within tolerance (abs 1e-06 + rel 1e-10); 1125 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "asset_solve.json: answer 544069.9179081807, reference 544069.9179081807, bit-equal True: PASS",
+     "timing_asset.json: all fields present (information)",
+     "asset: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "asset",
+   "model": "asset",
+   "process": 1,
+   "runs_s": [
+    0.032643655002175365,
+    0.032414273999165744,
+    0.03238952800165862,
+    0.03226802000426687,
+    0.03270351699757157,
+    0.03279046100215055,
+    0.03265886699955445,
+    0.032302851002896205,
+    0.03242008999950485,
+    0.032650722001562826,
+    0.0322391050067381,
+    0.032406186997832265,
+    0.03247623099741759,
+    0.032356561001506634,
+    0.03258931699383538,
+    0.032431933999760076,
+    0.03270277800038457,
+    0.03236525199463358,
+    0.03254709699831437,
+    0.03238868500193348,
+    0.032328667999536265,
+    0.032328726003470365,
+    0.03243953800119925,
+    0.0325216260025627,
+    0.032324850995792076
+   ],
+   "warmup_s": 0.03308659500180511,
+   "best_s": 0.0322391050067381,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.53,
+     "mean": 2.53,
+     "max": 2.53
+    },
+    "mem_avail_mb": {
+     "min": 22235,
+     "mean": 22276.5,
+     "max": 22318
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 60.0,
+     "mean": 60.0,
+     "max": 60.0
+    },
+    "gpu_power_w": {
+     "min": 14.38,
+     "mean": 14.56,
+     "max": 14.74
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 2,
+    "load1_before": 2.53
+   },
+   "_key": "[\"asset\", 1]"
+  },
+  {
+   "command": "./run.sh asset SRC/pilot-package/inputs ~/claude/toolkit-recursive/laptop/incumbent/asset_2/out",
+   "wall_s": 0.9818203350005206,
+   "exit": 0,
+   "exit_code": 0,
+   "start": "2026-12-11T01:06:16Z",
+   "end": "2026-12-11T01:06:17Z",
+   "rusage": {
+    "user_s": 0.922245,
+    "sys_s": 0.031341,
+    "peak_rss_mb": 86.9,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "pinned": false,
+   "placement": "left to the operating system",
+   "peak_rss_mb_measured": 34.02734375,
+   "stderr_tail40": "",
+   "timing_raw": {
+    "platform": "incumbent",
+    "variant": "tuned",
+    "task": "asset",
+    "book": null,
+    "threads": 1,
+    "workers_kind": "threads",
+    "cores": 16,
+    "load_average_at_start": 2.41,
+    "process_s": 0.9219944477081299,
+    "load_inputs_s": 0.015731029998278245,
+    "first_run_s": 0.03365468599804444,
+    "warm_run_s": 0.03310080400115112,
+    "peak_rss_mb": 34.15234375,
+    "warm_median_s": 0.03339826699811965,
+    "warm_runs_s": [
+     0.035036264001973905,
+     0.03374214300129097,
+     0.03327350499603199,
+     0.033477301003586035,
+     0.033238187003007624,
+     0.03351572399697034,
+     0.034056773998599965,
+     0.03369018300145399,
+     0.033340374000545125,
+     0.03358781499991892,
+     0.034005196001089644,
+     0.033341880996886175,
+     0.033221655001398176,
+     0.03313699799764436,
+     0.03326310100237606,
+     0.033267345002968796,
+     0.03310080400115112,
+     0.03339826699811965,
+     0.033508340995467734,
+     0.033215746996575035,
+     0.03358248099539196,
+     0.03318084300553892,
+     0.03331620599783491,
+     0.033664998001768254,
+     0.03374652400088962
+    ]
+   },
+   "load_inputs_s": 0.015731029998278245,
+   "first_run_s": 0.03365468599804444,
+   "warm_run_s": 0.03310080400115112,
+   "process_s": 0.9219944477081299,
+   "peak_rss_mb": 34.15234375,
+   "variant": "tuned",
+   "workers_kind": "threads",
+   "warm_median_s": 0.03339826699811965,
+   "warm_runs_s": [
+    0.035036264001973905,
+    0.03374214300129097,
+    0.03327350499603199,
+    0.033477301003586035,
+    0.033238187003007624,
+    0.03351572399697034,
+    0.034056773998599965,
+    0.03369018300145399,
+    0.033340374000545125,
+    0.03358781499991892,
+    0.034005196001089644,
+    0.033341880996886175,
+    0.033221655001398176,
+    0.03313699799764436,
+    0.03326310100237606,
+    0.033267345002968796,
+    0.03310080400115112,
+    0.03339826699811965,
+    0.033508340995467734,
+    0.033215746996575035,
+    0.03358248099539196,
+    0.03318084300553892,
+    0.03331620599783491,
+    0.033664998001768254,
+    0.03374652400088962
+   ],
+   "check": {
+    "pass": true,
+    "lines": [
+     "asset_months.bin: 102000 of 102000 within tolerance (abs 1e-06 + rel 1e-10); 102000 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "asset_units.bin: 1125 of 1125 within tolerance (abs 1e-06 + rel 1e-10); 1125 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+     "asset_solve.json: answer 544069.9179081807, reference 544069.9179081807, bit-equal True: PASS",
+     "timing_asset.json: all fields present (information)",
+     "asset: PASS"
+    ]
+   },
+   "ok": true,
+   "part": "asset",
+   "model": "asset",
+   "process": 2,
+   "runs_s": [
+    0.035036264001973905,
+    0.03374214300129097,
+    0.03327350499603199,
+    0.033477301003586035,
+    0.033238187003007624,
+    0.03351572399697034,
+    0.034056773998599965,
+    0.03369018300145399,
+    0.033340374000545125,
+    0.03358781499991892,
+    0.034005196001089644,
+    0.033341880996886175,
+    0.033221655001398176,
+    0.03313699799764436,
+    0.03326310100237606,
+    0.033267345002968796,
+    0.03310080400115112,
+    0.03339826699811965,
+    0.033508340995467734,
+    0.033215746996575035,
+    0.03358248099539196,
+    0.03318084300553892,
+    0.03331620599783491,
+    0.033664998001768254,
+    0.03374652400088962
+   ],
+   "warmup_s": 0.03365468599804444,
+   "best_s": 0.03310080400115112,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 2.41,
+     "mean": 2.47,
+     "max": 2.53
+    },
+    "mem_avail_mb": {
+     "min": 22318,
+     "mean": 22327.5,
+     "max": 22337
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1232.0,
+     "max": 1232.0
+    },
+    "gpu_temp_c": {
+     "min": 60.0,
+     "mean": 60.0,
+     "max": 60.0
+    },
+    "gpu_power_w": {
+     "min": 14.31,
+     "mean": 14.53,
+     "max": 14.74
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 2,
+    "load1_before": 2.53
+   },
+   "_key": "[\"asset\", 2]"
+  }
+ ],
+ "asset_build": null,
+ "asset_summary": {
+  "processes": 3,
+  "ok": 3,
+  "first_median_s": 0.03308659500180511,
+  "warm_runs": 75,
+  "warm_min_s": 0.0314539489991148,
+  "warm_median_s": 0.03279946199472761,
+  "warm_p10_s": 0.03231110860069748,
+  "warm_p90_s": 0.03374477160105016,
+  "process_medians_s": [
+   0.03279946199472761,
+   0.03242008999950485,
+   0.03339826699811965
+  ],
+  "checks": "pass/pass/pass",
+  "check_lines": [
+   "asset_months.bin: 102000 of 102000 within tolerance (abs 1e-06 + rel 1e-10); 102000 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "asset_units.bin: 1125 of 1125 within tolerance (abs 1e-06 + rel 1e-10); 1125 bit-equal; max abs difference 0.000e+00, max relative 0.000e+00: PASS",
+   "asset_solve.json: answer 544069.9179081807, reference 544069.9179081807, bit-equal True: PASS",
+   "timing_asset.json: all fields present (information)",
+   "asset: PASS"
+  ],
+  "flags": [],
+  "note": null,
+  "run_peak_rss_mb": 86.9,
+  "startup_s": 0.05292684267624281,
+  "startup_note": null,
+  "build_s": null,
+  "build_peak_rss_mb": null,
+  "build_note": "built in the kit's set-up (not timed separately)",
+  "flags_used": null,
+  "placement": "left to the operating system (not pinned)"
+ }
+}

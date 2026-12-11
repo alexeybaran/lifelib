@@ -1,0 +1,6 @@
+$ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-build myga f32
+--- stdout
+{"build_s":4.093792302,"command":"gpu-build","error":null,"generate_s":0.000554881,"model":"myga","note":"build = generate + PTX for sm_86 (no device needed); CUDA.jl compiles again at the first launch (compile_s)","ok":true,"platform":"julia","ptx_bytes":4560872,"route":"native","toolchain":"CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths"}
+
+--- stderr
+
