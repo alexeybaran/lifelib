@@ -208,8 +208,8 @@ gpu, shipped, myga_results.bin:
 | mojo | loop | f64 | timing | unseen_totals.bin | 1.46e-13 at claims_lapse month 268 (8,001/11,355 bit-equal) |
 | mojo | loop | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | mojo | loop | f32 | shipped | unseen_results.bin | 6.92e-04 at sg_pp month 502 policy 1 (81,834/102,195 bit-equal) |
-| mojo | gpu | f64 | 100000 | totals_100000.bin | 1.02e-01 at sg_pp month 111 (6,236/11,355 bit-equal) |
-| mojo | gpu | f64 | 1000000 | totals_1000000.bin | 1.04e-01 at sg_pp month 111 (6,225/11,355 bit-equal) |
+| mojo | gpu | f64 | 100000 | totals_100000.bin | 1.02e-01 at sg_pp month 111 (6,241/11,355 bit-equal) |
+| mojo | gpu | f64 | 1000000 | totals_1000000.bin | 1.04e-01 at sg_pp month 111 (6,236/11,355 bit-equal) |
 | mojo | gpu | f64 | shipped | unseen_results.bin | 4.18e-02 at sg_pp month 80 policy 0 (87,989/102,195 bit-equal) |
 | mojo | gpu | f32 | 100000 | totals_100000.bin | 1.02e-01 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | mojo | gpu | f32 | 1000000 | totals_1000000.bin | 1.04e-01 at sg_pp month 111 (6,184/11,355 bit-equal) |
@@ -257,7 +257,7 @@ gpu, shipped, myga_results.bin:
 | codon | f64 | shipped | unseen_results.bin | 1.22e-15 at claims_death month 680 policy 2 (100,823/102,195 bit-equal) |
 | codon | f32 | 100000 | totals_100000.bin | 1.36e-06 at net_cf month 0 (6,195/11,355 bit-equal) |
 | codon | f32 | shipped | unseen_results.bin | 5.13e-07 at net_cf month 468 policy 1 (101,204/102,195 bit-equal) |
-| mojo | f64 | 100000 | totals_100000.bin | 1.02e-01 at sg_pp month 111 (6,198/11,355 bit-equal) |
+| mojo | f64 | 100000 | totals_100000.bin | 1.02e-01 at sg_pp month 111 (6,205/11,355 bit-equal) |
 | mojo | f64 | shipped | unseen_results.bin | 4.18e-02 at sg_pp month 80 policy 0 (96,240/102,195 bit-equal) |
 | mojo | f32 | 100000 | totals_100000.bin | 1.02e-01 at sg_pp month 111 (6,187/11,355 bit-equal) |
 | mojo | f32 | shipped | unseen_results.bin | 4.18e-02 at sg_pp month 80 policy 0 (97,123/102,195 bit-equal) |
@@ -552,18 +552,18 @@ gpu, shipped, va_results.bin:
 | mojo | loop | f32 | twins1050 | liability_pv.bin | 9.56e-06 (0/40,950 bit-equal) |
 | mojo | loop | f32 | twins1050 | dv01.bin | 1.69e-01 (0/36 bit-equal) |
 | mojo | loop | f32 | twins1050 | cs01.bin | 1.08e-03 (0/36 bit-equal) |
-| mojo | gpu | f64 | shipped | liability_pv.bin | 1.00e+00 (166/546 bit-equal) |
-| mojo | gpu | f64 | shipped | dv01.bin | 2.08e+04 (11/36 bit-equal) |
-| mojo | gpu | f64 | shipped | cs01.bin | 1.00e+00 (9/36 bit-equal) |
-| mojo | gpu | f64 | twins1050 | liability_pv.bin | 1.00e+00 (0/40,950 bit-equal) |
+| mojo | gpu | f64 | shipped | liability_pv.bin | 3.04e-15 (166/546 bit-equal) |
+| mojo | gpu | f64 | shipped | dv01.bin | 1.52e-10 (20/36 bit-equal) |
+| mojo | gpu | f64 | shipped | cs01.bin | 9.73e-14 (9/36 bit-equal) |
+| mojo | gpu | f64 | twins1050 | liability_pv.bin | 3.04e-15 (7,800/40,950 bit-equal) |
 | mojo | gpu | f64 | twins1050 | dv01.bin | 3.49e-10 (28/36 bit-equal) |
-| mojo | gpu | f64 | twins1050 | cs01.bin | 1.45e+00 (1/36 bit-equal) |
-| mojo | gpu | f32 | shipped | liability_pv.bin | 1.00e+00 (26/546 bit-equal) |
-| mojo | gpu | f32 | shipped | dv01.bin | 2.08e+04 (0/36 bit-equal) |
-| mojo | gpu | f32 | shipped | cs01.bin | 1.00e+00 (0/36 bit-equal) |
-| mojo | gpu | f32 | twins1050 | liability_pv.bin | 1.00e+00 (0/40,950 bit-equal) |
+| mojo | gpu | f64 | twins1050 | cs01.bin | 1.08e-13 (1/36 bit-equal) |
+| mojo | gpu | f32 | shipped | liability_pv.bin | 1.07e-05 (26/546 bit-equal) |
+| mojo | gpu | f32 | shipped | dv01.bin | 1.14e-01 (0/36 bit-equal) |
+| mojo | gpu | f32 | shipped | cs01.bin | 1.22e-03 (0/36 bit-equal) |
+| mojo | gpu | f32 | twins1050 | liability_pv.bin | 1.07e-05 (0/40,950 bit-equal) |
 | mojo | gpu | f32 | twins1050 | dv01.bin | 1.69e-01 (0/36 bit-equal) |
-| mojo | gpu | f32 | twins1050 | cs01.bin | 1.45e+00 (0/36 bit-equal) |
+| mojo | gpu | f32 | twins1050 | cs01.bin | 1.08e-03 (0/36 bit-equal) |
 | cpp | loop | f64 | shipped | liability_pv.bin | 3.56e-15 (219/546 bit-equal) |
 | cpp | loop | f64 | shipped | dv01.bin | 4.68e-10 (15/36 bit-equal) |
 | cpp | loop | f64 | shipped | cs01.bin | 5.85e-16 (18/36 bit-equal) |
@@ -647,15 +647,15 @@ gpu, shipped, va_results.bin:
 | codon | f32 | twins1050 | liability_pv.bin | 2.32e-06 (11,400/40,950 bit-equal) |
 | codon | f32 | twins1050 | dv01.bin | 1.03e-01 (13/36 bit-equal) |
 | codon | f32 | twins1050 | cs01.bin | 4.44e-05 (0/36 bit-equal) |
-| mojo | f64 | shipped | liability_pv.bin | 1.00e+00 (501/546 bit-equal) |
-| mojo | f64 | shipped | dv01.bin | 2.08e+04 (22/36 bit-equal) |
-| mojo | f64 | shipped | cs01.bin | 1.00e+00 (19/36 bit-equal) |
-| mojo | f64 | twins1050 | liability_pv.bin | 1.00e+00 (0/40,950 bit-equal) |
+| mojo | f64 | shipped | liability_pv.bin | 3.60e-15 (502/546 bit-equal) |
+| mojo | f64 | shipped | dv01.bin | 3.02e-10 (33/36 bit-equal) |
+| mojo | f64 | shipped | cs01.bin | 9.73e-14 (19/36 bit-equal) |
+| mojo | f64 | twins1050 | liability_pv.bin | 2.92e-16 (37,050/40,950 bit-equal) |
 | mojo | f64 | twins1050 | dv01.bin | bit-identical |
-| mojo | f64 | twins1050 | cs01.bin | 1.45e+00 (4/36 bit-equal) |
-| mojo | f32 | twins1050 | liability_pv.bin | 1.00e+00 (0/40,950 bit-equal) |
+| mojo | f64 | twins1050 | cs01.bin | 1.04e-13 (4/36 bit-equal) |
+| mojo | f32 | twins1050 | liability_pv.bin | 1.92e-06 (37,800/40,950 bit-equal) |
 | mojo | f32 | twins1050 | dv01.bin | 2.17e-03 (26/36 bit-equal) |
-| mojo | f32 | twins1050 | cs01.bin | 1.45e+00 (0/36 bit-equal) |
+| mojo | f32 | twins1050 | cs01.bin | 6.82e-06 (0/36 bit-equal) |
 | cpp | f64 | shipped | liability_pv.bin | 3.71e-15 (326/546 bit-equal) |
 | cpp | f64 | shipped | dv01.bin | 4.68e-10 (14/36 bit-equal) |
 | cpp | f64 | shipped | cs01.bin | 4.28e-16 (23/36 bit-equal) |

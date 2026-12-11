@@ -7,7 +7,8 @@
 # against glibc) and Mojo 1.2 / MAX 26.7 does not link libdevice (`__nv_pow` stays an unresolved extern in the PTX).
 # float32 pow on that route = float32(pow_dd(float64(a), float64(b))).
 from std.ffi import external_call
-from std.sys import is_defined
+from std.sys import is_defined, is_gpu
+from std.sys._assembly import inlined_assembly
 from std.math import floor, copysign, fma
 from std.memory import bitcast
 
@@ -202,9 +203,27 @@ def _split(a: Float64) -> Tuple[Float64, Float64]:
 
 @always_inline
 def _two_prod(a: Float64, b: Float64) -> Tuple[Float64, Float64]:
-    """a * b = p + e exactly: the error term from one fused multiply-add (speed round; Dekker's split before)."""
-    var p = a * b
+    """a * b = p + e exactly: the error term from one fused multiply-add (speed round; Dekker's split before).
+    -D MATH_NOFUSE (PILOT_GPU_MATHGUARD=1): on the device p is an explicit mul.rn, which neither LLVM nor ptxas fuses
+    into a later add, so every use of p sees the rounded product the error term belongs to."""
+    var p = _mul_rn(a, b)
     return (p, fma(a, b, -p))
+
+
+@always_inline
+def _mul_rn(a: Float64, b: Float64) -> Float64:
+    comptime if is_defined["MATH_NOFUSE"]() and is_gpu():
+        return inlined_assembly["mul.rn.f64 $0, $1, $2;", Float64, constraints="=d,d,d", has_side_effect=False](a, b)
+    else:
+        return a * b
+
+
+@always_inline
+def _mul_rn32(a: Float32, b: Float32) -> Float32:
+    comptime if is_defined["MATH_NOFUSE"]() and is_gpu():
+        return inlined_assembly["mul.rn.f32 $0, $1, $2;", Float32, constraints="=f,f,f", has_side_effect=False](a, b)
+    else:
+        return a * b
 
 
 @always_inline
@@ -750,7 +769,7 @@ def _split32(a: Float32) -> Tuple[Float32, Float32]:
 
 @always_inline
 def _tp32(a: Float32, b: Float32) -> Tuple[Float32, Float32]:
-    var p = a * b
+    var p = _mul_rn32(a, b)
     return (p, fma(a, b, -p))
 
 

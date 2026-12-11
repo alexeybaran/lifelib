@@ -1,6 +1,6 @@
 # Diagnostics
 
-762 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
+749 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
 
 ## skipped
 
@@ -76,14 +76,12 @@
 - mojo gpu myga shipped x1 f64: 1-minute load before it 1.07
 - mojo gpu myga shipped x1 f32: 1-minute load before it 1.05
 - mojo loop ulsg shipped x1 f64: 1-minute load before it 1.02
-- mojo gpu ulsg shipped x1 f64: 1-minute load before it 1.42
-- mojo gpu ulsg shipped x1 f32: 1-minute load before it 2.42
 - mojo loop va shipped x1 f64: 1-minute load before it 1.81
 - mojo gpu va shipped x1 f64: 1-minute load before it 1.81
 - mojo gpu va shipped x1 f32: 1-minute load before it 1.53
 - mojo loop dv01 shipped x1 f64: 1-minute load before it 1.35
-- mojo gpu dv01 shipped x1 f64: 1-minute load before it 2.5
-- mojo gpu dv01 shipped x1 f32: 1-minute load before it 2.16
+- mojo gpu dv01 shipped x1 f64: 1-minute load before it 1.56
+- mojo gpu dv01 shipped x1 f32: 1-minute load before it 1.46
 - cpp loop myga shipped x1 f64: 1-minute load before it 2.01
 - cpp gpu myga shipped x1 f64: 1-minute load before it 2.01
 - cpp gpu myga shipped x1 f32: 1-minute load before it 1.93
@@ -372,18 +370,14 @@
 - mojo gpu myga 1000000 x1 f64: 1-minute load before it 1.06
 - mojo gpu myga 100000 x1 f32: 1-minute load before it 1.05
 - mojo gpu myga 1000000 x1 f32: 1-minute load before it 1.05
-- mojo gpu ulsg 100000 x1 f64: 1-minute load before it 1.04
-- mojo gpu ulsg 1000000 x1 f64: 1-minute load before it 1.04
-- mojo gpu ulsg 100000 x1 f32: 1-minute load before it 1.04
-- mojo gpu ulsg 1000000 x1 f32: 1-minute load before it 1.04
 - mojo gpu va 100000 x1 f64: 1-minute load before it 1.03
 - mojo gpu va 1000000 x1 f64: 1-minute load before it 1.03
 - mojo gpu va 100000 x1 f32: 1-minute load before it 1.02
 - mojo gpu va 1000000 x1 f32: 1-minute load before it 1.02
-- mojo gpu dv01 twins1050 x1 f64: 1-minute load before it 1.02
-- mojo gpu dv01 10500 x1 f64: 1-minute load before it 1.02
-- mojo gpu dv01 twins1050 x1 f32: 1-minute load before it 1.02
-- mojo gpu dv01 35000 x1 f32: 1-minute load before it 1.02
+- mojo gpu dv01 twins1050 x1 f64: 1-minute load before it 1.51
+- mojo gpu dv01 10500 x1 f64: 1-minute load before it 1.51
+- mojo gpu dv01 twins1050 x1 f32: 1-minute load before it 1.47
+- mojo gpu dv01 35000 x1 f32: 1-minute load before it 1.47
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.01
 - cpp gpu myga 100000 x1 f64: 1-minute load before it 1.01
 - cpp gpu myga 1000000 x1 f64: 1-minute load before it 1.01
@@ -545,7 +539,7 @@
 - mojo gpu ulsg shipped x1 f32: predicted 0.000 s, measured 0.005 s
 - mojo gpu va shipped x1 f64: predicted 0.000 s, measured 0.054 s
 - mojo gpu va shipped x1 f32: predicted 0.000 s, measured 0.037 s
-- mojo gpu dv01 shipped x1 f64: predicted 0.009 s, measured 0.024 s
+- mojo gpu dv01 shipped x1 f64: predicted 0.009 s, measured 0.026 s
 - mojo gpu dv01 shipped x1 f32: predicted 0.001 s, measured 0.006 s
 - cpp gpu myga shipped x1 f64: predicted 0.000 s, measured 0.017 s
 - cpp gpu myga shipped x1 f32: predicted 0.000 s, measured 0.007 s
@@ -595,10 +589,9 @@
 - codon gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.920 s
 - codon gpu dv01 35000 x1 f32: predicted 1.254 s, measured 0.625 s
 - mojo gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.320 s
-- mojo gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.340 s
 - mojo gpu va 100000 x1 f64: predicted 1.902 s, measured 0.733 s
-- mojo gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.266 s
-- mojo gpu dv01 10500 x1 f64: predicted 6.763 s, measured 2.731 s
+- mojo gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.178 s
+- mojo gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.749 s
 - cpp gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.304 s
 - cpp gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.296 s
 - cpp gpu va 100000 x1 f64: predicted 1.902 s, measured 0.782 s
@@ -634,7 +627,6 @@
 - codon loop va shipped x1 f64: passes 0.0062, 0.0059, 0.0041
 - codon gpu dv01 shipped x1 f64: passes 0.0220, 0.0220, 0.0193
 - mojo loop va shipped x1 f64: passes 0.0039, 0.0033, 0.0032
-- mojo gpu dv01 shipped x1 f32: passes 0.0071, 0.0063, 0.0063
 - cpp gpu ulsg shipped x1 f32: passes 0.0050, 0.0050, 0.0057
 - cpp gpu va shipped x1 f64: passes 0.0582, 0.0469, 0.0465
 - cpp gpu dv01 shipped x1 f64: passes 0.0221, 0.0228, 0.0200
@@ -716,9 +708,6 @@
 
 ## precision ratio > 0.8
 
-- mojo dv01 gpu shipped f32 vs reference f64: total DV01 at time 0 (relative): 1.994e+02 against 5.0e-03 (ratio 39870.71)
-- mojo dv01 gpu shipped f32 vs reference f64: total CS01 at time 0 (relative): 8.802e-03 against 5.0e-03 (ratio 1.76)
-- mojo dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative): 1.370e-02 against 5.0e-03 (ratio 2.74)
 - mojo ulsg gpu shipped f32 vs reference f64: (i) monthly totals, shipped book: 4.110e-03 against 1.0e-03 (ratio 4.11)
 
 ## > 2x from the other platforms' median
@@ -731,8 +720,8 @@
 - dotnet loop ulsg shipped 1 f64: 5.359e-04 s/policy against 8.181e-05
 - cpp loop ulsg shipped 1 f64: 4.719e-05 s/policy against 1.042e-04
 - jax loop ulsg shipped 1 f64: 7.048e-03 s/policy against 8.181e-05
-- jax gpu ulsg shipped 1 f64: 7.398e-03 s/policy against 1.951e-03
-- jax gpu ulsg shipped 1 f32: 4.535e-03 s/policy against 6.509e-04
+- jax gpu ulsg shipped 1 f64: 7.398e-03 s/policy against 1.948e-03
+- jax gpu ulsg shipped 1 f32: 4.535e-03 s/policy against 6.688e-04
 - dotnet loop va shipped 1 f64: 1.756e-03 s/policy against 1.849e-04
 - jax loop va shipped 1 f64: 8.588e-03 s/policy against 1.849e-04
 - jax gpu va shipped 1 f64: 7.472e-03 s/policy against 2.077e-03
@@ -740,8 +729,8 @@
 - dotnet loop dv01 shipped 1 f64: 5.739e-03 s/policy against 2.646e-03
 - jax loop dv01 shipped 1 f64: 1.381e-01 s/policy against 2.646e-03
 - jax gpu dv01 shipped 1 f64: 3.505e-02 s/policy against 1.579e-03
-- julia gpu dv01 shipped 1 f32: 1.839e-03 s/policy against 4.137e-04
-- jax gpu dv01 shipped 1 f32: 2.322e-02 s/policy against 4.137e-04
+- julia gpu dv01 shipped 1 f32: 1.839e-03 s/policy against 4.157e-04
+- jax gpu dv01 shipped 1 f32: 2.322e-02 s/policy against 4.157e-04
 - mojo recursive myga timing11200 1 None: 6.131e-04 s/policy against 3.017e-04
 - mojo recursive myga timing11200 8 None: 1.171e-04 s/policy against 5.331e-05
 - mojo recursive ulsg timing9000 8 None: 1.530e-04 s/policy against 7.395e-05
@@ -765,14 +754,14 @@
 - jax gpu myga 1000000 1 f32: 2.056e-06 s/policy against 7.851e-07
 - jax gpu ulsg 100000 1 f64: 4.670e-05 s/policy against 2.412e-06
 - jax gpu ulsg 100000 1 f32: 3.773e-06 s/policy against 7.368e-07
-- julia gpu ulsg 1000000 1 f32: 4.529e-07 s/policy against 9.142e-07
-- dotnet gpu ulsg 1000000 1 f32: 4.495e-07 s/policy against 9.142e-07
+- julia gpu ulsg 1000000 1 f32: 4.529e-07 s/policy against 9.201e-07
+- dotnet gpu ulsg 1000000 1 f32: 4.495e-07 s/policy against 9.201e-07
 - jax gpu ulsg 1000000 1 f32: 3.932e-06 s/policy against 7.385e-07
 - jax gpu va 100000 1 f64: 7.458e-05 s/policy against 7.174e-06
 - jax gpu va 100000 1 f32: 1.721e-05 s/policy against 3.602e-06
 - jax gpu va 1000000 1 f32: 1.772e-05 s/policy against 3.852e-06
 - jax gpu dv01 twins1050 1 f64: 1.037e-03 s/policy against 1.575e-04
-- jax gpu dv01 10500 1 f64: 8.716e-04 s/policy against 1.768e-04
+- jax gpu dv01 10500 1 f64: 8.716e-04 s/policy against 1.687e-04
 - jax gpu dv01 twins1050 1 f32: 3.961e-04 s/policy against 2.009e-05
 - jax gpu dv01 35000 1 f32: 1.830e-04 s/policy against 1.813e-05
 - dotnet loop myga shipped 1 f32: 5.647e-04 s/policy against 7.542e-05
@@ -796,7 +785,5 @@
 
 ## outside tolerance
 
-- mojo precision test dv01 gpu shipped f32 vs reference f64: total DV01 at time 0 (relative), total CS01 at time 0 (relative)
-- mojo precision test dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative)
 - mojo precision test ulsg gpu shipped f32 vs reference f64: (i) monthly totals, shipped book
 

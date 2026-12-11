@@ -8153,7 +8153,7 @@
       "values": 36,
       "within": 36,
       "max_err_over_tol": 6.289247498711701e-07,
-      "max_rel": 1.0926665024592912e-13,
+      "max_rel": 1.3699699535505258e-13,
       "vs_shipped_x_reps_max_err_over_tol": 0.00029573439345551873
      },
      "liability_pv.bin": {
@@ -8485,8 +8485,8 @@
      "cs01.bin": {
       "values": 36,
       "within": 12,
-      "max_err_over_tol": 352.0717241794126,
-      "max_rel": 3.767359879746657e-05,
+      "max_err_over_tol": 352.03732500796013,
+      "max_rel": 3.766991775944722e-05,
       "vs_shipped_x_reps_max_err_over_tol": 6443.071441763733
      },
      "liability_pv.bin": {

@@ -266,10 +266,50 @@ def gpu_build(model, prec):
     pb = prep_build(model)
     write_run_env(s, d)
     drv = "dv01_gpu.mojo" if s.get("levels") else "gpu_main.mojo"
-    b = mojo_build(os.path.join(HERE, "drv", drv), d, os.path.join(d, "gpu"),
-                   extra=["--target-accelerator", "nvidia:sm_86"])
+    b = mojo_build(os.path.join(HERE, "drv", drv), d, os.path.join(d, "gpu"), defines=gpu_defines(),
+                   extra=["--target-accelerator", "nvidia:sm_86"] + gpu_fp())
     return {"route": "native", "generate_s": g, "build_s": b, "data_prep_build_s": pb,
-            "toolchain": toolchain() + "; target nvidia:sm_86", "fp": "contract=fast (FMA fusion on), no fast-math"}
+            "toolchain": toolchain() + "; target nvidia:sm_86", "fp": gpu_fp_note()}
+
+
+def gpu_fp():
+    """Diagnostic switch (laptop investigation of ULSG/DV01): PILOT_GPU_CONTRACT=off builds the GPU form (kernels and
+    their host code) with --fp-mode contract=off. Default: the compiler's contraction (R2)."""
+    return ["--fp-mode", "contract=off"] if os.environ.get("PILOT_GPU_CONTRACT", "on") == "off" else []
+
+
+def gpu_defines():
+    """Diagnostic switch: PILOT_GPU_MATHGUARD=1 keeps contraction for the model code but makes the exact products of the
+    double-double / float-float maths (rt: _two_prod, _tp32) explicit mul.rn on the device (-D MATH_NOFUSE). Mojo has
+    no per-function contraction control (--fp-mode is per build), so this is the per-function protection."""
+    return ["MATH_NOFUSE"] if os.environ.get("PILOT_GPU_MATHGUARD", "0") == "1" else []
+
+
+def gpu_fp_note():
+    return ("contract=off" if gpu_fp() else "contract=fast (FMA fusion on)") + \
+           (", maths guard (exact products as mul.rn)" if gpu_defines() else "") + ", no fast-math"
+
+
+def gpu_mathtest(prec, mode="run"):
+    """Device self-test of pow, expm1, log1p (drv/mathtest_gpu.mojo) over the four models' traced arguments and a grid
+    over their ranges (tools/math_args.json), against the host C library. mode emu: the same functions on the CPU."""
+    d = os.path.join(BUILD, "mathtest", prec + ("_nofma" if gpu_fp() else "") + ("_guard" if gpu_defines() else ""))
+    os.makedirs(d, exist_ok=True)
+    args = os.path.join(d, "args.bin")
+    subprocess.run([sys.executable, os.path.join(HERE, "tools", "math_args.py"), args], check=True,
+                   capture_output=True)
+    exe = os.path.join(d, "mathtest")
+    defs = gpu_defines() + (["PREC32"] if prec == "f32" else [])
+    b = mojo_build(os.path.join(HERE, "drv", "mathtest_gpu.mojo"), d, exe, defines=defs,
+                   extra=["--target-accelerator", "nvidia:sm_86"] + gpu_fp())
+    out = os.path.join(d, f"mathtest_{mode}.json")
+    t = time.perf_counter()
+    p = subprocess.run([exe, mode, args, out], capture_output=True, text=True, env=env())
+    if p.returncode != 0 or not os.path.exists(out):
+        raise RuntimeError("mathtest failed:\n" + (p.stdout + p.stderr)[-3000:])
+    r = json.load(open(out))
+    r.update({"mode": mode, "build_s": b, "run_s": time.perf_counter() - t, "fp": gpu_fp_note()})
+    return r
 
 
 def gpu_exe(model, prec):
@@ -486,6 +526,8 @@ def main(argv):
         elif cmd == "gpu-check-cpu":
             base["model"] = argv[1]
             base.update(gpu_check_cpu(argv[1], argv[2]))
+        elif cmd == "gpu-mathtest":
+            base.update(gpu_mathtest(argv[1], argv[2] if len(argv) > 2 else "run"))
         elif cmd == "gpu-routes":
             base.update(gpu_routes())
         else:

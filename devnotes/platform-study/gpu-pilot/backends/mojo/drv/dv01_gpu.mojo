@@ -136,7 +136,7 @@ def item_kernel(dd: PF64, ds: PF32, di: PI64, R: Int64, n0: Int64, count: Int64,
             if lane == 0:
                 sh[warp] = v
             barrier()
-            if tid == 0:
+            if tid == 0 and t0 < V.T:                 # the block's slot holds V.T months: no write past it
                 var acc = RT(0)
                 for w in range(WARPS):
                     acc += sh[w]
@@ -225,7 +225,7 @@ def emu_chunk(dat: Dat, n0: Int, count: Int, C: Int, imp: PRT, lp: PF64, proj: P
                             pvs[tid] = vres[V.Q_PV]
                         if Int64(t0) >= vsts[tid].T0 and Int64(t0) < Ls[tid]:
                             vals[tid] = vres[V.Q_NETCF]
-                if base:
+                if base and t0 < V.T:
                     cfb[t0] = Float64(block_sum(vals))
             for tid in range(BLOCK):
                 var i = bi * BLOCK + tid
@@ -552,6 +552,16 @@ def gpu(dir: String, N: Int, rows: Int, reps: Int, outd: String) raises:
     var report_s = now_s() - trep
     var e = err_fields(herr.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](),
                        hierr.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin](), N)
+    # laptop fix 4: P1..P4 and the pointers above carry no origin, so Mojo's ASAP destruction freed these host
+    # lists right after their unsafe_ptr() calls and report() / err_fields() read (and wrote) freed memory: on the
+    # RTX 3070, liability_pv[0] came out as a heap pointer (4.4e-310) on the shipped book and liability_pv.bin as
+    # zeros on twins1050. The lists now live until here.
+    _ = hlp^
+    _ = hproj^
+    _ = htlp^
+    _ = htcf^
+    _ = herr^
+    _ = hierr^
     print("RESULT {" + result_fields(runs, N, e[0], e[1], e[2], e[3]) + ", \"device\": \"" + dev +
           "\", \"compile_s\": " + fstr(compile_s) + ", \"h2d_s\": " + fstr(h2d) + ", \"d2h_s\": " + fstr(d2h) +
           ", \"transfer_s\": " + fstr(h2d + d2h) + ", \"report_s\": " + fstr(report_s) +

@@ -1,0 +1,58 @@
+{
+ "stage": "full",
+ "cuts": [],
+ "tasks": {
+  "mojo": [
+   {
+    "plat": "mojo",
+    "spec": "mojo",
+    "phase": 1,
+    "part": "loop",
+    "kind": "data-prep",
+    "model": "ulsg",
+    "pred_s": 0.032,
+    "pred_pass_s": null,
+    "skip": null,
+    "done": true
+   },
+   {
+    "plat": "mojo",
+    "spec": "mojo",
+    "phase": 1,
+    "part": "check-cpu",
+    "kind": "gpu-check-cpu",
+    "model": "ulsg",
+    "prec": "f64",
+    "pred_s": 14.896,
+    "pred_pass_s": null,
+    "skip": null,
+    "done": false
+   },
+   {
+    "plat": "mojo",
+    "spec": "mojo",
+    "phase": 1,
+    "part": "loop",
+    "kind": "data-prep",
+    "model": "dv01",
+    "pred_s": 0.078,
+    "pred_pass_s": null,
+    "skip": null,
+    "done": true
+   },
+   {
+    "plat": "mojo",
+    "spec": "mojo",
+    "phase": 1,
+    "part": "check-cpu",
+    "kind": "gpu-check-cpu",
+    "model": "dv01",
+    "prec": "f64",
+    "pred_s": 20.076,
+    "pred_pass_s": null,
+    "skip": null,
+    "done": false
+   }
+  ]
+ }
+}

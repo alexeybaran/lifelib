@@ -1,0 +1,46 @@
+{
+ "model": "dv01",
+ "tests": {
+  "total DV01 at time 0 (relative)": {
+   "pass": false,
+   "worst": 199.35357172876613,
+   "limit": 0.005
+  },
+  "total CS01 at time 0 (relative)": {
+   "pass": false,
+   "worst": 0.008801587512270866,
+   "limit": 0.005
+  }
+ },
+ "info": {
+  "liability_pv per policy (relative)": {
+   "worst": 1.0,
+   "earlier_limit": 1e-05
+  },
+  "liability_pv book totals (relative)": {
+   "worst": 0.01394911705405018,
+   "earlier_limit": 1e-05
+  },
+  "(a) key-rate dv01, error / |close total DV01|": {
+   "worst": 16.613135204259866,
+   "earlier_limit": 0.001
+  },
+  "(b) close total DV01, all closes (relative)": {
+   "worst": 199.35357172876613,
+   "earlier_limit": 0.001
+  },
+  "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+   "worst": 168.15214439873034,
+   "earlier_limit": 0.001
+  },
+  "(d) cs01 per close and key (relative)": {
+   "worst": 1.0032055463020633,
+   "earlier_limit": 0.001
+  },
+  "total CS01, all closes (relative)": {
+   "worst": 0.008801587512270866,
+   "earlier_limit": 0.001
+  }
+ },
+ "pass": false
+}

@@ -1,0 +1,36 @@
+{
+ "model": "ulsg",
+ "tests": {
+  "files: timing totals": {
+   "pass": true,
+   "missing in": "both",
+   "compared": false
+  },
+  "(i) monthly totals, shipped book": {
+   "pass": false,
+   "worst rel": "4.11e-03",
+   "at": "sg_pp month 112",
+   "limit": 0.001
+  },
+  "(ii) cash-flow sums, shipped book": {
+   "pass": true,
+   "worst rel": "2.51e-06",
+   "at": "mth_deduction_forgone_pp",
+   "limit": 1e-05
+  },
+  "(iii) state per policy, shipped book": {
+   "pass": true,
+   "worst (of policy max)": "5.73e-04",
+   "at": "av_pp policy 4 month 27",
+   "limit": 0.001
+  },
+  "(iv) discrete outcomes, shipped book": {
+   "pass": true,
+   "differing cell values": 0,
+   "differing discrete quantities": 0,
+   "cells": [],
+   "first": null
+  }
+ },
+ "pass": false
+}

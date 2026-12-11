@@ -164,6 +164,124 @@ Kernel times are about the same:
 For fix 4: Mojo's GPU DV01 is a different code base, but the same pattern is worth checking there: block partials
 that are written only for some months and read for all of them.
 
+## Fix 4. Mojo GPU: DV01 fixed (host memory lifetime); ULSG traced to FMA contraction, not fixed (decision needed)
+
+**Back end replaced.** `backends/mojo` is now toolkit `pilot/mojo` e3c646ed (path `pilot/mojo/gpu-backend/mojo`),
+as instructed. It was fetched through Windows Git, so the credential manager answered and no credential passed
+through this session. The change from 6f81a68f covers 10 files:
+- the investigation switches `PILOT_GPU_CONTRACT`, `PILOT_GPU_MATHGUARD` and `gpu-mathtest`;
+- `tools/cmp_runs.py`;
+- the DV01 item kernel's write bound `t0 < V.T`.
+
+Its telemetry opt-outs are unchanged, and nothing in it reaches the network. The old copy (with its `build/`) is
+kept outside the repository. Its failing GPU outputs and journal records are in `before-fixes/fix4-mojo/` (large
+files gzipped). The installed `.toolchain/` (gitignored) was moved into the new copy. `ASSEMBLED.md`: the Mojo row
+and line.
+
+**a. `./run.sh gpu-mathtest f64` / `f32` on the RTX 3070** (default build; the CPU execution's figures from the
+back end's REPORT.md in brackets):
+
+| function | worst error f64 (units of 2^-53) | f64 above 4 units | device_vs_cpu f64: differ / max rel | worst f32 (units of 2^-24) | device_vs_cpu f32: differ / max rel |
+|---|---|---|---|---|---|
+| pow (10,000) | 9.18 [1.98] | 283 | 3,262 / 1.0e-15 | 9.80 [7.7], at a subnormal float32 result | 2,849 / 5.8e-07 |
+| expm1 (12,001) | 2.00 [2.00] | 0 | 110 / 2.2e-16 | 1.92 [1.99] | 67 / 1.2e-07 |
+| log1p (12,000) | 2.00 [1.99] | 0 | 2,071 / 2.2e-16 | 2.00 [1.93] | 1,462 / 1.2e-07 |
+
+The device's f64 pow is 4.6 times less accurate than the same code on the CPU. That is information here; see c and d.
+
+**b. Default build (e3c646ed), clean, through the runner.** The same failures as the original run:
+- ULSG shipped f64: FAIL, 100,605 of 102,195 within, max relative 5.4e-03.
+- ULSG 100,000 and 1,000,000 f64: FAIL (10,445 of 11,355).
+- DV01 shipped f64: FAIL (device-order total 71.1). DV01 twins1050 f64: FAIL (device-order total 2.2e3).
+- So the out-of-bounds bound in e3c646ed is not the cause (as its REPORT.md expected).
+
+**c. `gpu-check-cpu` (the kernels' code on the CPU) and `tools/cmp_runs.py`, device against CPU.** The CPU execution
+passes the checker on DV01 shipped and twins1050.
+
+DV01 shipped:
+- `liability_pv` differs in exactly one value, policy 0, close 0, base curve: device 4.42457324652943e-310 against
+  8001.664105306217. That pattern is a heap pointer, which an allocator writes into the first bytes of a block it
+  has freed.
+- That value made all 12 DV01 values of close 0 wrong. The device-reduced totals of close 0 and one CS01 value were
+  wrong too.
+
+DV01 twins1050:
+- `liability_pv.bin` was all zeros, yet `dv01.bin`, summed on the host from the same buffer, equalled the CPU's.
+- So the report read the per-policy values before they were overwritten, and the file was written from memory
+  that had been freed in the meantime.
+
+ULSG shipped:
+- Device and CPU part in two policies only (0 and 4), from month 0 or 3: claims_lapse, av_pp, sg_pp,
+  mth_deduction_forgone_pp and net_cf, at most 5.7e-04 relative.
+- That looks like a rounding (round_n) decision going the other way, not garbage.
+
+**DV01 fault and fix.** `backends/mojo/drv/dv01_gpu.mojo`, `gpu()`. The host copies of the device outputs (`hlp`,
+`hproj`, `htlp`, `htcf`, `herr`, `hierr`) are `List`s. `report()` and `err_fields()` got raw pointers to them
+(`unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]()`), which carry no origin. So Mojo's ASAP destruction freed
+the lists right after the pointers were taken, and the report read (and its own allocations reused) freed memory.
+The CPU execution (`emu`) keeps its buffers in never-freed `shared_*` memory, which is why it passed.
+
+Change, lines 553-564: `_ = hlp^` and the same for the other five lists, after `err_fields`, so the lists live until
+the report and the error summary are done. No device code, arithmetic or output changed. The single-level driver
+(`gpu_main.mojo`) uses its output lists directly in `write_file`, so its outputs are not affected. Only its
+`host_err` is read the same way, and that feeds the error summary alone; it is left as it is.
+
+The orig mapping, suspected first, is right: device rows are written at `orig[n]` in both the device and the CPU
+code, and with the fix the device's per-policy values equal the CPU's.
+
+**DV01 rerun** (clean build: the runner removed `backends/mojo/build`). `--forget '"gpu-(build|run)", "dv01"'`, then
+`--platforms mojo --models dv01 --parts loop,gpu,precision --only '^gpu-(build|run) dv01' --no-report`, then
+`--recheck`.
+
+**DV01 check.**
+
+| cell | before | after |
+|---|---|---|
+| shipped f64 | FAIL (dv01 24/36, device-order total 71.1) | pass, device-order total 2.4e-13 |
+| twins1050 f64 | FAIL (liability_pv 0/40,950, device-order total 2.2e3) | pass, device-order total 1.6e-11 |
+| 10,500 f64 (fix 6's check against the others) | FAIL | pass: dv01, cs01 36/36, liability_pv 409,500/409,500 |
+| precision gpu shipped f32 against the reference f64 | FAIL (ratio 39,871) | PASS (0.378) |
+| precision gpu twins1050 f32 against the reference f64 | FAIL (ratio 2.74) | PASS (0.395) |
+| device against the CPU execution, twins1050 f64 | liability_pv 40,950 of 40,950 differ | 0 differ (max rel 2.9e-16); dv01, cs01 0 differ |
+
+**d. ULSG, each switch in its own build folder** (`results-laptop/mojo/tmp/ulsg/item4/build-*`, gitignored), f64,
+judged by the runner's `verify`:
+
+| build | shipped | 100,000 |
+|---|---|---|
+| default | FAIL: 100,605/102,195, max rel 5.4e-03 | FAIL: 10,445/11,355, max rel 4.1e-03 |
+| `PILOT_GPU_SORT=0` | identical to default | identical to default |
+| `PILOT_GPU_MATHGUARD=1` | identical to default | identical to default |
+| `PILOT_GPU_CONTRACT=off` | pass: 102,195/102,195, max rel 4.5e-14 | pass: 11,355/11,355, max rel 6.5e-14 |
+
+With contraction off, the device's ULSG shipped output equals the CPU execution's in all 102,195 values (cmp_runs, 1e-10).
+
+The f32 figures of the contract=off build, against the reference f64 (the precision sub-tests):
+- monthly totals 3.5e-05;
+- state per policy 1.29e-04, as the other back ends (about 1.3e-04);
+- discrete outcomes 0 differing.
+
+The default f32 is at 4.1e-03 on monthly totals (ratio 4.11, FAIL).
+
+Kernel time at 100,000 (3 reps, best):
+- f64: default 0.243 s, contract=off 0.295 s (+21%);
+- f32: 0.108 s both.
+
+**ULSG cause.** FMA contraction in the model code on the device. It is not the book order, and not the exact
+products of the maths library (`MATHGUARD` protects those and changes nothing). The fused multiply-adds move a
+value in policies 0 and 4 by the last bits. A rounding decision (round_n) then goes the other way, and the difference
+carries through the projection: 5.4e-03 relative at worst on the shipped book. MYGA, VA and DV01 pass with
+contraction on.
+
+**Not fixed: a decision for the coordinator.** Mojo's GPU default is the compiler's contraction, by the rules (R2:
+"the compiler's contraction"; the build record's fp says "contract=fast (FMA fusion on), no fast-math"). Building
+ULSG, or the whole Mojo GPU form, with `--fp-mode contract=off` would make ULSG pass, at +21% kernel time in f64.
+That is a change to the platform's declared build mode, not a correction within it. So it is left at its default,
+and the ULSG GPU cells stay FAIL (shipped, 100,000 and 1,000,000 f64; precision gpu shipped f32 against the
+reference f64). No device maths was rewritten.
+
+Mojo now: loop/GPU checks 44/47 (the three ULSG GPU f64 cells), precision 14/15, recursive 12/12.
+
 ## Fix 5. Cells that never ran: recursive Mojo; .NET DV01 f64 (rerun; no code changed)
 
 **Fault.**

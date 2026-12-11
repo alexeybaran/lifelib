@@ -1,0 +1,8 @@
+{
+ "mojo": [
+  {
+   "path": "backends/mojo/build",
+   "mb": 1.0
+  }
+ ]
+}

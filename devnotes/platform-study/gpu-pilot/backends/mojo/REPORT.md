@@ -40,6 +40,47 @@
      Since the alignment round, both forms use the default `contract=fast` (owner's R1, and R2), so the PTX has
      `fma.rn`.
 
+## Laptop investigation tools (ULSG and DV01 fail on the RTX 3070; MYGA passes)
+
+Nothing here changes a default. The device runs of 6f81a68f stand as they are until these switches have been run.
+- **`PILOT_GPU_CONTRACT=off`** (gpu-build, gpu-mathtest): the GPU form built with `--fp-mode contract=off`. The
+  build result's `fp` field says which.
+- **`PILOT_GPU_MATHGUARD=1`**: contraction stays on for the model code. The exact products of the double-double and
+  float-float maths (`rt`: `_two_prod`, `_tp32`) become explicit `mul.rn.f64` / `mul.rn.f32` (inline PTX) on the
+  device, which neither LLVM nor ptxas fuses into a later add (DV01 f64 PTX: 126 `mul.rn.f64` against 6).
+  - Mojo has no per-function contraction control: `--fp-mode` applies to the whole build. So this is the
+    per-function protection.
+  - Only a multiply feeding an add can be fused. In the maths functions the one place where fusion breaks an
+    assumption is the rounded product of an exact product being reused. Elsewhere (Horner steps, Cody-Waite with
+    exact constants) fusion is harmless or more accurate, and at most one ulp is at stake there.
+- **`./run.sh gpu-mathtest PREC [run|emu]`**: pow (through `py_pow`, the models' path), expm1 and log1p in the
+  build's precision, one thread per argument, against the host C library in float64.
+  - Arguments: every pow/expm1/log1p call traced in the reference interpreter on the four shipped books, up to
+    1,000 per function and model (`tools/math_args.json`), plus a grid over each model's traced range (pow 25 x 60,
+    expm1/log1p 2,000 points). In all: 10,000 pow, 12,001 expm1, 12,000 log1p.
+  - Prints, per function: the worst relative error, the same in units of 2^-53 (f64) / 2^-24 (f32), the count above
+    4 units, and the argument.
+  - It runs in about 0.01 s after its build. On the CPU here (`emu`), with or without either switch: f64 pow 1.98,
+    expm1 2.00, log1p 1.99 units; f32 pow 7.7 (at a subnormal float32 result), expm1 1.99, log1p 1.93.
+- **Out-of-bounds write in DV01's item kernel: fixed, but latent for these schedules.**
+  - For a base item, thread 0 wrote `cfb[t0]` for t0 up to Lmax + DMAX − 1, which could pass `V.T − 1`. The write
+    (kernel and CPU execution) is now guarded by `t0 < V.T`.
+  - The item level has DMAX = 0, and its L is clamped to V.T = 600 (HORIZON), so the loop never passed the slot.
+    The CPU outputs are bit-identical before and after, and the CPU check passes in f64 and f32.
+  - So this is not the cause of DV01's failure on the device.
+- **Same pattern checked elsewhere:**
+  - single-level kernel: the partials are written only for tq < T; per-policy outputs and discrete cells only for
+    t < L, and L <= T (HORIZON clamp);
+  - DV01 policy kernel: writes only its import block (NCL x TOPNQ per policy).
+  - No other write past a slot.
+- **`gpu-mathtest` also compares the device with the CPU execution** of the same functions (`device_vs_cpu`: how
+  many results differ in any bit, and the largest relative difference). The CPU execution passes ULSG, so a device
+  result differing in the last bit at ULSG's COI-rate sites would move a `round_n` tie that the CPU checks cannot
+  see.
+- **`tools/cmp_runs.py MODEL DIR_A DIR_B`**: where two runs part, per quantity (policies, first month), or for DV01
+  per file and per (close, curve) item. Meant for the device output against `gpu-check-cpu`'s output
+  (`build/check/MODEL/PREC`).
+
 ## Speed round (owner decision e4f91ce6: the execution as fast as the platform allows)
 
 Evidence: `results/cloud/speed/`.

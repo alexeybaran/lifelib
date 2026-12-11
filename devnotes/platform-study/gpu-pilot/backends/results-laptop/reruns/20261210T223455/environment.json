@@ -1,0 +1,45 @@
+{
+ "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+ "cores": "8",
+ "logical_processors": 16,
+ "threads_per_core": "2",
+ "memory_gb": 23.5,
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "os": "\"Ubuntu 24.04.5 LTS\"",
+ "wsl_version": "WSL version: 3.0.5.0\nKernel version: 6.18.58.1-1\nWSLg version: 1.0.79",
+ "windows_build": "Microsoft Windows [Version 10.0.26300.10248]",
+ "wslconfig": "[wsl2]\nmemory=24GB\nprocessors=16\n",
+ "power_source": {
+  "mains_online": "1"
+ },
+ "power_mode": "not measured: not exposed inside WSL: the laptop session states it",
+ "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB, 94.04.3f.00.c6",
+ "cuda_driver": null,
+ "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "python3": "Python 3.12.3",
+ "assembled": "# Assembled back ends\n\n| platform | source | commit |\n|---|---|---|\n| julia | toolkit pilot/julia:pilot/julia/gpu-backend/julia | 6c7a67c2 |\n| rust | toolkit pilot/rust:pilot/rust/gpu-backend/rust | 59e08ce6 |\n| dotnet | toolkit pilot/dotnet:pilot/dotnet/gpu-backend/dotnet | eb7fc26d |\n| codon | toolkit pilot/codon:pilot/codon/gpu-backend/codon | a0571511 |\n| mojo | toolkit pilot/mojo:pilot/mojo/gpu-backend/mojo | e3c646ed (replaced on the laptop; was 6f81a68f) |\n| cpp | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/cpp | 9f78315a |\n| python | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/python | 9f78315a |\n| jax | lifelib claude/gpu-backend-jax | c53abca |\n\n## Changed on the laptop\n\n- julia: changed on the laptop, see FIXES-LAPTOP.md (fix 3: src/gpu_nested.jl, launch_all!: DV01 net_cf partials zeroed per chunk)\n- mojo: changed on the laptop, see FIXES-LAPTOP.md (fix 4: replaced by toolkit pilot/mojo e3c646ed (coordinator), was 6f81a68f; the old copy is kept outside the repository, its failing GPU outputs in results-laptop/before-fixes/fix4-mojo)\n",
+ "rates_file": "runner/rates.json",
+ "telemetry_opt_outs": {
+  "MODULAR_TELEMETRY_ENABLED": "0",
+  "MODULAR_CRASH_REPORTING_ENABLED": "0",
+  "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+  "DOTNET_NOLOGO": "1",
+  "PIP_DISABLE_PIP_VERSION_CHECK": "1"
+ },
+ "telemetry_notes": "Mojo/MAX called telemetry.modular.com without its opt-outs (cloud check), not with them. No telemetry switch exists for Julia's Pkg (it sends its version, platform, CI flags and interactive flag as headers to the package server, at set-up only), for pip or uv (their user agent to PyPI) or for cargo/rustup, JAX, Codon, gcc.",
+ "recursive_python3": {
+  "note": "python3 as each platform's run.sh finds it with the kit's environment (the runner puts the toolkit Python environment's bin folder first on PATH for every kit command)",
+  "toolkit_python": "~/claude/py313-venv",
+  "platforms": {}
+ },
+ "dv01_inputs": {
+  "command": "python3 models/dv01/make_inputs.py",
+  "exit": 0,
+  "ok": true,
+  "seconds": 0.031,
+  "existed_before": true,
+  "files": 37,
+  "sha256_of_files": "dcd5d1cfcdfce22d740e6b2f8f7522e3e315ce838a67eff3ce63b07ef66d2b8e",
+  "output": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs: P = 14, closes [-1, 11, 23], keys 12"
+ }
+}

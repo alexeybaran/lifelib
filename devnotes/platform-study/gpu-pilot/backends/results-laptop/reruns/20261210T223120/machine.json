@@ -1,0 +1,14 @@
+{
+ "os": "Ubuntu 24.04.5 LTS",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "wsl": true,
+ "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics",
+ "logical_cpus": 16,
+ "threads_per_core": "2",
+ "memory_gb": 23.5,
+ "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB",
+ "cuda_driver": null,
+ "python3": "3.12.3",
+ "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "taskset": true
+}
