@@ -1,6 +1,6 @@
 $ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build ulsg f64
 --- stdout
-{"platform": "mojo", "command": "gpu-build", "model": "ulsg", "ok": true, "error": null, "route": "native", "generate_s": 0.029528886996558867, "build_s": 8.80308128100296, "data_prep_build_s": 1.6141999920000671, "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86", "fp": "contract=off, no fast-math"}
+{"platform": "mojo", "command": "gpu-build", "model": "ulsg", "ok": true, "error": null, "route": "native", "generate_s": 0.03230366000207141, "build_s": 3.1663650080008665, "data_prep_build_s": 1.5723297579970676, "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86", "fp": "contract=off, no fast-math"}
 
 --- stderr
 {"fields": 43, "translated": 18, "reference": 0, "hand": 25}

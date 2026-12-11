@@ -1,12 +1,12 @@
 # Diagnostics
 
-752 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
+749 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
 
 ## skipped
 
-- jax gpu myga 1000000 x1 f64: predicted 65 s
-- jax gpu ulsg 1000000 x1 f64: predicted 47 s
-- jax gpu va 1000000 x1 f64: predicted 75 s
+- jax gpu myga 1000000 x1 f64: predicted 62 s
+- jax gpu ulsg 1000000 x1 f64: predicted 46 s
+- jax gpu va 1000000 x1 f64: predicted 78 s
 
 ## disturbed
 
@@ -303,103 +303,102 @@
 - cpp loop myga timing x1 f64: 1-minute load before it 2.41
 - cpp loop myga timing x1 f64: 1-minute load before it 2.41
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 2.3
-- julia gpu myga 100000 x1 f64: 1-minute load before it 2.3
-- julia gpu myga 1000000 x1 f64: 1-minute load before it 1.93
-- julia gpu myga 100000 x1 f32: 1-minute load before it 1.44
-- julia gpu myga 1000000 x1 f32: 1-minute load before it 1.31
-- julia gpu ulsg 100000 x1 f64: 1-minute load before it 1.19
-- julia gpu ulsg 1000000 x1 f64: 1-minute load before it 1.15
-- julia gpu ulsg 100000 x1 f32: 1-minute load before it 1.12
-- julia gpu ulsg 1000000 x1 f32: 1-minute load before it 1.09
-- julia gpu va 100000 x1 f64: 1-minute load before it 2.25
-- julia gpu va 1000000 x1 f64: 1-minute load before it 1.82
-- julia gpu va 100000 x1 f32: 1-minute load before it 1.28
-- julia gpu va 1000000 x1 f32: 1-minute load before it 1.22
+- julia gpu myga 100000 x1 f64: 1-minute load before it 1.32
+- julia gpu myga 1000000 x1 f64: 1-minute load before it 1.25
+- julia gpu myga 100000 x1 f32: 1-minute load before it 1.11
+- julia gpu myga 1000000 x1 f32: 1-minute load before it 1.08
+- julia gpu ulsg 100000 x1 f64: 1-minute load before it 1.14
+- julia gpu ulsg 1000000 x1 f64: 1-minute load before it 1.11
+- julia gpu ulsg 100000 x1 f32: 1-minute load before it 1.06
+- julia gpu ulsg 1000000 x1 f32: 1-minute load before it 1.04
+- julia gpu va 100000 x1 f64: 1-minute load before it 1.08
+- julia gpu va 1000000 x1 f64: 1-minute load before it 1.05
+- julia gpu va 100000 x1 f32: 1-minute load before it 1.09
+- julia gpu va 1000000 x1 f32: 1-minute load before it 1.05
+- julia gpu dv01 twins1050 x1 f64: 1-minute load before it 1.09
+- julia gpu dv01 10500 x1 f64: 1-minute load before it 1.07
+- julia gpu dv01 twins1050 x1 f32: 1-minute load before it 1.04
+- julia gpu dv01 35000 x1 f32: 1-minute load before it 1.03
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.1
-- rust gpu myga 100000 x1 f64: 1-minute load before it 1.09
-- rust gpu myga 1000000 x1 f64: 1-minute load before it 1.09
-- rust gpu myga 100000 x1 f32: 1-minute load before it 1.08
-- rust gpu myga 1000000 x1 f32: 1-minute load before it 1.08
-- rust gpu ulsg 100000 x1 f64: 1-minute load before it 1.07
-- rust gpu ulsg 1000000 x1 f64: 1-minute load before it 1.06
-- rust gpu ulsg 100000 x1 f32: 1-minute load before it 1.05
-- rust gpu ulsg 1000000 x1 f32: 1-minute load before it 1.05
-- rust gpu va 100000 x1 f64: 1-minute load before it 1.05
-- rust gpu va 1000000 x1 f64: 1-minute load before it 1.05
-- rust gpu va 100000 x1 f32: 1-minute load before it 1.04
-- rust gpu va 1000000 x1 f32: 1-minute load before it 1.04
-- rust gpu dv01 twins1050 x1 f64: 1-minute load before it 1.03
-- rust gpu dv01 10500 x1 f64: 1-minute load before it 1.03
-- rust gpu dv01 twins1050 x1 f32: 1-minute load before it 1.03
-- rust gpu dv01 35000 x1 f32: 1-minute load before it 1.03
+- rust gpu myga 100000 x1 f64: 1-minute load before it 1.08
+- rust gpu myga 1000000 x1 f64: 1-minute load before it 1.08
+- rust gpu myga 100000 x1 f32: 1-minute load before it 1.13
+- rust gpu myga 1000000 x1 f32: 1-minute load before it 1.13
+- rust gpu ulsg 100000 x1 f64: 1-minute load before it 1.12
+- rust gpu ulsg 1000000 x1 f64: 1-minute load before it 1.12
+- rust gpu ulsg 100000 x1 f32: 1-minute load before it 1.1
+- rust gpu ulsg 1000000 x1 f32: 1-minute load before it 1.1
+- rust gpu va 100000 x1 f64: 1-minute load before it 1.09
+- rust gpu va 1000000 x1 f64: 1-minute load before it 1.09
+- rust gpu va 100000 x1 f32: 1-minute load before it 1.07
+- rust gpu va 1000000 x1 f32: 1-minute load before it 1.07
+- rust gpu dv01 twins1050 x1 f64: 1-minute load before it 1.06
+- rust gpu dv01 10500 x1 f64: 1-minute load before it 1.06
+- rust gpu dv01 twins1050 x1 f32: 1-minute load before it 1.05
+- rust gpu dv01 35000 x1 f32: 1-minute load before it 1.05
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.06
-- dotnet gpu myga 100000 x1 f64: 1-minute load before it 1.06
-- dotnet gpu myga 1000000 x1 f64: 1-minute load before it 1.06
-- dotnet gpu myga 100000 x1 f32: 1-minute load before it 1.05
-- dotnet gpu myga 1000000 x1 f32: 1-minute load before it 1.05
-- dotnet gpu ulsg 100000 x1 f64: 1-minute load before it 1.04
-- dotnet gpu ulsg 1000000 x1 f64: 1-minute load before it 1.04
-- dotnet gpu ulsg 100000 x1 f32: 1-minute load before it 1.11
-- dotnet gpu ulsg 1000000 x1 f32: 1-minute load before it 1.1
-- dotnet gpu va 100000 x1 f64: 1-minute load before it 1.1
-- dotnet gpu va 1000000 x1 f64: 1-minute load before it 1.16
-- dotnet gpu va 100000 x1 f32: 1-minute load before it 1.1
-- dotnet gpu va 1000000 x1 f32: 1-minute load before it 1.08
-- dotnet gpu dv01 twins1050 x1 f64: 1-minute load before it 1.23
+- dotnet gpu myga 100000 x1 f64: 1-minute load before it 1.17
+- dotnet gpu myga 1000000 x1 f64: 1-minute load before it 1.16
+- dotnet gpu myga 100000 x1 f32: 1-minute load before it 1.28
+- dotnet gpu myga 1000000 x1 f32: 1-minute load before it 1.26
+- dotnet gpu ulsg 100000 x1 f64: 1-minute load before it 1.24
+- dotnet gpu ulsg 1000000 x1 f64: 1-minute load before it 1.22
+- dotnet gpu ulsg 100000 x1 f32: 1-minute load before it 1.18
+- dotnet gpu ulsg 1000000 x1 f32: 1-minute load before it 1.18
+- dotnet gpu va 100000 x1 f64: 1-minute load before it 1.17
+- dotnet gpu va 1000000 x1 f64: 1-minute load before it 1.2
+- dotnet gpu va 100000 x1 f32: 1-minute load before it 1.25
+- dotnet gpu va 1000000 x1 f32: 1-minute load before it 1.36
+- dotnet gpu dv01 twins1050 x1 f64: 1-minute load before it 1.25
 - dotnet gpu dv01 10500 x1 f64: 1-minute load before it 1.23
-- dotnet gpu dv01 twins1050 x1 f32: 1-minute load before it 1.27
-- dotnet gpu dv01 35000 x1 f32: 1-minute load before it 1.27
+- dotnet gpu dv01 twins1050 x1 f32: 1-minute load before it 1.21
+- dotnet gpu dv01 35000 x1 f32: 1-minute load before it 1.28
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.2
-- codon gpu myga 100000 x1 f64: 1-minute load before it 1.2
-- codon gpu myga 1000000 x1 f64: 1-minute load before it 1.18
-- codon gpu myga 100000 x1 f32: 1-minute load before it 1.14
-- codon gpu myga 1000000 x1 f32: 1-minute load before it 1.14
-- codon gpu ulsg 100000 x1 f64: 1-minute load before it 1.13
-- codon gpu ulsg 1000000 x1 f64: 1-minute load before it 1.13
-- codon gpu ulsg 100000 x1 f32: 1-minute load before it 1.1
-- codon gpu ulsg 1000000 x1 f32: 1-minute load before it 1.1
-- codon gpu va 100000 x1 f64: 1-minute load before it 1.09
-- codon gpu va 1000000 x1 f64: 1-minute load before it 1.08
-- codon gpu va 100000 x1 f32: 1-minute load before it 1.05
-- codon gpu va 1000000 x1 f32: 1-minute load before it 1.05
-- codon gpu dv01 twins1050 x1 f64: 1-minute load before it 1.04
-- codon gpu dv01 10500 x1 f64: 1-minute load before it 1.12
-- codon gpu dv01 twins1050 x1 f32: 1-minute load before it 1.11
-- codon gpu dv01 35000 x1 f32: 1-minute load before it 1.11
+- codon gpu myga 100000 x1 f64: 1-minute load before it 1.71
+- codon gpu myga 1000000 x1 f64: 1-minute load before it 1.65
+- codon gpu myga 100000 x1 f32: 1-minute load before it 1.5
+- codon gpu myga 1000000 x1 f32: 1-minute load before it 1.5
+- codon gpu ulsg 100000 x1 f64: 1-minute load before it 1.46
+- codon gpu ulsg 1000000 x1 f64: 1-minute load before it 1.46
+- codon gpu ulsg 100000 x1 f32: 1-minute load before it 1.44
+- codon gpu ulsg 1000000 x1 f32: 1-minute load before it 1.41
+- codon gpu va 100000 x1 f64: 1-minute load before it 2.65
+- codon gpu va 1000000 x1 f64: 1-minute load before it 2.65
+- codon gpu va 100000 x1 f32: 1-minute load before it 2.0
+- codon gpu va 1000000 x1 f32: 1-minute load before it 1.92
+- codon gpu dv01 twins1050 x1 f64: 1-minute load before it 1.72
+- codon gpu dv01 10500 x1 f64: 1-minute load before it 1.72
+- codon gpu dv01 twins1050 x1 f32: 1-minute load before it 1.66
+- codon gpu dv01 35000 x1 f32: 1-minute load before it 2.81
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.06
-- mojo gpu myga 100000 x1 f64: 1-minute load before it 1.34
-- mojo gpu myga 1000000 x1 f64: 1-minute load before it 1.34
-- mojo gpu myga 100000 x1 f32: 1-minute load before it 1.28
-- mojo gpu myga 1000000 x1 f32: 1-minute load before it 1.28
-- mojo gpu ulsg 100000 x1 f64: 1-minute load before it 1.26
-- mojo gpu ulsg 1000000 x1 f64: 1-minute load before it 1.26
-- mojo gpu ulsg 100000 x1 f32: 1-minute load before it 1.2
-- mojo gpu ulsg 1000000 x1 f32: 1-minute load before it 1.2
-- mojo gpu va 100000 x1 f64: 1-minute load before it 1.19
-- mojo gpu va 1000000 x1 f64: 1-minute load before it 1.17
-- mojo gpu va 100000 x1 f32: 1-minute load before it 1.13
-- mojo gpu va 1000000 x1 f32: 1-minute load before it 1.13
-- mojo gpu dv01 twins1050 x1 f64: 1-minute load before it 1.11
-- mojo gpu dv01 10500 x1 f64: 1-minute load before it 1.11
-- mojo gpu dv01 twins1050 x1 f32: 1-minute load before it 1.1
-- mojo gpu dv01 35000 x1 f32: 1-minute load before it 1.1
+- mojo gpu myga 100000 x1 f64: 1-minute load before it 2.16
+- mojo gpu myga 1000000 x1 f64: 1-minute load before it 2.07
+- mojo gpu myga 100000 x1 f32: 1-minute load before it 1.9
+- mojo gpu myga 1000000 x1 f32: 1-minute load before it 1.9
+- mojo gpu ulsg 100000 x1 f64: 1-minute load before it 1.83
+- mojo gpu ulsg 1000000 x1 f64: 1-minute load before it 1.83
+- mojo gpu ulsg 100000 x1 f32: 1-minute load before it 1.59
+- mojo gpu ulsg 1000000 x1 f32: 1-minute load before it 1.59
+- mojo gpu va 100000 x1 f64: 1-minute load before it 1.55
+- mojo gpu va 1000000 x1 f64: 1-minute load before it 1.5
+- mojo gpu va 100000 x1 f32: 1-minute load before it 1.36
+- mojo gpu va 1000000 x1 f32: 1-minute load before it 1.33
+- mojo gpu dv01 twins1050 x1 f64: 1-minute load before it 1.3
+- mojo gpu dv01 10500 x1 f64: 1-minute load before it 1.28
+- mojo gpu dv01 twins1050 x1 f32: 1-minute load before it 1.26
+- mojo gpu dv01 35000 x1 f32: 1-minute load before it 1.26
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.01
-- cpp gpu myga 100000 x1 f64: 1-minute load before it 1.01
-- cpp gpu myga 1000000 x1 f64: 1-minute load before it 1.01
-- cpp gpu myga 100000 x1 f32: 1-minute load before it 1.01
-- cpp gpu myga 1000000 x1 f32: 1-minute load before it 1.01
-- cpp gpu ulsg 100000 x1 f64: 1-minute load before it 1.01
-- cpp gpu ulsg 1000000 x1 f64: 1-minute load before it 1.01
-- jax gpu ulsg 100000 x1 f64: 1-minute load before it 1.06
-- jax gpu ulsg 100000 x1 f32: 1-minute load before it 1.12
-- jax gpu ulsg 1000000 x1 f32: 1-minute load before it 1.33
-- jax gpu va 100000 x1 f64: 1-minute load before it 1.25
-- jax gpu va 100000 x1 f32: 1-minute load before it 1.21
-- jax gpu va 1000000 x1 f32: 1-minute load before it 1.2
-- jax gpu dv01 twins1050 x1 f64: 1-minute load before it 1.11
-- jax gpu dv01 10500 x1 f64: 1-minute load before it 1.9
-- jax gpu dv01 twins1050 x1 f32: 1-minute load before it 1.47
-- jax gpu dv01 35000 x1 f32: 1-minute load before it 1.63
+- jax gpu myga 1000000 x1 f32: 1-minute load before it 1.34
+- jax gpu ulsg 100000 x1 f64: 1-minute load before it 1.35
+- jax gpu ulsg 100000 x1 f32: 1-minute load before it 1.25
+- jax gpu ulsg 1000000 x1 f32: 1-minute load before it 1.21
+- jax gpu va 100000 x1 f64: 1-minute load before it 1.15
+- jax gpu va 100000 x1 f32: 1-minute load before it 1.97
+- jax gpu va 1000000 x1 f32: 1-minute load before it 1.35
+- jax gpu dv01 twins1050 x1 f64: 1-minute load before it 1.15
+- jax gpu dv01 10500 x1 f64: 1-minute load before it 1.38
+- jax gpu dv01 twins1050 x1 f32: 1-minute load before it 1.33
+- jax gpu dv01 35000 x1 f32: 1-minute load before it 1.33
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.41
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.41
 - julia loop myga shipped x1 f32: 1-minute load before it 1.77
@@ -423,6 +422,22 @@
 - jax loop myga shipped x1 f32: 1-minute load before it 1.37
 - jax loop ulsg shipped x1 f32: 1-minute load before it 1.31
 - jax loop va shipped x1 f32: 1-minute load before it 1.26
+- cpp gpu myga 100000 x1 f32: 1-minute load before it 1.35
+- cpp gpu myga 100000 x1 f64: 1-minute load before it 1.35
+- cpp gpu myga 100000 x1 f32: 1-minute load before it 1.08
+- cpp gpu myga 100000 x1 f64: 1-minute load before it 1.08
+- cpp gpu myga 100000 x1 f32: 1-minute load before it 1.17
+- cpp gpu myga 100000 x1 f64: 1-minute load before it 1.17
+- cpp gpu myga 100000 x1 f32: 1-minute load before it 1.71
+- cpp gpu myga 100000 x1 f64: 1-minute load before it 1.71
+- cpp gpu myga 100000 x1 f32: 1-minute load before it 2.16
+- cpp gpu myga 100000 x1 f64: 1-minute load before it 2.16
+- cpp gpu myga 100000 x1 f32: 1-minute load before it 1.15
+- cpp gpu myga 100000 x1 f64: 1-minute load before it 1.15
+- cpp gpu myga 100000 x1 f32: 1-minute load before it 1.22
+- cpp gpu myga 100000 x1 f64: 1-minute load before it 1.22
+- cpp gpu myga 100000 x1 f32: 1-minute load before it 1.22
+- cpp gpu myga 100000 x1 f64: 1-minute load before it 1.22
 
 ## start-up > 10 s
 
@@ -464,38 +479,38 @@
 - jax loop dv01 twins1050 x16 f64: 13.6 s (wall 27.4 s)
 - incumbent recursive va timing6647 x1 : 16.5 s (wall 23.6 s)
 - incumbent recursive dv01 twins1050 x1 : 13.7 s (wall 26.3 s)
-- julia gpu myga 100000 x1 f64: 18.7 s (wall 19.9 s)
-- julia gpu myga 1000000 x1 f64: 35.6 s (wall 46.6 s)
-- julia gpu myga 100000 x1 f32: 17.7 s (wall 18.1 s)
-- julia gpu myga 1000000 x1 f32: 36.4 s (wall 39.0 s)
-- julia gpu ulsg 100000 x1 f64: 17.1 s (wall 18.1 s)
-- julia gpu ulsg 1000000 x1 f64: 31.4 s (wall 40.3 s)
-- julia gpu ulsg 100000 x1 f32: 15.8 s (wall 16.0 s)
-- julia gpu ulsg 1000000 x1 f32: 30.6 s (wall 32.4 s)
-- julia gpu va 100000 x1 f64: 25.3 s (wall 29.9 s)
-- julia gpu va 1000000 x1 f64: 48.5 s (wall 69.6 s)
-- julia gpu va 100000 x1 f32: 24.8 s (wall 26.5 s)
-- julia gpu va 1000000 x1 f32: 46.4 s (wall 54.2 s)
-- julia gpu dv01 twins1050 x1 f64: 17.2 s (wall 17.9 s)
-- julia gpu dv01 10500 x1 f64: 17.6 s (wall 21.2 s)
-- julia gpu dv01 twins1050 x1 f32: 16.6 s (wall 16.8 s)
-- julia gpu dv01 35000 x1 f32: 17.0 s (wall 18.6 s)
-- dotnet gpu va 100000 x1 f64: 10.4 s (wall 13.2 s)
-- dotnet gpu va 1000000 x1 f64: 10.7 s (wall 25.8 s)
-- dotnet gpu va 100000 x1 f32: 11.0 s (wall 13.1 s)
-- dotnet gpu va 1000000 x1 f32: 11.1 s (wall 21.8 s)
-- codon gpu va 1000000 x1 f64: 13.3 s (wall 27.0 s)
-- jax gpu myga 100000 x1 f64: 17.6 s (wall 43.8 s)
-- jax gpu myga 100000 x1 f32: 12.9 s (wall 14.1 s)
-- jax gpu myga 1000000 x1 f32: 13.4 s (wall 21.9 s)
-- jax gpu ulsg 100000 x1 f64: 13.3 s (wall 32.5 s)
-- jax gpu va 100000 x1 f64: 45.9 s (wall 76.2 s)
-- jax gpu va 100000 x1 f32: 39.7 s (wall 47.1 s)
-- jax gpu va 1000000 x1 f32: 41.6 s (wall 76.8 s)
-- jax gpu dv01 twins1050 x1 f64: 32.3 s (wall 36.9 s)
-- jax gpu dv01 10500 x1 f64: 30.9 s (wall 49.0 s)
-- jax gpu dv01 twins1050 x1 f32: 32.3 s (wall 34.0 s)
-- jax gpu dv01 35000 x1 f32: 38.2 s (wall 64.1 s)
+- julia gpu myga 100000 x1 f64: 17.5 s (wall 18.7 s)
+- julia gpu myga 1000000 x1 f64: 34.8 s (wall 47.2 s)
+- julia gpu myga 100000 x1 f32: 17.5 s (wall 17.8 s)
+- julia gpu myga 1000000 x1 f32: 34.9 s (wall 37.1 s)
+- julia gpu ulsg 100000 x1 f64: 15.9 s (wall 16.8 s)
+- julia gpu ulsg 1000000 x1 f64: 30.3 s (wall 38.8 s)
+- julia gpu ulsg 100000 x1 f32: 15.8 s (wall 16.1 s)
+- julia gpu ulsg 1000000 x1 f32: 30.5 s (wall 32.3 s)
+- julia gpu va 100000 x1 f64: 25.0 s (wall 29.7 s)
+- julia gpu va 1000000 x1 f64: 47.2 s (wall 67.9 s)
+- julia gpu va 100000 x1 f32: 24.9 s (wall 26.5 s)
+- julia gpu va 1000000 x1 f32: 46.2 s (wall 54.3 s)
+- julia gpu dv01 twins1050 x1 f64: 17.5 s (wall 18.2 s)
+- julia gpu dv01 10500 x1 f64: 17.1 s (wall 20.5 s)
+- julia gpu dv01 twins1050 x1 f32: 16.7 s (wall 16.9 s)
+- julia gpu dv01 35000 x1 f32: 17.2 s (wall 19.0 s)
+- dotnet gpu va 100000 x1 f64: 10.5 s (wall 13.4 s)
+- dotnet gpu va 1000000 x1 f64: 11.0 s (wall 26.1 s)
+- dotnet gpu va 100000 x1 f32: 11.1 s (wall 12.7 s)
+- dotnet gpu va 1000000 x1 f32: 11.5 s (wall 19.8 s)
+- codon gpu va 1000000 x1 f64: 13.5 s (wall 27.6 s)
+- jax gpu myga 100000 x1 f64: 16.7 s (wall 29.3 s)
+- jax gpu myga 100000 x1 f32: 12.7 s (wall 13.8 s)
+- jax gpu myga 1000000 x1 f32: 13.3 s (wall 22.7 s)
+- jax gpu ulsg 100000 x1 f64: 13.6 s (wall 23.1 s)
+- jax gpu va 100000 x1 f64: 44.6 s (wall 60.4 s)
+- jax gpu va 100000 x1 f32: 40.2 s (wall 47.6 s)
+- jax gpu va 1000000 x1 f32: 40.3 s (wall 75.7 s)
+- jax gpu dv01 twins1050 x1 f64: 33.4 s (wall 38.0 s)
+- jax gpu dv01 10500 x1 f64: 30.7 s (wall 48.6 s)
+- jax gpu dv01 twins1050 x1 f32: 30.9 s (wall 32.9 s)
+- jax gpu dv01 35000 x1 f32: 37.6 s (wall 59.4 s)
 - jax loop myga shipped x1 f32: 11.8 s (wall 12.0 s)
 - jax loop va shipped x1 f32: 44.0 s (wall 45.0 s)
 
@@ -568,46 +583,24 @@
 - jax gpu dv01 shipped x1 f32: predicted 0.001 s, measured 0.325 s
 - jax loop va 25000 x16 f64: predicted 1.637 s, measured 3.738 s
 - jax loop dv01 twins1050 x16 f64: predicted 1.531 s, measured 3.354 s
-- julia gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.256 s
-- julia gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.230 s
-- julia gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.159 s
-- julia gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.793 s
-- julia gpu dv01 twins1050 x1 f32: predicted 0.038 s, measured 0.016 s
-- julia gpu dv01 35000 x1 f32: predicted 1.254 s, measured 0.387 s
-- rust gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.256 s
-- rust gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.238 s
-- rust gpu va 100000 x1 f64: predicted 1.902 s, measured 0.643 s
-- rust gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.127 s
-- rust gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.456 s
-- dotnet gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.327 s
-- dotnet gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.233 s
-- dotnet gpu ulsg 100000 x1 f32: predicted 0.099 s, measured 0.047 s
-- dotnet gpu va 100000 x1 f64: predicted 1.902 s, measured 0.688 s
-- dotnet gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.139 s
+- julia gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.163 s
+- julia gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.705 s
+- julia gpu dv01 twins1050 x1 f32: predicted 0.038 s, measured 0.015 s
+- julia gpu dv01 35000 x1 f32: predicted 1.254 s, measured 0.392 s
+- rust gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.138 s
+- rust gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.523 s
+- dotnet gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.138 s
 - dotnet gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.522 s
 - dotnet gpu dv01 twins1050 x1 f32: predicted 0.038 s, measured 0.017 s
-- dotnet gpu dv01 35000 x1 f32: predicted 1.254 s, measured 0.392 s
-- codon gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.258 s
-- codon gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.244 s
-- codon gpu va 100000 x1 f64: predicted 1.902 s, measured 0.702 s
-- codon gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.172 s
-- codon gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.920 s
-- codon gpu dv01 35000 x1 f32: predicted 1.254 s, measured 0.625 s
-- mojo gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.209 s
-- mojo gpu dv01 10500 x1 f64: predicted 6.763 s, measured 2.343 s
-- cpp gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.304 s
-- cpp gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.296 s
-- cpp gpu va 100000 x1 f64: predicted 1.902 s, measured 0.782 s
-- cpp gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.192 s
-- cpp gpu dv01 10500 x1 f64: predicted 6.763 s, measured 2.224 s
-- jax gpu myga 100000 x1 f64: predicted 1.652 s, measured 6.500 s
-- jax gpu myga 100000 x1 f32: predicted 0.092 s, measured 0.235 s
-- jax gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 4.670 s
-- jax gpu ulsg 100000 x1 f32: predicted 0.099 s, measured 0.377 s
-- jax gpu va 100000 x1 f64: predicted 1.902 s, measured 7.458 s
-- jax gpu va 100000 x1 f32: predicted 0.664 s, measured 1.721 s
-- jax gpu dv01 twins1050 x1 f32: predicted 0.038 s, measured 0.416 s
-- jax gpu dv01 35000 x1 f32: predicted 1.254 s, measured 6.405 s
+- dotnet gpu dv01 35000 x1 f32: predicted 1.254 s, measured 0.394 s
+- codon gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.185 s
+- codon gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.964 s
+- mojo gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.271 s
+- mojo gpu dv01 10500 x1 f64: predicted 6.763 s, measured 3.342 s
+- cpp gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.143 s
+- cpp gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.826 s
+- jax gpu dv01 twins1050 x1 f32: predicted 0.038 s, measured 0.472 s
+- jax gpu dv01 35000 x1 f32: predicted 1.254 s, measured 5.124 s
 - dotnet loop myga shipped x1 f32: predicted 0.001 s, measured 0.008 s
 - dotnet loop ulsg shipped x1 f32: predicted 0.001 s, measured 0.005 s
 - dotnet loop va shipped x1 f32: predicted 0.006 s, measured 0.041 s
@@ -661,11 +654,10 @@
 - jax loop ulsg 100000 x16 f64: passes 3.1000, 3.3928, 3.0801
 - jax loop va timing x8 f32: passes 1.1994, 1.2797, 1.1200
 - incumbent asset asset x1 : passes 0.0328, 0.0346, 0.0339, 0.0336, 0.0323, 0.0322, 0.0321, 0.0315, 0.0318, 0.0335, 0.0324, 0.0316, 0.0341, 0.0324, 0.0325, 0.0326, 0.0326, 0.0338, 0.0327, 0.0330, 0.0328, 0.0332, 0.0331, 0.0331, 0.0329
-- julia gpu myga 100000 x1 f32: passes 0.0679, 0.0685, 0.0597
-- julia gpu dv01 twins1050 x1 f32: passes 0.0758, 0.0159, 0.0156
-- dotnet gpu myga 100000 x1 f32: passes 0.0926, 0.0792, 0.0765
-- cpp gpu myga 100000 x1 f64: passes 0.3037, 0.3287, 0.3457
-- jax gpu dv01 twins1050 x1 f32: passes 0.4262, 0.4159, 0.5010
+- julia gpu myga 100000 x1 f32: passes 0.0618, 0.0547, 0.0544
+- julia gpu dv01 twins1050 x1 f32: passes 0.0636, 0.0371, 0.0151
+- mojo gpu ulsg 100000 x1 f64: passes 0.3517, 0.3904, 0.3908
+- mojo gpu dv01 twins1050 x1 f64: passes 0.2709, 0.3081, 0.3962
 - julia loop myga shipped x1 f32: passes 0.0232, 0.0013, 0.0012
 - rust loop myga shipped x1 f32: passes 0.0012, 0.0009, 0.0009
 - rust loop ulsg shipped x1 f32: passes 0.0009, 0.0006, 0.0005
@@ -680,6 +672,7 @@
 - jax loop myga shipped x1 f32: passes 0.0613, 0.0500, 0.0573
 - jax loop ulsg shipped x1 f32: passes 0.0866, 0.0698, 0.0781
 - jax loop va shipped x1 f32: passes 0.2388, 0.2166, 0.2146
+- cpp gpu myga 100000 x1 f64: passes 0.2877, 0.3268, 0.3090
 
 ## implicit build
 
@@ -711,6 +704,8 @@
 ## drift > 5%
 
 - calibration gpu cpp myga 100000 f32: phase 3 start: 0.0673, after julia: 0.0666, after rust: 0.0689, after dotnet: 0.0690, after codon: 0.0682, after mojo: 0.0686, after cpp: 0.0839, after jax: 0.0713, phase 3 end: 0.0714
+- calibration phase3-rerun: gpu cpp myga 100000 f32: phase 3 start: 0.0685, after julia: 0.0684, after rust: 0.0691, after dotnet: 0.0688, after codon: 0.0695, after mojo: 0.0696, after cpp: 0.0839, after cpp, repeated after 60 s: 0.0690, after jax: 0.0695, phase 3 end: 0.0696
+- calibration phase3-rerun: gpu cpp myga 100000 f64: phase 3 start: 0.2662, after julia: 0.2658, after rust: 0.2693, after dotnet: 0.2690, after codon: 0.2716, after mojo: 0.2877, after mojo, repeated after 60 s: 0.2729, after cpp: 0.2694, after jax: 0.2706, phase 3 end: 0.2696
 
 ## > 2x from the other platforms' median
 
@@ -751,20 +746,22 @@
 - jax loop dv01 twins1050 8 f64: 4.761e-03 s/policy against 4.733e-04
 - jax loop dv01 twins1050 8 f32: 3.582e-03 s/policy against 4.464e-04
 - jax loop dv01 twins1050 16 f64: 3.194e-03 s/policy against 3.535e-04
-- jax gpu myga 100000 1 f64: 6.500e-05 s/policy against 2.808e-06
-- jax gpu myga 100000 1 f32: 2.349e-06 s/policy against 7.777e-07
-- jax gpu myga 1000000 1 f32: 2.056e-06 s/policy against 7.851e-07
-- jax gpu ulsg 100000 1 f64: 4.670e-05 s/policy against 2.412e-06
-- jax gpu ulsg 100000 1 f32: 3.773e-06 s/policy against 7.368e-07
-- dotnet gpu ulsg 1000000 1 f32: 4.495e-07 s/policy against 9.007e-07
-- jax gpu ulsg 1000000 1 f32: 3.932e-06 s/policy against 7.385e-07
-- jax gpu va 100000 1 f64: 7.458e-05 s/policy against 6.948e-06
-- jax gpu va 100000 1 f32: 1.721e-05 s/policy against 3.546e-06
-- jax gpu va 1000000 1 f32: 1.772e-05 s/policy against 3.647e-06
-- jax gpu dv01 twins1050 1 f64: 1.037e-03 s/policy against 1.575e-04
-- jax gpu dv01 10500 1 f64: 8.716e-04 s/policy against 1.768e-04
-- jax gpu dv01 twins1050 1 f32: 3.961e-04 s/policy against 2.009e-05
-- jax gpu dv01 35000 1 f32: 1.830e-04 s/policy against 1.813e-05
+- jax gpu myga 100000 1 f64: 6.229e-05 s/policy against 2.693e-06
+- jax gpu myga 100000 1 f32: 2.274e-06 s/policy against 7.320e-07
+- jax gpu myga 1000000 1 f32: 2.312e-06 s/policy against 7.103e-07
+- jax gpu ulsg 100000 1 f64: 4.628e-05 s/policy against 2.368e-06
+- mojo gpu ulsg 1000000 1 f64: 4.322e-06 s/policy against 2.155e-06
+- jax gpu ulsg 100000 1 f32: 4.288e-06 s/policy against 7.378e-07
+- julia gpu ulsg 1000000 1 f32: 4.386e-07 s/policy against 9.128e-07
+- dotnet gpu ulsg 1000000 1 f32: 4.518e-07 s/policy against 9.128e-07
+- jax gpu ulsg 1000000 1 f32: 3.807e-06 s/policy against 7.433e-07
+- jax gpu va 100000 1 f64: 7.756e-05 s/policy against 6.906e-06
+- jax gpu va 100000 1 f32: 1.754e-05 s/policy against 3.467e-06
+- jax gpu va 1000000 1 f32: 1.771e-05 s/policy against 3.871e-06
+- jax gpu dv01 twins1050 1 f64: 1.097e-03 s/policy against 1.454e-04
+- jax gpu dv01 10500 1 f64: 8.569e-04 s/policy against 1.681e-04
+- jax gpu dv01 twins1050 1 f32: 4.500e-04 s/policy against 2.045e-05
+- jax gpu dv01 35000 1 f32: 1.464e-04 s/policy against 1.831e-05
 - dotnet loop myga shipped 1 f32: 5.647e-04 s/policy against 7.542e-05
 - jax loop myga shipped 1 f32: 3.569e-03 s/policy against 7.542e-05
 - dotnet loop ulsg shipped 1 f32: 5.274e-04 s/policy against 6.950e-05

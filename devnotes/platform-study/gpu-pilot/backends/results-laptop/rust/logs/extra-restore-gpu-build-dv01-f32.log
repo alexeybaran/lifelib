@@ -1,6 +1,6 @@
 $ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/run.sh gpu-build dv01 f32
 --- stdout
-{"platform": "rust", "command": "gpu-build", "model": "dv01", "ok": true, "error": null, "route": "native", "maths": "libdevice", "precision": "f32", "generate_s": 0.03404395699908491, "build_s": 10.019546577001165, "build_host_s": 7.668127403005201, "build_kernel_s": 2.3514191739959642, "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15"}
+{"platform": "rust", "command": "gpu-build", "model": "dv01", "ok": true, "error": null, "route": "native", "maths": "libdevice", "precision": "f32", "generate_s": 0.03513295999437105, "build_s": 10.052636489002907, "build_host_s": 7.755305691003741, "build_kernel_s": 2.297330797999166, "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15"}
 
 --- stderr
 

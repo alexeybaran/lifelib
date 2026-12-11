@@ -14,8 +14,8 @@ Worst relative difference |a - b| / |b| over all values, where it is, and how ma
 | julia | loop | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | julia | loop | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 178 (2,952/7,920 bit-equal) |
 | julia | gpu | f64 | shipped | myga_results.bin | 7.57e-14 at claims_death month 23 policy 1 (55,401/110,880 bit-equal) |
-| julia | gpu | f64 | 100000 | totals_100000.bin | 5.65e-14 at claims_death month 39 (2,976/7,920 bit-equal) |
-| julia | gpu | f64 | 1000000 | totals_1000000.bin | 5.59e-14 at claims_death month 42 (2,977/7,920 bit-equal) |
+| julia | gpu | f64 | 100000 | totals_100000.bin | 5.63e-14 at claims_death month 39 (2,980/7,920 bit-equal) |
+| julia | gpu | f64 | 1000000 | totals_1000000.bin | 5.74e-14 at claims_death month 39 (2,982/7,920 bit-equal) |
 | julia | gpu | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | julia | gpu | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | julia | gpu | f32 | 1000000 | totals_1000000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
@@ -25,8 +25,8 @@ Worst relative difference |a - b| / |b| over all values, where it is, and how ma
 | rust | loop | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | rust | loop | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | rust | gpu | f64 | shipped | myga_results.bin | 7.57e-14 at claims_death month 23 policy 1 (55,401/110,880 bit-equal) |
-| rust | gpu | f64 | 100000 | totals_100000.bin | 5.82e-14 at claims_death month 43 (2,971/7,920 bit-equal) |
-| rust | gpu | f64 | 1000000 | totals_1000000.bin | 6.11e-14 at claims_death month 482 (2,962/7,920 bit-equal) |
+| rust | gpu | f64 | 100000 | totals_100000.bin | 5.79e-14 at claims_death month 42 (2,970/7,920 bit-equal) |
+| rust | gpu | f64 | 1000000 | totals_1000000.bin | 6.11e-14 at claims_death month 482 (2,968/7,920 bit-equal) |
 | rust | gpu | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | rust | gpu | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | rust | gpu | f32 | 1000000 | totals_1000000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
@@ -36,8 +36,8 @@ Worst relative difference |a - b| / |b| over all values, where it is, and how ma
 | dotnet | loop | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | dotnet | loop | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 178 (2,952/7,920 bit-equal) |
 | dotnet | gpu | f64 | shipped | myga_results.bin | 7.57e-14 at claims_death month 23 policy 1 (55,401/110,880 bit-equal) |
-| dotnet | gpu | f64 | 100000 | totals_100000.bin | 5.78e-14 at claims_death month 40 (2,975/7,920 bit-equal) |
-| dotnet | gpu | f64 | 1000000 | totals_1000000.bin | 5.90e-14 at claims_death month 42 (2,974/7,920 bit-equal) |
+| dotnet | gpu | f64 | 100000 | totals_100000.bin | 5.78e-14 at claims_death month 40 (2,973/7,920 bit-equal) |
+| dotnet | gpu | f64 | 1000000 | totals_1000000.bin | 5.90e-14 at claims_death month 42 (2,976/7,920 bit-equal) |
 | dotnet | gpu | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | dotnet | gpu | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | dotnet | gpu | f32 | 1000000 | totals_1000000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
@@ -47,8 +47,8 @@ Worst relative difference |a - b| / |b| over all values, where it is, and how ma
 | codon | loop | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | codon | loop | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | codon | gpu | f64 | shipped | myga_results.bin | 7.57e-14 at claims_death month 23 policy 1 (55,401/110,880 bit-equal) |
-| codon | gpu | f64 | 100000 | totals_100000.bin | 6.05e-14 at claims_death month 43 (2,965/7,920 bit-equal) |
-| codon | gpu | f64 | 1000000 | totals_1000000.bin | 6.11e-14 at claims_death month 482 (2,964/7,920 bit-equal) |
+| codon | gpu | f64 | 100000 | totals_100000.bin | 5.93e-14 at claims_death month 43 (2,967/7,920 bit-equal) |
+| codon | gpu | f64 | 1000000 | totals_1000000.bin | 6.11e-14 at claims_death month 482 (2,967/7,920 bit-equal) |
 | codon | gpu | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | codon | gpu | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | codon | gpu | f32 | 1000000 | totals_1000000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
@@ -58,8 +58,8 @@ Worst relative difference |a - b| / |b| over all values, where it is, and how ma
 | mojo | loop | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | mojo | loop | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | mojo | gpu | f64 | shipped | myga_results.bin | 7.57e-14 at claims_death month 23 policy 1 (55,375/110,880 bit-equal) |
-| mojo | gpu | f64 | 100000 | totals_100000.bin | 5.63e-14 at claims_death month 39 (2,980/7,920 bit-equal) |
-| mojo | gpu | f64 | 1000000 | totals_1000000.bin | 5.82e-14 at claims_death month 42 (2,975/7,920 bit-equal) |
+| mojo | gpu | f64 | 100000 | totals_100000.bin | 5.70e-14 at claims_death month 40 (2,973/7,920 bit-equal) |
+| mojo | gpu | f64 | 1000000 | totals_1000000.bin | 5.77e-14 at claims_death month 42 (2,968/7,920 bit-equal) |
 | mojo | gpu | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | mojo | gpu | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 178 (2,952/7,920 bit-equal) |
 | mojo | gpu | f32 | 1000000 | totals_1000000.bin | 1.27e-04 at mva_pp month 178 (2,952/7,920 bit-equal) |
@@ -69,8 +69,8 @@ Worst relative difference |a - b| / |b| over all values, where it is, and how ma
 | cpp | loop | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | cpp | loop | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | cpp | gpu | f64 | shipped | myga_results.bin | 7.57e-14 at claims_death month 23 policy 1 (55,401/110,880 bit-equal) |
-| cpp | gpu | f64 | 100000 | totals_100000.bin | 6.04e-14 at claims_death month 42 (2,962/7,920 bit-equal) |
-| cpp | gpu | f64 | 1000000 | totals_1000000.bin | 5.84e-14 at claims_death month 42 (2,967/7,920 bit-equal) |
+| cpp | gpu | f64 | 100000 | totals_100000.bin | 6.02e-14 at claims_death month 42 (2,964/7,920 bit-equal) |
+| cpp | gpu | f64 | 1000000 | totals_1000000.bin | 5.89e-14 at claims_death month 42 (2,979/7,920 bit-equal) |
 | cpp | gpu | f32 | shipped | myga_results.bin | 1.27e-04 at mva_pp month 178 policy 3 (54,971/110,880 bit-equal) |
 | cpp | gpu | f32 | 100000 | totals_100000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
 | cpp | gpu | f32 | 1000000 | totals_1000000.bin | 1.27e-04 at mva_pp month 478 (2,952/7,920 bit-equal) |
@@ -95,23 +95,23 @@ Worst relative difference |a - b| / |b| over all values, where it is, and how ma
 | julia | f32 | shipped | myga_results.bin | 2.33e-06 at net_cf month 397 policy 10 (73,805/110,880 bit-equal) |
 | julia | f32 | 100000 | totals_100000.bin | 1.88e-06 at claims_death month 481 (2,955/7,920 bit-equal) |
 | rust | f64 | shipped | myga_results.bin | 1.55e-15 at mva_pp month 41 policy 3 (109,986/110,880 bit-equal) |
-| rust | f64 | 100000 | totals_100000.bin | 1.08e-13 at pols_if month 134 (2,973/7,920 bit-equal) |
+| rust | f64 | 100000 | totals_100000.bin | 1.07e-13 at pols_if month 134 (2,973/7,920 bit-equal) |
 | rust | f32 | shipped | myga_results.bin | 2.25e-06 at net_cf month 414 policy 6 (78,378/110,880 bit-equal) |
 | rust | f32 | 100000 | totals_100000.bin | 1.88e-06 at claims_death month 481 (2,959/7,920 bit-equal) |
 | dotnet | f64 | shipped | myga_results.bin | 2.36e-15 at net_cf month 478 policy 3 (77,089/110,880 bit-equal) |
-| dotnet | f64 | 100000 | totals_100000.bin | 1.07e-13 at pols_if month 134 (2,965/7,920 bit-equal) |
+| dotnet | f64 | 100000 | totals_100000.bin | 1.07e-13 at pols_if month 134 (2,964/7,920 bit-equal) |
 | dotnet | f32 | shipped | myga_results.bin | 2.33e-06 at net_cf month 397 policy 10 (73,804/110,880 bit-equal) |
 | dotnet | f32 | 100000 | totals_100000.bin | 1.88e-06 at claims_death month 481 (2,955/7,920 bit-equal) |
 | codon | f64 | shipped | myga_results.bin | 1.55e-15 at mva_pp month 41 policy 3 (109,987/110,880 bit-equal) |
-| codon | f64 | 100000 | totals_100000.bin | 1.08e-13 at pols_if month 134 (2,969/7,920 bit-equal) |
+| codon | f64 | 100000 | totals_100000.bin | 1.08e-13 at pols_if month 134 (2,967/7,920 bit-equal) |
 | codon | f32 | shipped | myga_results.bin | 2.25e-06 at net_cf month 414 policy 6 (78,319/110,880 bit-equal) |
 | codon | f32 | 100000 | totals_100000.bin | 1.88e-06 at claims_death month 481 (2,959/7,920 bit-equal) |
 | mojo | f64 | shipped | myga_results.bin | 2.36e-15 at net_cf month 478 policy 3 (77,274/110,880 bit-equal) |
-| mojo | f64 | 100000 | totals_100000.bin | 1.05e-13 at pols_if month 134 (2,967/7,920 bit-equal) |
+| mojo | f64 | 100000 | totals_100000.bin | 1.07e-13 at pols_if month 134 (2,965/7,920 bit-equal) |
 | mojo | f32 | shipped | myga_results.bin | 7.47e-07 at net_cf month 472 policy 6 (78,323/110,880 bit-equal) |
 | mojo | f32 | 100000 | totals_100000.bin | 3.63e-07 at claims_lapse month 427 (2,959/7,920 bit-equal) |
 | cpp | f64 | shipped | myga_results.bin | 1.55e-15 at mva_pp month 41 policy 3 (110,014/110,880 bit-equal) |
-| cpp | f64 | 100000 | totals_100000.bin | 1.06e-13 at pols_if month 134 (2,971/7,920 bit-equal) |
+| cpp | f64 | 100000 | totals_100000.bin | 1.06e-13 at pols_if month 134 (2,970/7,920 bit-equal) |
 | cpp | f32 | shipped | myga_results.bin | 2.25e-06 at net_cf month 414 policy 6 (78,381/110,880 bit-equal) |
 | cpp | f32 | 100000 | totals_100000.bin | 1.88e-06 at claims_death month 481 (2,959/7,920 bit-equal) |
 | jax | f64 | shipped | myga_results.bin | 2.36e-15 at net_cf month 478 policy 3 (77,793/110,880 bit-equal) |
@@ -164,8 +164,8 @@ gpu, shipped, myga_results.bin:
 | julia | loop | f64 | timing | unseen_totals.bin | 1.46e-13 at claims_lapse month 268 (8,259/11,355 bit-equal) |
 | julia | loop | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | julia | loop | f32 | shipped | unseen_results.bin | 6.92e-04 at sg_pp month 502 policy 1 (81,834/102,195 bit-equal) |
-| julia | gpu | f64 | 100000 | totals_100000.bin | 1.32e-12 at sg_pp month 111 (6,324/11,355 bit-equal) |
-| julia | gpu | f64 | 1000000 | totals_1000000.bin | 1.56e-12 at sg_pp month 111 (6,297/11,355 bit-equal) |
+| julia | gpu | f64 | 100000 | totals_100000.bin | 5.80e-13 at sg_pp month 111 (6,347/11,355 bit-equal) |
+| julia | gpu | f64 | 1000000 | totals_1000000.bin | 1.63e-12 at sg_pp month 111 (6,292/11,355 bit-equal) |
 | julia | gpu | f64 | shipped | unseen_results.bin | 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (89,571/102,195 bit-equal) |
 | julia | gpu | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | julia | gpu | f32 | 1000000 | totals_1000000.bin | 6.27e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
@@ -176,7 +176,7 @@ gpu, shipped, myga_results.bin:
 | rust | loop | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | rust | loop | f32 | shipped | unseen_results.bin | 6.92e-04 at sg_pp month 502 policy 1 (81,834/102,195 bit-equal) |
 | rust | gpu | f64 | 100000 | totals_100000.bin | 3.70e-12 at sg_pp month 111 (6,260/11,355 bit-equal) |
-| rust | gpu | f64 | 1000000 | totals_1000000.bin | 4.41e-13 at sg_pp month 110 (6,234/11,355 bit-equal) |
+| rust | gpu | f64 | 1000000 | totals_1000000.bin | 1.03e-12 at sg_pp month 111 (6,251/11,355 bit-equal) |
 | rust | gpu | f64 | shipped | unseen_results.bin | 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (89,570/102,195 bit-equal) |
 | rust | gpu | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | rust | gpu | f32 | 1000000 | totals_1000000.bin | 6.27e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
@@ -186,8 +186,8 @@ gpu, shipped, myga_results.bin:
 | dotnet | loop | f64 | timing | unseen_totals.bin | 1.46e-13 at claims_lapse month 268 (8,259/11,355 bit-equal) |
 | dotnet | loop | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | dotnet | loop | f32 | shipped | unseen_results.bin | 6.92e-04 at sg_pp month 502 policy 1 (81,834/102,195 bit-equal) |
-| dotnet | gpu | f64 | 100000 | totals_100000.bin | 2.28e-12 at sg_pp month 111 (6,255/11,355 bit-equal) |
-| dotnet | gpu | f64 | 1000000 | totals_1000000.bin | 1.30e-12 at sg_pp month 111 (6,227/11,355 bit-equal) |
+| dotnet | gpu | f64 | 100000 | totals_100000.bin | 2.07e-12 at sg_pp month 111 (6,248/11,355 bit-equal) |
+| dotnet | gpu | f64 | 1000000 | totals_1000000.bin | 1.17e-12 at sg_pp month 111 (6,248/11,355 bit-equal) |
 | dotnet | gpu | f64 | shipped | unseen_results.bin | 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (89,570/102,195 bit-equal) |
 | dotnet | gpu | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | dotnet | gpu | f32 | 1000000 | totals_1000000.bin | 6.27e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
@@ -197,8 +197,8 @@ gpu, shipped, myga_results.bin:
 | codon | loop | f64 | timing | unseen_totals.bin | 1.46e-13 at claims_lapse month 268 (7,999/11,355 bit-equal) |
 | codon | loop | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | codon | loop | f32 | shipped | unseen_results.bin | 6.92e-04 at sg_pp month 502 policy 1 (81,834/102,195 bit-equal) |
-| codon | gpu | f64 | 100000 | totals_100000.bin | 2.58e-12 at sg_pp month 111 (6,267/11,355 bit-equal) |
-| codon | gpu | f64 | 1000000 | totals_1000000.bin | 1.03e-12 at sg_pp month 111 (6,242/11,355 bit-equal) |
+| codon | gpu | f64 | 100000 | totals_100000.bin | 2.38e-12 at sg_pp month 111 (6,258/11,355 bit-equal) |
+| codon | gpu | f64 | 1000000 | totals_1000000.bin | 7.44e-13 at sg_pp month 111 (6,252/11,355 bit-equal) |
 | codon | gpu | f64 | shipped | unseen_results.bin | 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (89,573/102,195 bit-equal) |
 | codon | gpu | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | codon | gpu | f32 | 1000000 | totals_1000000.bin | 6.27e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
@@ -208,8 +208,8 @@ gpu, shipped, myga_results.bin:
 | mojo | loop | f64 | timing | unseen_totals.bin | 1.46e-13 at claims_lapse month 268 (8,001/11,355 bit-equal) |
 | mojo | loop | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | mojo | loop | f32 | shipped | unseen_results.bin | 6.92e-04 at sg_pp month 502 policy 1 (81,834/102,195 bit-equal) |
-| mojo | gpu | f64 | 100000 | totals_100000.bin | 2.42e-12 at sg_pp month 111 (6,292/11,355 bit-equal) |
-| mojo | gpu | f64 | 1000000 | totals_1000000.bin | 8.67e-13 at sg_pp month 111 (6,253/11,355 bit-equal) |
+| mojo | gpu | f64 | 100000 | totals_100000.bin | 2.72e-12 at sg_pp month 111 (6,323/11,355 bit-equal) |
+| mojo | gpu | f64 | 1000000 | totals_1000000.bin | 4.41e-13 at sg_pp month 110 (6,267/11,355 bit-equal) |
 | mojo | gpu | f64 | shipped | unseen_results.bin | 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (90,570/102,195 bit-equal) |
 | mojo | gpu | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | mojo | gpu | f32 | 1000000 | totals_1000000.bin | 6.27e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
@@ -219,8 +219,8 @@ gpu, shipped, myga_results.bin:
 | cpp | loop | f64 | timing | unseen_totals.bin | 1.46e-13 at claims_lapse month 268 (7,999/11,355 bit-equal) |
 | cpp | loop | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | cpp | loop | f32 | shipped | unseen_results.bin | 6.92e-04 at sg_pp month 502 policy 1 (81,834/102,195 bit-equal) |
-| cpp | gpu | f64 | 100000 | totals_100000.bin | 7.46e-13 at sg_pp month 111 (6,259/11,355 bit-equal) |
-| cpp | gpu | f64 | 1000000 | totals_1000000.bin | 7.44e-13 at sg_pp month 111 (6,265/11,355 bit-equal) |
+| cpp | gpu | f64 | 100000 | totals_100000.bin | 3.91e-12 at sg_pp month 111 (6,262/11,355 bit-equal) |
+| cpp | gpu | f64 | 1000000 | totals_1000000.bin | 4.34e-13 at net_cf month 265 (6,257/11,355 bit-equal) |
 | cpp | gpu | f64 | shipped | unseen_results.bin | 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (89,573/102,195 bit-equal) |
 | cpp | gpu | f32 | 100000 | totals_100000.bin | 6.19e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | cpp | gpu | f32 | 1000000 | totals_1000000.bin | 6.27e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
@@ -231,7 +231,7 @@ gpu, shipped, myga_results.bin:
 | jax | loop | f64 | timing | unseen_totals.bin | 9.25e-13 at sg_pp month 111 (6,197/11,355 bit-equal) |
 | jax | loop | f32 | 25000 | totals_25000.bin | 5.79e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | jax | loop | f32 | shipped | unseen_results.bin | 7.04e-04 at mth_deduction_forgone_pp month 244 policy 1 (81,834/102,195 bit-equal) |
-| jax | gpu | f64 | 100000 | totals_100000.bin | 2.23e-13 at sg_pp month 111 (6,580/11,355 bit-equal) |
+| jax | gpu | f64 | 100000 | totals_100000.bin | 2.23e-13 at sg_pp month 111 (6,528/11,355 bit-equal) |
 | jax | gpu | f64 | shipped | unseen_results.bin | 8.08e-12 at mth_deduction_forgone_pp month 250 policy 2 (86,410/102,195 bit-equal) |
 | jax | gpu | f32 | 100000 | totals_100000.bin | 5.72e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
 | jax | gpu | f32 | 1000000 | totals_1000000.bin | 5.79e-04 at sg_pp month 111 (6,184/11,355 bit-equal) |
@@ -241,7 +241,7 @@ gpu, shipped, myga_results.bin:
 
 | platform | precision | book | file | agreement |
 |---|---|---|---|---|
-| julia | f64 | 100000 | totals_100000.bin | 1.54e-11 at sg_pp month 111 (6,200/11,355 bit-equal) |
+| julia | f64 | 100000 | totals_100000.bin | 1.61e-11 at sg_pp month 111 (6,198/11,355 bit-equal) |
 | julia | f64 | shipped | unseen_results.bin | 1.05e-13 at sg_pp month 631 policy 2 (100,037/102,195 bit-equal) |
 | julia | f32 | 100000 | totals_100000.bin | 1.17e-05 at net_cf month 349 (6,185/11,355 bit-equal) |
 | julia | f32 | shipped | unseen_results.bin | 4.94e-06 at net_cf month 204 policy 5 (95,967/102,195 bit-equal) |
@@ -249,23 +249,23 @@ gpu, shipped, myga_results.bin:
 | rust | f64 | shipped | unseen_results.bin | 1.24e-15 at expenses month 676 policy 2 (100,821/102,195 bit-equal) |
 | rust | f32 | 100000 | totals_100000.bin | 1.36e-06 at net_cf month 0 (6,193/11,355 bit-equal) |
 | rust | f32 | shipped | unseen_results.bin | 5.13e-07 at net_cf month 468 policy 1 (100,718/102,195 bit-equal) |
-| dotnet | f64 | 100000 | totals_100000.bin | 2.13e-12 at sg_pp month 111 (6,203/11,355 bit-equal) |
+| dotnet | f64 | 100000 | totals_100000.bin | 1.92e-12 at sg_pp month 111 (6,202/11,355 bit-equal) |
 | dotnet | f64 | shipped | unseen_results.bin | 1.05e-13 at sg_pp month 631 policy 2 (99,783/102,195 bit-equal) |
 | dotnet | f32 | 100000 | totals_100000.bin | 1.17e-05 at net_cf month 349 (6,185/11,355 bit-equal) |
 | dotnet | f32 | shipped | unseen_results.bin | 4.94e-06 at net_cf month 204 policy 5 (95,784/102,195 bit-equal) |
-| codon | f64 | 100000 | totals_100000.bin | 2.44e-12 at sg_pp month 111 (6,206/11,355 bit-equal) |
+| codon | f64 | 100000 | totals_100000.bin | 2.23e-12 at sg_pp month 111 (6,204/11,355 bit-equal) |
 | codon | f64 | shipped | unseen_results.bin | 1.22e-15 at claims_death month 680 policy 2 (100,823/102,195 bit-equal) |
 | codon | f32 | 100000 | totals_100000.bin | 1.36e-06 at net_cf month 0 (6,195/11,355 bit-equal) |
 | codon | f32 | shipped | unseen_results.bin | 5.13e-07 at net_cf month 468 policy 1 (101,204/102,195 bit-equal) |
-| mojo | f64 | 100000 | totals_100000.bin | 2.52e-12 at sg_pp month 111 (6,205/11,355 bit-equal) |
+| mojo | f64 | 100000 | totals_100000.bin | 2.82e-12 at sg_pp month 111 (6,198/11,355 bit-equal) |
 | mojo | f64 | shipped | unseen_results.bin | 1.05e-13 at sg_pp month 631 policy 2 (100,600/102,195 bit-equal) |
 | mojo | f32 | 100000 | totals_100000.bin | 1.23e-05 at net_cf month 349 (6,185/11,355 bit-equal) |
 | mojo | f32 | shipped | unseen_results.bin | 4.94e-06 at net_cf month 204 policy 5 (96,047/102,195 bit-equal) |
-| cpp | f64 | 100000 | totals_100000.bin | 6.30e-13 at sg_pp month 111 (6,203/11,355 bit-equal) |
+| cpp | f64 | 100000 | totals_100000.bin | 3.79e-12 at sg_pp month 111 (6,205/11,355 bit-equal) |
 | cpp | f64 | shipped | unseen_results.bin | 1.22e-15 at claims_death month 680 policy 2 (100,820/102,195 bit-equal) |
 | cpp | f32 | 100000 | totals_100000.bin | 1.36e-06 at net_cf month 0 (6,193/11,355 bit-equal) |
 | cpp | f32 | shipped | unseen_results.bin | 5.13e-07 at net_cf month 468 policy 1 (100,714/102,195 bit-equal) |
-| jax | f64 | 100000 | totals_100000.bin | 2.77e-13 at sg_pp month 111 (6,477/11,355 bit-equal) |
+| jax | f64 | 100000 | totals_100000.bin | 2.77e-13 at sg_pp month 111 (6,504/11,355 bit-equal) |
 | jax | f64 | shipped | unseen_results.bin | 7.26e-14 at sg_pp month 599 policy 2 (99,645/102,195 bit-equal) |
 | jax | f32 | shipped | unseen_results.bin | 8.49e-06 at sg_pp month 80 policy 0 (96,040/102,195 bit-equal) |
 
@@ -315,8 +315,8 @@ gpu, shipped, unseen_results.bin:
 | julia | loop | f64 | timing | va_totals.bin | 2.91e-10 at withdrawals month 212 (4,654/14,700 bit-equal) |
 | julia | loop | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | julia | loop | f32 | shipped | va_results.bin | 2.40e-02 at surr_benefit_pp month 211 policy 15 (226,058/338,100 bit-equal) |
-| julia | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,467/14,700 bit-equal) |
-| julia | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,562/14,700 bit-equal) |
+| julia | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,466/14,700 bit-equal) |
+| julia | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,445/14,700 bit-equal) |
 | julia | gpu | f64 | shipped | va_results.bin | 3.18e-10 at sa_pp_1 month 251 policy 4 (236,281/338,100 bit-equal) |
 | julia | gpu | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | julia | gpu | f32 | 1000000 | totals_1000000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
@@ -326,8 +326,8 @@ gpu, shipped, unseen_results.bin:
 | rust | loop | f64 | timing | va_totals.bin | 2.91e-10 at withdrawals month 212 (4,637/14,700 bit-equal) |
 | rust | loop | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | rust | loop | f32 | shipped | va_results.bin | 2.40e-02 at surr_benefit_pp month 211 policy 15 (226,058/338,100 bit-equal) |
-| rust | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,471/14,700 bit-equal) |
-| rust | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,416/14,700 bit-equal) |
+| rust | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,457/14,700 bit-equal) |
+| rust | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,407/14,700 bit-equal) |
 | rust | gpu | f64 | shipped | va_results.bin | 3.18e-10 at sa_pp_1 month 251 policy 4 (236,334/338,100 bit-equal) |
 | rust | gpu | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | rust | gpu | f32 | 1000000 | totals_1000000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
@@ -337,8 +337,8 @@ gpu, shipped, unseen_results.bin:
 | dotnet | loop | f64 | timing | va_totals.bin | 2.91e-10 at withdrawals month 212 (4,652/14,700 bit-equal) |
 | dotnet | loop | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | dotnet | loop | f32 | shipped | va_results.bin | 2.40e-02 at surr_benefit_pp month 211 policy 15 (226,058/338,100 bit-equal) |
-| dotnet | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,458/14,700 bit-equal) |
-| dotnet | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,436/14,700 bit-equal) |
+| dotnet | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,471/14,700 bit-equal) |
+| dotnet | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,416/14,700 bit-equal) |
 | dotnet | gpu | f64 | shipped | va_results.bin | 3.18e-10 at sa_pp_1 month 251 policy 4 (236,318/338,100 bit-equal) |
 | dotnet | gpu | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | dotnet | gpu | f32 | 1000000 | totals_1000000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
@@ -348,8 +348,8 @@ gpu, shipped, unseen_results.bin:
 | codon | loop | f64 | timing | va_totals.bin | 2.91e-10 at withdrawals month 212 (4,637/14,700 bit-equal) |
 | codon | loop | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | codon | loop | f32 | shipped | va_results.bin | 2.40e-02 at surr_benefit_pp month 211 policy 15 (226,058/338,100 bit-equal) |
-| codon | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,431/14,700 bit-equal) |
-| codon | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,423/14,700 bit-equal) |
+| codon | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,435/14,700 bit-equal) |
+| codon | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,432/14,700 bit-equal) |
 | codon | gpu | f64 | shipped | va_results.bin | 3.18e-10 at sa_pp_1 month 251 policy 4 (236,318/338,100 bit-equal) |
 | codon | gpu | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | codon | gpu | f32 | 1000000 | totals_1000000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
@@ -359,8 +359,8 @@ gpu, shipped, unseen_results.bin:
 | mojo | loop | f64 | timing | va_totals.bin | 2.91e-10 at withdrawals month 212 (4,637/14,700 bit-equal) |
 | mojo | loop | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | mojo | loop | f32 | shipped | va_results.bin | 2.40e-02 at surr_benefit_pp month 211 policy 15 (226,058/338,100 bit-equal) |
-| mojo | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,441/14,700 bit-equal) |
-| mojo | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,449/14,700 bit-equal) |
+| mojo | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,464/14,700 bit-equal) |
+| mojo | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,427/14,700 bit-equal) |
 | mojo | gpu | f64 | shipped | va_results.bin | 3.18e-10 at sa_pp_1 month 251 policy 4 (236,292/338,100 bit-equal) |
 | mojo | gpu | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | mojo | gpu | f32 | 1000000 | totals_1000000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
@@ -370,8 +370,8 @@ gpu, shipped, unseen_results.bin:
 | cpp | loop | f64 | timing | va_totals.bin | 2.91e-10 at withdrawals month 212 (4,637/14,700 bit-equal) |
 | cpp | loop | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | cpp | loop | f32 | shipped | va_results.bin | 2.40e-02 at surr_benefit_pp month 211 policy 15 (226,058/338,100 bit-equal) |
-| cpp | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,473/14,700 bit-equal) |
-| cpp | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,435/14,700 bit-equal) |
+| cpp | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,440/14,700 bit-equal) |
+| cpp | gpu | f64 | 1000000 | totals_1000000.bin | 2.91e-10 at withdrawals month 212 (3,425/14,700 bit-equal) |
 | cpp | gpu | f64 | shipped | va_results.bin | 3.18e-10 at sa_pp_1 month 251 policy 4 (236,318/338,100 bit-equal) |
 | cpp | gpu | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | cpp | gpu | f32 | 1000000 | totals_1000000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
@@ -381,7 +381,7 @@ gpu, shipped, unseen_results.bin:
 | jax | loop | f64 | timing | va_totals.bin | 2.91e-10 at withdrawals month 212 (3,424/14,700 bit-equal) |
 | jax | loop | f32 | shipped | va_results.bin | 2.40e-02 at surr_benefit_pp month 211 policy 15 (226,058/338,100 bit-equal) |
 | jax | loop | f32 | timing | va_totals.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
-| jax | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,687/14,700 bit-equal) |
+| jax | gpu | f64 | 100000 | totals_100000.bin | 2.91e-10 at withdrawals month 212 (3,729/14,700 bit-equal) |
 | jax | gpu | f64 | shipped | va_results.bin | 3.18e-10 at sa_pp_1 month 251 policy 4 (235,891/338,100 bit-equal) |
 | jax | gpu | f32 | 100000 | totals_100000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
 | jax | gpu | f32 | 1000000 | totals_1000000.bin | 2.40e-02 at withdrawals month 212 (3,385/14,700 bit-equal) |
@@ -391,27 +391,27 @@ gpu, shipped, unseen_results.bin:
 
 | platform | precision | book | file | agreement |
 |---|---|---|---|---|
-| julia | f64 | 100000 | totals_100000.bin | 6.10e-12 at net_cf month 149 (3,456/14,700 bit-equal) |
+| julia | f64 | 100000 | totals_100000.bin | 5.99e-12 at net_cf month 149 (3,447/14,700 bit-equal) |
 | julia | f64 | shipped | va_results.bin | 1.38e-13 at net_cf month 191 policy 6 (314,759/338,100 bit-equal) |
 | julia | f32 | 100000 | totals_100000.bin | 6.51e-06 at net_cf month 149 (3,428/14,700 bit-equal) |
 | julia | f32 | shipped | va_results.bin | 1.31e-05 at net_cf month 64 policy 19 (313,319/338,100 bit-equal) |
-| rust | f64 | 100000 | totals_100000.bin | 4.66e-13 at net_cf month 149 (3,530/14,700 bit-equal) |
+| rust | f64 | 100000 | totals_100000.bin | 3.60e-13 at net_cf month 149 (3,526/14,700 bit-equal) |
 | rust | f64 | shipped | va_results.bin | 1.47e-13 at net_cf month 188 policy 6 (321,123/338,100 bit-equal) |
 | rust | f32 | 100000 | totals_100000.bin | 6.51e-06 at net_cf month 149 (3,696/14,700 bit-equal) |
 | rust | f32 | shipped | va_results.bin | 1.31e-05 at net_cf month 64 policy 19 (322,730/338,100 bit-equal) |
-| dotnet | f64 | 100000 | totals_100000.bin | 2.20e-13 at net_cf month 149 (3,486/14,700 bit-equal) |
+| dotnet | f64 | 100000 | totals_100000.bin | 1.69e-13 at net_cf month 137 (3,480/14,700 bit-equal) |
 | dotnet | f64 | shipped | va_results.bin | 1.38e-13 at net_cf month 191 policy 6 (303,901/338,100 bit-equal) |
 | dotnet | f32 | 100000 | totals_100000.bin | 6.51e-06 at net_cf month 149 (3,434/14,700 bit-equal) |
 | dotnet | f32 | shipped | va_results.bin | 1.31e-05 at net_cf month 64 policy 19 (312,125/338,100 bit-equal) |
-| codon | f64 | 100000 | totals_100000.bin | 3.37e-13 at net_cf month 146 (3,516/14,700 bit-equal) |
+| codon | f64 | 100000 | totals_100000.bin | 2.96e-13 at net_cf month 146 (3,512/14,700 bit-equal) |
 | codon | f64 | shipped | va_results.bin | 1.47e-13 at net_cf month 188 policy 6 (321,454/338,100 bit-equal) |
 | codon | f32 | 100000 | totals_100000.bin | 6.51e-06 at net_cf month 149 (3,618/14,700 bit-equal) |
 | codon | f32 | shipped | va_results.bin | 1.31e-05 at net_cf month 64 policy 19 (325,293/338,100 bit-equal) |
-| mojo | f64 | 100000 | totals_100000.bin | 1.72e-12 at net_cf month 149 (3,524/14,700 bit-equal) |
+| mojo | f64 | 100000 | totals_100000.bin | 1.93e-12 at net_cf month 149 (3,523/14,700 bit-equal) |
 | mojo | f64 | shipped | va_results.bin | 1.47e-13 at net_cf month 188 policy 6 (306,915/338,100 bit-equal) |
 | mojo | f32 | 100000 | totals_100000.bin | 6.51e-06 at net_cf month 149 (3,414/14,700 bit-equal) |
 | mojo | f32 | shipped | va_results.bin | 3.03e-04 at net_cf month 191 policy 6 (313,359/338,100 bit-equal) |
-| cpp | f64 | 100000 | totals_100000.bin | 1.53e-12 at net_cf month 149 (3,481/14,700 bit-equal) |
+| cpp | f64 | 100000 | totals_100000.bin | 9.84e-13 at net_cf month 149 (3,489/14,700 bit-equal) |
 | cpp | f64 | shipped | va_results.bin | 1.47e-13 at net_cf month 188 policy 6 (321,412/338,100 bit-equal) |
 | cpp | f32 | 100000 | totals_100000.bin | 6.51e-06 at net_cf month 149 (3,618/14,700 bit-equal) |
 | cpp | f32 | shipped | va_results.bin | 1.31e-05 at net_cf month 64 policy 19 (325,265/338,100 bit-equal) |
@@ -652,7 +652,7 @@ gpu, shipped, va_results.bin:
 | mojo | f64 | shipped | cs01.bin | 9.73e-14 (8/36 bit-equal) |
 | mojo | f64 | twins1050 | liability_pv.bin | 3.04e-15 (8,700/40,950 bit-equal) |
 | mojo | f64 | twins1050 | dv01.bin | 3.49e-10 (28/36 bit-equal) |
-| mojo | f64 | twins1050 | cs01.bin | 1.04e-13 (5/36 bit-equal) |
+| mojo | f64 | twins1050 | cs01.bin | 1.04e-13 (6/36 bit-equal) |
 | mojo | f32 | twins1050 | liability_pv.bin | 2.38e-06 (16,800/40,950 bit-equal) |
 | mojo | f32 | twins1050 | dv01.bin | 1.03e-01 (5/36 bit-equal) |
 | mojo | f32 | twins1050 | cs01.bin | 6.90e-06 (0/36 bit-equal) |

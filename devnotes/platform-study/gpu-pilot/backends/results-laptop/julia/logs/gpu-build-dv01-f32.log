@@ -1,6 +1,6 @@
 $ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-build dv01 f32
 --- stdout
-{"build_s":3.511749593,"command":"gpu-build","error":null,"generate_s":4.895508311,"model":"dv01","ok":true,"platform":"julia","ptx_bytes":5194063,"route":"native","toolchain":"CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths"}
+{"build_s":3.546802359,"command":"gpu-build","error":null,"generate_s":4.854200119,"model":"dv01","ok":true,"platform":"julia","ptx_bytes":5194063,"route":"native","toolchain":"CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths"}
 
 --- stderr
 WARNING: Detected access to binding `GM.P` in a world prior to its definition world.

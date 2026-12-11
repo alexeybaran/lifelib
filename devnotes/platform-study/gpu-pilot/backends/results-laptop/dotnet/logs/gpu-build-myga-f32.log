@@ -1,6 +1,6 @@
 $ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh gpu-build myga f32
 --- stdout
-{"platform": "dotnet", "command": "gpu-build", "model": "myga", "ok": true, "error": null, "precision": "f32", "route": "ilgpu-libdevice", "generate_s": 0.085, "build_s": 3.461, "generator_build_s": 0, "memoised_sites": 0, "toolchain": ".NET SDK 10.0.405, C# (Roslyn), RyuJIT, generator gen/Gen (C#), ILGPU 1.5.3 for the gpu form"}
+{"platform": "dotnet", "command": "gpu-build", "model": "myga", "ok": true, "error": null, "precision": "f32", "route": "ilgpu-libdevice", "generate_s": 0.086, "build_s": 3.500, "generator_build_s": 0, "memoised_sites": 0, "toolchain": ".NET SDK 10.0.405, C# (Roslyn), RyuJIT, generator gen/Gen (C#), ILGPU 1.5.3 for the gpu form"}
 
 --- stderr
 

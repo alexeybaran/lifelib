@@ -1332,3 +1332,419 @@
 [22:51:45] mojo phase 3: 1.3 min elapsed against 3.2 predicted; run so far 3.5 min of 5.7 predicted
 [22:51:45] == phase 3 done: 1.3 min elapsed against 3.2 predicted
 [22:51:45] done in 3.5 min (--no-report: reports not written; run --recheck)
+[23:03:23] DV01 inputs (models/dv01/inputs, not in git): made, 37 files, sha256 dcd5d1cfcdfc (the folder existed before: remade)
+[23:03:23] stage full; machine: {"os": "Ubuntu 24.04.5 LTS", "kernel": "6.18.58.1-microsoft-standard-WSL2", "wsl": true, "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics", "logical_cpus": 16, "threads_per_core": "2", "memory_gb": 23.5, "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB", "cuda_driver": null, "python3": "3.12.3", "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "taskset": true}
+[23:03:23] Predicted minutes, stage full (what is left in this folder):
+[23:03:23] 
+[23:03:23] | platform | 1 data-prep, loop builds | 1 GPU builds* | 2 CPU runs | 3 GPU runs*, precision | total |
+[23:03:23] |---|---|---|---|---|---|
+[23:03:23] | julia | 0.0 | 1.8 | n/a | 3.5 | 5.3 |
+[23:03:23] | rust | 0.0 | 0.5 | n/a | 3.5 | 4.1 |
+[23:03:23] | dotnet | 0.0 | 0.5 | n/a | 4.1 | 4.6 |
+[23:03:23] | codon | 0.0 | 1.3 | n/a | 3.3 | 4.6 |
+[23:03:23] | mojo | 0.0 | 1.7 | n/a | 4.4 | 6.2 |
+[23:03:23] | cpp | 0.0 | 0.6 | n/a | 3.3 | 3.9 |
+[23:03:23] | jax | 0.0 | 1.5 | n/a | 6.6 | 8.1 |
+[23:03:23] | (calibration) | n/a | n/a | 0.6 | 1.8 | 2.4 |
+[23:03:23] | **all** | **0.0** | **8.0** | **0.6** | **30.5** | **39.1** |
+[23:03:23] 
+[23:03:23] * assumed, nothing measured yet: the six recursive builds at once take max(longest, sum / 3); gpu-build as long as loop-build; each gpu-run 2 s plus the reference route's compile time plus its passes at the reference routes' rates (laptop, Windows); the precision test 3 s.
+[23:03:23] 
+[23:03:23] Skipped by prediction (pass above 30 s): jax gpu myga 1000000 x1 f64 (predicted 65 s); jax gpu ulsg 1000000 x1 f64 (predicted 47 s); jax gpu va 1000000 x1 f64 (predicted 75 s)
+[23:03:23] julia: clean start: removed backends/julia/build/dv01 (0.2 MB), backends/julia/build/myga (0.3 MB), backends/julia/build/ulsg (0.2 MB), backends/julia/build/va (0.5 MB)
+[23:03:23] rust: clean start: removed backends/rust/build/dv01 (3.1 MB), backends/rust/build/myga (2.4 MB), backends/rust/build/ulsg (2.0 MB), backends/rust/build/va (4.4 MB)
+[23:03:23] dotnet: clean start: removed backends/dotnet/build/dv01 (9.0 MB), backends/dotnet/build/myga (8.8 MB), backends/dotnet/build/ulsg (8.7 MB), backends/dotnet/build/va (9.7 MB)
+[23:03:23] codon: clean start: removed backends/codon/build (13.6 MB)
+[23:03:23] mojo: clean start: removed backends/mojo/build (7.0 MB)
+[23:03:23] cpp: clean start: removed backends/cpp/build/dv01 (4.0 MB), backends/cpp/build/myga (3.4 MB), backends/cpp/build/ulsg (2.9 MB), backends/cpp/build/va (6.0 MB)
+[23:03:23] jax: clean start: removed backends/jax/build (9.1 MB), backends/jax/__pycache__ (0.2 MB)
+[23:03:23] == phase 1: builds and shipped-book checks; predicted 8.0 min
+[23:03:23] julia myga data-prep: ok, 3.035 s
+[23:03:42] julia myga gpu-build f64: ok
+[23:03:58] julia myga gpu-build f32: ok
+[23:04:09] julia ulsg data-prep: ok, 2.748 s
+[23:04:24] julia ulsg gpu-build f64: ok
+[23:04:39] julia ulsg gpu-build f32: ok
+[23:04:39] julia va data-prep: ok, 3.878 s
+[23:05:00] julia va gpu-build f64: ok
+[23:05:20] julia va gpu-build f32: ok
+[23:05:20] julia dv01 data-prep: ok, 3.013 s
+[23:05:36] julia dv01 gpu-build f64: ok
+[23:05:52] julia dv01 gpu-build f32: ok
+[23:05:52] julia phase 1: 2.5 min elapsed against 1.8 predicted; run so far 2.5 min of 39.1 predicted
+[23:05:52] rust myga data-prep: ok, 0.006 s
+[23:06:02] rust myga gpu-build f64: ok
+[23:06:11] rust myga gpu-build f32: ok
+[23:06:20] rust ulsg data-prep: ok, 0.005 s
+[23:06:28] rust ulsg gpu-build f64: ok
+[23:06:36] rust ulsg gpu-build f32: ok
+[23:06:36] rust va data-prep: ok, 0.013 s
+[23:07:01] rust va gpu-build f64: ok
+[23:07:27] rust va gpu-build f32: ok
+[23:07:27] rust dv01 data-prep: ok, 0.007 s
+[23:07:37] rust dv01 gpu-build f64: ok
+[23:07:46] rust dv01 gpu-build f32: ok
+[23:07:46] rust phase 1: 1.9 min elapsed against 0.5 predicted; run so far 4.4 min of 39.1 predicted
+[23:07:46] dotnet myga data-prep: ok, 3.376 s
+[23:07:51] dotnet myga gpu-build f64: ok
+[23:07:55] dotnet myga gpu-build f32: ok
+[23:07:59] dotnet ulsg data-prep: ok, 0.127 s
+[23:08:02] dotnet ulsg gpu-build f64: ok
+[23:08:06] dotnet ulsg gpu-build f32: ok
+[23:08:06] dotnet va data-prep: ok, 0.233 s
+[23:08:10] dotnet va gpu-build f64: ok
+[23:08:15] dotnet va gpu-build f32: ok
+[23:08:15] dotnet dv01 data-prep: ok, 0.178 s
+[23:08:18] dotnet dv01 gpu-build f64: ok
+[23:08:22] dotnet dv01 gpu-build f32: ok
+[23:08:22] dotnet phase 1: 0.6 min elapsed against 0.5 predicted; run so far 5.0 min of 39.1 predicted
+[23:08:22] codon myga data-prep: ok, 0.024 s
+[23:08:53] codon myga gpu-build f64: ok
+[23:09:05] codon myga gpu-build f32: ok
+[23:09:17] codon ulsg data-prep: ok, 0.017 s
+[23:09:28] codon ulsg gpu-build f64: ok
+[23:09:40] codon ulsg gpu-build f32: ok
+[23:09:40] codon va data-prep: ok, 0.032 s
+[23:09:52] codon va gpu-build f64: ok
+[23:10:04] codon va gpu-build f32: ok
+[23:10:04] codon dv01 data-prep: ok, 0.026 s
+[23:10:15] codon dv01 gpu-build f64: ok
+[23:10:27] codon dv01 gpu-build f32: ok
+[23:10:27] codon phase 1: 2.1 min elapsed against 1.3 predicted; run so far 7.1 min of 39.1 predicted
+[23:10:27] mojo myga data-prep: ok, 0.017 s
+[23:10:32] mojo myga gpu-build f64: ok
+[23:10:38] mojo myga gpu-build f32: ok
+[23:10:43] mojo ulsg data-prep: ok, 0.015 s
+[23:10:48] mojo ulsg gpu-build f64: ok
+[23:10:53] mojo ulsg gpu-build f32: ok
+[23:10:53] mojo va data-prep: ok, 0.025 s
+[23:10:59] mojo va gpu-build f64: ok
+[23:11:06] mojo va gpu-build f32: ok
+[23:11:06] mojo dv01 data-prep: ok, 0.068 s
+[23:11:11] mojo dv01 gpu-build f64: ok
+[23:11:16] mojo dv01 gpu-build f32: ok
+[23:11:16] mojo phase 1: 0.8 min elapsed against 1.7 predicted; run so far 7.9 min of 39.1 predicted
+[23:11:16] cpp myga data-prep: ok, 0.003 s
+[23:11:21] cpp myga gpu-build f64: ok
+[23:11:26] cpp myga gpu-build f32: ok
+[23:11:27] cpp ulsg data-prep: ok, 0.003 s
+[23:11:30] cpp ulsg gpu-build f64: ok
+[23:11:34] cpp ulsg gpu-build f32: ok
+[23:11:34] cpp va data-prep: ok, 0.006 s
+[23:11:52] cpp va gpu-build f64: ok
+[23:12:22] cpp va gpu-build f32: ok
+[23:12:22] cpp dv01 data-prep: ok, 0.003 s
+[23:12:27] cpp dv01 gpu-build f64: ok
+[23:12:32] cpp dv01 gpu-build f32: ok
+[23:12:32] cpp phase 1: 1.3 min elapsed against 0.6 predicted; run so far 9.2 min of 39.1 predicted
+[23:12:32] jax myga data-prep: ok, 0.412 s
+[23:12:36] jax myga gpu-build f64: ok
+[23:12:37] jax myga gpu-build f32: ok
+[23:12:39] jax ulsg data-prep: ok, 0.236 s
+[23:12:41] jax ulsg gpu-build f64: ok
+[23:12:42] jax ulsg gpu-build f32: ok
+[23:12:42] jax va data-prep: ok, 0.304 s
+[23:12:46] jax va gpu-build f64: ok
+[23:12:50] jax va gpu-build f32: ok
+[23:12:50] jax dv01 data-prep: ok, 0.260 s
+[23:12:52] jax dv01 gpu-build f64: ok
+[23:12:55] jax dv01 gpu-build f32: ok
+[23:12:55] jax phase 1: 0.4 min elapsed against 1.5 predicted; run so far 9.5 min of 39.1 predicted
+[23:12:55] == phase 1 done: 9.5 min elapsed against 8.0 predicted
+[23:12:55] == phase 3: GPU runs; predicted 30.5 min
+[23:12:56] calibration gpu cpp myga 100000 f32 (phase 3 start): 0.0685 s
+[23:12:58] calibration gpu cpp myga 100000 f64 (phase 3 start): 0.2662 s
+[23:13:17] julia myga gpu 100000 x1 f64: kernel 0.255 s, check pass [predicted 0.27 s, measured] flags ['disturbed']
+[23:14:04] julia myga gpu 1000000 x1 f64: kernel 3.088 s, check pass [predicted 2.71 s, measured] flags ['disturbed']
+[23:14:22] julia myga gpu 100000 x1 f32: kernel 0.054 s, check rel 1.5e-05 [predicted 0.07 s, measured] flags ['disturbed']
+[23:14:59] julia myga gpu 1000000 x1 f32: kernel 0.537 s, check rel 1.5e-05 [predicted 0.69 s, measured] flags ['disturbed']
+[23:14:59] julia myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:14:59] julia myga precision gpu shipped f32 vs own f64: PASS (worst ratio 0.127)
+[23:14:59] julia myga precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:14:59] julia after myga: 2.0 min elapsed, 0.6 predicted to here, 3.5 for the platform
+[23:15:16] julia ulsg gpu 100000 x1 f64: kernel 0.212 s, check pass [predicted 0.22 s, measured] flags ['disturbed']
+[23:15:55] julia ulsg gpu 1000000 x1 f64: kernel 2.108 s, check pass [predicted 2.21 s, measured] flags ['disturbed']
+[23:16:11] julia ulsg gpu 100000 x1 f32: kernel 0.050 s, check rel 2.4e-05 [predicted 0.05 s, measured] flags ['disturbed']
+[23:16:44] julia ulsg gpu 1000000 x1 f32: kernel 0.439 s, check rel 2.4e-05 [predicted 0.45 s, measured] flags ['disturbed']
+[23:16:44] julia ulsg precision loop shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:16:44] julia ulsg precision gpu shipped f32 vs own f64: PASS (worst ratio 0.129)
+[23:16:44] julia ulsg precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:16:44] julia after ulsg: 3.8 min elapsed, 1.0 predicted to here, 3.5 for the platform
+[23:17:14] julia va gpu 100000 x1 f64: kernel 1.165 s, check pass [predicted 1.04 s, measured] flags ['disturbed']
+[23:18:22] julia va gpu 1000000 x1 f64: kernel 10.373 s, check pass [predicted 10.41 s, measured] flags ['disturbed']
+[23:18:49] julia va gpu 100000 x1 f32: kernel 0.406 s, check rel 1.0e-04 [predicted 0.39 s, measured] flags ['disturbed']
+[23:19:43] julia va gpu 1000000 x1 f32: kernel 4.062 s, check rel 1.0e-04 [predicted 3.86 s, measured] flags ['disturbed']
+[23:19:43] julia va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.291)
+[23:19:43] julia va precision gpu shipped f32 vs own f64: PASS (worst ratio 0.295)
+[23:19:43] julia va precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:19:43] julia after va: 6.8 min elapsed, 2.5 predicted to here, 3.5 for the platform
+[23:20:02] julia dv01 gpu twins1050 x1 f64: kernel 0.163 s, check pass; device-order total 1.6e-11 (ok) [predicted 0.68 s, seed] flags ['disturbed']
+[23:20:22] julia dv01 gpu 10500 x1 f64: kernel 1.705 s, check n/a; device-order total 2.7e-10 (ok) [predicted 6.76 s, seed] flags ['disturbed']
+[23:20:39] julia dv01 gpu twins1050 x1 f32: kernel 0.015 s, check rel 1.8e-01; device-order total 4.2e-05 (ok) [predicted 0.04 s, seed] flags ['disturbed']
+[23:20:58] julia dv01 gpu 35000 x1 f32: kernel 0.392 s, check n/a; device-order total 1.5e-04 (ok) [predicted 1.25 s, seed] flags ['disturbed']
+[23:20:59] julia dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.406)
+[23:20:59] julia dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.406)
+[23:20:59] julia dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.345)
+[23:20:59] julia dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.345)
+[23:20:59] julia dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.359)
+[23:20:59] julia dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.359)
+[23:20:59] julia after dv01: 8.0 min elapsed, 3.1 predicted to here, 3.5 for the platform
+[23:21:38] julia extra PILOT_SORT=0: myga gpu 1000000 x1 f32: kernel 0.676 s, check rel 1.5e-05
+[23:21:48] julia phase 3: 8.8 min elapsed against 3.5 predicted; run so far 18.4 min of 39.1 predicted
+[23:21:49] calibration gpu cpp myga 100000 f32 (after julia): 0.0684 s; series 0.0684 to 0.0685 s (0.3%)
+[23:21:51] calibration gpu cpp myga 100000 f64 (after julia): 0.2658 s; series 0.2658 to 0.2662 s (0.2%)
+[23:21:52] rust myga gpu 100000 x1 f64: kernel 0.270 s, check pass [predicted 0.25 s, measured] flags ['disturbed', 'implicit build']
+[23:22:03] rust myga gpu 1000000 x1 f64: kernel 2.566 s, check pass [predicted 2.52 s, measured] flags ['disturbed', 'implicit build']
+[23:22:04] rust myga gpu 100000 x1 f32: kernel 0.113 s, check rel 1.5e-05 [predicted 0.13 s, measured] flags ['disturbed', 'implicit build']
+[23:22:09] rust myga gpu 1000000 x1 f32: kernel 1.121 s, check rel 1.5e-05 [predicted 1.30 s, measured] flags ['disturbed', 'implicit build']
+[23:22:09] rust myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:22:09] rust myga precision gpu shipped f32 vs own f64: PASS (worst ratio 0.127)
+[23:22:10] rust myga precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:22:10] rust after myga: 0.3 min elapsed, 0.6 predicted to here, 3.5 for the platform
+[23:22:11] rust ulsg gpu 100000 x1 f64: kernel 0.241 s, check pass [predicted 0.22 s, measured] flags ['disturbed', 'implicit build']
+[23:22:20] rust ulsg gpu 1000000 x1 f64: kernel 2.155 s, check pass [predicted 2.25 s, measured] flags ['disturbed', 'implicit build']
+[23:22:21] rust ulsg gpu 100000 x1 f32: kernel 0.112 s, check rel 2.4e-05 [predicted 0.11 s, measured] flags ['disturbed', 'implicit build']
+[23:22:26] rust ulsg gpu 1000000 x1 f32: kernel 1.135 s, check rel 2.4e-05 [predicted 1.11 s, measured] flags ['disturbed', 'implicit build']
+[23:22:27] rust ulsg precision loop shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:22:27] rust ulsg precision gpu shipped f32 vs own f64: PASS (worst ratio 0.129)
+[23:22:27] rust ulsg precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:22:27] rust after ulsg: 0.6 min elapsed, 1.1 predicted to here, 3.5 for the platform
+[23:22:30] rust va gpu 100000 x1 f64: kernel 0.656 s, check pass [predicted 0.66 s, measured] flags ['disturbed', 'implicit build']
+[23:22:45] rust va gpu 1000000 x1 f64: kernel 6.802 s, check pass [predicted 6.61 s, measured] flags ['disturbed', 'implicit build']
+[23:22:46] rust va gpu 100000 x1 f32: kernel 0.335 s, check rel 1.0e-04 [predicted 0.39 s, measured] flags ['disturbed', 'implicit build']
+[23:22:55] rust va gpu 1000000 x1 f32: kernel 3.858 s, check rel 1.0e-04 [predicted 3.92 s, measured] flags ['disturbed', 'implicit build']
+[23:22:55] rust va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:22:55] rust va precision gpu shipped f32 vs own f64: PASS (worst ratio 0.295)
+[23:22:55] rust va precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:22:55] rust after va: 1.1 min elapsed, 2.4 predicted to here, 3.5 for the platform
+[23:22:57] rust dv01 gpu twins1050 x1 f64: kernel 0.138 s, check pass; device-order total 1.6e-11 (ok) [predicted 0.68 s, seed] flags ['disturbed', 'implicit build']
+[23:23:00] rust dv01 gpu 10500 x1 f64: kernel 1.523 s, check n/a; device-order total 2.7e-10 (ok) [predicted 6.76 s, seed] flags ['disturbed', 'implicit build']
+[23:23:01] rust dv01 gpu twins1050 x1 f32: kernel 0.025 s, check rel 1.8e-01; device-order total 5.5e-05 (ok) [predicted 0.04 s, seed] flags ['disturbed', 'implicit build']
+[23:23:05] rust dv01 gpu 35000 x1 f32: kernel 0.829 s, check n/a; device-order total 1.3e-04 (ok) [predicted 1.25 s, seed] flags ['disturbed', 'implicit build']
+[23:23:05] rust dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.402)
+[23:23:05] rust dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.402)
+[23:23:05] rust dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.342)
+[23:23:05] rust dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.342)
+[23:23:05] rust dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.357)
+[23:23:06] rust dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.357)
+[23:23:06] rust after dv01: 1.2 min elapsed, 3.1 predicted to here, 3.5 for the platform
+[23:23:15] rust extra RB_GPU_MATHS=libm: myga gpu 100000 x1 f32: kernel 0.111 s, check rel 1.5e-05
+[23:23:35] rust extra RB_GPU_MATHS=libm: dv01 gpu twins1050 x1 f32: kernel 0.029 s, check rel 1.7e-01; device-order total 8.1e-05 (ok)
+[23:24:00] rust extra RB_GPU_SORT=0: myga gpu 1000000 x1 f32: kernel 1.291 s, check rel 1.5e-05
+[23:24:09] rust phase 3: 2.3 min elapsed against 3.5 predicted; run so far 20.8 min of 39.1 predicted
+[23:24:10] calibration gpu cpp myga 100000 f32 (after rust): 0.0691 s; series 0.0684 to 0.0691 s (1.0%)
+[23:24:11] calibration gpu cpp myga 100000 f64 (after rust): 0.2693 s; series 0.2658 to 0.2693 s (1.3%)
+[23:24:16] dotnet myga gpu 100000 x1 f64: kernel 0.329 s, check pass [predicted 0.32 s, measured] flags ['disturbed']
+[23:24:25] dotnet myga gpu 1000000 x1 f64: kernel 3.218 s, check pass [predicted 3.19 s, measured] flags ['disturbed']
+[23:24:29] dotnet myga gpu 100000 x1 f32: kernel 0.077 s, check rel 1.5e-05 [predicted 0.11 s, measured] flags ['disturbed']
+[23:24:35] dotnet myga gpu 1000000 x1 f32: kernel 0.761 s, check rel 1.5e-05 [predicted 1.06 s, measured] flags ['disturbed']
+[23:24:35] dotnet myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:24:35] dotnet myga precision gpu shipped f32 vs own f64: PASS (worst ratio 0.127)
+[23:24:35] dotnet myga precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:24:35] dotnet after myga: 0.4 min elapsed, 0.5 predicted to here, 4.1 for the platform
+[23:24:38] dotnet ulsg gpu 100000 x1 f64: kernel 0.233 s, check pass [predicted 0.23 s, measured] flags ['disturbed']
+[23:24:50] dotnet ulsg gpu 1000000 x1 f64: kernel 2.315 s, check pass [predicted 2.33 s, measured] flags ['disturbed']
+[23:24:52] dotnet ulsg gpu 100000 x1 f32: kernel 0.048 s, check rel 2.4e-05 [predicted 0.04 s, measured] flags ['disturbed']
+[23:24:56] dotnet ulsg gpu 1000000 x1 f32: kernel 0.452 s, check rel 2.4e-05 [predicted 0.45 s, measured] flags ['disturbed']
+[23:24:57] dotnet ulsg precision loop shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:24:57] dotnet ulsg precision gpu shipped f32 vs own f64: PASS (worst ratio 0.129)
+[23:24:57] dotnet ulsg precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:24:57] dotnet after ulsg: 0.8 min elapsed, 1.0 predicted to here, 4.1 for the platform
+[23:25:10] dotnet va gpu 100000 x1 f64: kernel 0.697 s, check pass [predicted 0.76 s, measured] flags ['disturbed']
+[23:25:37] dotnet va gpu 1000000 x1 f64: kernel 7.576 s, check pass [predicted 7.57 s, measured] flags ['disturbed']
+[23:25:49] dotnet va gpu 100000 x1 f32: kernel 0.404 s, check rel 1.0e-04 [predicted 0.54 s, measured] flags ['disturbed']
+[23:26:09] dotnet va gpu 1000000 x1 f32: kernel 4.175 s, check rel 1.0e-04 [predicted 5.35 s, measured] flags ['disturbed']
+[23:26:09] dotnet va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.291)
+[23:26:10] dotnet va precision gpu shipped f32 vs own f64: PASS (worst ratio 0.295)
+[23:26:10] dotnet va precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:26:10] dotnet after va: 2.0 min elapsed, 2.4 predicted to here, 4.1 for the platform
+[23:26:13] dotnet dv01 gpu twins1050 x1 f64: kernel 0.138 s, check pass; device-order total 1.6e-11 (ok) [predicted 0.68 s, seed] flags ['disturbed']
+[23:26:19] dotnet dv01 gpu 10500 x1 f64: kernel 1.522 s, check n/a; device-order total 2.7e-10 (ok) [predicted 6.76 s, seed] flags ['disturbed']
+[23:26:23] dotnet dv01 gpu twins1050 x1 f32: kernel 0.017 s, check rel 1.8e-01; device-order total 5.5e-05 (ok) [predicted 0.04 s, seed] flags ['disturbed']
+[23:26:28] dotnet dv01 gpu 35000 x1 f32: kernel 0.394 s, check n/a; device-order total 1.3e-04 (ok) [predicted 1.25 s, seed] flags ['disturbed']
+[23:26:28] dotnet dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.406)
+[23:26:28] dotnet dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.406)
+[23:26:28] dotnet dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.342)
+[23:26:28] dotnet dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.342)
+[23:26:29] dotnet dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.357)
+[23:26:29] dotnet dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.357)
+[23:26:29] dotnet after dv01: 2.3 min elapsed, 3.0 predicted to here, 4.1 for the platform
+[23:26:36] dotnet extra PILOT_HOIST=1: myga loop timing x1 f64: best 0.782 s, check pass
+[23:26:51] dotnet extra PILOT_HOIST=1: dv01 loop twins1050 x1 f64: best 3.696 s, check pass
+[23:27:01] dotnet extra PILOT_HOIST=1: myga gpu 100000 x1 f32: kernel 0.096 s, check rel 1.5e-05
+[23:27:12] dotnet extra PILOT_HOIST=1: dv01 gpu twins1050 x1 f32: kernel 0.019 s, check rel 1.8e-01; device-order total 5.5e-05 (ok)
+[23:27:26] dotnet extra PILOT_GPU_SORT=0: myga gpu 1000000 x1 f32: kernel 1.027 s, check rel 1.5e-05
+[23:27:29] dotnet phase 3: 3.3 min elapsed against 4.1 predicted; run so far 24.1 min of 39.1 predicted
+[23:27:30] calibration gpu cpp myga 100000 f32 (after dotnet): 0.0688 s; series 0.0684 to 0.0691 s (1.0%)
+[23:27:32] calibration gpu cpp myga 100000 f64 (after dotnet): 0.2690 s; series 0.2658 to 0.2693 s (1.3%)
+[23:27:33] codon myga gpu 100000 x1 f64: kernel 0.265 s, check pass [predicted 0.25 s, measured] flags ['disturbed']
+[23:27:49] codon myga gpu 1000000 x1 f64: kernel 2.627 s, check pass [predicted 2.53 s, measured] flags ['disturbed']
+[23:27:50] codon myga gpu 100000 x1 f32: kernel 0.064 s, check rel 1.5e-05 [predicted 0.08 s, measured] flags ['disturbed']
+[23:27:54] codon myga gpu 1000000 x1 f32: kernel 0.650 s, check rel 1.5e-05 [predicted 0.83 s, measured] flags ['disturbed']
+[23:27:54] codon myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:27:54] codon myga precision gpu shipped f32 vs own f64: PASS (worst ratio 0.127)
+[23:27:54] codon myga precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:27:54] codon after myga: 0.4 min elapsed, 0.6 predicted to here, 3.3 for the platform
+[23:27:56] codon ulsg gpu 100000 x1 f64: kernel 0.242 s, check pass [predicted 0.23 s, measured] flags ['disturbed']
+[23:28:11] codon ulsg gpu 1000000 x1 f64: kernel 2.392 s, check pass [predicted 2.28 s, measured] flags ['disturbed']
+[23:28:12] codon ulsg gpu 100000 x1 f32: kernel 0.073 s, check rel 2.4e-05 [predicted 0.07 s, measured] flags ['disturbed']
+[23:28:17] codon ulsg gpu 1000000 x1 f32: kernel 0.725 s, check rel 2.4e-05 [predicted 0.72 s, measured] flags ['disturbed']
+[23:28:17] codon ulsg precision loop shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:28:17] codon ulsg precision gpu shipped f32 vs own f64: PASS (worst ratio 0.129)
+[23:28:17] codon ulsg precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:28:17] codon after ulsg: 0.8 min elapsed, 1.0 predicted to here, 3.3 for the platform
+[23:28:22] codon va gpu 100000 x1 f64: kernel 0.685 s, check pass [predicted 0.69 s, measured] flags ['disturbed']
+[23:28:49] codon va gpu 1000000 x1 f64: kernel 7.047 s, check pass [predicted 6.86 s, measured] flags ['disturbed']
+[23:28:52] codon va gpu 100000 x1 f32: kernel 0.352 s, check rel 1.0e-04 [predicted 0.34 s, measured] flags ['disturbed']
+[23:29:08] codon va gpu 1000000 x1 f32: kernel 3.409 s, check rel 1.0e-04 [predicted 3.43 s, measured] flags ['disturbed']
+[23:29:08] codon va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:29:08] codon va precision gpu shipped f32 vs own f64: PASS (worst ratio 0.295)
+[23:29:08] codon va precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:29:08] codon after va: 1.6 min elapsed, 2.3 predicted to here, 3.3 for the platform
+[23:29:10] codon dv01 gpu twins1050 x1 f64: kernel 0.185 s, check pass; device-order total 1.6e-11 (ok) [predicted 0.68 s, seed] flags ['disturbed']
+[23:29:16] codon dv01 gpu 10500 x1 f64: kernel 1.964 s, check n/a; device-order total 2.7e-10 (ok) [predicted 6.76 s, seed] flags ['disturbed']
+[23:29:17] codon dv01 gpu twins1050 x1 f32: kernel 0.021 s, check rel 1.8e-01; device-order total 5.9e-05 (ok) [predicted 0.04 s, seed] flags ['disturbed']
+[23:29:21] codon dv01 gpu 35000 x1 f32: kernel 0.635 s, check n/a; device-order total 1.3e-04 (ok) [predicted 1.25 s, seed] flags ['disturbed']
+[23:29:21] codon dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.402)
+[23:29:21] codon dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.402)
+[23:29:21] codon dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.342)
+[23:29:21] codon dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.342)
+[23:29:21] codon dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.356)
+[23:29:22] codon dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.356)
+[23:29:22] codon after dv01: 1.8 min elapsed, 3.0 predicted to here, 3.3 for the platform
+[23:29:37] codon extra PILOT_GPU_SORT=0: myga gpu 1000000 x1 f32: kernel 0.824 s, check rel 1.5e-05
+[23:29:48] codon phase 3: 2.3 min elapsed against 3.3 predicted; run so far 26.4 min of 39.1 predicted
+[23:29:49] calibration gpu cpp myga 100000 f32 (after codon): 0.0695 s; series 0.0684 to 0.0695 s (1.7%)
+[23:29:50] calibration gpu cpp myga 100000 f64 (after codon): 0.2716 s; series 0.2658 to 0.2716 s (2.2%)
+[23:29:53] mojo myga gpu 100000 x1 f64: kernel 0.417 s, check pass [predicted 0.38 s, measured] flags ['disturbed']
+[23:30:02] mojo myga gpu 1000000 x1 f64: kernel 4.407 s, check pass [predicted 3.77 s, measured] flags ['disturbed']
+[23:30:03] mojo myga gpu 100000 x1 f32: kernel 0.112 s, check rel 1.5e-05 [predicted 0.11 s, measured] flags ['disturbed']
+[23:30:09] mojo myga gpu 1000000 x1 f32: kernel 1.167 s, check rel 1.5e-05 [predicted 1.13 s, measured] flags ['disturbed']
+[23:30:09] mojo myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:30:09] mojo myga precision gpu shipped f32 vs own f64: PASS (worst ratio 0.127)
+[23:30:09] mojo myga precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:30:09] mojo after myga: 0.3 min elapsed, 0.5 predicted to here, 4.4 for the platform
+[23:30:11] mojo ulsg gpu 100000 x1 f64: kernel 0.352 s, check pass [predicted 0.28 s, measured] flags ['disturbed']
+[23:30:29] mojo ulsg gpu 1000000 x1 f64: kernel 4.322 s, check pass [predicted 2.83 s, measured] flags ['disturbed']
+[23:30:30] mojo ulsg gpu 100000 x1 f32: kernel 0.106 s, check rel 2.4e-05 [predicted 0.10 s, measured] flags ['disturbed']
+[23:30:35] mojo ulsg gpu 1000000 x1 f32: kernel 1.064 s, check rel 2.4e-05 [predicted 1.05 s, measured] flags ['disturbed']
+[23:30:35] mojo ulsg precision loop shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:30:35] mojo ulsg precision gpu shipped f32 vs own f64: PASS (worst ratio 0.129)
+[23:30:35] mojo ulsg precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:30:35] mojo after ulsg: 0.7 min elapsed, 1.1 predicted to here, 4.4 for the platform
+[23:30:39] mojo va gpu 100000 x1 f64: kernel 0.783 s, check pass [predicted 0.81 s, measured] flags ['disturbed']
+[23:31:00] mojo va gpu 1000000 x1 f64: kernel 10.030 s, check pass [predicted 8.12 s, measured] flags ['disturbed']
+[23:31:02] mojo va gpu 100000 x1 f32: kernel 0.341 s, check rel 9.5e-05 [predicted 0.33 s, measured] flags ['disturbed']
+[23:31:11] mojo va gpu 1000000 x1 f32: kernel 3.885 s, check rel 9.5e-05 [predicted 3.29 s, measured] flags ['disturbed']
+[23:31:11] mojo va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:31:11] mojo va precision gpu shipped f32 vs own f64: PASS (worst ratio 0.291)
+[23:31:11] mojo va precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.291)
+[23:31:11] mojo after va: 1.3 min elapsed, 2.4 predicted to here, 4.4 for the platform
+[23:31:13] mojo dv01 gpu twins1050 x1 f64: kernel 0.271 s, check pass; device-order total 1.6e-11 (ok) [predicted 0.68 s, seed] flags ['disturbed']
+[23:31:21] mojo dv01 gpu 10500 x1 f64: kernel 3.342 s, check n/a; device-order total 2.7e-10 (ok) [predicted 6.76 s, seed] flags ['disturbed']
+[23:31:22] mojo dv01 gpu twins1050 x1 f32: kernel 0.028 s, check rel 1.8e-01; device-order total 2.6e-05 (ok) [predicted 0.04 s, seed] flags ['disturbed']
+[23:31:26] mojo dv01 gpu 35000 x1 f32: kernel 0.909 s, check n/a; device-order total 1.8e-05 (ok) [predicted 1.25 s, seed] flags ['disturbed']
+[23:31:26] mojo dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.446)
+[23:31:26] mojo dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.446)
+[23:31:26] mojo dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.374)
+[23:31:26] mojo dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.374)
+[23:31:26] mojo dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.406)
+[23:31:27] mojo dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.406)
+[23:31:27] mojo after dv01: 1.6 min elapsed, 3.1 predicted to here, 4.4 for the platform
+[23:31:38] mojo extra PILOT_GPU_SORT=0: myga gpu 1000000 x1 f32: kernel 1.387 s, check rel 1.5e-05
+[23:32:01] mojo extra PILOT_GPU_CONTRACT=fast: ulsg gpu 1000000 x1 f64: kernel 3.045 s, check FAIL
+[23:32:22] mojo extra PILOT_GPU_CONTRACT=fast: ulsg gpu 1000000 x1 f32: kernel 1.079 s, check rel 4.1e-03
+[23:32:27] mojo phase 3: 2.6 min elapsed against 4.4 predicted; run so far 29.1 min of 39.1 predicted
+[23:32:28] calibration gpu cpp myga 100000 f32 (after mojo): 0.0696 s; series 0.0684 to 0.0696 s (1.8%)
+[23:32:30] calibration gpu cpp myga 100000 f64 (after mojo): 0.2877 s; series 0.2658 to 0.2877 s (8.2%)
+[23:32:30] calibration after mojo f64: +8.1% against the first: waiting 60 s and repeating once
+[23:33:31] calibration gpu cpp myga 100000 f64 (after mojo, repeated after 60 s): 0.2729 s; series 0.2658 to 0.2877 s (8.2%)
+[23:33:33] cpp myga gpu 100000 x1 f64: kernel 0.268 s, check pass [predicted 0.35 s, measured]
+[23:33:39] cpp myga gpu 1000000 x1 f64: kernel 2.715 s, check pass [predicted 3.55 s, measured]
+[23:33:40] cpp myga gpu 100000 x1 f32: kernel 0.069 s, check rel 1.5e-05 [predicted 0.10 s, measured]
+[23:33:43] cpp myga gpu 1000000 x1 f32: kernel 0.660 s, check rel 1.5e-05 [predicted 1.02 s, measured]
+[23:33:43] cpp myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:33:43] cpp myga precision gpu shipped f32 vs own f64: PASS (worst ratio 0.127)
+[23:33:44] cpp myga precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:33:44] cpp after myga: 0.2 min elapsed, 0.5 predicted to here, 3.3 for the platform
+[23:33:45] cpp ulsg gpu 100000 x1 f64: kernel 0.210 s, check pass [predicted 0.35 s, measured]
+[23:33:50] cpp ulsg gpu 1000000 x1 f64: kernel 2.112 s, check pass [predicted 3.46 s, measured]
+[23:33:50] cpp ulsg gpu 100000 x1 f32: kernel 0.075 s, check rel 2.4e-05 [predicted 0.08 s, measured]
+[23:33:54] cpp ulsg gpu 1000000 x1 f32: kernel 0.761 s, check rel 2.4e-05 [predicted 0.75 s, measured]
+[23:33:54] cpp ulsg precision loop shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:33:54] cpp ulsg precision gpu shipped f32 vs own f64: PASS (worst ratio 0.129)
+[23:33:54] cpp ulsg precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:33:54] cpp after ulsg: 0.4 min elapsed, 1.0 predicted to here, 3.3 for the platform
+[23:33:58] cpp va gpu 100000 x1 f64: kernel 0.639 s, check pass [predicted 0.99 s, measured]
+[23:34:15] cpp va gpu 1000000 x1 f64: kernel 8.080 s, check pass [predicted 9.94 s, measured]
+[23:34:17] cpp va gpu 100000 x1 f32: kernel 0.317 s, check rel 1.0e-04 [predicted 0.31 s, measured]
+[23:34:23] cpp va gpu 1000000 x1 f32: kernel 2.967 s, check rel 1.0e-04 [predicted 3.14 s, measured]
+[23:34:24] cpp va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:34:24] cpp va precision gpu shipped f32 vs own f64: PASS (worst ratio 0.295)
+[23:34:24] cpp va precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:34:24] cpp after va: 0.9 min elapsed, 2.4 predicted to here, 3.3 for the platform
+[23:34:25] cpp dv01 gpu twins1050 x1 f64: kernel 0.143 s, check pass; device-order total 1.6e-11 (ok) [predicted 0.68 s, seed]
+[23:34:29] cpp dv01 gpu 10500 x1 f64: kernel 1.826 s, check n/a; device-order total 2.7e-10 (ok) [predicted 6.76 s, seed]
+[23:34:30] cpp dv01 gpu twins1050 x1 f32: kernel 0.022 s, check rel 1.8e-01; device-order total 5.9e-05 (ok) [predicted 0.04 s, seed]
+[23:34:33] cpp dv01 gpu 35000 x1 f32: kernel 0.647 s, check n/a; device-order total 1.3e-04 (ok) [predicted 1.25 s, seed]
+[23:34:33] cpp dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.316)
+[23:34:33] cpp dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.316)
+[23:34:33] cpp dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.342)
+[23:34:33] cpp dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.342)
+[23:34:33] cpp dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.356)
+[23:34:34] cpp dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.356)
+[23:34:34] cpp after dv01: 1.0 min elapsed, 3.0 predicted to here, 3.3 for the platform
+[23:34:38] cpp extra PILOT_GPU_UNSORTED=1: myga gpu 1000000 x1 f32: kernel 1.018 s, check rel 1.5e-05
+[23:34:39] cpp phase 3: 1.1 min elapsed against 3.3 predicted; run so far 31.3 min of 39.1 predicted
+[23:34:39] calibration gpu cpp myga 100000 f32 (after cpp): 0.0839 s; series 0.0684 to 0.0839 s (22.7%)
+[23:34:39] calibration after cpp f32: +22.4% against the first: waiting 60 s and repeating once
+[23:35:40] calibration gpu cpp myga 100000 f32 (after cpp, repeated after 60 s): 0.0690 s; series 0.0684 to 0.0839 s (22.7%)
+[23:35:42] calibration gpu cpp myga 100000 f64 (after cpp): 0.2694 s; series 0.2658 to 0.2877 s (8.2%)
+[23:36:11] jax myga gpu 100000 x1 f64: kernel 6.229 s, check pass [predicted 6.50 s, measured]
+[23:36:11] jax myga gpu 1000000 x1 f64: skipped: predicted 62 s (measured)
+[23:36:24] jax myga gpu 100000 x1 f32: kernel 0.227 s, check rel 1.5e-05 [predicted 0.23 s, measured]
+[23:36:47] jax myga gpu 1000000 x1 f32: kernel 2.312 s, check rel 1.5e-05 [predicted 2.27 s, measured] flags ['disturbed']
+[23:36:47] jax myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:36:47] jax myga precision gpu shipped f32 vs own f64: PASS (worst ratio 0.127)
+[23:36:48] jax myga precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[23:36:48] jax after myga: 1.1 min elapsed, 0.6 predicted to here, 6.6 for the platform
+[23:37:11] jax ulsg gpu 100000 x1 f64: kernel 4.628 s, check pass [predicted 4.67 s, measured] flags ['disturbed']
+[23:37:11] jax ulsg gpu 1000000 x1 f64: skipped: predicted 46 s (measured)
+[23:37:22] jax ulsg gpu 100000 x1 f32: kernel 0.429 s, check rel 2.2e-05 [predicted 0.39 s, measured] flags ['disturbed']
+[23:37:39] jax ulsg gpu 1000000 x1 f32: kernel 3.807 s, check rel 2.2e-05 [predicted 3.93 s, measured] flags ['disturbed']
+[23:37:39] jax ulsg precision loop shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:37:39] jax ulsg precision gpu shipped f32 vs own f64: PASS (worst ratio 0.129)
+[23:37:40] jax ulsg precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[23:37:40] jax after ulsg: 2.0 min elapsed, 1.1 predicted to here, 6.6 for the platform
+[23:38:40] jax va gpu 100000 x1 f64: kernel 7.756 s, check pass [predicted 7.46 s, measured] flags ['disturbed']
+[23:38:40] jax va gpu 1000000 x1 f64: skipped: predicted 78 s (measured)
+[23:39:27] jax va gpu 100000 x1 f32: kernel 1.754 s, check rel 1.0e-04 [predicted 1.77 s, measured] flags ['disturbed']
+[23:40:43] jax va gpu 1000000 x1 f32: kernel 17.715 s, check rel 1.0e-04 [predicted 17.72 s, measured] flags ['disturbed']
+[23:40:43] jax va precision loop shipped f32 vs own f64: PASS (worst ratio 0.295)
+[23:40:43] jax va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[23:40:44] jax va precision gpu shipped f32 vs own f64: PASS (worst ratio 0.305)
+[23:40:44] jax va precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.305)
+[23:40:44] jax after va: 5.1 min elapsed, 2.8 predicted to here, 6.6 for the platform
+[23:41:21] jax dv01 gpu twins1050 x1 f64: kernel 1.152 s, check pass; device-order total 1.6e-11 (ok) [predicted 0.68 s, seed] flags ['disturbed']
+[23:42:10] jax dv01 gpu 10500 x1 f64: kernel 8.997 s, check n/a; device-order total 2.6e-10 (ok) [predicted 6.76 s, seed] flags ['disturbed']
+[23:42:43] jax dv01 gpu twins1050 x1 f32: kernel 0.472 s, check rel 1.8e-01; device-order total 7.5e-05 (ok) [predicted 0.04 s, seed] flags ['disturbed']
+[23:43:42] jax dv01 gpu 35000 x1 f32: kernel 5.124 s, check n/a; device-order total 1.2e-04 (ok) [predicted 1.25 s, seed] flags ['disturbed']
+[23:43:42] jax dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.237)
+[23:43:42] jax dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.237)
+[23:43:42] jax dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.284)
+[23:43:42] jax dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.284)
+[23:43:42] jax dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.239)
+[23:43:43] jax dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.239)
+[23:43:43] jax after dv01: 8.1 min elapsed, 3.4 predicted to here, 6.6 for the platform
+[23:44:00] jax extra PILOT_JAX_MEMO_ALL=1: myga loop timing x1 f64: best 2.018 s, check pass
+[23:45:11] jax extra PILOT_JAX_MEMO_ALL=1: dv01 loop twins1050 x1 f64: best 18.182 s, check pass; device-order total 1.5e-11 (ok)
+[23:45:39] jax extra PILOT_JAX_MEMO_ALL=1: myga gpu 100000 x1 f32: kernel 0.238 s, check rel 1.5e-05
+[23:46:16] jax extra PILOT_JAX_MEMO_ALL=1: dv01 gpu twins1050 x1 f32: kernel 0.420 s, check rel 1.8e-01; device-order total 7.5e-05 (ok)
+[23:46:40] jax extra PILOT_JAX_SORT=0: myga gpu 1000000 x1 f32: kernel 2.263 s, check rel 1.5e-05
+[23:46:40] jax phase 3: 11.1 min elapsed against 6.6 predicted; run so far 43.4 min of 39.1 predicted
+[23:46:41] calibration gpu cpp myga 100000 f32 (after jax): 0.0695 s; series 0.0684 to 0.0839 s (22.7%)
+[23:46:42] calibration gpu cpp myga 100000 f64 (after jax): 0.2706 s; series 0.2658 to 0.2877 s (8.2%)
+[23:46:43] calibration gpu cpp myga 100000 f32 (phase 3 end): 0.0696 s; series 0.0684 to 0.0839 s (22.7%)
+[23:46:44] calibration gpu cpp myga 100000 f64 (phase 3 end): 0.2696 s; series 0.2658 to 0.2877 s (8.2%)
+[23:46:44] == phase 3 done: 33.9 min elapsed against 30.5 predicted
+[23:46:44] done in 43.4 min (--no-report: reports not written; run --recheck)

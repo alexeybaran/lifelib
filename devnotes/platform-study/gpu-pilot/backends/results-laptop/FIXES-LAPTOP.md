@@ -454,3 +454,109 @@ platform.
 
 **Check.** The runner compiles, and `--predict` plans the phase 3 rerun with both calibrations. The calibrations
 themselves run in the phase 3 rerun (fix 9).
+
+## Fix 9. Clean rerun of phase 3 (GPU) on the final code, all seven platforms (decision C; no code changed)
+
+**Fault.** The original phase 3 ran before fixes 3, 4 and 7. Mojo's GPU form now has a different declared setting
+(contraction off). The original run's GPU calibration read +24.7% after cpp, with no f64 calibration and no repeat.
+So its GPU timings could not stand as the result of record.
+
+**What was rerun.**
+- Conditions, read from Windows before the start: on mains (battery status 2), AC overlay Best performance. The
+  owner closed other programs first.
+- `--forget '"gpu-build"|"gpu-run", "[a-z0-9]+", "(100000|1000000|twins1050|10500|35000)"|^\["extra-'
+  --why "laptop fix 9: clean phase 3 rerun"` marked 218 journal records: the GPU builds of all seven platforms, every
+  phase 3 GPU run, and every labelled extra.
+- Then `run_platforms.py --stage full --platforms julia,rust,dotnet,codon,mojo,cpp,jax --parts gpu,precision,extras
+  --only '^(gpu-run \S+ (100000|1000000|twins1050|10500|35000) |extra )' --no-report --calibrate phase3-rerun
+  --toolkit-python ~/claude/py313-venv`, then `--recheck`.
+- 2026-12-11, 03:03 to 03:47 UTC. 43.4 min: GPU builds 9.5 min (8.0 predicted), phase 3 33.9 min (30.5 predicted).
+  Exit 0, no failed command.
+- Same cells as the original phase 3: every GPU cell at 100,000 and 1,000,000 policies (DV01 twins1050, 10,500,
+  35,000), the labelled extras (unsorted order per platform, Rust libm maths, .NET hoist, JAX memo and sort), the GPU
+  precision tests, and fix 8's new Mojo `PILOT_GPU_CONTRACT=fast` extra. JAX GPU f64 at 1,000,000 was skipped by
+  prediction again (62, 46 and 78 s), as in the original run.
+- Phases 1 and 2 were not rerun. The GPU precision tests read the shipped-book GPU outputs from phase 1 (the
+  original run's; Mojo's from fix 7).
+- Side effect of the clean start: the runner removed each platform's build folders before building, and for Codon,
+  Mojo and JAX that folder holds the loop builds too. Only the GPU builds were rebuilt (and the loop builds of the
+  .NET and JAX loop extras, restored after them). A later loop rerun on those platforms must `--forget` their loop
+  builds first. The loop results of record are unaffected.
+
+**Archive** (`before-fixes/original-phase3/`):
+- `journal-records/<platform>.jsonl`: the original phase 3 journal records (julia 28, rust 34, dotnet 40, codon 28,
+  mojo 28, cpp 28, jax 35);
+- `drift.json`: the original run's drift series;
+- `totals/`: the original GPU totals (49 folders), moved out of `totals/`;
+- `dv01/<platform>/gpu-<prec>/<book>/`: the original GPU DV01 sensitivities;
+- `phase3-original.tsv`: every original phase 3 cell with its time, check and start.
+
+**The GPU result of record** is now this rerun: `results-full.json`, `summary-full.md` and `REPORT.md` take every
+GPU cell at 100,000 and 1,000,000 policies, and every labelled extra, from it. `totals/<platform>/<model>/*gpu-*` hold
+its totals (93 files copied), and `totals/SHA256SUMS` is regenerated (139 files). Its calibrations are in
+`drift-phase3-rerun.json`.
+
+**Calibrations** (cpp, MYGA, 100,000, best of 3; change against the first of each series):
+
+| when | original f32 s | change | rerun f32 s | change | rerun f64 s | change |
+|---|---|---|---|---|---|---|
+| phase 3 start | 0.0673 | +0.0% | 0.0685 | +0.0% | 0.2662 | +0.0% |
+| after julia | 0.0666 | -1.0% | 0.0684 | -0.3% | 0.2658 | -0.2% |
+| after rust | 0.0689 | +2.3% | 0.0691 | +0.8% | 0.2693 | +1.2% |
+| after dotnet | 0.0690 | +2.5% | 0.0688 | +0.3% | 0.2690 | +1.0% |
+| after codon | 0.0682 | +1.4% | 0.0695 | +1.4% | 0.2716 | +2.0% |
+| after mojo | 0.0686 | +2.0% | 0.0696 | +1.5% | 0.2877 | +8.1% |
+| after mojo, repeated after 60 s | - | - | - | - | 0.2729 | +2.5% |
+| after cpp | 0.0839 | +24.7% | 0.0839 | +22.4% | 0.2694 | +1.2% |
+| after cpp, repeated after 60 s | - | - | 0.0690 | +0.7% | - | - |
+| after jax | 0.0713 | +6.0% | 0.0695 | +1.4% | 0.2706 | +1.6% |
+| phase 3 end | 0.0714 | +6.1% | 0.0696 | +1.5% | 0.2696 | +1.3% |
+
+The "after cpp" f32 reading repeats in the rerun (+22.4%) and is gone 60 s later (+0.7%). The f64 calibration does
+not rise at the same moment (+1.2%). Likely cause, not proven: cpp's labelled extra (`PILOT_GPU_UNSORTED=1`, MYGA
+1,000,000 f32) rebuilds cpp's MYGA GPU f32 binary, with the switch and then without. That is the f32 calibration's own
+binary, so the "after cpp" calibration is the first run of a freshly built binary.
+
+**Cells that differ from the original by more than 10%** (24 of 126 compared; calibrations as best s and change
+against the first of the series):
+
+| platform | model | book | prec | original s | rerun s | change | original calibration f32 after the platform | rerun calibration f32 after | rerun calibration f64 after |
+|---|---|---|---|---|---|---|---|---|---|
+| julia | myga | 1000000 | f64 | 2.7125 | 3.0882 | +13.9% | 0.0666 (-1.0%) | 0.0684 (-0.3%) | 0.2658 (-0.2%) |
+| julia | myga | 1000000 | f32 | 0.6453 | 0.5369 | -16.8% | 0.0666 (-1.0%) | 0.0684 (-0.3%) | 0.2658 (-0.2%) |
+| dotnet | va | 100000 | f32 | 0.5269 | 0.4036 | -23.4% | 0.0690 (+2.5%) | 0.0688 (+0.3%) | 0.2690 (+1.0%) |
+| dotnet | va | 1000000 | f32 | 5.3543 | 4.1748 | -22.0% | 0.0690 (+2.5%) | 0.0688 (+0.3%) | 0.2690 (+1.0%) |
+| mojo | myga | 100000 | f64 | 0.3199 | 0.4174 | +30.5% | 0.0686 (+2.0%) | 0.0696 (+1.5%) | 0.2877 (+8.1%), 0.2729 (+2.5%) |
+| mojo | myga | 1000000 | f64 | 3.8304 | 4.4070 | +15.1% | 0.0686 (+2.0%) | 0.0696 (+1.5%) | 0.2877 (+8.1%), 0.2729 (+2.5%) |
+| mojo | ulsg | 1000000 | f64 | 3.4279 | 4.3219 | +26.1% | 0.0686 (+2.0%) | 0.0696 (+1.5%) | 0.2877 (+8.1%), 0.2729 (+2.5%) |
+| mojo | dv01 | 10500 | f64 | 2.7306 | 3.3415 | +22.4% | 0.0686 (+2.0%) | 0.0696 (+1.5%) | 0.2877 (+8.1%), 0.2729 (+2.5%) |
+| cpp | myga | 100000 | f64 | 0.3037 | 0.2684 | -11.6% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | myga | 1000000 | f64 | 3.5468 | 2.7146 | -23.5% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | myga | 100000 | f32 | 0.0790 | 0.0695 | -12.1% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | myga | 1000000 | f32 | 0.8116 | 0.6596 | -18.7% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | ulsg | 100000 | f64 | 0.2964 | 0.2104 | -29.0% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | ulsg | 1000000 | f64 | 3.4624 | 2.1121 | -39.0% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | va | 100000 | f64 | 0.7816 | 0.6387 | -18.3% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | va | 1000000 | f64 | 9.9379 | 8.0798 | -18.7% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | va | 100000 | f32 | 0.3579 | 0.3171 | -11.4% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | dv01 | twins1050 | f64 | 0.1923 | 0.1427 | -25.8% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| cpp | dv01 | 10500 | f64 | 2.2235 | 1.8256 | -17.9% | 0.0839 (+24.7%) | 0.0839 (+22.4%), 0.0690 (+0.7%) | 0.2694 (+1.2%) |
+| jax | myga | 1000000 | f32 | 2.0562 | 2.3124 | +12.5% | 0.0713 (+6.0%) | 0.0695 (+1.4%) | 0.2706 (+1.6%) |
+| jax | ulsg | 100000 | f32 | 0.3773 | 0.4288 | +13.7% | 0.0713 (+6.0%) | 0.0695 (+1.4%) | 0.2706 (+1.6%) |
+| jax | dv01 | twins1050 | f32 | 0.4159 | 0.4725 | +13.6% | 0.0713 (+6.0%) | 0.0695 (+1.4%) | 0.2706 (+1.6%) |
+| jax | dv01 | 35000 | f32 | 6.4050 | 5.1243 | -20.0% | 0.0713 (+6.0%) | 0.0695 (+1.4%) | 0.2706 (+1.6%) |
+| jax | myga PILOT_JAX_MEMO_ALL=1 | 100000 | f32 | 0.2151 | 0.2379 | +10.6% | 0.0713 (+6.0%) | 0.0695 (+1.4%) | 0.2706 (+1.6%) |
+
+- cpp: 11 cells faster by 12% to 39%. The calibration just before cpp's original cells read +2.0%, so the
+  calibrations do not explain this.
+- Mojo f64: 15% to 30% slower; that is fix 7's contraction-off setting (the original run had contraction on).
+- The others (julia MYGA, dotnet VA f32, JAX): not investigated.
+
+**Check.** `--recheck` after the rerun:
+- julia, rust, dotnet, codon, mojo, cpp: loop/GPU checks 47/47, precision 15/15, recursive 12/12;
+- jax: 44/44, 16/16;
+- the DV01 cross checks (fix 6): all True;
+- no errors.
+
+The only failing check is the labelled extra Mojo `PILOT_GPU_CONTRACT=fast` ULSG 1,000,000 f64, as expected. Its
+cost: f64 4.322 s off against 3.045 s on (+42%), f32 1.064 s against 1.079 s (-1.3%).

@@ -1,6 +1,6 @@
 $ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/run.sh gpu-build va f32
 --- stdout
-{"platform": "jax", "command": "gpu-build", "model": "va", "ok": true, "error": null, "route": "native", "generate_s": 2.5048997486010194e-05, "build_s": 2.814568962996418, "stablehlo": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/build/hlo/va_f32.stablehlo.mlir", "stablehlo_bytes": 3071715, "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5 (lowering only; XLA compiles for the GPU at gpu-run)"}
+{"platform": "jax", "command": "gpu-build", "model": "va", "ok": true, "error": null, "route": "native", "generate_s": 0.01672628700180212, "build_s": 2.557368417001271, "stablehlo": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/jax/build/hlo/va_f32.stablehlo.mlir", "stablehlo_bytes": 3071715, "toolchain": "JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5 (lowering only; XLA compiles for the GPU at gpu-run)"}
 
 --- stderr
 

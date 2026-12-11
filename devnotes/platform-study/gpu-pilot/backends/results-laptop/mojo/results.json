@@ -769,19 +769,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.03153988099802518,
-   "build_s": 9.29271245799464,
-   "data_prep_build_s": 1.5367712110019056,
+   "generate_s": 0.03548036100255558,
+   "build_s": 2.983517667002161,
+   "data_prep_build_s": 1.7971504029992502,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 11.146707765001338,
-   "start": "2026-12-11T02:48:18Z",
-   "end": "2026-12-11T02:48:29Z",
+   "wall_s": 5.186402359999192,
+   "start": "2026-12-11T03:10:27Z",
+   "end": "2026-12-11T03:10:32Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 19.724,
-    "sys_s": 1.783,
-    "peak_rss_mb": 583.3,
+    "user_s": 5.52,
+    "sys_s": 0.589,
+    "peak_rss_mb": 192.4,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
@@ -794,18 +794,22 @@
     "artefact_mb": 0.82
    },
    "log": "mojo/logs/gpu-build-myga-f64.log",
-   "gpu_power_mean_w": 14.8,
-   "flags": [],
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 15.81,
+   "flags": [
+    "disturbed"
+   ],
    "machine": {
     "load1": {
-     "min": 0.8,
-     "mean": 0.82,
-     "max": 0.83
+     "min": 1.16,
+     "mean": 1.18,
+     "max": 1.18
     },
     "mem_avail_mb": {
-     "min": 22693,
-     "mean": 22925.5,
-     "max": 23220
+     "min": 22996,
+     "mean": 23032.0,
+     "max": 23128
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -819,9 +823,9 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1225.0,
-     "max": 1225.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
      "min": 57.2,
@@ -829,20 +833,20 @@
      "max": 57.5
     },
     "gpu_power_w": {
-     "min": 13.87,
-     "mean": 14.8,
-     "max": 18.69
+     "min": 14.15,
+     "mean": 15.81,
+     "max": 19.64
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 210.0,
-     "max": 210.0
+     "mean": 245.0,
+     "max": 420.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 12,
-    "load1_before": 0.8
+    "samples": 6,
+    "load1_before": 1.18
    },
    "_key": "[\"build\", \"gpu-build\", \"myga\", \"f64\"]"
   },
@@ -853,19 +857,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.02975818699633237,
-   "build_s": 9.617101462004939,
-   "data_prep_build_s": 1.5954787400041823,
+   "generate_s": 0.030735485997865908,
+   "build_s": 3.0609316660047625,
+   "data_prep_build_s": 1.6289469779949286,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 11.526898099000391,
-   "start": "2026-12-11T02:48:31Z",
-   "end": "2026-12-11T02:48:42Z",
+   "wall_s": 4.998517046995403,
+   "start": "2026-12-11T03:10:33Z",
+   "end": "2026-12-11T03:10:38Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 19.675,
-    "sys_s": 1.842,
-    "peak_rss_mb": 589.1,
+    "user_s": 5.575,
+    "sys_s": 0.378,
+    "peak_rss_mb": 191.9,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
@@ -874,24 +878,26 @@
    "artefacts": {
     "generated_source_files": 3,
     "generated_source_lines": 3090,
-    "artefact_files": 4,
-    "artefact_mb": 0.79
+    "artefact_files": 5,
+    "artefact_mb": 1.31
    },
    "log": "mojo/logs/gpu-build-myga-f32.log",
-   "peak_gpu_mb_sampler": 393.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 21.1,
-   "flags": [],
+   "gpu_power_mean_w": 14.88,
+   "flags": [
+    "disturbed"
+   ],
    "machine": {
     "load1": {
-     "min": 0.85,
-     "mean": 0.92,
-     "max": 1.02
+     "min": 1.15,
+     "mean": 1.16,
+     "max": 1.16
     },
     "mem_avail_mb": {
-     "min": 22676,
-     "mean": 22844.42,
-     "max": 23051
+     "min": 22960,
+     "mean": 22990.33,
+     "max": 23025
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -905,30 +911,30 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1257.75,
-     "max": 1618.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
-     "min": 57.6,
-     "mean": 58.02,
-     "max": 59.0
+     "min": 57.2,
+     "mean": 57.28,
+     "max": 57.4
     },
     "gpu_power_w": {
-     "min": 13.84,
-     "mean": 21.1,
-     "max": 36.87
+     "min": 14.15,
+     "mean": 14.88,
+     "max": 15.99
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 608.75,
-     "max": 1560.0
+     "mean": 210.0,
+     "max": 210.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 12,
-    "load1_before": 0.85
+    "samples": 6,
+    "load1_before": 1.16
    },
    "_key": "[\"build\", \"gpu-build\", \"myga\", \"f32\"]"
   },
@@ -1109,19 +1115,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.029528886996558867,
-   "build_s": 8.80308128100296,
-   "data_prep_build_s": 1.6141999920000671,
+   "generate_s": 0.03230366000207141,
+   "build_s": 3.1663650080008665,
+   "data_prep_build_s": 1.5723297579970676,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 10.724369550996926,
-   "start": "2026-12-11T02:48:49Z",
-   "end": "2026-12-11T02:49:00Z",
+   "wall_s": 5.030434355998295,
+   "start": "2026-12-11T03:10:43Z",
+   "end": "2026-12-11T03:10:48Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 19.139,
-    "sys_s": 1.809,
-    "peak_rss_mb": 535.0,
+    "user_s": 5.616,
+    "sys_s": 0.385,
+    "peak_rss_mb": 192.5,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 43, \"translated\": 18, \"reference\": 0, \"hand\": 25}",
@@ -1130,26 +1136,26 @@
    "artefacts": {
     "generated_source_files": 3,
     "generated_source_lines": 2984,
-    "artefact_files": 4,
-    "artefact_mb": 0.64
+    "artefact_files": 5,
+    "artefact_mb": 1.13
    },
    "log": "mojo/logs/gpu-build-ulsg-f64.log",
-   "peak_gpu_mb_sampler": 393.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 19.74,
+   "gpu_power_mean_w": 15.03,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.02,
-     "mean": 1.26,
-     "max": 1.57
+     "min": 1.13,
+     "mean": 1.14,
+     "max": 1.14
     },
     "mem_avail_mb": {
-     "min": 22698,
-     "mean": 22886.64,
-     "max": 23056
+     "min": 22866,
+     "mean": 22887.5,
+     "max": 22922
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -1163,30 +1169,30 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1260.73,
-     "max": 1618.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
-     "min": 58.0,
-     "mean": 58.4,
-     "max": 59.3
+     "min": 57.1,
+     "mean": 57.15,
+     "max": 57.2
     },
     "gpu_power_w": {
-     "min": 13.94,
-     "mean": 19.74,
-     "max": 36.73
+     "min": 13.99,
+     "mean": 15.03,
+     "max": 19.7
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 598.64,
-     "max": 1560.0
+     "mean": 245.0,
+     "max": 420.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 11,
-    "load1_before": 1.02
+    "samples": 6,
+    "load1_before": 1.14
    },
    "_key": "[\"build\", \"gpu-build\", \"ulsg\", \"f64\"]"
   },
@@ -1197,19 +1203,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.029557246998592746,
-   "build_s": 8.883776588998444,
-   "data_prep_build_s": 1.6346648319959058,
+   "generate_s": 0.029155978001654148,
+   "build_s": 3.1539988669974264,
+   "data_prep_build_s": 1.5869604399995296,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 10.827699923000182,
-   "start": "2026-12-11T02:49:01Z",
-   "end": "2026-12-11T02:49:11Z",
+   "wall_s": 5.047496346000116,
+   "start": "2026-12-11T03:10:48Z",
+   "end": "2026-12-11T03:10:53Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 19.155,
-    "sys_s": 1.791,
-    "peak_rss_mb": 570.6,
+    "user_s": 5.682,
+    "sys_s": 0.293,
+    "peak_rss_mb": 191.8,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 43, \"translated\": 18, \"reference\": 0, \"hand\": 25}",
@@ -1218,26 +1224,26 @@
    "artefacts": {
     "generated_source_files": 3,
     "generated_source_lines": 2984,
-    "artefact_files": 4,
-    "artefact_mb": 0.62
+    "artefact_files": 5,
+    "artefact_mb": 0.96
    },
    "log": "mojo/logs/gpu-build-ulsg-f32.log",
    "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 19.09,
+   "gpu_power_mean_w": 15.51,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.45,
-     "mean": 1.51,
-     "max": 1.57
+     "min": 1.12,
+     "mean": 1.13,
+     "max": 1.13
     },
     "mem_avail_mb": {
-     "min": 22667,
-     "mean": 22856.5,
-     "max": 23017
+     "min": 22866,
+     "mean": 22945.33,
+     "max": 23001
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -1251,30 +1257,30 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1225.0,
-     "max": 1225.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
-     "min": 58.1,
-     "mean": 58.65,
-     "max": 59.7
+     "min": 57.1,
+     "mean": 57.23,
+     "max": 57.4
     },
     "gpu_power_w": {
-     "min": 6.1,
-     "mean": 19.09,
-     "max": 36.75
+     "min": 14.1,
+     "mean": 15.51,
+     "max": 19.7
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 477.5,
-     "max": 1560.0
+     "mean": 245.0,
+     "max": 420.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 12,
-    "load1_before": 1.57
+    "samples": 6,
+    "load1_before": 1.13
    },
    "_key": "[\"build\", \"gpu-build\", \"ulsg\", \"f32\"]"
   },
@@ -1455,19 +1461,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.039266259998839814,
-   "build_s": 16.390013586998975,
-   "data_prep_build_s": 1.8514936430001399,
+   "generate_s": 0.039456553997297306,
+   "build_s": 4.294636778002314,
+   "data_prep_build_s": 1.7777550230021006,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 18.570638338002027,
-   "start": "2026-12-11T02:49:12Z",
-   "end": "2026-12-11T02:49:31Z",
+   "wall_s": 6.391090289995191,
+   "start": "2026-12-11T03:10:53Z",
+   "end": "2026-12-11T03:10:59Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 27.966,
-    "sys_s": 1.907,
-    "peak_rss_mb": 665.1,
+    "user_s": 7.049,
+    "sys_s": 0.416,
+    "peak_rss_mb": 196.2,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 70, \"translated\": 36, \"reference\": 3, \"hand\": 31}",
@@ -1482,20 +1488,20 @@
    "log": "mojo/logs/gpu-build-va-f64.log",
    "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 17.61,
+   "gpu_power_mean_w": 12.95,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.41,
-     "mean": 1.76,
-     "max": 2.1
+     "min": 1.11,
+     "mean": 1.12,
+     "max": 1.12
     },
     "mem_avail_mb": {
-     "min": 22599,
-     "mean": 22806.68,
-     "max": 23033
+     "min": 22957,
+     "mean": 22984.43,
+     "max": 23061
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -1509,30 +1515,30 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1225.0,
-     "max": 1225.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
-     "min": 58.3,
-     "mean": 58.71,
-     "max": 59.8
+     "min": 57.1,
+     "mean": 57.16,
+     "max": 57.2
     },
     "gpu_power_w": {
-     "min": 13.93,
-     "mean": 17.61,
-     "max": 36.79
+     "min": 6.1,
+     "mean": 12.95,
+     "max": 14.1
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 442.89,
-     "max": 1560.0
+     "mean": 240.0,
+     "max": 420.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 19,
-    "load1_before": 1.45
+    "samples": 7,
+    "load1_before": 1.12
    },
    "_key": "[\"build\", \"gpu-build\", \"va\", \"f64\"]"
   },
@@ -1543,19 +1549,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.04031854899949394,
-   "build_s": 16.787885076999373,
-   "data_prep_build_s": 1.8156443210027646,
+   "generate_s": 0.03865473599580582,
+   "build_s": 4.476921695997589,
+   "data_prep_build_s": 1.7917504529978032,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 18.922178083994368,
-   "start": "2026-12-11T02:49:35Z",
-   "end": "2026-12-11T02:49:54Z",
+   "wall_s": 6.57528514200385,
+   "start": "2026-12-11T03:10:59Z",
+   "end": "2026-12-11T03:11:06Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 28.16,
-    "sys_s": 1.945,
-    "peak_rss_mb": 659.7,
+    "user_s": 7.277,
+    "sys_s": 0.318,
+    "peak_rss_mb": 196.2,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 70, \"translated\": 36, \"reference\": 3, \"hand\": 31}",
@@ -1564,26 +1570,26 @@
    "artefacts": {
     "generated_source_files": 3,
     "generated_source_lines": 6309,
-    "artefact_files": 4,
-    "artefact_mb": 1.21
+    "artefact_files": 5,
+    "artefact_mb": 2.11
    },
    "log": "mojo/logs/gpu-build-va-f32.log",
-   "peak_gpu_mb_sampler": 218.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 22.77,
+   "gpu_power_mean_w": 15.03,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.61,
-     "mean": 1.71,
-     "max": 1.85
+     "min": 1.1,
+     "mean": 1.1,
+     "max": 1.11
     },
     "mem_avail_mb": {
-     "min": 22593,
-     "mean": 22805.0,
-     "max": 23056
+     "min": 22994,
+     "mean": 23034.29,
+     "max": 23092
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -1597,31 +1603,30 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1257.16,
-     "max": 1836.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
-     "min": 59.0,
-     "mean": 59.55,
-     "max": 61.7
+     "min": 57.1,
+     "mean": 57.26,
+     "max": 57.4
     },
     "gpu_power_w": {
-     "min": 14.26,
-     "mean": 22.77,
-     "max": 52.42
+     "min": 14.1,
+     "mean": 15.03,
+     "max": 17.17
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 489.47,
-     "max": 1965.0
+     "mean": 210.0,
+     "max": 210.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000001",
-     "0x0000000000000400"
+     "0x0000000000000001"
     ],
-    "samples": 19,
-    "load1_before": 1.85
+    "samples": 7,
+    "load1_before": 1.11
    },
    "_key": "[\"build\", \"gpu-build\", \"va\", \"f32\"]"
   },
@@ -1803,19 +1808,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.03162739500112366,
-   "build_s": 9.378140417997201,
-   "data_prep_build_s": 1.5949449820036534,
+   "generate_s": 0.031004929005575832,
+   "build_s": 3.2762885310003185,
+   "data_prep_build_s": 1.6036009309973451,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 11.275916744001734,
-   "start": "2026-12-11T02:49:58Z",
-   "end": "2026-12-11T02:50:10Z",
+   "wall_s": 5.191584945001523,
+   "start": "2026-12-11T03:11:06Z",
+   "end": "2026-12-11T03:11:11Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 20.387,
-    "sys_s": 1.723,
-    "peak_rss_mb": 578.2,
+    "user_s": 5.732,
+    "sys_s": 0.419,
+    "peak_rss_mb": 193.3,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
@@ -1824,26 +1829,26 @@
    "artefacts": {
     "generated_source_files": 4,
     "generated_source_lines": 3786,
-    "artefact_files": 5,
-    "artefact_mb": 1.05
+    "artefact_files": 6,
+    "artefact_mb": 1.92
    },
    "log": "mojo/logs/gpu-build-dv01-f64.log",
    "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 24.5,
+   "gpu_power_mean_w": 15.09,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.47,
-     "mean": 1.51,
-     "max": 1.56
+     "min": 1.09,
+     "mean": 1.09,
+     "max": 1.1
     },
     "mem_avail_mb": {
-     "min": 22662,
-     "mean": 22892.0,
-     "max": 23096
+     "min": 23003,
+     "mean": 23037.67,
+     "max": 23091
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -1853,35 +1858,34 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 4.25,
-     "max": 51.0
+     "mean": 0.0,
+     "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1257.75,
-     "max": 1618.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
-     "min": 59.5,
-     "mean": 60.14,
-     "max": 62.2
+     "min": 57.1,
+     "mean": 57.13,
+     "max": 57.2
     },
     "gpu_power_w": {
-     "min": 14.1,
-     "mean": 24.5,
-     "max": 52.08
+     "min": 14.12,
+     "mean": 15.09,
+     "max": 19.79
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 608.75,
-     "max": 1965.0
+     "mean": 245.0,
+     "max": 420.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000001",
-     "0x0000000000000400"
+     "0x0000000000000001"
     ],
-    "samples": 12,
-    "load1_before": 1.56
+    "samples": 6,
+    "load1_before": 1.1
    },
    "_key": "[\"build\", \"gpu-build\", \"dv01\", \"f64\"]"
   },
@@ -1892,19 +1896,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.03135277500405209,
-   "build_s": 10.058206371002598,
-   "data_prep_build_s": 1.6461801039986312,
+   "generate_s": 0.03231034000054933,
+   "build_s": 3.2717724980029743,
+   "data_prep_build_s": 1.6087299729988445,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 12.01608697300253,
-   "start": "2026-12-11T02:50:12Z",
-   "end": "2026-12-11T02:50:25Z",
+   "wall_s": 5.188942600005248,
+   "start": "2026-12-11T03:11:11Z",
+   "end": "2026-12-11T03:11:16Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 21.229,
-    "sys_s": 1.66,
-    "peak_rss_mb": 565.6,
+    "user_s": 5.764,
+    "sys_s": 0.372,
+    "peak_rss_mb": 192.4,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
@@ -1913,26 +1917,26 @@
    "artefacts": {
     "generated_source_files": 4,
     "generated_source_lines": 3786,
-    "artefact_files": 5,
-    "artefact_mb": 1.02
+    "artefact_files": 6,
+    "artefact_mb": 1.78
    },
    "log": "mojo/logs/gpu-build-dv01-f32.log",
-   "peak_gpu_mb_sampler": 393.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 22.27,
+   "gpu_power_mean_w": 14.65,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.37,
-     "mean": 1.4,
-     "max": 1.43
+     "min": 1.08,
+     "mean": 1.08,
+     "max": 1.09
     },
     "mem_avail_mb": {
-     "min": 22658,
-     "mean": 22840.77,
-     "max": 22998
+     "min": 22943,
+     "mean": 22967.8,
+     "max": 23028
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -1942,34 +1946,34 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 2.08,
-     "max": 25.0
+     "mean": 0.0,
+     "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1255.23,
-     "max": 1618.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
-     "min": 59.7,
-     "mean": 60.26,
-     "max": 61.8
+     "min": 57.2,
+     "mean": 57.3,
+     "max": 57.5
     },
     "gpu_power_w": {
-     "min": 6.1,
-     "mean": 22.27,
-     "max": 44.77
+     "min": 14.09,
+     "mean": 14.65,
+     "max": 16.69
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 601.15,
-     "max": 1830.0
+     "mean": 210.0,
+     "max": 210.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 13,
-    "load1_before": 1.43
+    "samples": 5,
+    "load1_before": 1.09
    },
    "_key": "[\"build\", \"gpu-build\", \"dv01\", \"f32\"]"
   }
@@ -5310,14 +5314,14 @@
    "precision": "f64",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64/totals_100000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.40679750200069975,
+   "warmup_s": 0.39873095599614317,
    "runs_s": [
-    0.37676956900395453,
-    0.3655622790029156,
-    0.3609186120011145
+    0.4173876269996981,
+    0.42207074399630073,
+    0.4226952019962482
    ],
-   "best_s": 0.3609186120011145,
-   "policies_per_s": 277070.77627709374,
+   "best_s": 0.4173876269996981,
+   "policies_per_s": 239585.4441561401,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -5325,20 +5329,20 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.001848453001002781,
-   "h2d_s": 0.014710139003000222,
-   "d2h_s": 0.0005007529980503023,
-   "transfer_s": 0.015210892001050524,
+   "compile_s": 0.003122150999843143,
+   "h2d_s": 0.01404979499784531,
+   "d2h_s": 0.0001813990020309575,
+   "transfer_s": 0.014231193999876268,
    "peak_device_mb": 156.62182235717773,
-   "chunk": 35456,
+   "chunk": 43136,
    "launches": 6,
-   "wall_s": 1.9505389239930082,
-   "start": "2026-12-11T02:50:26Z",
-   "end": "2026-12-11T02:50:28Z",
+   "wall_s": 2.1041653569991468,
+   "start": "2026-12-11T03:29:51Z",
+   "end": "2026-12-11T03:29:53Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 1.651,
-    "sys_s": 0.151,
+    "user_s": 1.734,
+    "sys_s": 0.181,
     "peak_rss_mb": 167.1,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
@@ -5347,26 +5351,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 100000,
-   "predicted_pass_s": 0.3830384902000962,
+   "predicted_pass_s": 0.37681101289999785,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
    "peak_gpu_mb_sampler": 417.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 36.74,
+   "gpu_power_mean_w": 101.46,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.34,
-     "mean": 1.34,
-     "max": 1.34
+     "min": 2.16,
+     "mean": 2.16,
+     "max": 2.16
     },
     "mem_avail_mb": {
-     "min": 22885,
-     "mean": 22946.0,
-     "max": 23007
+     "min": 22941,
+     "mean": 22941.5,
+     "max": 22942
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -5375,44 +5379,46 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 0.0,
-     "mean": 7.0,
-     "max": 14.0
+     "min": 66.0,
+     "mean": 83.0,
+     "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1618.0,
-     "mean": 1630.0,
-     "max": 1642.0
+     "min": 1257.0,
+     "mean": 1348.0,
+     "max": 1439.0
     },
     "gpu_temp_c": {
-     "min": 61.0,
-     "mean": 61.4,
-     "max": 61.8
+     "min": 84.5,
+     "mean": 85.9,
+     "max": 87.3
     },
     "gpu_power_w": {
-     "min": 32.61,
-     "mean": 36.74,
-     "max": 40.87
+     "min": 95.99,
+     "mean": 101.46,
+     "max": 106.93
     },
     "gpu_sm_mhz": {
-     "min": 1560.0,
-     "mean": 1560.0,
-     "max": 1560.0
+     "min": 1920.0,
+     "mean": 1920.0,
+     "max": 1920.0
     },
-    "gpu_throttle_reasons": null,
+    "gpu_throttle_reasons": [
+     "0x0000000000000020"
+    ],
     "samples": 2,
-    "load1_before": 1.34
+    "load1_before": 2.16
    },
    "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64\"]",
    "check": {
     "values": 7920,
     "within_tolerance": 7920,
-    "bit_equal": 2980,
+    "bit_equal": 2973,
     "pass": true,
-    "max_abs_diff": 0.00150299072265625,
-    "max_rel_diff": 5.6271690225920216e-14,
-    "max_rel_diff_significant": 5.077023408214788e-14,
-    "max_err_over_tolerance": 0.00047495018864228845,
+    "max_abs_diff": 0.00153350830078125,
+    "max_rel_diff": 5.700594388602617e-14,
+    "max_rel_diff_significant": 5.221705422438526e-14,
+    "max_err_over_tolerance": 0.0004884850385776905,
     "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
    }
   },
@@ -5428,12 +5434,12 @@
    "precision": "f64",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64/totals_1000000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 3.7227520199958235,
+   "warmup_s": 4.3314250859984895,
    "runs_s": [
-    3.7681101289999788
+    4.406956453000021
    ],
-   "best_s": 3.7681101289999788,
-   "policies_per_s": 265385.0247910325,
+   "best_s": 4.406956453000021,
+   "policies_per_s": 226913.973547266,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -5441,21 +5447,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.0021635430020978674,
-   "h2d_s": 0.06209242600016296,
-   "d2h_s": 0.00020877800125163049,
-   "transfer_s": 0.06230120400141459,
+   "compile_s": 0.002551151002990082,
+   "h2d_s": 0.06659803799993824,
+   "d2h_s": 0.00016934899758780375,
+   "transfer_s": 0.06676738699752605,
    "peak_device_mb": 451.87939071655273,
-   "chunk": 46848,
-   "launches": 44,
-   "wall_s": 8.242086906997429,
-   "start": "2026-12-11T02:50:28Z",
-   "end": "2026-12-11T02:50:36Z",
+   "chunk": 44800,
+   "launches": 46,
+   "wall_s": 9.675990959003684,
+   "start": "2026-12-11T03:29:53Z",
+   "end": "2026-12-11T03:30:02Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 7.821,
-    "sys_s": 0.405,
-    "peak_rss_mb": 462.4,
+    "user_s": 9.022,
+    "sys_s": 0.582,
+    "peak_rss_mb": 462.2,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.8748925090909091 (book order) -> 0.9999927957036681 (sorted by horizon)",
@@ -5463,26 +5469,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 1000000,
-   "predicted_pass_s": 3.8303849020009624,
+   "predicted_pass_s": 3.7681101289999788,
    "predicted_from": "measured",
    "reps": 1,
    "info": null,
    "peak_gpu_mb_sampler": 673.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 118.59,
+   "gpu_power_mean_w": 95.33,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.28,
-     "mean": 1.32,
-     "max": 1.34
+     "min": 1.98,
+     "mean": 2.02,
+     "max": 2.07
     },
     "mem_avail_mb": {
-     "min": 22565,
-     "mean": 22658.89,
-     "max": 22970
+     "min": 22665,
+     "mean": 22732.5,
+     "max": 22987
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -5492,45 +5498,46 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 88.89,
+     "mean": 90.0,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1240.0,
-     "mean": 1796.44,
-     "max": 1898.0
+     "min": 1022.0,
+     "mean": 1602.1,
+     "max": 1695.0
     },
     "gpu_temp_c": {
-     "min": 64.0,
-     "mean": 69.04,
-     "max": 71.7
+     "min": 85.2,
+     "mean": 86.39,
+     "max": 87.7
     },
     "gpu_power_w": {
-     "min": 90.19,
-     "mean": 118.59,
-     "max": 126.34
+     "min": 88.03,
+     "mean": 95.33,
+     "max": 115.72
     },
     "gpu_sm_mhz": {
-     "min": 1950.0,
-     "mean": 1950.0,
-     "max": 1950.0
+     "min": 1530.0,
+     "mean": 1638.0,
+     "max": 1920.0
     },
     "gpu_throttle_reasons": [
+     "0x0000000000000020",
      "0x0000000000000400"
     ],
-    "samples": 9,
-    "load1_before": 1.34
+    "samples": 10,
+    "load1_before": 2.07
    },
    "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64\"]",
    "check": {
     "values": 7920,
     "within_tolerance": 7920,
-    "bit_equal": 2975,
+    "bit_equal": 2968,
     "pass": true,
-    "max_abs_diff": 0.01513671875,
-    "max_rel_diff": 5.82065156968439e-14,
-    "max_rel_diff_significant": 5.366381375904003e-14,
-    "max_err_over_tolerance": 0.0005020193581115342,
+    "max_abs_diff": 0.0150146484375,
+    "max_rel_diff": 5.771184275891039e-14,
+    "max_rel_diff_significant": 5.345336743057321e-14,
+    "max_err_over_tolerance": 0.0005000506547463908,
     "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
    }
   },
@@ -5546,14 +5553,14 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32/totals_100000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.111845777995768,
+   "warmup_s": 0.11130602400226053,
    "runs_s": [
-    0.111885019003239,
-    0.11191359099757392,
-    0.1119221609988017
+    0.11221690000093076,
+    0.1123771790007595,
+    0.11269484799413476
    ],
-   "best_s": 0.111885019003239,
-   "policies_per_s": 893774.7063090284,
+   "best_s": 0.11221690000093076,
+   "policies_per_s": 891131.3714705233,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -5561,21 +5568,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.0016665850052959286,
-   "h2d_s": 0.012020477995974943,
-   "d2h_s": 0.00019823999900836498,
-   "transfer_s": 0.012218717994983308,
+   "compile_s": 0.002343811996979639,
+   "h2d_s": 0.01252581000153441,
+   "d2h_s": 0.00017002499953377992,
+   "transfer_s": 0.01269583500106819,
    "peak_device_mb": 149.75295639038086,
-   "chunk": 203648,
+   "chunk": 205824,
    "launches": 2,
-   "wall_s": 0.8173454730058438,
-   "start": "2026-12-11T02:50:37Z",
-   "end": "2026-12-11T02:50:37Z",
+   "wall_s": 0.8224688119953498,
+   "start": "2026-12-11T03:30:02Z",
+   "end": "2026-12-11T03:30:03Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 0.517,
-    "sys_s": 0.158,
-    "peak_rss_mb": 160.1,
+    "user_s": 0.525,
+    "sys_s": 0.155,
+    "peak_rss_mb": 160.5,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.8748992525252526 (book order) -> 0.9999156106803677 (sorted by horizon)",
@@ -5583,26 +5590,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 100000,
-   "predicted_pass_s": 0.14278810950011184,
+   "predicted_pass_s": 0.1129415588999109,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
    "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 114.25,
+   "gpu_power_mean_w": 90.53,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.28,
-     "mean": 1.28,
-     "max": 1.28
+     "min": 1.9,
+     "mean": 1.94,
+     "max": 1.98
     },
     "mem_avail_mb": {
-     "min": 22666,
-     "mean": 22821.5,
-     "max": 22977
+     "min": 22749,
+     "mean": 22900.5,
+     "max": 23052
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -5611,35 +5618,35 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 0.0,
-     "mean": 50.0,
+     "min": 100.0,
+     "mean": 100.0,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1233.0,
-     "mean": 1565.5,
-     "max": 1898.0
+     "min": 1695.0,
+     "mean": 1695.0,
+     "max": 1695.0
     },
     "gpu_temp_c": {
-     "min": 69.9,
-     "mean": 70.8,
-     "max": 71.7
+     "min": 86.4,
+     "mean": 86.4,
+     "max": 86.4
     },
     "gpu_power_w": {
-     "min": 102.16,
-     "mean": 114.25,
-     "max": 126.34
+     "min": 90.43,
+     "mean": 90.53,
+     "max": 90.63
     },
     "gpu_sm_mhz": {
-     "min": 1950.0,
-     "mean": 1950.0,
-     "max": 1950.0
+     "min": 1560.0,
+     "mean": 1560.0,
+     "max": 1560.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000400"
+     "0x0000000000000020"
     ],
     "samples": 2,
-    "load1_before": 1.28
+    "load1_before": 1.9
    },
    "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32\"]",
    "check": {
@@ -5667,14 +5674,14 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32/totals_1000000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 1.1275157909985865,
+   "warmup_s": 1.141739241000323,
    "runs_s": [
-    1.1294155889991089,
-    1.129879053994955,
-    1.1324435179994907
+    1.1665646429974004,
+    1.1713811090012314,
+    1.1722792989967274
    ],
-   "best_s": 1.1294155889991089,
-   "policies_per_s": 885413.6685736759,
+   "best_s": 1.1665646429974004,
+   "policies_per_s": 857217.8198634367,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -5682,21 +5689,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.00806002999888733,
-   "h2d_s": 0.046896453997760545,
-   "d2h_s": 0.00020071199833182618,
-   "transfer_s": 0.04709716599609237,
+   "compile_s": 0.00850820800405927,
+   "h2d_s": 0.04917788899911102,
+   "d2h_s": 0.00036878500395687297,
+   "transfer_s": 0.04954667400306789,
    "peak_device_mb": 383.21242904663086,
-   "chunk": 232192,
+   "chunk": 220416,
    "launches": 10,
-   "wall_s": 5.189704527001595,
-   "start": "2026-12-11T02:50:37Z",
-   "end": "2026-12-11T02:50:43Z",
+   "wall_s": 5.32768218399724,
+   "start": "2026-12-11T03:30:03Z",
+   "end": "2026-12-11T03:30:09Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 4.683,
-    "sys_s": 0.351,
-    "peak_rss_mb": 393.6,
+    "user_s": 4.851,
+    "sys_s": 0.342,
+    "peak_rss_mb": 393.8,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.8748925090909091 (book order) -> 0.9999927957036681 (sorted by horizon)",
@@ -5704,26 +5711,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 1000000,
-   "predicted_pass_s": 1.4278810950011183,
+   "predicted_pass_s": 1.1294155889991089,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
-   "peak_gpu_mb_sampler": 641.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 121.34,
+   "gpu_power_mean_w": 96.11,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.26,
-     "mean": 1.27,
-     "max": 1.28
+     "min": 1.83,
+     "mean": 1.89,
+     "max": 1.9
     },
     "mem_avail_mb": {
-     "min": 22766,
-     "mean": 22811.5,
-     "max": 22977
+     "min": 22815,
+     "mean": 22860.33,
+     "max": 23052
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -5732,36 +5739,35 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 0.0,
-     "mean": 66.67,
+     "min": 100.0,
+     "mean": 100.0,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1659.0,
-     "max": 1874.0
+     "min": 1415.0,
+     "mean": 1632.33,
+     "max": 1695.0
     },
     "gpu_temp_c": {
-     "min": 69.3,
-     "mean": 71.9,
-     "max": 73.9
+     "min": 86.3,
+     "mean": 86.52,
+     "max": 87.0
     },
     "gpu_power_w": {
-     "min": 92.3,
-     "mean": 121.34,
-     "max": 140.05
+     "min": 80.39,
+     "mean": 96.11,
+     "max": 110.03
     },
     "gpu_sm_mhz": {
-     "min": 1770.0,
-     "mean": 1837.5,
-     "max": 1950.0
+     "min": 1110.0,
+     "mean": 1330.0,
+     "max": 1620.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000400"
+     "0x0000000000000020"
     ],
     "samples": 6,
-    "load1_before": 1.28
+    "load1_before": 1.9
    },
    "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32\"]",
    "check": {
@@ -5789,14 +5795,14 @@
    "precision": "f64",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64/totals_100000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.29095525800221367,
+   "warmup_s": 0.3470954649965279,
    "runs_s": [
-    0.29104193999955896,
-    0.29085644699807744,
-    0.29222628400020767
+    0.3517270209995331,
+    0.39040984099847265,
+    0.39077860100223916
    ],
-   "best_s": 0.29085644699807744,
-   "policies_per_s": 343812.21744299517,
+   "best_s": 0.3517270209995331,
+   "policies_per_s": 284311.39500121813,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -5804,21 +5810,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.0011053790003643371,
-   "h2d_s": 0.011694243999954779,
-   "d2h_s": 0.00033240100310649723,
-   "transfer_s": 0.012026645003061276,
+   "compile_s": 0.0025215619971277192,
+   "h2d_s": 0.013516557999537326,
+   "d2h_s": 0.00015567799709970132,
+   "transfer_s": 0.013672235996637028,
    "peak_device_mb": 201.16422653198242,
-   "chunk": 40576,
+   "chunk": 33408,
    "launches": 6,
-   "wall_s": 1.5692168020032113,
-   "start": "2026-12-11T02:50:43Z",
-   "end": "2026-12-11T02:50:45Z",
+   "wall_s": 1.9386365600003046,
+   "start": "2026-12-11T03:30:09Z",
+   "end": "2026-12-11T03:30:11Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 1.234,
-    "sys_s": 0.18,
-    "peak_rss_mb": 157.3,
+    "user_s": 1.59,
+    "sys_s": 0.166,
+    "peak_rss_mb": 157.8,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.6833982562747688 (book order) -> 0.9998657909889472 (sorted by horizon)",
@@ -5826,26 +5832,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 100000,
-   "predicted_pass_s": 0.24585928760017325,
+   "predicted_pass_s": 0.2832730713998899,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
-   "peak_gpu_mb_sampler": -210.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 101.16,
+   "gpu_power_mean_w": 85.15,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.26,
-     "mean": 1.26,
-     "max": 1.26
+     "min": 1.83,
+     "mean": 1.83,
+     "max": 1.83
     },
     "mem_avail_mb": {
-     "min": 22992,
-     "mean": 23025.5,
-     "max": 23059
+     "min": 23029,
+     "mean": 23078.33,
+     "max": 23177
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -5854,47 +5860,47 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 44.0,
-     "mean": 72.0,
+     "min": 0.0,
+     "mean": 66.67,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1444.5,
-     "max": 1664.0
+     "min": 1022.0,
+     "mean": 1384.67,
+     "max": 1671.0
     },
     "gpu_temp_c": {
-     "min": 74.1,
-     "mean": 74.2,
-     "max": 74.3
+     "min": 84.7,
+     "mean": 86.23,
+     "max": 87.5
     },
     "gpu_power_w": {
-     "min": 79.28,
-     "mean": 101.16,
-     "max": 123.05
+     "min": 71.06,
+     "mean": 85.15,
+     "max": 103.57
     },
     "gpu_sm_mhz": {
-     "min": 1815.0,
-     "mean": 1882.5,
-     "max": 1950.0
+     "min": 1110.0,
+     "mean": 1425.0,
+     "max": 1695.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000400"
+     "0x0000000000000001",
+     "0x0000000000000020"
     ],
-    "samples": 2,
-    "load1_before": 1.26
+    "samples": 3,
+    "load1_before": 1.83
    },
    "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64\"]",
    "check": {
     "values": 11355,
     "within_tolerance": 11355,
-    "bit_equal": 6292,
+    "bit_equal": 6323,
     "pass": true,
-    "max_abs_diff": 0.001129150390625,
-    "max_rel_diff": 2.415942878994555e-12,
-    "max_rel_diff_significant": 5.2777505662952714e-14,
-    "max_err_over_tolerance": 8.425778120575753e-05,
+    "max_abs_diff": 0.000518798828125,
+    "max_rel_diff": 2.721919813537401e-12,
+    "max_rel_diff_significant": 8.185667803552686e-14,
+    "max_err_over_tolerance": 7.660387009775261e-05,
     "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
    }
   },
@@ -5910,14 +5916,14 @@
    "precision": "f64",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64/totals_1000000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 2.8213657889937167,
+   "warmup_s": 4.0093953100004,
    "runs_s": [
-    2.832730713998899,
-    2.8397194169956492,
-    2.8447132449946366
+    4.321851234999485,
+    4.345462340999802,
+    4.358549775002757
    ],
-   "best_s": 2.832730713998899,
-   "policies_per_s": 353016.25920817716,
+   "best_s": 4.321851234999485,
+   "policies_per_s": 231382.32799448015,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -5925,21 +5931,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.007722937996732071,
-   "h2d_s": 0.0436388119996991,
-   "d2h_s": 0.00026589000481180847,
-   "transfer_s": 0.04390470200451091,
+   "compile_s": 0.007947621998027898,
+   "h2d_s": 0.0436968270005309,
+   "d2h_s": 0.00022241900296648964,
+   "transfer_s": 0.04391924600349739,
    "peak_device_mb": 414.0243339538574,
-   "chunk": 40448,
-   "launches": 50,
-   "wall_s": 12.039706932999252,
-   "start": "2026-12-11T02:50:45Z",
-   "end": "2026-12-11T02:50:57Z",
+   "chunk": 36352,
+   "launches": 56,
+   "wall_s": 17.718810338003095,
+   "start": "2026-12-11T03:30:11Z",
+   "end": "2026-12-11T03:30:29Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 11.434,
-    "sys_s": 0.356,
-    "peak_rss_mb": 370.3,
+    "user_s": 17.064,
+    "sys_s": 0.36,
+    "peak_rss_mb": 371.0,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.6833992708058124 (book order) -> 0.9999865774975396 (sorted by horizon)",
@@ -5947,26 +5953,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 1000000,
-   "predicted_pass_s": 2.458592876001733,
+   "predicted_pass_s": 2.832730713998899,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
    "peak_gpu_mb_sampler": 695.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 130.16,
+   "gpu_power_mean_w": 83.13,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.2,
-     "mean": 1.23,
-     "max": 1.26
+     "min": 1.59,
+     "mean": 1.71,
+     "max": 1.83
     },
     "mem_avail_mb": {
-     "min": 22708,
-     "mean": 22814.38,
-     "max": 22992
+     "min": 22830,
+     "mean": 22882.78,
+     "max": 23029
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -5975,47 +5981,45 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 92.0,
-     "mean": 99.38,
+     "min": 91.0,
+     "mean": 99.5,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1846.85,
-     "max": 1920.0
+     "min": 1022.0,
+     "mean": 1664.17,
+     "max": 1717.0
     },
     "gpu_temp_c": {
-     "min": 72.1,
-     "mean": 77.24,
-     "max": 80.1
+     "min": 86.4,
+     "mean": 86.67,
+     "max": 87.5
     },
     "gpu_power_w": {
-     "min": 79.28,
-     "mean": 130.16,
-     "max": 139.77
+     "min": 75.66,
+     "mean": 83.13,
+     "max": 89.73
     },
     "gpu_sm_mhz": {
-     "min": 1875.0,
-     "mean": 1923.46,
-     "max": 1950.0
+     "min": 1335.0,
+     "mean": 1445.83,
+     "max": 1695.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000400",
-     "0x0000000000000404"
+     "0x0000000000000020"
     ],
-    "samples": 13,
-    "load1_before": 1.26
+    "samples": 18,
+    "load1_before": 1.83
    },
    "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64\"]",
    "check": {
     "values": 11355,
     "within_tolerance": 11355,
-    "bit_equal": 6253,
+    "bit_equal": 6267,
     "pass": true,
-    "max_abs_diff": 0.010498046875,
-    "max_rel_diff": 8.674296690436229e-13,
-    "max_rel_diff_significant": 1.5535059824276506e-13,
+    "max_abs_diff": 0.009765625,
+    "max_rel_diff": 4.4138268594825857e-13,
+    "max_rel_diff_significant": 1.103443258166527e-13,
     "max_err_over_tolerance": 7.257525562017787e-05,
     "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
    }
@@ -6032,14 +6036,14 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32/totals_100000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.10866889700264437,
+   "warmup_s": 0.11119399299786892,
    "runs_s": [
-    0.1086865420002141,
-    0.10888602799968794,
-    0.1088694089994533
+    0.11149480599851813,
+    0.10653638600342674,
+    0.10631557099986821
    ],
-   "best_s": 0.1086865420002141,
-   "policies_per_s": 920077.1149734713,
+   "best_s": 0.10631557099986821,
+   "policies_per_s": 940595.9922853066,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -6047,21 +6051,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.002385516003414523,
-   "h2d_s": 0.010834460001206025,
-   "d2h_s": 0.00017128600302385166,
-   "transfer_s": 0.011005746004229877,
+   "compile_s": 0.003386686999874655,
+   "h2d_s": 0.011527665999892633,
+   "d2h_s": 0.0003435909966356121,
+   "transfer_s": 0.011871256996528246,
    "peak_device_mb": 196.2029800415039,
-   "chunk": 121856,
+   "chunk": 115328,
    "launches": 2,
-   "wall_s": 0.8056406550022075,
-   "start": "2026-12-11T02:50:57Z",
-   "end": "2026-12-11T02:50:58Z",
+   "wall_s": 0.8118018140012282,
+   "start": "2026-12-11T03:30:29Z",
+   "end": "2026-12-11T03:30:30Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 0.496,
-    "sys_s": 0.166,
-    "peak_rss_mb": 152.2,
+    "user_s": 0.537,
+    "sys_s": 0.132,
+    "peak_rss_mb": 152.5,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.6833982562747688 (book order) -> 0.9998657909889472 (sorted by horizon)",
@@ -6069,26 +6073,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 100000,
-   "predicted_pass_s": 0.10865648860015213,
+   "predicted_pass_s": 0.10477657209994505,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
-   "peak_gpu_mb_sampler": -695.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 120.58,
+   "gpu_power_mean_w": 81.06,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.2,
-     "mean": 1.2,
-     "max": 1.2
+     "min": 1.59,
+     "mean": 1.59,
+     "max": 1.59
     },
     "mem_avail_mb": {
-     "min": 23075,
-     "mean": 23075.0,
-     "max": 23075
+     "min": 23253,
+     "mean": 23253.0,
+     "max": 23253
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6097,35 +6101,35 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 0.0,
-     "mean": 0.0,
-     "max": 0.0
+     "min": 100.0,
+     "mean": 100.0,
+     "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1225.0,
-     "max": 1225.0
+     "min": 1717.0,
+     "mean": 1717.0,
+     "max": 1717.0
     },
     "gpu_temp_c": {
-     "min": 76.8,
-     "mean": 76.8,
-     "max": 76.8
+     "min": 86.6,
+     "mean": 86.6,
+     "max": 86.6
     },
     "gpu_power_w": {
-     "min": 120.58,
-     "mean": 120.58,
-     "max": 120.58
+     "min": 81.06,
+     "mean": 81.06,
+     "max": 81.06
     },
     "gpu_sm_mhz": {
-     "min": 1935.0,
-     "mean": 1935.0,
-     "max": 1935.0
+     "min": 1365.0,
+     "mean": 1365.0,
+     "max": 1365.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000400"
+     "0x0000000000000020"
     ],
     "samples": 1,
-    "load1_before": 1.2
+    "load1_before": 1.59
    },
    "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32\"]",
    "check": {
@@ -6153,14 +6157,14 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32/totals_1000000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 1.0865635169975576,
+   "warmup_s": 1.0595167520004907,
    "runs_s": [
-    1.0867944939964218,
-    1.0478935200007982,
-    1.0477657209994504
+    1.064490269003727,
+    1.069707422000647,
+    1.0738683250019676
    ],
-   "best_s": 1.0477657209994504,
-   "policies_per_s": 954411.8307727348,
+   "best_s": 1.064490269003727,
+   "policies_per_s": 939416.7604142737,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -6168,21 +6172,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.008274453997728415,
-   "h2d_s": 0.036301535001257434,
-   "d2h_s": 0.00028518099861685187,
-   "transfer_s": 0.036586715999874286,
+   "compile_s": 0.007946689001983032,
+   "h2d_s": 0.03468777999660233,
+   "d2h_s": 0.0002058829995803535,
+   "transfer_s": 0.034893662996182684,
    "peak_device_mb": 364.4311294555664,
-   "chunk": 112384,
+   "chunk": 114304,
    "launches": 18,
-   "wall_s": 4.854149642000266,
-   "start": "2026-12-11T02:50:58Z",
-   "end": "2026-12-11T02:51:03Z",
+   "wall_s": 4.839612379000755,
+   "start": "2026-12-11T03:30:30Z",
+   "end": "2026-12-11T03:30:35Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 4.445,
-    "sys_s": 0.297,
-    "peak_rss_mb": 320.6,
+    "user_s": 4.514,
+    "sys_s": 0.287,
+    "peak_rss_mb": 321.1,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.6833992708058124 (book order) -> 0.9999865774975396 (sorted by horizon)",
@@ -6190,26 +6194,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 1000000,
-   "predicted_pass_s": 1.0865648860015213,
+   "predicted_pass_s": 1.0477657209994504,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
-   "peak_gpu_mb_sampler": 653.0,
+   "peak_gpu_mb_sampler": -42.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 125.03,
+   "gpu_power_mean_w": 91.69,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.19,
-     "mean": 1.2,
-     "max": 1.2
+     "min": 1.55,
+     "mean": 1.57,
+     "max": 1.59
     },
     "mem_avail_mb": {
-     "min": 22922,
-     "mean": 22951.83,
-     "max": 23075
+     "min": 22937,
+     "mean": 22990.6,
+     "max": 23205
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6218,36 +6222,35 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 0.0,
-     "mean": 66.67,
+     "min": 63.0,
+     "mean": 88.4,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1660.33,
-     "max": 1878.0
+     "min": 1419.0,
+     "mean": 1623.8,
+     "max": 1675.0
     },
     "gpu_temp_c": {
-     "min": 76.2,
-     "mean": 78.88,
-     "max": 80.6
+     "min": 86.3,
+     "mean": 86.78,
+     "max": 87.0
     },
     "gpu_power_w": {
-     "min": 93.7,
-     "mean": 125.03,
-     "max": 139.79
+     "min": 73.5,
+     "mean": 91.69,
+     "max": 102.85
     },
     "gpu_sm_mhz": {
-     "min": 1755.0,
-     "mean": 1842.5,
-     "max": 1935.0
+     "min": 1110.0,
+     "mean": 1173.0,
+     "max": 1425.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000400"
+     "0x0000000000000020"
     ],
-    "samples": 6,
-    "load1_before": 1.2
+    "samples": 5,
+    "load1_before": 1.59
    },
    "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32\"]",
    "check": {
@@ -6275,14 +6278,14 @@
    "precision": "f64",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64/totals_100000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.6701998509961413,
+   "warmup_s": 0.6679041889947257,
    "runs_s": [
-    0.6767955090035684,
-    0.6752464320015861,
-    0.6756561809961568
+    0.7826795380024123,
+    0.8317526809987612,
+    0.8328777610004181
    ],
-   "best_s": 0.6752464320015861,
-   "policies_per_s": 148094.08130240237,
+   "best_s": 0.7826795380024123,
+   "policies_per_s": 127766.2122804746,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -6290,21 +6293,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.008067914001003373,
-   "h2d_s": 0.01449214199965354,
-   "d2h_s": 0.0008365180037799291,
-   "transfer_s": 0.01532866000343347,
+   "compile_s": 0.009364145997096784,
+   "h2d_s": 0.0162934980035061,
+   "d2h_s": 0.0002476109948474914,
+   "transfer_s": 0.016541108998353593,
    "peak_device_mb": 275.2296333312988,
-   "chunk": 22144,
-   "launches": 10,
-   "wall_s": 3.202955941997061,
-   "start": "2026-12-11T02:51:03Z",
-   "end": "2026-12-11T02:51:06Z",
+   "chunk": 19584,
+   "launches": 12,
+   "wall_s": 3.667906958995445,
+   "start": "2026-12-11T03:30:35Z",
+   "end": "2026-12-11T03:30:39Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 2.889,
-    "sys_s": 0.19,
-    "peak_rss_mb": 187.3,
+    "user_s": 3.296,
+    "sys_s": 0.193,
+    "peak_rss_mb": 187.4,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.8516989659863946 (book order) -> 0.9997414401518434 (sorted by horizon)",
@@ -6312,26 +6315,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 100000,
-   "predicted_pass_s": 0.9600011281002513,
+   "predicted_pass_s": 0.8121030492999126,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
    "peak_gpu_mb_sampler": 214.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 112.24,
+   "gpu_power_mean_w": 84.68,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.19,
-     "mean": 1.19,
-     "max": 1.19
+     "min": 1.5,
+     "mean": 1.54,
+     "max": 1.55
     },
     "mem_avail_mb": {
-     "min": 23033,
-     "mean": 23041.0,
-     "max": 23050
+     "min": 22969,
+     "mean": 23021.75,
+     "max": 23155
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6341,41 +6344,41 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 66.67,
+     "mean": 75.0,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1803.0,
-     "max": 2092.0
+     "min": 1031.0,
+     "mean": 1621.0,
+     "max": 1889.0
     },
     "gpu_temp_c": {
-     "min": 77.2,
-     "mean": 79.4,
-     "max": 80.7
+     "min": 85.6,
+     "mean": 86.67,
+     "max": 87.5
     },
     "gpu_power_w": {
-     "min": 100.06,
-     "mean": 112.24,
-     "max": 128.45
+     "min": 63.39,
+     "mean": 84.68,
+     "max": 101.29
     },
     "gpu_sm_mhz": {
-     "min": 1875.0,
-     "mean": 1905.0,
-     "max": 1935.0
+     "min": 1110.0,
+     "mean": 1312.5,
+     "max": 1650.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000400"
+     "0x0000000000000001",
+     "0x0000000000000020"
     ],
-    "samples": 3,
-    "load1_before": 1.19
+    "samples": 4,
+    "load1_before": 1.55
    },
    "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64\"]",
    "check": {
     "values": 14700,
     "within_tolerance": 14700,
-    "bit_equal": 3441,
+    "bit_equal": 3464,
     "pass": true,
     "max_abs_diff": 0.00027430057525634766,
     "max_rel_diff": 2.9120400591898137e-10,
@@ -6396,12 +6399,12 @@
    "precision": "f64",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64/totals_1000000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 7.861687937998795,
+   "warmup_s": 10.034563765999337,
    "runs_s": [
-    8.121030492999125
+    10.030275760997029
    ],
-   "best_s": 8.121030492999125,
-   "policies_per_s": 123137.08227817483,
+   "best_s": 10.030275760997029,
+   "policies_per_s": 99698.1562449683,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -6409,21 +6412,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.008731642999919131,
-   "h2d_s": 0.08121792300516972,
-   "d2h_s": 0.00020290999964345247,
-   "transfer_s": 0.08142083300481318,
+   "compile_s": 0.00946407899755286,
+   "h2d_s": 0.08219787500274833,
+   "d2h_s": 0.00025309899501735345,
+   "transfer_s": 0.08245097399776569,
    "peak_device_mb": 666.6175727844238,
-   "chunk": 25856,
-   "launches": 78,
-   "wall_s": 16.927315339002234,
-   "start": "2026-12-11T02:51:06Z",
-   "end": "2026-12-11T02:51:23Z",
+   "chunk": 21888,
+   "launches": 92,
+   "wall_s": 21.186239032998856,
+   "start": "2026-12-11T03:30:39Z",
+   "end": "2026-12-11T03:31:00Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 16.27,
-    "sys_s": 0.475,
-    "peak_rss_mb": 579.4,
+    "user_s": 20.288,
+    "sys_s": 0.605,
+    "peak_rss_mb": 580.4,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.8517014122448979 (book order) -> 0.9999825083082181 (sorted by horizon)",
@@ -6431,26 +6434,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 1000000,
-   "predicted_pass_s": 9.600011281002512,
+   "predicted_pass_s": 8.121030492999125,
    "predicted_from": "measured",
    "reps": 1,
    "info": null,
    "peak_gpu_mb_sampler": 256.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 123.06,
+   "gpu_power_mean_w": 76.84,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.13,
-     "mean": 1.15,
-     "max": 1.17
+     "min": 1.36,
+     "mean": 1.43,
+     "max": 1.5
     },
     "mem_avail_mb": {
-     "min": 22677,
-     "mean": 22732.94,
-     "max": 23218
+     "min": 22605,
+     "mean": 22683.45,
+     "max": 23158
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6460,47 +6463,45 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 94.12,
+     "mean": 95.45,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1874.0,
-     "mean": 2305.06,
-     "max": 2348.0
+     "min": 1022.0,
+     "mean": 2082.32,
+     "max": 2145.0
     },
     "gpu_temp_c": {
-     "min": 77.5,
-     "mean": 82.64,
-     "max": 84.5
+     "min": 85.9,
+     "mean": 86.46,
+     "max": 86.9
     },
     "gpu_power_w": {
-     "min": 79.26,
-     "mean": 123.06,
-     "max": 129.79
+     "min": 65.3,
+     "mean": 76.84,
+     "max": 81.68
     },
     "gpu_sm_mhz": {
-     "min": 1830.0,
-     "mean": 1895.29,
-     "max": 1935.0
+     "min": 1110.0,
+     "mean": 1326.14,
+     "max": 1755.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000400",
-     "0x0000000000000404"
+     "0x0000000000000020"
     ],
-    "samples": 17,
-    "load1_before": 1.17
+    "samples": 22,
+    "load1_before": 1.5
    },
    "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64\"]",
    "check": {
     "values": 14700,
     "within_tolerance": 14700,
-    "bit_equal": 3449,
+    "bit_equal": 3427,
     "pass": true,
-    "max_abs_diff": 0.002750396728515625,
+    "max_abs_diff": 0.0027475357055664062,
     "max_rel_diff": 2.9120380335378866e-10,
-    "max_rel_diff_significant": 2.770050847577924e-12,
-    "max_err_over_tolerance": 0.001960970515100182,
+    "max_rel_diff_significant": 2.7676172912067586e-12,
+    "max_err_over_tolerance": 0.0019639467556846636,
     "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
    }
   },
@@ -6516,14 +6517,14 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32/totals_100000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.3362662360013928,
+   "warmup_s": 0.35736675599764567,
    "runs_s": [
-    0.3368589489982696,
-    0.33583899999939604,
-    0.33669537900277646
+    0.3577016050039674,
+    0.34915451699635014,
+    0.3411140149983112
    ],
-   "best_s": 0.33583899999939604,
-   "policies_per_s": 297761.7251128661,
+   "best_s": 0.3411140149983112,
+   "policies_per_s": 293157.11346687144,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -6531,21 +6532,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.008041724002396222,
-   "h2d_s": 0.0135663429973647,
-   "d2h_s": 0.0002202100004069507,
-   "transfer_s": 0.01378655299777165,
+   "compile_s": 0.008574557003157679,
+   "h2d_s": 0.014370499004144222,
+   "d2h_s": 0.0002213849948020652,
+   "transfer_s": 0.014591883998946287,
    "peak_device_mb": 263.19679260253906,
-   "chunk": 33024,
+   "chunk": 29824,
    "launches": 8,
-   "wall_s": 1.8031492219961365,
-   "start": "2026-12-11T02:51:23Z",
-   "end": "2026-12-11T02:51:25Z",
+   "wall_s": 1.8687872589944163,
+   "start": "2026-12-11T03:31:00Z",
+   "end": "2026-12-11T03:31:02Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 1.484,
-    "sys_s": 0.153,
-    "peak_rss_mb": 173.6,
+    "user_s": 1.559,
+    "sys_s": 0.167,
+    "peak_rss_mb": 174.2,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "book_order: warp lane use 0.8516989659863946 (book order) -> 0.9997414401518434 (sorted by horizon)",
@@ -6553,26 +6554,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 100000,
-   "predicted_pass_s": 0.384525489400312,
+   "predicted_pass_s": 0.3292289664001146,
    "predicted_from": "measured",
    "reps": 3,
    "info": null,
    "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 113.4,
+   "gpu_power_mean_w": 79.93,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.13,
-     "mean": 1.13,
-     "max": 1.13
+     "min": 1.36,
+     "mean": 1.36,
+     "max": 1.36
     },
     "mem_avail_mb": {
-     "min": 23112,
-     "mean": 23191.5,
-     "max": 23271
+     "min": 22703,
+     "mean": 22964.0,
+     "max": 23097
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6581,36 +6582,35 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 100.0,
-     "mean": 100.0,
+     "min": 27.0,
+     "mean": 75.67,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1976.0,
-     "mean": 2162.0,
-     "max": 2348.0
+     "min": 1773.0,
+     "mean": 1897.0,
+     "max": 2145.0
     },
     "gpu_temp_c": {
-     "min": 84.4,
-     "mean": 84.6,
-     "max": 84.8
+     "min": 86.5,
+     "mean": 86.7,
+     "max": 86.9
     },
     "gpu_power_w": {
-     "min": 97.92,
-     "mean": 113.4,
-     "max": 128.87
+     "min": 69.1,
+     "mean": 79.93,
+     "max": 91.96
     },
     "gpu_sm_mhz": {
-     "min": 1830.0,
-     "mean": 1867.5,
-     "max": 1905.0
+     "min": 1110.0,
+     "mean": 1275.0,
+     "max": 1425.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000404"
+     "0x0000000000000020"
     ],
-    "samples": 2,
-    "load1_before": 1.13
+    "samples": 3,
+    "load1_before": 1.36
    },
    "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32\"]",
    "check": {
@@ -6638,12 +6638,12 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32/totals_1000000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 3.296598985005403,
+   "warmup_s": 3.776503726003284,
    "runs_s": [
-    3.292289664001146
+    3.884933446002833
    ],
-   "best_s": 3.292289664001146,
-   "policies_per_s": 303739.9810029753,
+   "best_s": 3.884933446002833,
+   "policies_per_s": 257404.66700372676,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -6651,20 +6651,20 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.00875073199858889,
-   "h2d_s": 0.06442939300177386,
-   "d2h_s": 0.00015718400391051546,
-   "transfer_s": 0.06458657700568438,
+   "compile_s": 0.008701293001649901,
+   "h2d_s": 0.06276934999914374,
+   "d2h_s": 0.0002883830020437017,
+   "transfer_s": 0.06305773300118744,
    "peak_device_mb": 555.0211334228516,
-   "chunk": 42240,
-   "launches": 48,
-   "wall_s": 7.394944603998738,
-   "start": "2026-12-11T02:51:25Z",
-   "end": "2026-12-11T02:51:33Z",
+   "chunk": 40448,
+   "launches": 50,
+   "wall_s": 8.451738536001358,
+   "start": "2026-12-11T03:31:02Z",
+   "end": "2026-12-11T03:31:11Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 6.765,
-    "sys_s": 0.417,
+    "user_s": 8.024,
+    "sys_s": 0.413,
     "peak_rss_mb": 467.6,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
@@ -6673,26 +6673,26 @@
    "part": "gpu",
    "workers": 1,
    "n": 1000000,
-   "predicted_pass_s": 3.84525489400312,
+   "predicted_pass_s": 3.292289664001146,
    "predicted_from": "measured",
    "reps": 1,
    "info": null,
    "peak_gpu_mb_sampler": 256.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 131.98,
+   "gpu_power_mean_w": 85.2,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.11,
-     "mean": 1.12,
-     "max": 1.13
+     "min": 1.3,
+     "mean": 1.32,
+     "max": 1.36
     },
     "mem_avail_mb": {
-     "min": 22829,
-     "mean": 22884.62,
-     "max": 23244
+     "min": 22813,
+     "mean": 22846.22,
+     "max": 23097
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6701,36 +6701,35 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 94.0,
-     "mean": 99.25,
+     "min": 0.0,
+     "mean": 88.89,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 2106.12,
-     "max": 2232.0
+     "min": 1033.0,
+     "mean": 1889.89,
+     "max": 2029.0
     },
     "gpu_temp_c": {
-     "min": 83.9,
-     "mean": 85.5,
-     "max": 86.4
+     "min": 86.3,
+     "mean": 86.78,
+     "max": 87.0
     },
     "gpu_power_w": {
-     "min": 85.05,
-     "mean": 131.98,
-     "max": 139.52
+     "min": 70.58,
+     "mean": 85.2,
+     "max": 91.96
     },
     "gpu_sm_mhz": {
-     "min": 1785.0,
-     "mean": 1831.88,
-     "max": 1920.0
+     "min": 1110.0,
+     "mean": 1196.67,
+     "max": 1815.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000404"
+     "0x0000000000000020"
     ],
-    "samples": 8,
-    "load1_before": 1.13
+    "samples": 9,
+    "load1_before": 1.33
    },
    "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32\"]",
    "check": {
@@ -6758,14 +6757,14 @@
    "precision": "f64",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/twins1050",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.21735944799729623,
+   "warmup_s": 0.268718588995398,
    "runs_s": [
-    0.20929015999718104,
-    0.22070425800484372,
-    0.21761925500322832
+    0.27089626700035296,
+    0.308129792996624,
+    0.3962411249958677
    ],
-   "best_s": 0.20929015999718104,
-   "policies_per_s": 5016.958274646752,
+   "best_s": 0.27089626700035296,
+   "policies_per_s": 3876.02240380312,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -6773,23 +6772,23 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.0031555069945170544,
-   "h2d_s": 0.007716448002611287,
-   "d2h_s": 0.0004602699991664849,
-   "transfer_s": 0.008176718001777772,
-   "report_s": 0.012061028995958623,
+   "compile_s": 0.005732300996896811,
+   "h2d_s": 0.009510017996944953,
+   "d2h_s": 0.0008959679980762303,
+   "transfer_s": 0.010405985995021183,
+   "report_s": 0.001563216996146366,
    "calib_chunk": 1024,
-   "calib_s": 0.20956886500061955,
+   "calib_s": 0.25652237300528213,
    "peak_device_mb": 1.7990913391113281,
-   "chunk": 1152,
-   "launches": 3,
-   "wall_s": 1.4073635310051031,
-   "start": "2026-12-11T02:51:33Z",
-   "end": "2026-12-11T02:51:35Z",
+   "chunk": 896,
+   "launches": 6,
+   "wall_s": 1.8531094849968213,
+   "start": "2026-12-11T03:31:11Z",
+   "end": "2026-12-11T03:31:13Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 1.148,
-    "sys_s": 0.147,
+    "user_s": 1.548,
+    "sys_s": 0.144,
     "peak_rss_mb": 137.7,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
@@ -6802,22 +6801,22 @@
    "predicted_from": "seed",
    "reps": 3,
    "info": null,
-   "peak_gpu_mb_sampler": -614.0,
+   "peak_gpu_mb_sampler": 393.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 92.24,
+   "gpu_power_mean_w": 71.1,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.11,
-     "mean": 1.11,
-     "max": 1.11
+     "min": 1.28,
+     "mean": 1.29,
+     "max": 1.3
     },
     "mem_avail_mb": {
-     "min": 23107,
-     "mean": 23145.5,
-     "max": 23184
+     "min": 23031,
+     "mean": 23090.33,
+     "max": 23208
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6826,35 +6825,36 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 0.0,
-     "mean": 50.0,
+     "min": 44.0,
+     "mean": 66.67,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1421.5,
-     "max": 1618.0
+     "min": 1022.0,
+     "mean": 1284.0,
+     "max": 1415.0
     },
     "gpu_temp_c": {
-     "min": 83.0,
-     "mean": 84.45,
-     "max": 85.9
+     "min": 86.6,
+     "mean": 86.83,
+     "max": 87.0
     },
     "gpu_power_w": {
-     "min": 88.13,
-     "mean": 92.24,
-     "max": 96.35
+     "min": 50.12,
+     "mean": 71.1,
+     "max": 84.48
     },
     "gpu_sm_mhz": {
-     "min": 1920.0,
-     "mean": 1920.0,
-     "max": 1920.0
+     "min": 1110.0,
+     "mean": 1295.0,
+     "max": 1650.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000400"
+     "0x0000000000000001",
+     "0x0000000000000020"
     ],
-    "samples": 2,
-    "load1_before": 1.11
+    "samples": 3,
+    "load1_before": 1.3
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/twins1050\"]",
    "check": {
@@ -6870,7 +6870,7 @@
      "total_dv01_t0_rel": 1.5504897226329037e-11,
      "limit": 0.005,
      "pass": true,
-     "max_rel_per_value": 5.391567860774228e-08
+     "max_rel_per_value": 5.3651386065547465e-08
     }
    }
   },
@@ -6886,12 +6886,12 @@
    "precision": "f64",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/10500",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 2.329281694997917,
+   "warmup_s": 3.5764679279964184,
    "runs_s": [
-    2.3431465110043064
+    3.3415337529950193
    ],
-   "best_s": 2.3431465110043064,
-   "policies_per_s": 4481.153846201256,
+   "best_s": 3.3415337529950193,
+   "policies_per_s": 3142.269621124982,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -6899,24 +6899,24 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.0032175279993680306,
-   "h2d_s": 0.008381610001379158,
-   "d2h_s": 0.0018921169976238161,
-   "transfer_s": 0.010273726999002974,
-   "report_s": 0.017482372000813484,
+   "compile_s": 0.0031866119970800355,
+   "h2d_s": 0.009295162002672441,
+   "d2h_s": 0.001464896005927585,
+   "transfer_s": 0.010760058008600026,
+   "report_s": 0.005747313996835146,
    "calib_chunk": 1024,
-   "calib_s": 0.22177857800124912,
+   "calib_s": 0.3272245629996178,
    "peak_device_mb": 16.031238555908203,
-   "chunk": 1152,
-   "launches": 30,
-   "wall_s": 5.252496973000234,
-   "start": "2026-12-11T02:51:35Z",
-   "end": "2026-12-11T02:51:40Z",
+   "chunk": 768,
+   "launches": 42,
+   "wall_s": 7.593942664003407,
+   "start": "2026-12-11T03:31:13Z",
+   "end": "2026-12-11T03:31:21Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 5.021,
-    "sys_s": 0.155,
-    "peak_rss_mb": 153.9,
+    "user_s": 7.236,
+    "sys_s": 0.16,
+    "peak_rss_mb": 153.8,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "",
@@ -6930,20 +6930,20 @@
    "info": null,
    "peak_gpu_mb_sampler": 393.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 106.21,
+   "gpu_power_mean_w": 63.77,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.1,
-     "mean": 1.1,
-     "max": 1.11
+     "min": 1.26,
+     "mean": 1.27,
+     "max": 1.28
     },
     "mem_avail_mb": {
-     "min": 23058,
-     "mean": 23076.5,
-     "max": 23107
+     "min": 23032,
+     "mean": 23065.5,
+     "max": 23086
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6952,35 +6952,35 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 33.0,
-     "mean": 88.83,
+     "min": 51.0,
+     "mean": 93.88,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1618.0,
-     "mean": 1618.0,
-     "max": 1618.0
+     "min": 1415.0,
+     "mean": 1415.0,
+     "max": 1415.0
     },
     "gpu_temp_c": {
-     "min": 83.0,
-     "mean": 85.78,
-     "max": 87.0
+     "min": 85.9,
+     "mean": 86.28,
+     "max": 86.9
     },
     "gpu_power_w": {
-     "min": 89.05,
-     "mean": 106.21,
-     "max": 113.92
+     "min": 55.58,
+     "mean": 63.77,
+     "max": 78.69
     },
     "gpu_sm_mhz": {
-     "min": 1920.0,
-     "mean": 1920.0,
-     "max": 1920.0
+     "min": 1125.0,
+     "mean": 1353.75,
+     "max": 1455.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000400"
+     "0x0000000000000020"
     ],
-    "samples": 6,
-    "load1_before": 1.11
+    "samples": 8,
+    "load1_before": 1.28
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/10500\"]",
    "check": {
@@ -6988,10 +6988,10 @@
     "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
     "device_order": {
      "file": "dv01_device.bin",
-     "total_dv01_t0_rel": 2.6647262679415425e-10,
+     "total_dv01_t0_rel": 2.666376253246769e-10,
      "limit": 0.005,
      "pass": true,
-     "max_rel_per_value": 3.675209376759956e-07
+     "max_rel_per_value": 3.68338559339346e-07
     },
     "cross_back_end": {
      "others": [
@@ -7013,9 +7013,9 @@
      "cs01.bin": {
       "values": 36,
       "within": 36,
-      "max_err_over_tol": 3.211530637640018e-07,
-      "max_rel": 6.814662183329708e-14,
-      "vs_shipped_x_reps_max_err_over_tol": 0.00029595245593043456
+      "max_err_over_tol": 3.190943902783351e-07,
+      "max_rel": 6.838120572945301e-14,
+      "vs_shipped_x_reps_max_err_over_tol": 0.0002959532001709633
      },
      "liability_pv.bin": {
       "values": 409500,
@@ -7039,14 +7039,14 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/twins1050",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.023410472000250593,
+   "warmup_s": 0.02808238500438165,
    "runs_s": [
-    0.024027279003348667,
-    0.02376210100192111,
-    0.02394377300515771
+    0.028037301999574993,
+    0.028519728002720512,
+    0.02916446800372796
    ],
-   "best_s": 0.02376210100192111,
-   "policies_per_s": 44188.01182248615,
+   "best_s": 0.028037301999574993,
+   "policies_per_s": 37450.10843111497,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -7054,24 +7054,24 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.0029212500012363307,
-   "h2d_s": 0.008083998000074644,
-   "d2h_s": 0.0011489030002849177,
-   "transfer_s": 0.009232901000359561,
-   "report_s": 0.002303649001987651,
+   "compile_s": 0.004536323998763692,
+   "h2d_s": 0.00855970400152728,
+   "d2h_s": 0.0007244829976116307,
+   "transfer_s": 0.00928418699913891,
+   "report_s": 0.0018124339985661209,
    "calib_chunk": 1024,
-   "calib_s": 0.023297031002584845,
+   "calib_s": 0.025457484000071418,
    "peak_device_mb": 1.6387100219726562,
    "chunk": 1152,
    "launches": 3,
-   "wall_s": 0.4482889220016659,
-   "start": "2026-12-11T02:51:40Z",
-   "end": "2026-12-11T02:51:41Z",
+   "wall_s": 0.4752211669983808,
+   "start": "2026-12-11T03:31:21Z",
+   "end": "2026-12-11T03:31:21Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 0.171,
-    "sys_s": 0.133,
-    "peak_rss_mb": 137.2,
+    "user_s": 0.196,
+    "sys_s": 0.139,
+    "peak_rss_mb": 136.9,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "",
@@ -7083,22 +7083,22 @@
    "predicted_from": "seed",
    "reps": 3,
    "info": null,
-   "peak_gpu_mb_sampler": -384.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 99.75,
+   "gpu_power_mean_w": 65.18,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.1,
-     "mean": 1.1,
-     "max": 1.1
+     "min": 1.26,
+     "mean": 1.26,
+     "max": 1.26
     },
     "mem_avail_mb": {
-     "min": 23059,
-     "mean": 23059.0,
-     "max": 23059
+     "min": 23172,
+     "mean": 23172.0,
+     "max": 23172
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -7107,35 +7107,35 @@
     },
     "cpu_temp_c": null,
     "gpu_util_pct": {
-     "min": 0.0,
-     "mean": 0.0,
-     "max": 0.0
+     "min": 100.0,
+     "mean": 100.0,
+     "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1234.0,
-     "mean": 1234.0,
-     "max": 1234.0
+     "min": 1415.0,
+     "mean": 1415.0,
+     "max": 1415.0
     },
     "gpu_temp_c": {
-     "min": 84.7,
-     "mean": 84.7,
-     "max": 84.7
+     "min": 86.4,
+     "mean": 86.4,
+     "max": 86.4
     },
     "gpu_power_w": {
-     "min": 99.75,
-     "mean": 99.75,
-     "max": 99.75
+     "min": 65.18,
+     "mean": 65.18,
+     "max": 65.18
     },
     "gpu_sm_mhz": {
-     "min": 1920.0,
-     "mean": 1920.0,
-     "max": 1920.0
+     "min": 1515.0,
+     "mean": 1515.0,
+     "max": 1515.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000400"
+     "0x0000000000000020"
     ],
     "samples": 1,
-    "load1_before": 1.1
+    "load1_before": 1.26
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/twins1050\"]",
    "check": {
@@ -7169,14 +7169,14 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/35000",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 0.805484960998001,
+   "warmup_s": 0.9095305290029501,
    "runs_s": [
-    0.812215373996878,
-    0.8181183400010923,
-    0.8174649709981168
+    0.9089952680005808,
+    0.9103743990053772,
+    0.9103812339963042
    ],
-   "best_s": 0.812215373996878,
-   "policies_per_s": 43092.01859571613,
+   "best_s": 0.9089952680005808,
+   "policies_per_s": 38504.050826343395,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -7184,24 +7184,24 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.0031386889968416654,
-   "h2d_s": 0.008975532997283153,
-   "d2h_s": 0.003837010001007002,
-   "transfer_s": 0.012812542998290155,
-   "report_s": 0.027787177001300734,
+   "compile_s": 0.0030145199998514727,
+   "h2d_s": 0.009110253005928826,
+   "d2h_s": 0.003976733001763932,
+   "transfer_s": 0.013086986007692758,
+   "report_s": 0.017548566000186838,
    "calib_chunk": 1024,
-   "calib_s": 0.02465515799849527,
+   "calib_s": 0.026024511003925,
    "peak_device_mb": 50.68492126464844,
-   "chunk": 10368,
+   "chunk": 9728,
    "launches": 12,
-   "wall_s": 3.6950604040030157,
-   "start": "2026-12-11T02:51:41Z",
-   "end": "2026-12-11T02:51:44Z",
+   "wall_s": 4.056229634996271,
+   "start": "2026-12-11T03:31:22Z",
+   "end": "2026-12-11T03:31:26Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 3.364,
-    "sys_s": 0.19,
-    "peak_rss_mb": 199.8,
+    "user_s": 3.691,
+    "sys_s": 0.193,
+    "peak_rss_mb": 199.9,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "",
@@ -7213,22 +7213,22 @@
    "predicted_from": "seed",
    "reps": 3,
    "info": null,
-   "peak_gpu_mb_sampler": 384.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 120.5,
+   "gpu_power_mean_w": 95.41,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.09,
-     "mean": 1.09,
-     "max": 1.1
+     "min": 1.24,
+     "mean": 1.25,
+     "max": 1.26
     },
     "mem_avail_mb": {
-     "min": 22979,
-     "mean": 23009.8,
-     "max": 23059
+     "min": 23035,
+     "mean": 23038.75,
+     "max": 23042
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -7238,36 +7238,34 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 80.0,
+     "mean": 75.0,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1234.0,
-     "mean": 1541.2,
-     "max": 1618.0
+     "min": 1415.0,
+     "mean": 1415.0,
+     "max": 1415.0
     },
     "gpu_temp_c": {
-     "min": 84.7,
-     "mean": 86.04,
-     "max": 86.6
+     "min": 86.2,
+     "mean": 87.53,
+     "max": 88.1
     },
     "gpu_power_w": {
-     "min": 93.11,
-     "mean": 120.5,
-     "max": 139.87
+     "min": 62.69,
+     "mean": 95.41,
+     "max": 108.6
     },
     "gpu_sm_mhz": {
-     "min": 1470.0,
-     "mean": 1608.0,
-     "max": 1920.0
+     "min": 1110.0,
+     "mean": 1286.25,
+     "max": 1815.0
     },
     "gpu_throttle_reasons": [
-     "0x0000000000000004",
-     "0x0000000000000020",
-     "0x0000000000000400"
+     "0x0000000000000020"
     ],
-    "samples": 5,
-    "load1_before": 1.1
+    "samples": 4,
+    "load1_before": 1.26
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"35000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/35000\"]",
    "check": {
@@ -7865,7 +7863,7 @@
     },
     "total CS01 at time 0 (relative)": {
      "pass": true,
-     "worst": 2.6302128910272234e-05,
+     "worst": 2.630212891051384e-05,
      "limit": 0.005
     }
    },
@@ -7891,7 +7889,7 @@
      "earlier_limit": 0.001
     },
     "(d) cs01 per close and key (relative)": {
-     "worst": 0.0010778402216017576,
+     "worst": 0.0010778402216019569,
      "earlier_limit": 0.001
     },
     "total CS01, all closes (relative)": {
@@ -9935,19 +9933,19 @@
    "ok": true,
    "error": null,
    "route": "native",
-   "generate_s": 0.03133741900091991,
-   "build_s": 3.155895908996172,
-   "data_prep_build_s": 1.594295681999938,
+   "generate_s": 0.03209342299669515,
+   "build_s": 3.013938819996838,
+   "data_prep_build_s": 1.6376307549944613,
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
    "fp": "contract=off, no fast-math",
-   "wall_s": 5.057277220003016,
-   "start": "2026-12-11T02:48:43Z",
-   "end": "2026-12-11T02:48:48Z",
+   "wall_s": 4.95953241699317,
+   "start": "2026-12-11T03:10:38Z",
+   "end": "2026-12-11T03:10:43Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 5.701,
-    "sys_s": 0.298,
-    "peak_rss_mb": 192.2,
+    "user_s": 5.486,
+    "sys_s": 0.44,
+    "peak_rss_mb": 192.4,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
@@ -9963,20 +9961,20 @@
    "log": "mojo/logs/gpu-build-myga-f32-again.log",
    "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 15.49,
+   "gpu_power_mean_w": 14.53,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.02,
-     "mean": 1.02,
-     "max": 1.02
+     "min": 1.14,
+     "mean": 1.15,
+     "max": 1.15
     },
     "mem_avail_mb": {
-     "min": 22727,
-     "mean": 22961.67,
-     "max": 23040
+     "min": 22878,
+     "mean": 22901.67,
+     "max": 22960
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -9990,30 +9988,30 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1225.0,
-     "mean": 1225.0,
-     "max": 1225.0
+     "min": 1022.0,
+     "mean": 1022.0,
+     "max": 1022.0
     },
     "gpu_temp_c": {
-     "min": 57.7,
-     "mean": 57.82,
-     "max": 58.0
+     "min": 57.1,
+     "mean": 57.22,
+     "max": 57.4
     },
     "gpu_power_w": {
-     "min": 13.84,
-     "mean": 15.49,
-     "max": 19.73
+     "min": 14.16,
+     "mean": 14.53,
+     "max": 15.99
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 245.0,
-     "max": 420.0
+     "mean": 210.0,
+     "max": 210.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
     "samples": 6,
-    "load1_before": 1.02
+    "load1_before": 1.15
    },
    "_key": "[\"rebuild\", \"gpu-build\", \"myga\", \"f32\"]"
   }
@@ -10651,14 +10649,14 @@
    "precision": "f32",
    "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/extra-gpu-f32/totals_1000000.bin",
    "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
-   "warmup_s": 1.386444538002131,
+   "warmup_s": 1.3837579009996261,
    "runs_s": [
-    1.4486327700020594,
-    1.4522579740024077,
-    1.4278810950011183
+    1.386797729996033,
+    1.4014919090041076,
+    1.4091968080028892
    ],
-   "best_s": 1.4278810950011183,
-   "policies_per_s": 700338.4269887101,
+   "best_s": 1.386797729996033,
+   "policies_per_s": 721085.691424416,
    "errors": {
     "policies": 0,
     "flags": 0,
@@ -10666,21 +10664,21 @@
     "first_cell_id": null
    },
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
-   "compile_s": 0.009201447998319906,
-   "h2d_s": 0.04914402100026634,
-   "d2h_s": 0.00025605199790253787,
-   "transfer_s": 0.04940007299816888,
+   "compile_s": 0.009548296002321877,
+   "h2d_s": 0.049461344999144785,
+   "d2h_s": 0.00026134300424018875,
+   "transfer_s": 0.049722688003384974,
    "peak_device_mb": 383.21242904663086,
-   "chunk": 144896,
+   "chunk": 144512,
    "launches": 14,
-   "wall_s": 6.508186462997401,
-   "start": "2026-12-11T01:26:16Z",
-   "end": "2026-12-11T01:26:22Z",
+   "wall_s": 6.418234122000285,
+   "start": "2026-12-11T03:31:32Z",
+   "end": "2026-12-11T03:31:38Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 5.87,
-    "sys_s": 0.455,
-    "peak_rss_mb": 394.0,
+    "user_s": 5.865,
+    "sys_s": 0.473,
+    "peak_rss_mb": 393.9,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "",
@@ -10690,20 +10688,20 @@
    "n": 1000000,
    "extra": "PILOT_GPU_SORT=0",
    "reps": 3,
-   "gpu_power_mean_w": 83.85,
+   "gpu_power_mean_w": 75.43,
    "flags": [
     "disturbed"
    ],
    "machine": {
     "load1": {
-     "min": 1.01,
-     "mean": 1.01,
-     "max": 1.01
+     "min": 1.18,
+     "mean": 1.2,
+     "max": 1.22
     },
     "mem_avail_mb": {
-     "min": 22574,
-     "mean": 22654.0,
-     "max": 22926
+     "min": 22641,
+     "mean": 22699.86,
+     "max": 22776
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -10713,28 +10711,145 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 84.0,
+     "mean": 71.43,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1232.0,
-     "mean": 1788.29,
-     "max": 1881.0
+     "min": 1022.0,
+     "mean": 1485.57,
+     "max": 1671.0
     },
     "gpu_temp_c": {
-     "min": 82.8,
-     "mean": 86.37,
-     "max": 87.2
+     "min": 82.4,
+     "mean": 85.77,
+     "max": 88.0
     },
     "gpu_power_w": {
-     "min": 18.78,
-     "mean": 83.85,
-     "max": 122.65
+     "min": 18.92,
+     "mean": 75.43,
+     "max": 107.23
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 1060.71,
-     "max": 1665.0
+     "mean": 934.29,
+     "max": 1650.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000020"
+    ],
+    "samples": 7,
+    "load1_before": 1.22
+   },
+   "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/extra-gpu-f32\", \"PILOT_GPU_SORT=0\"]",
+   "check_before_recheck": {},
+   "check": {
+    "values": 7920,
+    "within_tolerance": 4661,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 94339.47100830078,
+    "max_rel_diff": 0.00012728064922559515,
+    "max_rel_diff_significant": 1.4967048268119886e-05,
+    "max_err_over_tolerance": 7388.4451114373105,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/extra-gpu-f64/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 2.805669744997397,
+   "runs_s": [
+    3.0448725700004866
+   ],
+   "best_s": 3.0448725700004866,
+   "policies_per_s": 328420.9690259189,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.010682645999169219,
+   "h2d_s": 0.04550707299866381,
+   "d2h_s": 0.0003035560017338386,
+   "transfer_s": 0.045810629000397646,
+   "peak_device_mb": 414.0243339538574,
+   "chunk": 39040,
+   "launches": 52,
+   "wall_s": 6.564900115998171,
+   "start": "2026-12-11T03:31:54Z",
+   "end": "2026-12-11T03:32:01Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 5.955,
+    "sys_s": 0.364,
+    "peak_rss_mb": 370.3,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.6833992708058124 (book order) -> 0.9999865774975396 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run ulsg 1000000 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/extra-gpu-f64",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "extra": "PILOT_GPU_CONTRACT=fast",
+   "reps": 1,
+   "gpu_power_mean_w": 81.88,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.13,
+     "mean": 1.14,
+     "max": 1.14
+    },
+    "mem_avail_mb": {
+     "min": 22610,
+     "mean": 22663.43,
+     "max": 22732
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 71.43,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1022.0,
+     "mean": 1518.43,
+     "max": 1717.0
+    },
+    "gpu_temp_c": {
+     "min": 80.1,
+     "mean": 84.87,
+     "max": 86.9
+    },
+    "gpu_power_w": {
+     "min": 18.07,
+     "mean": 81.88,
+     "max": 125.72
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 1264.29,
+     "max": 1845.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001",
@@ -10742,29 +10857,139 @@
      "0x0000000000000020"
     ],
     "samples": 7,
-    "load1_before": 1.01
+    "load1_before": 1.14
    },
-   "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/extra-gpu-f32\", \"PILOT_GPU_SORT=0\"]",
+   "_key": "[\"extra-run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/extra-gpu-f64\", \"PILOT_GPU_CONTRACT=fast\"]",
+   "check_before_recheck": {},
    "check": {
-    "values": 7920,
-    "within_tolerance": 4667,
-    "bit_equal": 2952,
+    "values": 11355,
+    "within_tolerance": 10445,
+    "bit_equal": 6224,
     "pass": false,
-    "max_abs_diff": 92454.80841064453,
-    "max_rel_diff": 0.00012731210305734906,
-    "max_rel_diff_significant": 1.4984156104332237e-05,
-    "max_err_over_tolerance": 7388.4451114373105,
-    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
-    "float32": true
+    "max_abs_diff": 41319867.29003906,
+    "max_rel_diff": 0.10356858906891914,
+    "max_rel_diff_significant": 0.004108541562519747,
+    "max_err_over_tolerance": 618838.416007235,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/extra-gpu-f32/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 1.077485000998615,
+   "runs_s": [
+    1.0786827820021694,
+    1.0809422770034967,
+    1.0832114550003191
+   ],
+   "best_s": 1.0786827820021694,
+   "policies_per_s": 927056.6070813475,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
    },
-   "check_before_recheck": {
-    "values": 7920,
-    "within_tolerance": 3141,
-    "bit_equal": 2952,
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.009482098001067956,
+   "h2d_s": 0.037131986998999916,
+   "d2h_s": 0.00023184099824783542,
+   "transfer_s": 0.03736382799724775,
+   "peak_device_mb": 364.4311294555664,
+   "chunk": 102144,
+   "launches": 20,
+   "wall_s": 4.942410736002785,
+   "start": "2026-12-11T03:32:17Z",
+   "end": "2026-12-11T03:32:22Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 4.452,
+    "sys_s": 0.303,
+    "peak_rss_mb": 320.7,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.6833992708058124 (book order) -> 0.9999865774975396 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run ulsg 1000000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/extra-gpu-f32",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "extra": "PILOT_GPU_CONTRACT=fast",
+   "reps": 3,
+   "gpu_power_mean_w": 94.09,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.09,
+     "mean": 1.11,
+     "max": 1.18
+    },
+    "mem_avail_mb": {
+     "min": 22715,
+     "mean": 22789.2,
+     "max": 22979
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 71.2,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1022.0,
+     "mean": 1544.4,
+     "max": 1675.0
+    },
+    "gpu_temp_c": {
+     "min": 78.7,
+     "mean": 84.44,
+     "max": 86.9
+    },
+    "gpu_power_w": {
+     "min": 17.94,
+     "mean": 94.09,
+     "max": 140.15
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 1440.0,
+     "max": 1785.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000004",
+     "0x0000000000000020"
+    ],
+    "samples": 5,
+    "load1_before": 1.18
+   },
+   "_key": "[\"extra-run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/extra-gpu-f32\", \"PILOT_GPU_CONTRACT=fast\"]",
+   "check_before_recheck": {},
+   "check": {
+    "values": 11355,
+    "within_tolerance": 7877,
+    "bit_equal": 6184,
     "pass": false,
-    "max_abs_diff": 92454.80841064453,
-    "max_rel_diff": 0.00012731210305734906,
-    "max_rel_diff_significant": 1.4984156104332237e-05,
+    "max_abs_diff": 42084575.818359375,
+    "max_rel_diff": 0.10354181659420822,
+    "max_rel_diff_significant": 0.004107547284290409,
+    "max_err_over_tolerance": 619416.1797577817,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
     "float32": true
    }
   }
@@ -17993,6 +18218,2941 @@
     "load1_before": 1.05
    },
    "_key": "[\"rebuild\", \"gpu-build\", \"myga\", \"f32\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "100000",
+   "policies": 100000,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64/totals_100000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.40679750200069975,
+   "runs_s": [
+    0.37676956900395453,
+    0.3655622790029156,
+    0.3609186120011145
+   ],
+   "best_s": 0.3609186120011145,
+   "policies_per_s": 277070.77627709374,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.001848453001002781,
+   "h2d_s": 0.014710139003000222,
+   "d2h_s": 0.0005007529980503023,
+   "transfer_s": 0.015210892001050524,
+   "peak_device_mb": 156.62182235717773,
+   "chunk": 35456,
+   "launches": 6,
+   "wall_s": 1.9505389239930082,
+   "start": "2026-12-11T02:50:26Z",
+   "end": "2026-12-11T02:50:28Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 1.651,
+    "sys_s": 0.151,
+    "peak_rss_mb": 167.1,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.8748992525252526 (book order) -> 0.9999156106803677 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run myga 100000 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64",
+   "part": "gpu",
+   "workers": 1,
+   "n": 100000,
+   "predicted_pass_s": 0.3830384902000962,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 417.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 36.74,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.34,
+     "mean": 1.34,
+     "max": 1.34
+    },
+    "mem_avail_mb": {
+     "min": 22885,
+     "mean": 22946.0,
+     "max": 23007
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 7.0,
+     "max": 14.0
+    },
+    "gpu_mem_mb": {
+     "min": 1618.0,
+     "mean": 1630.0,
+     "max": 1642.0
+    },
+    "gpu_temp_c": {
+     "min": 61.0,
+     "mean": 61.4,
+     "max": 61.8
+    },
+    "gpu_power_w": {
+     "min": 32.61,
+     "mean": 36.74,
+     "max": 40.87
+    },
+    "gpu_sm_mhz": {
+     "min": 1560.0,
+     "mean": 1560.0,
+     "max": 1560.0
+    },
+    "gpu_throttle_reasons": null,
+    "samples": 2,
+    "load1_before": 1.34
+   },
+   "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2980,
+    "pass": true,
+    "max_abs_diff": 0.00150299072265625,
+    "max_rel_diff": 5.6271690225920216e-14,
+    "max_rel_diff_significant": 5.077023408214788e-14,
+    "max_err_over_tolerance": 0.00047495018864228845,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 3.7227520199958235,
+   "runs_s": [
+    3.7681101289999788
+   ],
+   "best_s": 3.7681101289999788,
+   "policies_per_s": 265385.0247910325,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.0021635430020978674,
+   "h2d_s": 0.06209242600016296,
+   "d2h_s": 0.00020877800125163049,
+   "transfer_s": 0.06230120400141459,
+   "peak_device_mb": 451.87939071655273,
+   "chunk": 46848,
+   "launches": 44,
+   "wall_s": 8.242086906997429,
+   "start": "2026-12-11T02:50:28Z",
+   "end": "2026-12-11T02:50:36Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 7.821,
+    "sys_s": 0.405,
+    "peak_rss_mb": 462.4,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.8748925090909091 (book order) -> 0.9999927957036681 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run myga 1000000 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "predicted_pass_s": 3.8303849020009624,
+   "predicted_from": "measured",
+   "reps": 1,
+   "info": null,
+   "peak_gpu_mb_sampler": 673.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 118.59,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.28,
+     "mean": 1.32,
+     "max": 1.34
+    },
+    "mem_avail_mb": {
+     "min": 22565,
+     "mean": 22658.89,
+     "max": 22970
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 88.89,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1240.0,
+     "mean": 1796.44,
+     "max": 1898.0
+    },
+    "gpu_temp_c": {
+     "min": 64.0,
+     "mean": 69.04,
+     "max": 71.7
+    },
+    "gpu_power_w": {
+     "min": 90.19,
+     "mean": 118.59,
+     "max": 126.34
+    },
+    "gpu_sm_mhz": {
+     "min": 1950.0,
+     "mean": 1950.0,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000400"
+    ],
+    "samples": 9,
+    "load1_before": 1.34
+   },
+   "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2975,
+    "pass": true,
+    "max_abs_diff": 0.01513671875,
+    "max_rel_diff": 5.82065156968439e-14,
+    "max_rel_diff_significant": 5.366381375904003e-14,
+    "max_err_over_tolerance": 0.0005020193581115342,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "100000",
+   "policies": 100000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32/totals_100000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.111845777995768,
+   "runs_s": [
+    0.111885019003239,
+    0.11191359099757392,
+    0.1119221609988017
+   ],
+   "best_s": 0.111885019003239,
+   "policies_per_s": 893774.7063090284,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.0016665850052959286,
+   "h2d_s": 0.012020477995974943,
+   "d2h_s": 0.00019823999900836498,
+   "transfer_s": 0.012218717994983308,
+   "peak_device_mb": 149.75295639038086,
+   "chunk": 203648,
+   "launches": 2,
+   "wall_s": 0.8173454730058438,
+   "start": "2026-12-11T02:50:37Z",
+   "end": "2026-12-11T02:50:37Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 0.517,
+    "sys_s": 0.158,
+    "peak_rss_mb": 160.1,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.8748992525252526 (book order) -> 0.9999156106803677 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run myga 100000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32",
+   "part": "gpu",
+   "workers": 1,
+   "n": 100000,
+   "predicted_pass_s": 0.14278810950011184,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 114.25,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.28,
+     "mean": 1.28,
+     "max": 1.28
+    },
+    "mem_avail_mb": {
+     "min": 22666,
+     "mean": 22821.5,
+     "max": 22977
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 50.0,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1233.0,
+     "mean": 1565.5,
+     "max": 1898.0
+    },
+    "gpu_temp_c": {
+     "min": 69.9,
+     "mean": 70.8,
+     "max": 71.7
+    },
+    "gpu_power_w": {
+     "min": 102.16,
+     "mean": 114.25,
+     "max": 126.34
+    },
+    "gpu_sm_mhz": {
+     "min": 1950.0,
+     "mean": 1950.0,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000400"
+    ],
+    "samples": 2,
+    "load1_before": 1.28
+   },
+   "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 4662,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 7687.664115905762,
+    "max_rel_diff": 0.00012728000038228512,
+    "max_rel_diff_significant": 1.4953933898807998e-05,
+    "max_err_over_tolerance": 7417.245160009522,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 1.1275157909985865,
+   "runs_s": [
+    1.1294155889991089,
+    1.129879053994955,
+    1.1324435179994907
+   ],
+   "best_s": 1.1294155889991089,
+   "policies_per_s": 885413.6685736759,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.00806002999888733,
+   "h2d_s": 0.046896453997760545,
+   "d2h_s": 0.00020071199833182618,
+   "transfer_s": 0.04709716599609237,
+   "peak_device_mb": 383.21242904663086,
+   "chunk": 232192,
+   "launches": 10,
+   "wall_s": 5.189704527001595,
+   "start": "2026-12-11T02:50:37Z",
+   "end": "2026-12-11T02:50:43Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 4.683,
+    "sys_s": 0.351,
+    "peak_rss_mb": 393.6,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.8748925090909091 (book order) -> 0.9999927957036681 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run myga 1000000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "predicted_pass_s": 1.4278810950011183,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 641.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 121.34,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.26,
+     "mean": 1.27,
+     "max": 1.28
+    },
+    "mem_avail_mb": {
+     "min": 22766,
+     "mean": 22811.5,
+     "max": 22977
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 66.67,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1659.0,
+     "max": 1874.0
+    },
+    "gpu_temp_c": {
+     "min": 69.3,
+     "mean": 71.9,
+     "max": 73.9
+    },
+    "gpu_power_w": {
+     "min": 92.3,
+     "mean": 121.34,
+     "max": 140.05
+    },
+    "gpu_sm_mhz": {
+     "min": 1770.0,
+     "mean": 1837.5,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000400"
+    ],
+    "samples": 6,
+    "load1_before": 1.28
+   },
+   "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 4662,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 76862.42761230469,
+    "max_rel_diff": 0.00012728031917707427,
+    "max_rel_diff_significant": 1.495423559078638e-05,
+    "max_err_over_tolerance": 7417.114173909263,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "100000",
+   "policies": 100000,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64/totals_100000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.29095525800221367,
+   "runs_s": [
+    0.29104193999955896,
+    0.29085644699807744,
+    0.29222628400020767
+   ],
+   "best_s": 0.29085644699807744,
+   "policies_per_s": 343812.21744299517,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.0011053790003643371,
+   "h2d_s": 0.011694243999954779,
+   "d2h_s": 0.00033240100310649723,
+   "transfer_s": 0.012026645003061276,
+   "peak_device_mb": 201.16422653198242,
+   "chunk": 40576,
+   "launches": 6,
+   "wall_s": 1.5692168020032113,
+   "start": "2026-12-11T02:50:43Z",
+   "end": "2026-12-11T02:50:45Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 1.234,
+    "sys_s": 0.18,
+    "peak_rss_mb": 157.3,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.6833982562747688 (book order) -> 0.9998657909889472 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run ulsg 100000 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64",
+   "part": "gpu",
+   "workers": 1,
+   "n": 100000,
+   "predicted_pass_s": 0.24585928760017325,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": -210.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 101.16,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.26,
+     "mean": 1.26,
+     "max": 1.26
+    },
+    "mem_avail_mb": {
+     "min": 22992,
+     "mean": 23025.5,
+     "max": 23059
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 44.0,
+     "mean": 72.0,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1444.5,
+     "max": 1664.0
+    },
+    "gpu_temp_c": {
+     "min": 74.1,
+     "mean": 74.2,
+     "max": 74.3
+    },
+    "gpu_power_w": {
+     "min": 79.28,
+     "mean": 101.16,
+     "max": 123.05
+    },
+    "gpu_sm_mhz": {
+     "min": 1815.0,
+     "mean": 1882.5,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000400"
+    ],
+    "samples": 2,
+    "load1_before": 1.26
+   },
+   "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6292,
+    "pass": true,
+    "max_abs_diff": 0.001129150390625,
+    "max_rel_diff": 2.415942878994555e-12,
+    "max_rel_diff_significant": 5.2777505662952714e-14,
+    "max_err_over_tolerance": 8.425778120575753e-05,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 2.8213657889937167,
+   "runs_s": [
+    2.832730713998899,
+    2.8397194169956492,
+    2.8447132449946366
+   ],
+   "best_s": 2.832730713998899,
+   "policies_per_s": 353016.25920817716,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.007722937996732071,
+   "h2d_s": 0.0436388119996991,
+   "d2h_s": 0.00026589000481180847,
+   "transfer_s": 0.04390470200451091,
+   "peak_device_mb": 414.0243339538574,
+   "chunk": 40448,
+   "launches": 50,
+   "wall_s": 12.039706932999252,
+   "start": "2026-12-11T02:50:45Z",
+   "end": "2026-12-11T02:50:57Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 11.434,
+    "sys_s": 0.356,
+    "peak_rss_mb": 370.3,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.6833992708058124 (book order) -> 0.9999865774975396 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run ulsg 1000000 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "predicted_pass_s": 2.458592876001733,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 695.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 130.16,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.2,
+     "mean": 1.23,
+     "max": 1.26
+    },
+    "mem_avail_mb": {
+     "min": 22708,
+     "mean": 22814.38,
+     "max": 22992
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 92.0,
+     "mean": 99.38,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1846.85,
+     "max": 1920.0
+    },
+    "gpu_temp_c": {
+     "min": 72.1,
+     "mean": 77.24,
+     "max": 80.1
+    },
+    "gpu_power_w": {
+     "min": 79.28,
+     "mean": 130.16,
+     "max": 139.77
+    },
+    "gpu_sm_mhz": {
+     "min": 1875.0,
+     "mean": 1923.46,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000400",
+     "0x0000000000000404"
+    ],
+    "samples": 13,
+    "load1_before": 1.26
+   },
+   "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6253,
+    "pass": true,
+    "max_abs_diff": 0.010498046875,
+    "max_rel_diff": 8.674296690436229e-13,
+    "max_rel_diff_significant": 1.5535059824276506e-13,
+    "max_err_over_tolerance": 7.257525562017787e-05,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "100000",
+   "policies": 100000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32/totals_100000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.10866889700264437,
+   "runs_s": [
+    0.1086865420002141,
+    0.10888602799968794,
+    0.1088694089994533
+   ],
+   "best_s": 0.1086865420002141,
+   "policies_per_s": 920077.1149734713,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.002385516003414523,
+   "h2d_s": 0.010834460001206025,
+   "d2h_s": 0.00017128600302385166,
+   "transfer_s": 0.011005746004229877,
+   "peak_device_mb": 196.2029800415039,
+   "chunk": 121856,
+   "launches": 2,
+   "wall_s": 0.8056406550022075,
+   "start": "2026-12-11T02:50:57Z",
+   "end": "2026-12-11T02:50:58Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 0.496,
+    "sys_s": 0.166,
+    "peak_rss_mb": 152.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.6833982562747688 (book order) -> 0.9998657909889472 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run ulsg 100000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32",
+   "part": "gpu",
+   "workers": 1,
+   "n": 100000,
+   "predicted_pass_s": 0.10865648860015213,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": -695.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 120.58,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.2,
+     "mean": 1.2,
+     "max": 1.2
+    },
+    "mem_avail_mb": {
+     "min": 23075,
+     "mean": 23075.0,
+     "max": 23075
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1225.0,
+     "max": 1225.0
+    },
+    "gpu_temp_c": {
+     "min": 76.8,
+     "mean": 76.8,
+     "max": 76.8
+    },
+    "gpu_power_w": {
+     "min": 120.58,
+     "mean": 120.58,
+     "max": 120.58
+    },
+    "gpu_sm_mhz": {
+     "min": 1935.0,
+     "mean": 1935.0,
+     "max": 1935.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000400"
+    ],
+    "samples": 1,
+    "load1_before": 1.2
+   },
+   "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 7936,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 1216535.4660339355,
+    "max_rel_diff": 0.0006189552589720913,
+    "max_rel_diff_significant": 2.389173578247414e-05,
+    "max_err_over_tolerance": 91412.29426113465,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 1.0865635169975576,
+   "runs_s": [
+    1.0867944939964218,
+    1.0478935200007982,
+    1.0477657209994504
+   ],
+   "best_s": 1.0477657209994504,
+   "policies_per_s": 954411.8307727348,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.008274453997728415,
+   "h2d_s": 0.036301535001257434,
+   "d2h_s": 0.00028518099861685187,
+   "transfer_s": 0.036586715999874286,
+   "peak_device_mb": 364.4311294555664,
+   "chunk": 112384,
+   "launches": 18,
+   "wall_s": 4.854149642000266,
+   "start": "2026-12-11T02:50:58Z",
+   "end": "2026-12-11T02:51:03Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 4.445,
+    "sys_s": 0.297,
+    "peak_rss_mb": 320.6,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.6833992708058124 (book order) -> 0.9999865774975396 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run ulsg 1000000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "predicted_pass_s": 1.0865648860015213,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 653.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 125.03,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.19,
+     "mean": 1.2,
+     "max": 1.2
+    },
+    "mem_avail_mb": {
+     "min": 22922,
+     "mean": 22951.83,
+     "max": 23075
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 66.67,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1660.33,
+     "max": 1878.0
+    },
+    "gpu_temp_c": {
+     "min": 76.2,
+     "mean": 78.88,
+     "max": 80.6
+    },
+    "gpu_power_w": {
+     "min": 93.7,
+     "mean": 125.03,
+     "max": 139.79
+    },
+    "gpu_sm_mhz": {
+     "min": 1755.0,
+     "mean": 1842.5,
+     "max": 1935.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000400"
+    ],
+    "samples": 6,
+    "load1_before": 1.2
+   },
+   "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32\"]",
+   "check": {
+    "values": 11355,
+    "within_tolerance": 7934,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 12165191.647460938,
+    "max_rel_diff": 0.0006265049089535629,
+    "max_rel_diff_significant": 2.388446801632526e-05,
+    "max_err_over_tolerance": 91412.9414485558,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "100000",
+   "policies": 100000,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64/totals_100000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.6701998509961413,
+   "runs_s": [
+    0.6767955090035684,
+    0.6752464320015861,
+    0.6756561809961568
+   ],
+   "best_s": 0.6752464320015861,
+   "policies_per_s": 148094.08130240237,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.008067914001003373,
+   "h2d_s": 0.01449214199965354,
+   "d2h_s": 0.0008365180037799291,
+   "transfer_s": 0.01532866000343347,
+   "peak_device_mb": 275.2296333312988,
+   "chunk": 22144,
+   "launches": 10,
+   "wall_s": 3.202955941997061,
+   "start": "2026-12-11T02:51:03Z",
+   "end": "2026-12-11T02:51:06Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 2.889,
+    "sys_s": 0.19,
+    "peak_rss_mb": 187.3,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.8516989659863946 (book order) -> 0.9997414401518434 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run va 100000 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64",
+   "part": "gpu",
+   "workers": 1,
+   "n": 100000,
+   "predicted_pass_s": 0.9600011281002513,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 214.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 112.24,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.19,
+     "mean": 1.19,
+     "max": 1.19
+    },
+    "mem_avail_mb": {
+     "min": 23033,
+     "mean": 23041.0,
+     "max": 23050
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 66.67,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1803.0,
+     "max": 2092.0
+    },
+    "gpu_temp_c": {
+     "min": 77.2,
+     "mean": 79.4,
+     "max": 80.7
+    },
+    "gpu_power_w": {
+     "min": 100.06,
+     "mean": 112.24,
+     "max": 128.45
+    },
+    "gpu_sm_mhz": {
+     "min": 1875.0,
+     "mean": 1905.0,
+     "max": 1935.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000400"
+    ],
+    "samples": 3,
+    "load1_before": 1.19
+   },
+   "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3441,
+    "pass": true,
+    "max_abs_diff": 0.00027430057525634766,
+    "max_rel_diff": 2.9120400591898137e-10,
+    "max_rel_diff_significant": 2.7688726247854218e-12,
+    "max_err_over_tolerance": 0.001964319788254745,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 7.861687937998795,
+   "runs_s": [
+    8.121030492999125
+   ],
+   "best_s": 8.121030492999125,
+   "policies_per_s": 123137.08227817483,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.008731642999919131,
+   "h2d_s": 0.08121792300516972,
+   "d2h_s": 0.00020290999964345247,
+   "transfer_s": 0.08142083300481318,
+   "peak_device_mb": 666.6175727844238,
+   "chunk": 25856,
+   "launches": 78,
+   "wall_s": 16.927315339002234,
+   "start": "2026-12-11T02:51:06Z",
+   "end": "2026-12-11T02:51:23Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 16.27,
+    "sys_s": 0.475,
+    "peak_rss_mb": 579.4,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.8517014122448979 (book order) -> 0.9999825083082181 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run va 1000000 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "predicted_pass_s": 9.600011281002512,
+   "predicted_from": "measured",
+   "reps": 1,
+   "info": null,
+   "peak_gpu_mb_sampler": 256.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 123.06,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.13,
+     "mean": 1.15,
+     "max": 1.17
+    },
+    "mem_avail_mb": {
+     "min": 22677,
+     "mean": 22732.94,
+     "max": 23218
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 94.12,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1874.0,
+     "mean": 2305.06,
+     "max": 2348.0
+    },
+    "gpu_temp_c": {
+     "min": 77.5,
+     "mean": 82.64,
+     "max": 84.5
+    },
+    "gpu_power_w": {
+     "min": 79.26,
+     "mean": 123.06,
+     "max": 129.79
+    },
+    "gpu_sm_mhz": {
+     "min": 1830.0,
+     "mean": 1895.29,
+     "max": 1935.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000400",
+     "0x0000000000000404"
+    ],
+    "samples": 17,
+    "load1_before": 1.17
+   },
+   "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3449,
+    "pass": true,
+    "max_abs_diff": 0.002750396728515625,
+    "max_rel_diff": 2.9120380335378866e-10,
+    "max_rel_diff_significant": 2.770050847577924e-12,
+    "max_err_over_tolerance": 0.001960970515100182,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "100000",
+   "policies": 100000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32/totals_100000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.3362662360013928,
+   "runs_s": [
+    0.3368589489982696,
+    0.33583899999939604,
+    0.33669537900277646
+   ],
+   "best_s": 0.33583899999939604,
+   "policies_per_s": 297761.7251128661,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.008041724002396222,
+   "h2d_s": 0.0135663429973647,
+   "d2h_s": 0.0002202100004069507,
+   "transfer_s": 0.01378655299777165,
+   "peak_device_mb": 263.19679260253906,
+   "chunk": 33024,
+   "launches": 8,
+   "wall_s": 1.8031492219961365,
+   "start": "2026-12-11T02:51:23Z",
+   "end": "2026-12-11T02:51:25Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 1.484,
+    "sys_s": 0.153,
+    "peak_rss_mb": 173.6,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.8516989659863946 (book order) -> 0.9997414401518434 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run va 100000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32",
+   "part": "gpu",
+   "workers": 1,
+   "n": 100000,
+   "predicted_pass_s": 0.384525489400312,
+   "predicted_from": "measured",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 113.4,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.13,
+     "mean": 1.13,
+     "max": 1.13
+    },
+    "mem_avail_mb": {
+     "min": 23112,
+     "mean": 23191.5,
+     "max": 23271
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 100.0,
+     "mean": 100.0,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1976.0,
+     "mean": 2162.0,
+     "max": 2348.0
+    },
+    "gpu_temp_c": {
+     "min": 84.4,
+     "mean": 84.6,
+     "max": 84.8
+    },
+    "gpu_power_w": {
+     "min": 97.92,
+     "mean": 113.4,
+     "max": 128.87
+    },
+    "gpu_sm_mhz": {
+     "min": 1830.0,
+     "mean": 1867.5,
+     "max": 1905.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000404"
+    ],
+    "samples": 2,
+    "load1_before": 1.13
+   },
+   "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 6842,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 16796.481607437134,
+    "max_rel_diff": 0.023973418084197815,
+    "max_rel_diff_significant": 9.472988579160041e-05,
+    "max_err_over_tolerance": 74308.10037012034,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 3.296598985005403,
+   "runs_s": [
+    3.292289664001146
+   ],
+   "best_s": 3.292289664001146,
+   "policies_per_s": 303739.9810029753,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.00875073199858889,
+   "h2d_s": 0.06442939300177386,
+   "d2h_s": 0.00015718400391051546,
+   "transfer_s": 0.06458657700568438,
+   "peak_device_mb": 555.0211334228516,
+   "chunk": 42240,
+   "launches": 48,
+   "wall_s": 7.394944603998738,
+   "start": "2026-12-11T02:51:25Z",
+   "end": "2026-12-11T02:51:33Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 6.765,
+    "sys_s": 0.417,
+    "peak_rss_mb": 467.6,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "book_order: warp lane use 0.8517014122448979 (book order) -> 0.9999825083082181 (sorted by horizon)",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run va 1000000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "predicted_pass_s": 3.84525489400312,
+   "predicted_from": "measured",
+   "reps": 1,
+   "info": null,
+   "peak_gpu_mb_sampler": 256.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 131.98,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.11,
+     "mean": 1.12,
+     "max": 1.13
+    },
+    "mem_avail_mb": {
+     "min": 22829,
+     "mean": 22884.62,
+     "max": 23244
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 94.0,
+     "mean": 99.25,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 2106.12,
+     "max": 2232.0
+    },
+    "gpu_temp_c": {
+     "min": 83.9,
+     "mean": 85.5,
+     "max": 86.4
+    },
+    "gpu_power_w": {
+     "min": 85.05,
+     "mean": 131.98,
+     "max": 139.52
+    },
+    "gpu_sm_mhz": {
+     "min": 1785.0,
+     "mean": 1831.88,
+     "max": 1920.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000404"
+    ],
+    "samples": 8,
+    "load1_before": 1.13
+   },
+   "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32\"]",
+   "check": {
+    "values": 14700,
+    "within_tolerance": 6844,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 167957.88604736328,
+    "max_rel_diff": 0.023973418046175036,
+    "max_rel_diff_significant": 9.473002108149604e-05,
+    "max_err_over_tolerance": 74309.74995263065,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "twins1050",
+   "policies": 1050,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/twins1050",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.21735944799729623,
+   "runs_s": [
+    0.20929015999718104,
+    0.22070425800484372,
+    0.21761925500322832
+   ],
+   "best_s": 0.20929015999718104,
+   "policies_per_s": 5016.958274646752,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.0031555069945170544,
+   "h2d_s": 0.007716448002611287,
+   "d2h_s": 0.0004602699991664849,
+   "transfer_s": 0.008176718001777772,
+   "report_s": 0.012061028995958623,
+   "calib_chunk": 1024,
+   "calib_s": 0.20956886500061955,
+   "peak_device_mb": 1.7990913391113281,
+   "chunk": 1152,
+   "launches": 3,
+   "wall_s": 1.4073635310051031,
+   "start": "2026-12-11T02:51:33Z",
+   "end": "2026-12-11T02:51:35Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 1.148,
+    "sys_s": 0.147,
+    "peak_rss_mb": 137.7,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run dv01 twins1050 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/twins1050",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1050,
+   "predicted_pass_s": 0.676340750731401,
+   "predicted_from": "seed",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": -614.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 92.24,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.11,
+     "mean": 1.11,
+     "max": 1.11
+    },
+    "mem_avail_mb": {
+     "min": 23107,
+     "mean": 23145.5,
+     "max": 23184
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 50.0,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1421.5,
+     "max": 1618.0
+    },
+    "gpu_temp_c": {
+     "min": 83.0,
+     "mean": 84.45,
+     "max": 85.9
+    },
+    "gpu_power_w": {
+     "min": 88.13,
+     "mean": 92.24,
+     "max": 96.35
+    },
+    "gpu_sm_mhz": {
+     "min": 1920.0,
+     "mean": 1920.0,
+     "max": 1920.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000400"
+    ],
+    "samples": 2,
+    "load1_before": 1.11
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/twins1050\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 5.930e-10, max relative 6.826e-14: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 1 bit-equal; max abs difference 4.023e-06, max relative 2.773e-08: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.855e-06, max relative 9.599e-09: PASS",
+     "twins1050: PASS"
+    ],
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 1.5504897226329037e-11,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 5.391567860774228e-08
+    }
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "10500",
+   "policies": 10500,
+   "precision": "f64",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/10500",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 2.329281694997917,
+   "runs_s": [
+    2.3431465110043064
+   ],
+   "best_s": 2.3431465110043064,
+   "policies_per_s": 4481.153846201256,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.0032175279993680306,
+   "h2d_s": 0.008381610001379158,
+   "d2h_s": 0.0018921169976238161,
+   "transfer_s": 0.010273726999002974,
+   "report_s": 0.017482372000813484,
+   "calib_chunk": 1024,
+   "calib_s": 0.22177857800124912,
+   "peak_device_mb": 16.031238555908203,
+   "chunk": 1152,
+   "launches": 30,
+   "wall_s": 5.252496973000234,
+   "start": "2026-12-11T02:51:35Z",
+   "end": "2026-12-11T02:51:40Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 5.021,
+    "sys_s": 0.155,
+    "peak_rss_mb": 153.9,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run dv01 10500 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/10500",
+   "part": "gpu",
+   "workers": 1,
+   "n": 10500,
+   "predicted_pass_s": 6.763407507314009,
+   "predicted_from": "seed",
+   "reps": 1,
+   "info": null,
+   "peak_gpu_mb_sampler": 393.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 106.21,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.1,
+     "mean": 1.1,
+     "max": 1.11
+    },
+    "mem_avail_mb": {
+     "min": 23058,
+     "mean": 23076.5,
+     "max": 23107
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 33.0,
+     "mean": 88.83,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1618.0,
+     "mean": 1618.0,
+     "max": 1618.0
+    },
+    "gpu_temp_c": {
+     "min": 83.0,
+     "mean": 85.78,
+     "max": 87.0
+    },
+    "gpu_power_w": {
+     "min": 89.05,
+     "mean": 106.21,
+     "max": 113.92
+    },
+    "gpu_sm_mhz": {
+     "min": 1920.0,
+     "mean": 1920.0,
+     "max": 1920.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000400"
+    ],
+    "samples": 6,
+    "load1_before": 1.11
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/10500\"]",
+   "check": {
+    "pass": true,
+    "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 2.6647262679415425e-10,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 3.675209376759956e-07
+    },
+    "cross_back_end": {
+     "others": [
+      "codon",
+      "cpp",
+      "dotnet",
+      "jax",
+      "julia",
+      "rust"
+     ],
+     "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+     "dv01.bin": {
+      "values": 36,
+      "within": 36,
+      "max_err_over_tol": 2.8316905718514786e-05,
+      "max_rel": 4.399146735148643e-12,
+      "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+     },
+     "cs01.bin": {
+      "values": 36,
+      "within": 36,
+      "max_err_over_tol": 3.211530637640018e-07,
+      "max_rel": 6.814662183329708e-14,
+      "vs_shipped_x_reps_max_err_over_tol": 0.00029595245593043456
+     },
+     "liability_pv.bin": {
+      "values": 409500,
+      "within": 409500,
+      "max_err_over_tol": 0.0030484097719543747,
+      "max_rel": 3.048409771954157e-15
+     },
+     "pass": true
+    }
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "twins1050",
+   "policies": 1050,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/twins1050",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.023410472000250593,
+   "runs_s": [
+    0.024027279003348667,
+    0.02376210100192111,
+    0.02394377300515771
+   ],
+   "best_s": 0.02376210100192111,
+   "policies_per_s": 44188.01182248615,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.0029212500012363307,
+   "h2d_s": 0.008083998000074644,
+   "d2h_s": 0.0011489030002849177,
+   "transfer_s": 0.009232901000359561,
+   "report_s": 0.002303649001987651,
+   "calib_chunk": 1024,
+   "calib_s": 0.023297031002584845,
+   "peak_device_mb": 1.6387100219726562,
+   "chunk": 1152,
+   "launches": 3,
+   "wall_s": 0.4482889220016659,
+   "start": "2026-12-11T02:51:40Z",
+   "end": "2026-12-11T02:51:41Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 0.171,
+    "sys_s": 0.133,
+    "peak_rss_mb": 137.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run dv01 twins1050 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/twins1050",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1050,
+   "predicted_pass_s": 0.03761295412872657,
+   "predicted_from": "seed",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": -384.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 99.75,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.1,
+     "mean": 1.1,
+     "max": 1.1
+    },
+    "mem_avail_mb": {
+     "min": 23059,
+     "mean": 23059.0,
+     "max": 23059
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1234.0,
+     "mean": 1234.0,
+     "max": 1234.0
+    },
+    "gpu_temp_c": {
+     "min": 84.7,
+     "mean": 84.7,
+     "max": 84.7
+    },
+    "gpu_power_w": {
+     "min": 99.75,
+     "mean": 99.75,
+     "max": 99.75
+    },
+    "gpu_sm_mhz": {
+     "min": 1920.0,
+     "mean": 1920.0,
+     "max": 1920.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000400"
+    ],
+    "samples": 1,
+    "load1_before": 1.1
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/twins1050\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.627e-01, max relative 9.557e-06: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 4.736e+01, max relative 1.791e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.155e+01, max relative 1.078e-03: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.1791,
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 2.576224102680109e-05,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 0.152
+    }
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "35000",
+   "policies": 35000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/35000",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 0.805484960998001,
+   "runs_s": [
+    0.812215373996878,
+    0.8181183400010923,
+    0.8174649709981168
+   ],
+   "best_s": 0.812215373996878,
+   "policies_per_s": 43092.01859571613,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.0031386889968416654,
+   "h2d_s": 0.008975532997283153,
+   "d2h_s": 0.003837010001007002,
+   "transfer_s": 0.012812542998290155,
+   "report_s": 0.027787177001300734,
+   "calib_chunk": 1024,
+   "calib_s": 0.02465515799849527,
+   "peak_device_mb": 50.68492126464844,
+   "chunk": 10368,
+   "launches": 12,
+   "wall_s": 3.6950604040030157,
+   "start": "2026-12-11T02:51:41Z",
+   "end": "2026-12-11T02:51:44Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 3.364,
+    "sys_s": 0.19,
+    "peak_rss_mb": 199.8,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run dv01 35000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/35000",
+   "part": "gpu",
+   "workers": 1,
+   "n": 35000,
+   "predicted_pass_s": 1.253765137624219,
+   "predicted_from": "seed",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 384.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 120.5,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.09,
+     "mean": 1.09,
+     "max": 1.1
+    },
+    "mem_avail_mb": {
+     "min": 22979,
+     "mean": 23009.8,
+     "max": 23059
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 80.0,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1234.0,
+     "mean": 1541.2,
+     "max": 1618.0
+    },
+    "gpu_temp_c": {
+     "min": 84.7,
+     "mean": 86.04,
+     "max": 86.6
+    },
+    "gpu_power_w": {
+     "min": 93.11,
+     "mean": 120.5,
+     "max": 139.87
+    },
+    "gpu_sm_mhz": {
+     "min": 1470.0,
+     "mean": 1608.0,
+     "max": 1920.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000004",
+     "0x0000000000000020",
+     "0x0000000000000400"
+    ],
+    "samples": 5,
+    "load1_before": 1.1
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"35000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f32/35000\"]",
+   "check": {
+    "pass": null,
+    "note": "no reference for this book",
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 1.809803644754736e-05,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 0.1170543046357616
+    },
+    "cross_back_end": {
+     "others": [
+      "codon",
+      "cpp",
+      "dotnet",
+      "jax",
+      "julia",
+      "rust"
+     ],
+     "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+     "dv01.bin": {
+      "values": 36,
+      "within": 2,
+      "max_err_over_tol": 72636.26119667666,
+      "max_rel": 0.03329223181257707,
+      "vs_shipped_x_reps_max_err_over_tol": 106861.06666415585
+     },
+     "cs01.bin": {
+      "values": 36,
+      "within": 15,
+      "max_err_over_tol": 176.22710433803525,
+      "max_rel": 1.8856908160776504e-05,
+      "vs_shipped_x_reps_max_err_over_tol": 6443.525299282895
+     },
+     "liability_pv.bin": {
+      "values": 1365000,
+      "within": 470000,
+      "max_err_over_tol": 3445240.824809693,
+      "max_rel": 3.445268973871425e-06
+     },
+     "pass": null,
+     "float32": true
+    }
+   }
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.03153988099802518,
+   "build_s": 9.29271245799464,
+   "data_prep_build_s": 1.5367712110019056,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 11.146707765001338,
+   "start": "2026-12-11T02:48:18Z",
+   "end": "2026-12-11T02:48:29Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 19.724,
+    "sys_s": 1.783,
+    "peak_rss_mb": 583.3,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build myga f64",
+   "precision": "f64",
+   "artefacts": {
+    "generated_source_files": 3,
+    "generated_source_lines": 3090,
+    "artefact_files": 4,
+    "artefact_mb": 0.82
+   },
+   "log": "mojo/logs/gpu-build-myga-f64.log",
+   "gpu_power_mean_w": 14.8,
+   "flags": [],
+   "machine": {
+    "load1": {
+     "min": 0.8,
+     "mean": 0.82,
+     "max": 0.83
+    },
+    "mem_avail_mb": {
+     "min": 22693,
+     "mean": 22925.5,
+     "max": 23220
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1225.0,
+     "max": 1225.0
+    },
+    "gpu_temp_c": {
+     "min": 57.2,
+     "mean": 57.3,
+     "max": 57.5
+    },
+    "gpu_power_w": {
+     "min": 13.87,
+     "mean": 14.8,
+     "max": 18.69
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 12,
+    "load1_before": 0.8
+   },
+   "_key": "[\"build\", \"gpu-build\", \"myga\", \"f64\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.02975818699633237,
+   "build_s": 9.617101462004939,
+   "data_prep_build_s": 1.5954787400041823,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 11.526898099000391,
+   "start": "2026-12-11T02:48:31Z",
+   "end": "2026-12-11T02:48:42Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 19.675,
+    "sys_s": 1.842,
+    "peak_rss_mb": 589.1,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build myga f32",
+   "precision": "f32",
+   "artefacts": {
+    "generated_source_files": 3,
+    "generated_source_lines": 3090,
+    "artefact_files": 4,
+    "artefact_mb": 0.79
+   },
+   "log": "mojo/logs/gpu-build-myga-f32.log",
+   "peak_gpu_mb_sampler": 393.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 21.1,
+   "flags": [],
+   "machine": {
+    "load1": {
+     "min": 0.85,
+     "mean": 0.92,
+     "max": 1.02
+    },
+    "mem_avail_mb": {
+     "min": 22676,
+     "mean": 22844.42,
+     "max": 23051
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1257.75,
+     "max": 1618.0
+    },
+    "gpu_temp_c": {
+     "min": 57.6,
+     "mean": 58.02,
+     "max": 59.0
+    },
+    "gpu_power_w": {
+     "min": 13.84,
+     "mean": 21.1,
+     "max": 36.87
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 608.75,
+     "max": 1560.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 12,
+    "load1_before": 0.85
+   },
+   "_key": "[\"build\", \"gpu-build\", \"myga\", \"f32\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.029528886996558867,
+   "build_s": 8.80308128100296,
+   "data_prep_build_s": 1.6141999920000671,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 10.724369550996926,
+   "start": "2026-12-11T02:48:49Z",
+   "end": "2026-12-11T02:49:00Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 19.139,
+    "sys_s": 1.809,
+    "peak_rss_mb": 535.0,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 43, \"translated\": 18, \"reference\": 0, \"hand\": 25}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build ulsg f64",
+   "precision": "f64",
+   "artefacts": {
+    "generated_source_files": 3,
+    "generated_source_lines": 2984,
+    "artefact_files": 4,
+    "artefact_mb": 0.64
+   },
+   "log": "mojo/logs/gpu-build-ulsg-f64.log",
+   "peak_gpu_mb_sampler": 393.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 19.74,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.02,
+     "mean": 1.26,
+     "max": 1.57
+    },
+    "mem_avail_mb": {
+     "min": 22698,
+     "mean": 22886.64,
+     "max": 23056
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1260.73,
+     "max": 1618.0
+    },
+    "gpu_temp_c": {
+     "min": 58.0,
+     "mean": 58.4,
+     "max": 59.3
+    },
+    "gpu_power_w": {
+     "min": 13.94,
+     "mean": 19.74,
+     "max": 36.73
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 598.64,
+     "max": 1560.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 11,
+    "load1_before": 1.02
+   },
+   "_key": "[\"build\", \"gpu-build\", \"ulsg\", \"f64\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.029557246998592746,
+   "build_s": 8.883776588998444,
+   "data_prep_build_s": 1.6346648319959058,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 10.827699923000182,
+   "start": "2026-12-11T02:49:01Z",
+   "end": "2026-12-11T02:49:11Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 19.155,
+    "sys_s": 1.791,
+    "peak_rss_mb": 570.6,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 43, \"translated\": 18, \"reference\": 0, \"hand\": 25}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build ulsg f32",
+   "precision": "f32",
+   "artefacts": {
+    "generated_source_files": 3,
+    "generated_source_lines": 2984,
+    "artefact_files": 4,
+    "artefact_mb": 0.62
+   },
+   "log": "mojo/logs/gpu-build-ulsg-f32.log",
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 19.09,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.45,
+     "mean": 1.51,
+     "max": 1.57
+    },
+    "mem_avail_mb": {
+     "min": 22667,
+     "mean": 22856.5,
+     "max": 23017
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1225.0,
+     "max": 1225.0
+    },
+    "gpu_temp_c": {
+     "min": 58.1,
+     "mean": 58.65,
+     "max": 59.7
+    },
+    "gpu_power_w": {
+     "min": 6.1,
+     "mean": 19.09,
+     "max": 36.75
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 477.5,
+     "max": 1560.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 12,
+    "load1_before": 1.57
+   },
+   "_key": "[\"build\", \"gpu-build\", \"ulsg\", \"f32\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.039266259998839814,
+   "build_s": 16.390013586998975,
+   "data_prep_build_s": 1.8514936430001399,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 18.570638338002027,
+   "start": "2026-12-11T02:49:12Z",
+   "end": "2026-12-11T02:49:31Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 27.966,
+    "sys_s": 1.907,
+    "peak_rss_mb": 665.1,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 70, \"translated\": 36, \"reference\": 3, \"hand\": 31}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build va f64",
+   "precision": "f64",
+   "artefacts": {
+    "generated_source_files": 3,
+    "generated_source_lines": 6309,
+    "artefact_files": 5,
+    "artefact_mb": 1.57
+   },
+   "log": "mojo/logs/gpu-build-va-f64.log",
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 17.61,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.41,
+     "mean": 1.76,
+     "max": 2.1
+    },
+    "mem_avail_mb": {
+     "min": 22599,
+     "mean": 22806.68,
+     "max": 23033
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1225.0,
+     "max": 1225.0
+    },
+    "gpu_temp_c": {
+     "min": 58.3,
+     "mean": 58.71,
+     "max": 59.8
+    },
+    "gpu_power_w": {
+     "min": 13.93,
+     "mean": 17.61,
+     "max": 36.79
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 442.89,
+     "max": 1560.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 19,
+    "load1_before": 1.45
+   },
+   "_key": "[\"build\", \"gpu-build\", \"va\", \"f64\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.04031854899949394,
+   "build_s": 16.787885076999373,
+   "data_prep_build_s": 1.8156443210027646,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 18.922178083994368,
+   "start": "2026-12-11T02:49:35Z",
+   "end": "2026-12-11T02:49:54Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 28.16,
+    "sys_s": 1.945,
+    "peak_rss_mb": 659.7,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 70, \"translated\": 36, \"reference\": 3, \"hand\": 31}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build va f32",
+   "precision": "f32",
+   "artefacts": {
+    "generated_source_files": 3,
+    "generated_source_lines": 6309,
+    "artefact_files": 4,
+    "artefact_mb": 1.21
+   },
+   "log": "mojo/logs/gpu-build-va-f32.log",
+   "peak_gpu_mb_sampler": 218.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 22.77,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.61,
+     "mean": 1.71,
+     "max": 1.85
+    },
+    "mem_avail_mb": {
+     "min": 22593,
+     "mean": 22805.0,
+     "max": 23056
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1257.16,
+     "max": 1836.0
+    },
+    "gpu_temp_c": {
+     "min": 59.0,
+     "mean": 59.55,
+     "max": 61.7
+    },
+    "gpu_power_w": {
+     "min": 14.26,
+     "mean": 22.77,
+     "max": 52.42
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 489.47,
+     "max": 1965.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000400"
+    ],
+    "samples": 19,
+    "load1_before": 1.85
+   },
+   "_key": "[\"build\", \"gpu-build\", \"va\", \"f32\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.03162739500112366,
+   "build_s": 9.378140417997201,
+   "data_prep_build_s": 1.5949449820036534,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 11.275916744001734,
+   "start": "2026-12-11T02:49:58Z",
+   "end": "2026-12-11T02:50:10Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 20.387,
+    "sys_s": 1.723,
+    "peak_rss_mb": 578.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build dv01 f64",
+   "precision": "f64",
+   "artefacts": {
+    "generated_source_files": 4,
+    "generated_source_lines": 3786,
+    "artefact_files": 5,
+    "artefact_mb": 1.05
+   },
+   "log": "mojo/logs/gpu-build-dv01-f64.log",
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 24.5,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.47,
+     "mean": 1.51,
+     "max": 1.56
+    },
+    "mem_avail_mb": {
+     "min": 22662,
+     "mean": 22892.0,
+     "max": 23096
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 4.25,
+     "max": 51.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1257.75,
+     "max": 1618.0
+    },
+    "gpu_temp_c": {
+     "min": 59.5,
+     "mean": 60.14,
+     "max": 62.2
+    },
+    "gpu_power_w": {
+     "min": 14.1,
+     "mean": 24.5,
+     "max": 52.08
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 608.75,
+     "max": 1965.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000400"
+    ],
+    "samples": 12,
+    "load1_before": 1.56
+   },
+   "_key": "[\"build\", \"gpu-build\", \"dv01\", \"f64\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "dv01",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.03135277500405209,
+   "build_s": 10.058206371002598,
+   "data_prep_build_s": 1.6461801039986312,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 12.01608697300253,
+   "start": "2026-12-11T02:50:12Z",
+   "end": "2026-12-11T02:50:25Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 21.229,
+    "sys_s": 1.66,
+    "peak_rss_mb": 565.6,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build dv01 f32",
+   "precision": "f32",
+   "artefacts": {
+    "generated_source_files": 4,
+    "generated_source_lines": 3786,
+    "artefact_files": 5,
+    "artefact_mb": 1.02
+   },
+   "log": "mojo/logs/gpu-build-dv01-f32.log",
+   "peak_gpu_mb_sampler": 393.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 22.27,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.37,
+     "mean": 1.4,
+     "max": 1.43
+    },
+    "mem_avail_mb": {
+     "min": 22658,
+     "mean": 22840.77,
+     "max": 22998
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 2.08,
+     "max": 25.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1255.23,
+     "max": 1618.0
+    },
+    "gpu_temp_c": {
+     "min": 59.7,
+     "mean": 60.26,
+     "max": 61.8
+    },
+    "gpu_power_w": {
+     "min": 6.1,
+     "mean": 22.27,
+     "max": 44.77
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 601.15,
+     "max": 1830.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 13,
+    "load1_before": 1.43
+   },
+   "_key": "[\"build\", \"gpu-build\", \"dv01\", \"f32\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-build",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "generate_s": 0.03133741900091991,
+   "build_s": 3.155895908996172,
+   "data_prep_build_s": 1.594295681999938,
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "fp": "contract=off, no fast-math",
+   "wall_s": 5.057277220003016,
+   "start": "2026-12-11T02:48:43Z",
+   "end": "2026-12-11T02:48:48Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 5.701,
+    "sys_s": 0.298,
+    "peak_rss_mb": 192.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "{\"fields\": 56, \"translated\": 36, \"reference\": 0, \"hand\": 20}",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build myga f32",
+   "precision": "f32",
+   "rebuild_no_change": true,
+   "artefacts": {
+    "generated_source_files": 3,
+    "generated_source_lines": 3090,
+    "artefact_files": 4,
+    "artefact_mb": 0.79
+   },
+   "log": "mojo/logs/gpu-build-myga-f32-again.log",
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 15.49,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.02,
+     "mean": 1.02,
+     "max": 1.02
+    },
+    "mem_avail_mb": {
+     "min": 22727,
+     "mean": 22961.67,
+     "max": 23040
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1225.0,
+     "mean": 1225.0,
+     "max": 1225.0
+    },
+    "gpu_temp_c": {
+     "min": 57.7,
+     "mean": 57.82,
+     "max": 58.0
+    },
+    "gpu_power_w": {
+     "min": 13.84,
+     "mean": 15.49,
+     "max": 19.73
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 245.0,
+     "max": 420.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 6,
+    "load1_before": 1.02
+   },
+   "_key": "[\"rebuild\", \"gpu-build\", \"myga\", \"f32\"]"
+  },
+  {
+   "platform": "mojo",
+   "command": "gpu-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "route": "native",
+   "book": "1000000",
+   "policies": 1000000,
+   "precision": "f32",
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/extra-gpu-f32/totals_1000000.bin",
+   "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86",
+   "warmup_s": 1.386444538002131,
+   "runs_s": [
+    1.4486327700020594,
+    1.4522579740024077,
+    1.4278810950011183
+   ],
+   "best_s": 1.4278810950011183,
+   "policies_per_s": 700338.4269887101,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "compile_s": 0.009201447998319906,
+   "h2d_s": 0.04914402100026634,
+   "d2h_s": 0.00025605199790253787,
+   "transfer_s": 0.04940007299816888,
+   "peak_device_mb": 383.21242904663086,
+   "chunk": 144896,
+   "launches": 14,
+   "wall_s": 6.508186462997401,
+   "start": "2026-12-11T01:26:16Z",
+   "end": "2026-12-11T01:26:22Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 5.87,
+    "sys_s": 0.455,
+    "peak_rss_mb": 394.0,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-run myga 1000000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/extra-gpu-f32",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1000000,
+   "extra": "PILOT_GPU_SORT=0",
+   "reps": 3,
+   "gpu_power_mean_w": 83.85,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.01,
+     "mean": 1.01,
+     "max": 1.01
+    },
+    "mem_avail_mb": {
+     "min": 22574,
+     "mean": 22654.0,
+     "max": 22926
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 84.0,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1788.29,
+     "max": 1881.0
+    },
+    "gpu_temp_c": {
+     "min": 82.8,
+     "mean": 86.37,
+     "max": 87.2
+    },
+    "gpu_power_w": {
+     "min": 18.78,
+     "mean": 83.85,
+     "max": 122.65
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 1060.71,
+     "max": 1665.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000004",
+     "0x0000000000000020"
+    ],
+    "samples": 7,
+    "load1_before": 1.01
+   },
+   "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/extra-gpu-f32\", \"PILOT_GPU_SORT=0\"]",
+   "check": {
+    "values": 7920,
+    "within_tolerance": 4667,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 92454.80841064453,
+    "max_rel_diff": 0.00012731210305734906,
+    "max_rel_diff_significant": 1.4984156104332237e-05,
+    "max_err_over_tolerance": 7388.4451114373105,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
+    "values": 7920,
+    "within_tolerance": 3141,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 92454.80841064453,
+    "max_rel_diff": 0.00012731210305734906,
+    "max_rel_diff_significant": 1.4984156104332237e-05,
+    "float32": true
+   }
   }
  ]
 }

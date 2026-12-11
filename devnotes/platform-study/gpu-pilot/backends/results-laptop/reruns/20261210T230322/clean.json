@@ -1,0 +1,96 @@
+{
+ "julia": [
+  {
+   "path": "backends/julia/build/dv01",
+   "mb": 0.2
+  },
+  {
+   "path": "backends/julia/build/myga",
+   "mb": 0.3
+  },
+  {
+   "path": "backends/julia/build/ulsg",
+   "mb": 0.2
+  },
+  {
+   "path": "backends/julia/build/va",
+   "mb": 0.5
+  }
+ ],
+ "rust": [
+  {
+   "path": "backends/rust/build/dv01",
+   "mb": 3.1
+  },
+  {
+   "path": "backends/rust/build/myga",
+   "mb": 2.4
+  },
+  {
+   "path": "backends/rust/build/ulsg",
+   "mb": 2.0
+  },
+  {
+   "path": "backends/rust/build/va",
+   "mb": 4.4
+  }
+ ],
+ "dotnet": [
+  {
+   "path": "backends/dotnet/build/dv01",
+   "mb": 9.0
+  },
+  {
+   "path": "backends/dotnet/build/myga",
+   "mb": 8.8
+  },
+  {
+   "path": "backends/dotnet/build/ulsg",
+   "mb": 8.7
+  },
+  {
+   "path": "backends/dotnet/build/va",
+   "mb": 9.7
+  }
+ ],
+ "codon": [
+  {
+   "path": "backends/codon/build",
+   "mb": 13.6
+  }
+ ],
+ "mojo": [
+  {
+   "path": "backends/mojo/build",
+   "mb": 7.0
+  }
+ ],
+ "cpp": [
+  {
+   "path": "backends/cpp/build/dv01",
+   "mb": 4.0
+  },
+  {
+   "path": "backends/cpp/build/myga",
+   "mb": 3.4
+  },
+  {
+   "path": "backends/cpp/build/ulsg",
+   "mb": 2.9
+  },
+  {
+   "path": "backends/cpp/build/va",
+   "mb": 6.0
+  }
+ ],
+ "jax": [
+  {
+   "path": "backends/jax/build",
+   "mb": 9.1
+  },
+  {
+   "path": "backends/jax/__pycache__",
+   "mb": 0.2
+  }
+ ]
+}

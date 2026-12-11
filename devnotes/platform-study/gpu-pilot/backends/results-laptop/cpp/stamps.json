@@ -12,12 +12,12 @@
  "gpu-build myga f64": {
   "schedule_sha256": "33583d3505b0f9e6",
   "commit": "9f78315a",
-  "time": "2026-12-11T00:27:23Z"
+  "time": "2026-12-11T03:11:21Z"
  },
  "gpu-build myga f32": {
   "schedule_sha256": "33583d3505b0f9e6",
   "commit": "9f78315a",
-  "time": "2026-12-11T00:27:25Z"
+  "time": "2026-12-11T03:11:26Z"
  },
  "loop-build ulsg f64": {
   "schedule_sha256": "2f37724977822af1",
@@ -32,12 +32,12 @@
  "gpu-build ulsg f64": {
   "schedule_sha256": "2f37724977822af1",
   "commit": "9f78315a",
-  "time": "2026-12-11T00:27:35Z"
+  "time": "2026-12-11T03:11:30Z"
  },
  "gpu-build ulsg f32": {
   "schedule_sha256": "2f37724977822af1",
   "commit": "9f78315a",
-  "time": "2026-12-11T00:27:36Z"
+  "time": "2026-12-11T03:11:34Z"
  },
  "loop-build va f64": {
   "schedule_sha256": "79f56dc27f78ddae",
@@ -52,12 +52,12 @@
  "gpu-build va f64": {
   "schedule_sha256": "79f56dc27f78ddae",
   "commit": "9f78315a",
-  "time": "2026-12-11T00:28:35Z"
+  "time": "2026-12-11T03:11:52Z"
  },
  "gpu-build va f32": {
   "schedule_sha256": "79f56dc27f78ddae",
   "commit": "9f78315a",
-  "time": "2026-12-11T00:28:47Z"
+  "time": "2026-12-11T03:12:22Z"
  },
  "loop-build dv01 f64": {
   "schedule_sha256": "4f26d9bc162b637e",
@@ -72,11 +72,11 @@
  "gpu-build dv01 f64": {
   "schedule_sha256": "4f26d9bc162b637e",
   "commit": "9f78315a",
-  "time": "2026-12-11T00:29:04Z"
+  "time": "2026-12-11T03:12:27Z"
  },
  "gpu-build dv01 f32": {
   "schedule_sha256": "4f26d9bc162b637e",
   "commit": "9f78315a",
-  "time": "2026-12-11T00:29:07Z"
+  "time": "2026-12-11T03:12:32Z"
  }
 }

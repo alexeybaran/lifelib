@@ -1,6 +1,6 @@
 $ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/run.sh gpu-build myga f64
 --- stdout
-{"platform": "cpp", "command": "gpu-build", "model": "myga", "ok": true, "error": null, "route": "cuda-cpp-native", "precision": "f64", "load_nvrtc_s": 0.079868926004564855, "build_s": 1.2670191490033176, "build_note": "NVRTC (C API, from C++) to PTX for compute_86, what can be done before the device is touched; gpu-run compiles the same source for the device's sm_XX (compile_s)", "ptx_bytes": 247519, "toolchain": {"cxx": "g++ 13.3.0", "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp", "cplusplus": 201703, "openmp": 201511, "nvrtc": "13.0"}}
+{"platform": "cpp", "command": "gpu-build", "model": "myga", "ok": true, "error": null, "route": "cuda-cpp-native", "precision": "f64", "load_nvrtc_s": 0.079557281998859253, "build_s": 0.29593023400229868, "build_note": "NVRTC (C API, from C++) to PTX for compute_86, what can be done before the device is touched; gpu-run compiles the same source for the device's sm_XX (compile_s)", "ptx_bytes": 247519, "toolchain": {"cxx": "g++ 13.3.0", "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp", "cplusplus": 201703, "openmp": 201511, "nvrtc": "13.0"}}
 
 --- stderr
 
