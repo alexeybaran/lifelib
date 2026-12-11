@@ -1847,6 +1847,16 @@
       "pass": true,
       "max_abs_diff": 2.3515895009040833e-08,
       "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.971355176624131e-14,
+      "max_err_over_tolerance": 0.0004749104299470671
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55375,
+      "pass": true,
+      "max_abs_diff": 2.3515895009040833e-08,
+      "max_rel_diff": 7.573753926042633e-14,
       "max_rel_diff_significant": 4.971355176624131e-14
      }
     },
@@ -1962,6 +1972,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55401,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
       "values": 110880,
       "within_tolerance": 110880,
       "bit_equal": 55401,
@@ -2090,6 +2110,17 @@
       "max_abs_diff": 0.49483437766321003,
       "max_rel_diff": 0.00012735264441647215,
       "max_rel_diff_significant": 2.2025097128133752e-05,
+      "max_err_over_tolerance": 74782.67434969997,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 82446,
+      "bit_equal": 54971,
+      "pass": false,
+      "max_abs_diff": 0.49483437766321003,
+      "max_rel_diff": 0.00012735264441647215,
+      "max_rel_diff_significant": 2.2025097128133752e-05,
       "float32": true
      }
     },
@@ -2190,6 +2221,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 90570,
+      "pass": true,
+      "max_abs_diff": 5.77074388274923e-10,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 4.5082031973482184e-14,
+      "max_err_over_tolerance": 0.0005729811985410193
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 90570,
@@ -2311,6 +2352,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89571,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89571,
@@ -2439,6 +2490,17 @@
       "max_abs_diff": 122.0656527292449,
       "max_rel_diff": 0.0006916115268967612,
       "max_rel_diff_significant": 0.00012940846665595562,
+      "max_err_over_tolerance": 1280509.288080504,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 102195,
+      "within_tolerance": 86165,
+      "bit_equal": 81834,
+      "pass": false,
+      "max_abs_diff": 122.0656527292449,
+      "max_rel_diff": 0.0006916115268967612,
+      "max_rel_diff_significant": 0.00012940846665595562,
       "float32": true
      }
     },
@@ -2539,6 +2601,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f64\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236322,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 338100,
       "bit_equal": 236322,
@@ -2666,6 +2738,16 @@
       "pass": true,
       "max_abs_diff": 3.754394128918648e-08,
       "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236281,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
       "max_rel_diff_significant": 1.4743378549769898e-11
      }
     },
@@ -2782,6 +2864,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 264551,
+      "bit_equal": 226058,
+      "pass": false,
+      "max_abs_diff": 1.3550059349690855,
+      "max_rel_diff": 0.023974140559737053,
+      "max_rel_diff_significant": 0.0007611834001234778,
+      "max_err_over_tolerance": 755305.126369704,
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 264551,
       "bit_equal": 226058,
@@ -3265,6 +3358,16 @@
       "pass": true,
       "max_abs_diff": 0.000823974609375,
       "max_rel_diff": 2.965192328298369e-13,
+      "max_rel_diff_significant": 2.965192328298369e-13,
+      "max_err_over_tolerance": 0.0029651770769897295
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 3350,
+      "pass": true,
+      "max_abs_diff": 0.000823974609375,
+      "max_rel_diff": 2.965192328298369e-13,
       "max_rel_diff_significant": 2.965192328298369e-13
      }
     },
@@ -3365,6 +3468,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/loop-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2959,
+      "pass": true,
+      "max_abs_diff": 0.0058746337890625,
+      "max_rel_diff": 2.1005956435043187e-13,
+      "max_rel_diff_significant": 1.4027860879663959e-13,
+      "max_err_over_tolerance": 0.0013700705855878,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2958,
@@ -3471,6 +3585,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/loop-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4654,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 6896.781211853027,
+      "max_rel_diff": 0.00012727449139380328,
+      "max_rel_diff_significant": 1.4967047066880342e-05,
+      "max_err_over_tolerance": 7404.969635031071,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3291,
       "bit_equal": 2952,
@@ -3584,6 +3710,17 @@
       "pass": true,
       "max_abs_diff": 0.0058746337890625,
       "max_rel_diff": 2.1005956435043187e-13,
+      "max_rel_diff_significant": 1.4027860879663959e-13,
+      "max_err_over_tolerance": 0.0013700705855878,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2959,
+      "pass": true,
+      "max_abs_diff": 0.0058746337890625,
+      "max_rel_diff": 2.1005956435043187e-13,
       "max_rel_diff_significant": 1.4027860879663959e-13
      }
     },
@@ -3684,6 +3821,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 8259,
+      "pass": true,
+      "max_abs_diff": 7.599592208862305e-06,
+      "max_rel_diff": 1.4574287409282964e-13,
+      "max_rel_diff_significant": 7.721033974134991e-14,
+      "max_err_over_tolerance": 0.0010342133723275743
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 11355,
       "bit_equal": 8259,
@@ -3792,6 +3939,17 @@
      "check": {
       "values": 11355,
       "within_tolerance": 11355,
+      "bit_equal": 6203,
+      "pass": true,
+      "max_abs_diff": 0.008636474609375,
+      "max_rel_diff": 1.6694866490994033e-11,
+      "max_rel_diff_significant": 1.4379311437918368e-12,
+      "max_err_over_tolerance": 0.0005993899307245117,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
       "bit_equal": 6191,
       "pass": true,
       "max_abs_diff": 0.016326904296875,
@@ -3896,6 +4054,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7930,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1215812.5285339355,
+      "max_rel_diff": 0.0006187639246594444,
+      "max_rel_diff_significant": 2.306327407677388e-05,
+      "max_err_over_tolerance": 90717.00816986688,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6419,
       "bit_equal": 6184,
@@ -4009,6 +4179,17 @@
       "pass": true,
       "max_abs_diff": 0.008636474609375,
       "max_rel_diff": 1.6694866490994033e-11,
+      "max_rel_diff_significant": 1.4379311437918368e-12,
+      "max_err_over_tolerance": 0.0005993899307245117,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6203,
+      "pass": true,
+      "max_abs_diff": 0.008636474609375,
+      "max_rel_diff": 1.6694866490994033e-11,
       "max_rel_diff_significant": 1.4379311437918368e-12
      }
     },
@@ -4109,6 +4290,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 4654,
+      "pass": true,
+      "max_abs_diff": 2.491474151611328e-05,
+      "max_rel_diff": 2.9120482489989897e-10,
+      "max_rel_diff_significant": 2.77222695933917e-12,
+      "max_err_over_tolerance": 0.18205605688005144
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14700,
       "bit_equal": 4654,
@@ -4216,6 +4407,17 @@
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3407,
+      "pass": true,
+      "max_abs_diff": 0.0009632110595703125,
+      "max_rel_diff": 2.912041872177061e-10,
+      "max_rel_diff_significant": 2.7731588053191453e-12,
+      "max_err_over_tolerance": 0.001966235738676725,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3393,
       "pass": false,
@@ -4321,6 +4523,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6843,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 17033.169107437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.473001778161851e-05,
+      "max_err_over_tolerance": 74232.45500776697,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4364,
       "bit_equal": 3385,
@@ -4428,6 +4642,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"16\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3407,
+      "pass": true,
+      "max_abs_diff": 0.0009632110595703125,
+      "max_rel_diff": 2.912041872177061e-10,
+      "max_rel_diff_significant": 2.7731588053191453e-12,
+      "max_err_over_tolerance": 0.001966235738676725,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3407,
@@ -4988,6 +5213,17 @@
       "pass": true,
       "max_abs_diff": 0.00144195556640625,
       "max_rel_diff": 5.6475573161521376e-14,
+      "max_rel_diff_significant": 4.921367950704059e-14,
+      "max_err_over_tolerance": 0.00045573544859816087,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2976,
+      "pass": true,
+      "max_abs_diff": 0.00144195556640625,
+      "max_rel_diff": 5.6475573161521376e-14,
       "max_rel_diff_significant": 4.921367950704059e-14
      }
     },
@@ -5104,6 +5340,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2977,
+      "pass": true,
+      "max_abs_diff": 0.014892578125,
+      "max_rel_diff": 5.589804198648749e-14,
+      "max_rel_diff_significant": 4.9342814755379306e-14,
+      "max_err_over_tolerance": 0.0004577164236924423,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2977,
@@ -5227,6 +5474,18 @@
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/gpu-f32\"]",
      "check": {
       "values": 7920,
+      "within_tolerance": 4655,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 10192.747234344482,
+      "max_rel_diff": 0.00012730312496986673,
+      "max_rel_diff_significant": 1.4988263770518207e-05,
+      "max_err_over_tolerance": 7417.245160009522,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 7920,
       "within_tolerance": 3246,
       "bit_equal": 2952,
       "pass": false,
@@ -5349,6 +5608,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4654,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 101960.80285644531,
+      "max_rel_diff": 0.0001273032122426359,
+      "max_rel_diff_significant": 1.4988382295450316e-05,
+      "max_err_over_tolerance": 7417.114173909263,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3109,
       "bit_equal": 2952,
@@ -5478,6 +5749,17 @@
       "pass": true,
       "max_abs_diff": 0.001220703125,
       "max_rel_diff": 1.3195255302160234e-12,
+      "max_rel_diff_significant": 5.546280363627201e-14,
+      "max_err_over_tolerance": 8.576184855787877e-05,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6324,
+      "pass": true,
+      "max_abs_diff": 0.001220703125,
+      "max_rel_diff": 1.3195255302160234e-12,
       "max_rel_diff_significant": 5.546280363627201e-14
      }
     },
@@ -5600,6 +5882,17 @@
       "pass": true,
       "max_abs_diff": 0.01318359375,
       "max_rel_diff": 1.5593080955427032e-12,
+      "max_rel_diff_significant": 7.441826624844019e-14,
+      "max_err_over_tolerance": 8.57610875459129e-05,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6297,
+      "pass": true,
+      "max_abs_diff": 0.01318359375,
+      "max_rel_diff": 1.5593080955427032e-12,
       "max_rel_diff_significant": 7.441826624844019e-14
      }
     },
@@ -5716,6 +6009,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7926,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1216535.4660339355,
+      "max_rel_diff": 0.0006189552589720913,
+      "max_rel_diff_significant": 2.389173578247414e-05,
+      "max_err_over_tolerance": 90816.62369138033,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6402,
       "bit_equal": 6184,
@@ -5841,6 +6146,18 @@
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/gpu-f32\"]",
      "check": {
       "values": 11355,
+      "within_tolerance": 7924,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 12165191.647460938,
+      "max_rel_diff": 0.0006265049089535629,
+      "max_rel_diff_significant": 2.388446801632526e-05,
+      "max_err_over_tolerance": 90816.35975494637,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 11355,
       "within_tolerance": 6324,
       "bit_equal": 6184,
       "pass": false,
@@ -5964,6 +6281,17 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3467,
+      "pass": true,
+      "max_abs_diff": 0.00027382373809814453,
+      "max_rel_diff": 2.912038246202567e-10,
+      "max_rel_diff_significant": 2.771361374772745e-12,
+      "max_err_over_tolerance": 0.001961064523454133,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3467,
       "pass": false,
@@ -6083,6 +6411,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3562,
+      "pass": true,
+      "max_abs_diff": 0.0027418136596679688,
+      "max_rel_diff": 2.9120394839944026e-10,
+      "max_rel_diff_significant": 2.7718207067569527e-12,
+      "max_err_over_tolerance": 0.0019661789361230244,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3562,
@@ -6206,6 +6545,18 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f32\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 6841,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 16796.481607437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953643429097793e-05,
+      "max_err_over_tolerance": 75914.89854986146,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 4374,
       "bit_equal": 3385,
       "pass": false,
@@ -6326,6 +6677,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6842,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 167957.88604736328,
+      "max_rel_diff": 0.023973418046175036,
+      "max_rel_diff_significant": 9.953637324579753e-05,
+      "max_err_over_tolerance": 75916.67238291843,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4152,
       "bit_equal": 3385,
@@ -9836,6 +10199,18 @@
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/extra-gpu-f32\", \"PILOT_SORT=0\"]",
      "check": {
       "values": 7920,
+      "within_tolerance": 4652,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 92454.80841064453,
+      "max_rel_diff": 0.00012731210305734906,
+      "max_rel_diff_significant": 1.4984156104332237e-05,
+      "max_err_over_tolerance": 7388.4451114373105,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 7920,
       "within_tolerance": 3113,
       "bit_equal": 2952,
       "pass": false,
@@ -11650,6 +12025,16 @@
       "pass": true,
       "max_abs_diff": 2.3632310330867767e-08,
       "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55404,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
       "max_rel_diff_significant": 4.9577350254552975e-14
      }
     },
@@ -11772,6 +12157,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55401,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
       "values": 110880,
       "within_tolerance": 110880,
       "bit_equal": 55401,
@@ -11907,6 +12302,17 @@
       "max_abs_diff": 0.49483437766321003,
       "max_rel_diff": 0.00012735264441647215,
       "max_rel_diff_significant": 2.2025097128133752e-05,
+      "max_err_over_tolerance": 74782.67434969997,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 82446,
+      "bit_equal": 54971,
+      "pass": false,
+      "max_abs_diff": 0.49483437766321003,
+      "max_rel_diff": 0.00012735264441647215,
+      "max_rel_diff_significant": 2.2025097128133752e-05,
       "float32": true
      }
     },
@@ -12007,6 +12413,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89573,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89573,
@@ -12135,6 +12551,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89570,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89570,
@@ -12270,6 +12696,17 @@
       "max_abs_diff": 122.0656527292449,
       "max_rel_diff": 0.0006916115268967612,
       "max_rel_diff_significant": 0.00012940846665595562,
+      "max_err_over_tolerance": 1280509.288080504,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 102195,
+      "within_tolerance": 86159,
+      "bit_equal": 81834,
+      "pass": false,
+      "max_abs_diff": 122.0656527292449,
+      "max_rel_diff": 0.0006916115268967612,
+      "max_rel_diff_significant": 0.00012940846665595562,
       "float32": true
      }
     },
@@ -12370,6 +12807,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/loop-f64\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236275,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 338100,
       "bit_equal": 236275,
@@ -12504,6 +12951,16 @@
       "pass": true,
       "max_abs_diff": 3.754394128918648e-08,
       "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236334,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
       "max_rel_diff_significant": 1.4743378549769898e-11
      }
     },
@@ -12626,6 +13083,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 264549,
+      "bit_equal": 226058,
+      "pass": false,
+      "max_abs_diff": 1.3550059349690855,
+      "max_rel_diff": 0.023974140559737053,
+      "max_rel_diff_significant": 0.0007611834001234778,
+      "max_err_over_tolerance": 755305.126369704,
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 264549,
       "bit_equal": 226058,
@@ -13118,6 +13586,16 @@
       "pass": true,
       "max_abs_diff": 0.000823974609375,
       "max_rel_diff": 2.965192328298369e-13,
+      "max_rel_diff_significant": 2.965192328298369e-13,
+      "max_err_over_tolerance": 0.0029651770769897295
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 3351,
+      "pass": true,
+      "max_abs_diff": 0.000823974609375,
+      "max_rel_diff": 2.965192328298369e-13,
       "max_rel_diff_significant": 2.965192328298369e-13
      }
     },
@@ -13218,6 +13696,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/myga/loop-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2961,
+      "pass": true,
+      "max_abs_diff": 0.003787994384765625,
+      "max_rel_diff": 1.1081471045464342e-13,
+      "max_rel_diff_significant": 1.1081471045464342e-13,
+      "max_err_over_tolerance": 0.0010766505635431802,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2965,
@@ -13324,6 +13813,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/myga/loop-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4672,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 8134.525177001953,
+      "max_rel_diff": 0.0001273121030574235,
+      "max_rel_diff_significant": 1.5001257205500043e-05,
+      "max_err_over_tolerance": 7404.969635031071,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3338,
       "bit_equal": 2952,
@@ -13437,6 +13938,17 @@
       "pass": true,
       "max_abs_diff": 0.003787994384765625,
       "max_rel_diff": 1.1081471045464342e-13,
+      "max_rel_diff_significant": 1.1081471045464342e-13,
+      "max_err_over_tolerance": 0.0010766505635431802,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2961,
+      "pass": true,
+      "max_abs_diff": 0.003787994384765625,
+      "max_rel_diff": 1.1081471045464342e-13,
       "max_rel_diff_significant": 1.1081471045464342e-13
      }
     },
@@ -13537,6 +14049,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 8001,
+      "pass": true,
+      "max_abs_diff": 0.00093841552734375,
+      "max_rel_diff": 1.4574287409282964e-13,
+      "max_rel_diff_significant": 7.721033974134991e-14,
+      "max_err_over_tolerance": 0.0010342133723275743
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 11355,
       "bit_equal": 8001,
@@ -13645,6 +14167,17 @@
      "check": {
       "values": 11355,
       "within_tolerance": 11355,
+      "bit_equal": 6208,
+      "pass": true,
+      "max_abs_diff": 0.01116943359375,
+      "max_rel_diff": 1.3214909527515604e-13,
+      "max_rel_diff_significant": 6.752519154905844e-14,
+      "max_err_over_tolerance": 0.0006016208985664365,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
       "bit_equal": 6196,
       "pass": true,
       "max_abs_diff": 0.0250244140625,
@@ -13749,6 +14282,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/ulsg/loop-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7930,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1210257.0285339355,
+      "max_rel_diff": 0.0006187639246594444,
+      "max_rel_diff_significant": 2.306327407677388e-05,
+      "max_err_over_tolerance": 90518.135101942,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6425,
       "bit_equal": 6184,
@@ -13862,6 +14407,17 @@
       "pass": true,
       "max_abs_diff": 0.01116943359375,
       "max_rel_diff": 1.3214909527515604e-13,
+      "max_rel_diff_significant": 6.752519154905844e-14,
+      "max_err_over_tolerance": 0.0006016208985664365,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6208,
+      "pass": true,
+      "max_abs_diff": 0.01116943359375,
+      "max_rel_diff": 1.3214909527515604e-13,
       "max_rel_diff_significant": 6.752519154905844e-14
      }
     },
@@ -13962,6 +14518,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 4637,
+      "pass": true,
+      "max_abs_diff": 2.491474151611328e-05,
+      "max_rel_diff": 2.9120482489989897e-10,
+      "max_rel_diff_significant": 2.77222695933917e-12,
+      "max_err_over_tolerance": 0.18205605688005144
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14700,
       "bit_equal": 4637,
@@ -14069,6 +14635,17 @@
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/loop-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3415,
+      "pass": true,
+      "max_abs_diff": 0.00087738037109375,
+      "max_rel_diff": 2.912038246202567e-10,
+      "max_rel_diff_significant": 2.77329706920733e-12,
+      "max_err_over_tolerance": 0.00195527886816007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3402,
       "pass": false,
@@ -14174,6 +14751,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/loop-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6849,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 17033.169107437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953636829596888e-05,
+      "max_err_over_tolerance": 75839.464386007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4363,
       "bit_equal": 3385,
@@ -14281,6 +14870,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"16\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3415,
+      "pass": true,
+      "max_abs_diff": 0.00087738037109375,
+      "max_rel_diff": 2.912038246202567e-10,
+      "max_rel_diff_significant": 2.77329706920733e-12,
+      "max_err_over_tolerance": 0.00195527886816007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3415,
@@ -14843,6 +15443,17 @@
       "pass": true,
       "max_abs_diff": 0.00160980224609375,
       "max_rel_diff": 5.822610266634686e-14,
+      "max_rel_diff_significant": 5.576834002805882e-14,
+      "max_err_over_tolerance": 0.0005217069429645862,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2971,
+      "pass": true,
+      "max_abs_diff": 0.00160980224609375,
+      "max_rel_diff": 5.822610266634686e-14,
       "max_rel_diff_significant": 5.576834002805882e-14
      }
     },
@@ -14972,6 +15583,17 @@
       "pass": true,
       "max_abs_diff": 0.01641845703125,
       "max_rel_diff": 6.105818762640917e-14,
+      "max_rel_diff_significant": 6.038532775197105e-14,
+      "max_err_over_tolerance": 0.0005075707076968556,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2962,
+      "pass": true,
+      "max_abs_diff": 0.01641845703125,
+      "max_rel_diff": 6.105818762640917e-14,
       "max_rel_diff_significant": 6.038532775197105e-14
      }
     },
@@ -15094,6 +15716,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4655,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 10192.747234344482,
+      "max_rel_diff": 0.00012730312496986673,
+      "max_rel_diff_significant": 1.4988263770518207e-05,
+      "max_err_over_tolerance": 7417.245160009522,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3246,
       "bit_equal": 2952,
@@ -15223,6 +15857,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4654,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 101960.80285644531,
+      "max_rel_diff": 0.0001273032122426359,
+      "max_rel_diff_significant": 1.4988382295450316e-05,
+      "max_err_over_tolerance": 7417.114173909263,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3109,
       "bit_equal": 2952,
@@ -15358,6 +16004,17 @@
       "pass": true,
       "max_abs_diff": 0.00225830078125,
       "max_rel_diff": 3.703595811862365e-12,
+      "max_rel_diff_significant": 6.967660867237053e-14,
+      "max_err_over_tolerance": 0.0001151697260401817,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6260,
+      "pass": true,
+      "max_abs_diff": 0.00225830078125,
+      "max_rel_diff": 3.703595811862365e-12,
       "max_rel_diff_significant": 6.967660867237053e-14
      }
     },
@@ -15487,6 +16144,17 @@
       "pass": true,
       "max_abs_diff": 0.018310546875,
       "max_rel_diff": 4.4138268594825857e-13,
+      "max_rel_diff_significant": 2.2177976680187612e-13,
+      "max_err_over_tolerance": 0.00013959342020457524,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6234,
+      "pass": true,
+      "max_abs_diff": 0.018310546875,
+      "max_rel_diff": 4.4138268594825857e-13,
       "max_rel_diff_significant": 2.2177976680187612e-13
      }
     },
@@ -15609,6 +16277,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7928,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1216535.4660339355,
+      "max_rel_diff": 0.0006189552589720913,
+      "max_rel_diff_significant": 2.389173578247414e-05,
+      "max_err_over_tolerance": 90816.62369138033,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6402,
       "bit_equal": 6184,
@@ -15738,6 +16418,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7926,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 12165191.647460938,
+      "max_rel_diff": 0.0006265049089535629,
+      "max_rel_diff_significant": 2.388446801632526e-05,
+      "max_err_over_tolerance": 90816.35975494637,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6324,
       "bit_equal": 6184,
@@ -15870,6 +16562,17 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/gpu-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3471,
+      "pass": true,
+      "max_abs_diff": 0.000274658203125,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.769149152561791e-12,
+      "max_err_over_tolerance": 0.001963389712597427,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3471,
       "pass": false,
@@ -15996,6 +16699,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/gpu-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3416,
+      "pass": true,
+      "max_abs_diff": 0.0027551651000976562,
+      "max_rel_diff": 2.9120380335378866e-10,
+      "max_rel_diff_significant": 2.7720419391543316e-12,
+      "max_err_over_tolerance": 0.00195762224444264,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3416,
@@ -16126,6 +16840,18 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/gpu-f32\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 6842,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 16796.481607437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953643429097793e-05,
+      "max_err_over_tolerance": 75914.89854986146,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 4362,
       "bit_equal": 3385,
       "pass": false,
@@ -16253,6 +16979,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6843,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 167957.88604736328,
+      "max_rel_diff": 0.023973418046175036,
+      "max_rel_diff_significant": 9.953637324579753e-05,
+      "max_err_over_tolerance": 75916.67238291843,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4146,
       "bit_equal": 3385,
@@ -19775,6 +20513,18 @@
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/myga/extra-gpu-f32\", \"RB_GPU_MATHS=libm\"]",
      "check": {
       "values": 7920,
+      "within_tolerance": 4673,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 10192.747234344482,
+      "max_rel_diff": 0.00012730312496986673,
+      "max_rel_diff_significant": 1.4988263770518207e-05,
+      "max_err_over_tolerance": 7616.999429264552,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 7920,
       "within_tolerance": 3334,
       "bit_equal": 2952,
       "pass": false,
@@ -20031,6 +20781,18 @@
      },
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/myga/extra-gpu-f32\", \"RB_GPU_SORT=0\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4652,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 92454.80841064453,
+      "max_rel_diff": 0.00012731210305734906,
+      "max_rel_diff_significant": 1.4984156104332237e-05,
+      "max_err_over_tolerance": 7388.4451114373105,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3113,
       "bit_equal": 2952,
@@ -21997,6 +22759,16 @@
       "pass": true,
       "max_abs_diff": 2.3515895009040833e-08,
       "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.971355176624131e-14,
+      "max_err_over_tolerance": 0.0004749104299470671
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55375,
+      "pass": true,
+      "max_abs_diff": 2.3515895009040833e-08,
+      "max_rel_diff": 7.573753926042633e-14,
       "max_rel_diff_significant": 4.971355176624131e-14
      }
     },
@@ -22115,6 +22887,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55401,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
       "values": 110880,
       "within_tolerance": 110880,
       "bit_equal": 55401,
@@ -22246,6 +23028,17 @@
       "max_abs_diff": 0.49483437766321003,
       "max_rel_diff": 0.00012735264441647215,
       "max_rel_diff_significant": 2.2025097128133752e-05,
+      "max_err_over_tolerance": 74782.67434969997,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 82446,
+      "bit_equal": 54971,
+      "pass": false,
+      "max_abs_diff": 0.49483437766321003,
+      "max_rel_diff": 0.00012735264441647215,
+      "max_rel_diff_significant": 2.2025097128133752e-05,
       "float32": true
      }
     },
@@ -22347,6 +23140,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 90570,
+      "pass": true,
+      "max_abs_diff": 5.77074388274923e-10,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 4.5082031973482184e-14,
+      "max_err_over_tolerance": 0.0005729811985410193
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 90570,
@@ -22471,6 +23274,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89570,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89570,
@@ -22602,6 +23415,17 @@
       "max_abs_diff": 122.0656527292449,
       "max_rel_diff": 0.0006916115268967612,
       "max_rel_diff_significant": 0.00012940846665595562,
+      "max_err_over_tolerance": 1280509.288080504,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 102195,
+      "within_tolerance": 86159,
+      "bit_equal": 81834,
+      "pass": false,
+      "max_abs_diff": 122.0656527292449,
+      "max_rel_diff": 0.0006916115268967612,
+      "max_rel_diff_significant": 0.00012940846665595562,
       "float32": true
      }
     },
@@ -22703,6 +23527,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/loop-f64\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236288,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 338100,
       "bit_equal": 236288,
@@ -22833,6 +23667,16 @@
       "pass": true,
       "max_abs_diff": 3.754394128918648e-08,
       "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236318,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
       "max_rel_diff_significant": 1.4743378549769898e-11
      }
     },
@@ -22951,6 +23795,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 264549,
+      "bit_equal": 226058,
+      "pass": false,
+      "max_abs_diff": 1.3550059349690855,
+      "max_rel_diff": 0.023974140559737053,
+      "max_rel_diff_significant": 0.0007611834001234778,
+      "max_err_over_tolerance": 755305.126369704,
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 264549,
       "bit_equal": 226058,
@@ -23366,6 +24221,16 @@
       "pass": true,
       "max_abs_diff": 0.000823974609375,
       "max_rel_diff": 2.965192328298369e-13,
+      "max_rel_diff_significant": 2.965192328298369e-13,
+      "max_err_over_tolerance": 0.0029651770769897295
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 3350,
+      "pass": true,
+      "max_abs_diff": 0.000823974609375,
+      "max_rel_diff": 2.965192328298369e-13,
       "max_rel_diff_significant": 2.965192328298369e-13
      }
     },
@@ -23467,6 +24332,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/myga/loop-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2963,
+      "pass": true,
+      "max_abs_diff": 0.003814697265625,
+      "max_rel_diff": 1.1070311457301738e-13,
+      "max_rel_diff_significant": 1.1070311457301738e-13,
+      "max_err_over_tolerance": 0.0010755663232979204,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2961,
@@ -23574,6 +24450,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/myga/loop-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4654,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 6896.781211853027,
+      "max_rel_diff": 0.00012727449139380328,
+      "max_rel_diff_significant": 1.4967047066880342e-05,
+      "max_err_over_tolerance": 7404.969635031071,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3291,
       "bit_equal": 2952,
@@ -23688,6 +24576,17 @@
       "pass": true,
       "max_abs_diff": 0.003814697265625,
       "max_rel_diff": 1.1070311457301738e-13,
+      "max_rel_diff_significant": 1.1070311457301738e-13,
+      "max_err_over_tolerance": 0.0010755663232979204,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2963,
+      "pass": true,
+      "max_abs_diff": 0.003814697265625,
+      "max_rel_diff": 1.1070311457301738e-13,
       "max_rel_diff_significant": 1.1070311457301738e-13
      }
     },
@@ -23789,6 +24688,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 8259,
+      "pass": true,
+      "max_abs_diff": 7.599592208862305e-06,
+      "max_rel_diff": 1.4574287409282964e-13,
+      "max_rel_diff_significant": 7.721033974134991e-14,
+      "max_err_over_tolerance": 0.0010342133723275743
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 11355,
       "bit_equal": 8259,
@@ -23898,6 +24807,17 @@
      "check": {
       "values": 11355,
       "within_tolerance": 11355,
+      "bit_equal": 6202,
+      "pass": true,
+      "max_abs_diff": 0.011199951171875,
+      "max_rel_diff": 1.4780917020233837e-13,
+      "max_rel_diff_significant": 6.770968660793566e-14,
+      "max_err_over_tolerance": 0.0006032646715133393,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
       "bit_equal": 6197,
       "pass": true,
       "max_abs_diff": 0.0250244140625,
@@ -24003,6 +24923,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/ulsg/loop-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7930,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1215812.5285339355,
+      "max_rel_diff": 0.0006187639246594444,
+      "max_rel_diff_significant": 2.306327407677388e-05,
+      "max_err_over_tolerance": 90717.00816986688,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6419,
       "bit_equal": 6184,
@@ -24117,6 +25049,17 @@
       "pass": true,
       "max_abs_diff": 0.011199951171875,
       "max_rel_diff": 1.4780917020233837e-13,
+      "max_rel_diff_significant": 6.770968660793566e-14,
+      "max_err_over_tolerance": 0.0006032646715133393,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6202,
+      "pass": true,
+      "max_abs_diff": 0.011199951171875,
+      "max_rel_diff": 1.4780917020233837e-13,
       "max_rel_diff_significant": 6.770968660793566e-14
      }
     },
@@ -24224,6 +25167,16 @@
       "pass": true,
       "max_abs_diff": 2.491474151611328e-05,
       "max_rel_diff": 2.9120482489989897e-10,
+      "max_rel_diff_significant": 2.77222695933917e-12,
+      "max_err_over_tolerance": 0.18205605688005144
+     },
+     "check_before_recheck": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 4652,
+      "pass": true,
+      "max_abs_diff": 2.491474151611328e-05,
+      "max_rel_diff": 2.9120482489989897e-10,
       "max_rel_diff_significant": 2.77222695933917e-12
      }
     },
@@ -24323,6 +25276,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3425,
+      "pass": true,
+      "max_abs_diff": 0.000873565673828125,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.7730205414309603e-12,
+      "max_err_over_tolerance": 0.0019557419848981465,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3397,
@@ -24428,6 +25392,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/loop-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6843,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 17033.169107437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.473001778161851e-05,
+      "max_err_over_tolerance": 74232.45500776697,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4364,
       "bit_equal": 3385,
@@ -24536,6 +25512,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"16\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3425,
+      "pass": true,
+      "max_abs_diff": 0.000873565673828125,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.7730205414309603e-12,
+      "max_err_over_tolerance": 0.0019557419848981465,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3425,
@@ -25105,6 +26092,17 @@
       "pass": true,
       "max_abs_diff": 0.00159454345703125,
       "max_rel_diff": 5.78261732944582e-14,
+      "max_rel_diff_significant": 5.3795403470462397e-14,
+      "max_err_over_tolerance": 0.0005032503294163109,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2975,
+      "pass": true,
+      "max_abs_diff": 0.00159454345703125,
+      "max_rel_diff": 5.78261732944582e-14,
       "max_rel_diff_significant": 5.3795403470462397e-14
      }
     },
@@ -25221,6 +26219,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2974,
+      "pass": true,
+      "max_abs_diff": 0.0155029296875,
+      "max_rel_diff": 5.903097059339977e-14,
+      "max_rel_diff_significant": 5.4084706415973676e-14,
+      "max_err_over_tolerance": 0.0005059567648418206,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2974,
@@ -25345,6 +26354,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4655,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 10192.747234344482,
+      "max_rel_diff": 0.00012730312496986673,
+      "max_rel_diff_significant": 1.4988263770518207e-05,
+      "max_err_over_tolerance": 7417.245160009522,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3246,
       "bit_equal": 2952,
@@ -25471,6 +26492,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4654,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 101960.80285644531,
+      "max_rel_diff": 0.0001273032122426359,
+      "max_rel_diff_significant": 1.4988382295450316e-05,
+      "max_err_over_tolerance": 7417.114173909263,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3109,
       "bit_equal": 2952,
@@ -25603,6 +26636,17 @@
       "pass": true,
       "max_abs_diff": 0.00225830078125,
       "max_rel_diff": 2.275703450662417e-12,
+      "max_rel_diff_significant": 3.965712855712564e-14,
+      "max_err_over_tolerance": 0.0001151697260401817,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6255,
+      "pass": true,
+      "max_abs_diff": 0.00225830078125,
+      "max_rel_diff": 2.275703450662417e-12,
       "max_rel_diff_significant": 3.965712855712564e-14
      }
     },
@@ -25727,6 +26771,17 @@
       "pass": true,
       "max_abs_diff": 0.01904296875,
       "max_rel_diff": 1.3011445035654344e-12,
+      "max_rel_diff_significant": 1.0939233513635947e-13,
+      "max_err_over_tolerance": 0.00012038331650669791,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6227,
+      "pass": true,
+      "max_abs_diff": 0.01904296875,
+      "max_rel_diff": 1.3011445035654344e-12,
       "max_rel_diff_significant": 1.0939233513635947e-13
      }
     },
@@ -25845,6 +26900,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7928,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1216535.4660339355,
+      "max_rel_diff": 0.0006189552589720913,
+      "max_rel_diff_significant": 2.389173578247414e-05,
+      "max_err_over_tolerance": 90816.62369138033,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6402,
       "bit_equal": 6184,
@@ -25971,6 +27038,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7926,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 12165191.647460938,
+      "max_rel_diff": 0.0006265049089535629,
+      "max_rel_diff_significant": 2.388446801632526e-05,
+      "max_err_over_tolerance": 90816.35975494637,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6324,
       "bit_equal": 6184,
@@ -26099,6 +27178,17 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/gpu-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3458,
+      "pass": true,
+      "max_abs_diff": 0.0002745389938354492,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.7690108886736064e-12,
+      "max_err_over_tolerance": 0.001963389712597427,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3458,
       "pass": false,
@@ -26221,6 +27311,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/gpu-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3436,
+      "pass": true,
+      "max_abs_diff": 0.0027551651000976562,
+      "max_rel_diff": 2.9120380335378866e-10,
+      "max_rel_diff_significant": 2.7720419391543316e-12,
+      "max_err_over_tolerance": 0.00195687818429652,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3436,
@@ -26347,6 +27448,18 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/gpu-f32\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 6842,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 16796.481607437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953643429097793e-05,
+      "max_err_over_tolerance": 75914.89854986146,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 4362,
       "bit_equal": 3385,
       "pass": false,
@@ -26470,6 +27583,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6843,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 167957.88604736328,
+      "max_rel_diff": 0.023973418046175036,
+      "max_rel_diff_significant": 9.953637324579753e-05,
+      "max_err_over_tolerance": 75916.67238291843,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4146,
       "bit_equal": 3385,
@@ -29913,6 +31038,16 @@
       "pass": true,
       "max_abs_diff": 0.000823974609375,
       "max_rel_diff": 2.965192328298369e-13,
+      "max_rel_diff_significant": 2.965192328298369e-13,
+      "max_err_over_tolerance": 0.0029651770769897295
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 3350,
+      "pass": true,
+      "max_abs_diff": 0.000823974609375,
+      "max_rel_diff": 2.965192328298369e-13,
       "max_rel_diff_significant": 2.965192328298369e-13
      }
     },
@@ -30132,6 +31267,18 @@
      },
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/myga/extra-gpu-f32\", \"PILOT_HOIST=1\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4655,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 10192.747234344482,
+      "max_rel_diff": 0.00012730312496986673,
+      "max_rel_diff_significant": 1.4988263770518207e-05,
+      "max_err_over_tolerance": 7417.245160009522,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3246,
       "bit_equal": 2952,
@@ -30382,6 +31529,18 @@
      },
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/myga/extra-gpu-f32\", \"PILOT_GPU_SORT=0\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4652,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 92454.80841064453,
+      "max_rel_diff": 0.00012731210305734906,
+      "max_rel_diff_significant": 1.4984156104332237e-05,
+      "max_err_over_tolerance": 7388.4451114373105,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3113,
       "bit_equal": 2952,
@@ -32763,6 +33922,16 @@
       "pass": true,
       "max_abs_diff": 2.3632310330867767e-08,
       "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55404,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
       "max_rel_diff_significant": 4.9577350254552975e-14
      }
     },
@@ -32898,6 +34067,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55401,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
       "values": 110880,
       "within_tolerance": 110880,
       "bit_equal": 55401,
@@ -33046,6 +34225,17 @@
       "max_abs_diff": 0.49483437766321003,
       "max_rel_diff": 0.00012735264441647215,
       "max_rel_diff_significant": 2.2025097128133752e-05,
+      "max_err_over_tolerance": 74782.67434969997,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 82446,
+      "bit_equal": 54971,
+      "pass": false,
+      "max_abs_diff": 0.49483437766321003,
+      "max_rel_diff": 0.00012735264441647215,
+      "max_rel_diff_significant": 2.2025097128133752e-05,
       "float32": true
      }
     },
@@ -33158,6 +34348,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89570,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89570,
@@ -33299,6 +34499,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89573,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89573,
@@ -33447,6 +34657,17 @@
       "max_abs_diff": 122.0656527292449,
       "max_rel_diff": 0.0006916115268967612,
       "max_rel_diff_significant": 0.00012940846665595562,
+      "max_err_over_tolerance": 1280509.288080504,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 102195,
+      "within_tolerance": 86165,
+      "bit_equal": 81834,
+      "pass": false,
+      "max_abs_diff": 122.0656527292449,
+      "max_rel_diff": 0.0006916115268967612,
+      "max_rel_diff_significant": 0.00012940846665595562,
       "float32": true
      }
     },
@@ -33559,6 +34780,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/loop-f64\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236275,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 338100,
       "bit_equal": 236275,
@@ -33706,6 +34937,16 @@
       "pass": true,
       "max_abs_diff": 3.754394128918648e-08,
       "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236318,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
       "max_rel_diff_significant": 1.4743378549769898e-11
      }
     },
@@ -33841,6 +35082,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 264559,
+      "bit_equal": 226058,
+      "pass": false,
+      "max_abs_diff": 1.3550059349690855,
+      "max_rel_diff": 0.023974140559737053,
+      "max_rel_diff_significant": 0.0007611834001234778,
+      "max_err_over_tolerance": 755305.126369704,
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 264559,
       "bit_equal": 226058,
@@ -34386,6 +35638,16 @@
       "pass": true,
       "max_abs_diff": 0.000823974609375,
       "max_rel_diff": 2.965192328298369e-13,
+      "max_rel_diff_significant": 2.965192328298369e-13,
+      "max_err_over_tolerance": 0.0029651770769897295
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 3351,
+      "pass": true,
+      "max_abs_diff": 0.000823974609375,
+      "max_rel_diff": 2.965192328298369e-13,
       "max_rel_diff_significant": 2.965192328298369e-13
      }
     },
@@ -34498,6 +35760,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/myga/loop-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2964,
+      "pass": true,
+      "max_abs_diff": 0.00382232666015625,
+      "max_rel_diff": 1.1181907338927764e-13,
+      "max_rel_diff_significant": 1.1181907338927764e-13,
+      "max_err_over_tolerance": 0.0010864087257505203,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2961,
@@ -34616,6 +35889,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/myga/loop-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4671,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 8134.525177001953,
+      "max_rel_diff": 0.0001273121030574235,
+      "max_rel_diff_significant": 1.5001257205500043e-05,
+      "max_err_over_tolerance": 7404.969635031071,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3338,
       "bit_equal": 2952,
@@ -34741,6 +36026,17 @@
       "pass": true,
       "max_abs_diff": 0.00382232666015625,
       "max_rel_diff": 1.1181907338927764e-13,
+      "max_rel_diff_significant": 1.1181907338927764e-13,
+      "max_err_over_tolerance": 0.0010864087257505203,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2964,
+      "pass": true,
+      "max_abs_diff": 0.00382232666015625,
+      "max_rel_diff": 1.1181907338927764e-13,
       "max_rel_diff_significant": 1.1181907338927764e-13
      }
     },
@@ -34853,6 +36149,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 7999,
+      "pass": true,
+      "max_abs_diff": 0.00093841552734375,
+      "max_rel_diff": 1.4574287409282964e-13,
+      "max_rel_diff_significant": 7.721033974134991e-14,
+      "max_err_over_tolerance": 0.0010342133723275743
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 11355,
       "bit_equal": 7999,
@@ -34973,6 +36279,17 @@
      "check": {
       "values": 11355,
       "within_tolerance": 11355,
+      "bit_equal": 6198,
+      "pass": true,
+      "max_abs_diff": 0.011138916015625,
+      "max_rel_diff": 1.4302828060010639e-13,
+      "max_rel_diff_significant": 6.734069649018124e-14,
+      "max_err_over_tolerance": 0.0005999771256195337,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
       "bit_equal": 6195,
       "pass": true,
       "max_abs_diff": 0.0250244140625,
@@ -35089,6 +36406,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/ulsg/loop-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7930,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1210257.0285339355,
+      "max_rel_diff": 0.0006187639246594444,
+      "max_rel_diff_significant": 2.306327407677388e-05,
+      "max_err_over_tolerance": 90518.135101942,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6425,
       "bit_equal": 6184,
@@ -35214,6 +36543,17 @@
       "pass": true,
       "max_abs_diff": 0.011138916015625,
       "max_rel_diff": 1.4302828060010639e-13,
+      "max_rel_diff_significant": 6.734069649018124e-14,
+      "max_err_over_tolerance": 0.0005999771256195337,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6198,
+      "pass": true,
+      "max_abs_diff": 0.011138916015625,
+      "max_rel_diff": 1.4302828060010639e-13,
       "max_rel_diff_significant": 6.734069649018124e-14
      }
     },
@@ -35326,6 +36666,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 4637,
+      "pass": true,
+      "max_abs_diff": 2.491474151611328e-05,
+      "max_rel_diff": 2.9120482489989897e-10,
+      "max_rel_diff_significant": 2.77222695933917e-12,
+      "max_err_over_tolerance": 0.18205605688005144
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14700,
       "bit_equal": 4637,
@@ -35445,6 +36795,17 @@
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/loop-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3416,
+      "pass": true,
+      "max_abs_diff": 0.0008754730224609375,
+      "max_rel_diff": 2.912038246202567e-10,
+      "max_rel_diff_significant": 2.7731588053191453e-12,
+      "max_err_over_tolerance": 0.00195527886816007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3399,
       "pass": false,
@@ -35562,6 +36923,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/loop-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6849,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 17033.169107437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953636829596888e-05,
+      "max_err_over_tolerance": 75839.464386007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4363,
       "bit_equal": 3385,
@@ -35681,6 +37054,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"16\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3416,
+      "pass": true,
+      "max_abs_diff": 0.0008754730224609375,
+      "max_rel_diff": 2.912038246202567e-10,
+      "max_rel_diff_significant": 2.7731588053191453e-12,
+      "max_err_over_tolerance": 0.00195527886816007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3416,
@@ -36308,6 +37692,17 @@
       "pass": true,
       "max_abs_diff": 0.00170135498046875,
       "max_rel_diff": 6.048930807033914e-14,
+      "max_rel_diff_significant": 5.576834002805882e-14,
+      "max_err_over_tolerance": 0.0005217069429645862,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2965,
+      "pass": true,
+      "max_abs_diff": 0.00170135498046875,
+      "max_rel_diff": 6.048930807033914e-14,
       "max_rel_diff_significant": 5.576834002805882e-14
      }
     },
@@ -36451,6 +37846,17 @@
       "pass": true,
       "max_abs_diff": 0.0164794921875,
       "max_rel_diff": 6.105818762640917e-14,
+      "max_rel_diff_significant": 6.038532775197105e-14,
+      "max_err_over_tolerance": 0.0004961132480161044,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2964,
+      "pass": true,
+      "max_abs_diff": 0.0164794921875,
+      "max_rel_diff": 6.105818762640917e-14,
       "max_rel_diff_significant": 6.038532775197105e-14
      }
     },
@@ -36586,6 +37992,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4655,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 10192.747234344482,
+      "max_rel_diff": 0.00012730312496986673,
+      "max_rel_diff_significant": 1.4988263770518207e-05,
+      "max_err_over_tolerance": 7417.245160009522,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3246,
       "bit_equal": 2952,
@@ -36729,6 +38147,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4654,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 101960.80285644531,
+      "max_rel_diff": 0.0001273032122426359,
+      "max_rel_diff_significant": 1.4988382295450316e-05,
+      "max_err_over_tolerance": 7417.114173909263,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3109,
       "bit_equal": 2952,
@@ -36877,6 +38307,17 @@
       "pass": true,
       "max_abs_diff": 0.00225830078125,
       "max_rel_diff": 2.581680385205263e-12,
+      "max_rel_diff_significant": 1.0183042082415215e-13,
+      "max_err_over_tolerance": 0.0001151697260401817,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6267,
+      "pass": true,
+      "max_abs_diff": 0.00225830078125,
+      "max_rel_diff": 2.581680385205263e-12,
       "max_rel_diff_significant": 1.0183042082415215e-13
      }
     },
@@ -37012,6 +38453,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6242,
+      "pass": true,
+      "max_abs_diff": 0.019287109375,
+      "max_rel_diff": 1.032654367909075e-12,
+      "max_rel_diff_significant": 1.8983207049086632e-13,
+      "max_err_over_tolerance": 0.00014215476736429222,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 11355,
       "bit_equal": 6242,
@@ -37154,6 +38606,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7926,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1216535.4660339355,
+      "max_rel_diff": 0.0006189552589720913,
+      "max_rel_diff_significant": 2.389173578247414e-05,
+      "max_err_over_tolerance": 90816.62369138033,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6402,
       "bit_equal": 6184,
@@ -37298,6 +38762,18 @@
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/ulsg/gpu-f32\"]",
      "check": {
       "values": 11355,
+      "within_tolerance": 7924,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 12165191.647460938,
+      "max_rel_diff": 0.0006265049089535629,
+      "max_rel_diff_significant": 2.388446801632526e-05,
+      "max_err_over_tolerance": 90816.35975494637,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 11355,
       "within_tolerance": 6324,
       "bit_equal": 6184,
       "pass": false,
@@ -37440,6 +38916,17 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/gpu-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3431,
+      "pass": true,
+      "max_abs_diff": 0.00027441978454589844,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.7688726247854218e-12,
+      "max_err_over_tolerance": 0.001964319788254745,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3431,
       "pass": false,
@@ -37578,6 +39065,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/gpu-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3423,
+      "pass": true,
+      "max_abs_diff": 0.0027532577514648438,
+      "max_rel_diff": 2.9120380335378866e-10,
+      "max_rel_diff_significant": 2.771599474359574e-12,
+      "max_err_over_tolerance": 0.001958738334661821,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3423,
@@ -37720,6 +39218,18 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/gpu-f32\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 6847,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 16796.481607437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953643429097793e-05,
+      "max_err_over_tolerance": 75914.89854986146,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 4373,
       "bit_equal": 3385,
       "pass": false,
@@ -37859,6 +39369,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6848,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 167957.88604736328,
+      "max_rel_diff": 0.023973418046175036,
+      "max_rel_diff_significant": 9.953637324579753e-05,
+      "max_err_over_tolerance": 75916.67238291843,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4151,
       "bit_equal": 3385,
@@ -41510,6 +43032,18 @@
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/myga/extra-gpu-f32\", \"PILOT_GPU_SORT=0\"]",
      "check": {
       "values": 7920,
+      "within_tolerance": 4652,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 92454.80841064453,
+      "max_rel_diff": 0.00012731210305734906,
+      "max_rel_diff_significant": 1.4984156104332237e-05,
+      "max_err_over_tolerance": 7388.4451114373105,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 7920,
       "within_tolerance": 3113,
       "bit_equal": 2952,
       "pass": false,
@@ -43611,6 +45145,16 @@
       "pass": true,
       "max_abs_diff": 2.3632310330867767e-08,
       "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55404,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
       "max_rel_diff_significant": 4.9577350254552975e-14
      }
     },
@@ -43723,6 +45267,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55387,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
       "values": 110880,
       "within_tolerance": 110880,
       "bit_equal": 55387,
@@ -43848,6 +45402,17 @@
       "max_abs_diff": 0.49483437766321003,
       "max_rel_diff": 0.00012735264441647215,
       "max_rel_diff_significant": 2.2025097128133752e-05,
+      "max_err_over_tolerance": 74782.67434969997,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 83754,
+      "bit_equal": 54971,
+      "pass": false,
+      "max_abs_diff": 0.49483437766321003,
+      "max_rel_diff": 0.00012735264441647215,
+      "max_rel_diff_significant": 2.2025097128133752e-05,
       "float32": true
      }
     },
@@ -43951,6 +45516,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89573,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89573,
@@ -44069,6 +45644,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 100605,
+      "bit_equal": 87989,
+      "pass": false,
+      "max_abs_diff": 358.67145777400583,
+      "max_rel_diff": 0.041783854702482616,
+      "max_rel_diff_significant": 0.005399459697004676,
+      "max_err_over_tolerance": 50191528.51608753
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 100605,
       "bit_equal": 87989,
@@ -44194,6 +45779,17 @@
       "max_abs_diff": 361.9538455605507,
       "max_rel_diff": 0.0417571085487566,
       "max_rel_diff_significant": 0.005396281450312938,
+      "max_err_over_tolerance": 50159400.548311606,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 102195,
+      "within_tolerance": 86157,
+      "bit_equal": 81834,
+      "pass": false,
+      "max_abs_diff": 361.9538455605507,
+      "max_rel_diff": 0.0417571085487566,
+      "max_rel_diff_significant": 0.005396281450312938,
       "float32": true
      }
     },
@@ -44297,6 +45893,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/loop-f64\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236275,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 338100,
       "bit_equal": 236275,
@@ -44421,6 +46027,16 @@
       "pass": true,
       "max_abs_diff": 3.754394128918648e-08,
       "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236275,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
       "max_rel_diff_significant": 1.4743378549769898e-11
      }
     },
@@ -44533,6 +46149,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 264646,
+      "bit_equal": 226058,
+      "pass": false,
+      "max_abs_diff": 1.3550059349690855,
+      "max_rel_diff": 0.023974140559737053,
+      "max_rel_diff_significant": 0.0007611834001234778,
+      "max_err_over_tolerance": 755305.126369704,
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 264646,
       "bit_equal": 226058,
@@ -45017,6 +46644,16 @@
       "pass": true,
       "max_abs_diff": 0.000823974609375,
       "max_rel_diff": 2.965192328298369e-13,
+      "max_rel_diff_significant": 2.965192328298369e-13,
+      "max_err_over_tolerance": 0.0029651770769897295
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 3351,
+      "pass": true,
+      "max_abs_diff": 0.000823974609375,
+      "max_rel_diff": 2.965192328298369e-13,
       "max_rel_diff_significant": 2.965192328298369e-13
      }
     },
@@ -45120,6 +46757,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/loop-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2969,
+      "pass": true,
+      "max_abs_diff": 0.00382232666015625,
+      "max_rel_diff": 1.1181907338927764e-13,
+      "max_rel_diff_significant": 1.1181907338927764e-13,
+      "max_err_over_tolerance": 0.0010864087257505203,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2964,
@@ -45229,6 +46877,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/loop-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4671,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 8134.525177001953,
+      "max_rel_diff": 0.0001273121030574235,
+      "max_rel_diff_significant": 1.5001257205500043e-05,
+      "max_err_over_tolerance": 7404.969635031071,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3338,
       "bit_equal": 2952,
@@ -45345,6 +47005,17 @@
       "pass": true,
       "max_abs_diff": 0.00382232666015625,
       "max_rel_diff": 1.1181907338927764e-13,
+      "max_rel_diff_significant": 1.1181907338927764e-13,
+      "max_err_over_tolerance": 0.0010864087257505203,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2969,
+      "pass": true,
+      "max_abs_diff": 0.00382232666015625,
+      "max_rel_diff": 1.1181907338927764e-13,
       "max_rel_diff_significant": 1.1181907338927764e-13
      }
     },
@@ -45448,6 +47119,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 8001,
+      "pass": true,
+      "max_abs_diff": 0.00093841552734375,
+      "max_rel_diff": 1.4574287409282964e-13,
+      "max_rel_diff_significant": 7.721033974134991e-14,
+      "max_err_over_tolerance": 0.0010342133723275743
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 11355,
       "bit_equal": 8001,
@@ -45559,6 +47240,17 @@
      "check": {
       "values": 11355,
       "within_tolerance": 11355,
+      "bit_equal": 6201,
+      "pass": true,
+      "max_abs_diff": 0.01116943359375,
+      "max_rel_diff": 1.3504612434526908e-13,
+      "max_rel_diff_significant": 6.752519154905844e-14,
+      "max_err_over_tolerance": 0.0006016208985664365,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
       "bit_equal": 6190,
       "pass": true,
       "max_abs_diff": 0.0250244140625,
@@ -45666,6 +47358,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/loop-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7930,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1210257.0285339355,
+      "max_rel_diff": 0.0006187639246594444,
+      "max_rel_diff_significant": 2.306327407677388e-05,
+      "max_err_over_tolerance": 90518.135101942,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6425,
       "bit_equal": 6184,
@@ -45782,6 +47486,17 @@
       "pass": true,
       "max_abs_diff": 0.01116943359375,
       "max_rel_diff": 1.3504612434526908e-13,
+      "max_rel_diff_significant": 6.752519154905844e-14,
+      "max_err_over_tolerance": 0.0006016208985664365,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6201,
+      "pass": true,
+      "max_abs_diff": 0.01116943359375,
+      "max_rel_diff": 1.3504612434526908e-13,
       "max_rel_diff_significant": 6.752519154905844e-14
      }
     },
@@ -45885,6 +47600,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 4637,
+      "pass": true,
+      "max_abs_diff": 2.491474151611328e-05,
+      "max_rel_diff": 2.9120482489989897e-10,
+      "max_rel_diff_significant": 2.77222695933917e-12,
+      "max_err_over_tolerance": 0.18205605688005144
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14700,
       "bit_equal": 4637,
@@ -45995,6 +47720,17 @@
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/loop-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3416,
+      "pass": true,
+      "max_abs_diff": 0.0008754730224609375,
+      "max_rel_diff": 2.912038246202567e-10,
+      "max_rel_diff_significant": 2.7731588053191453e-12,
+      "max_err_over_tolerance": 0.00195527886816007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3399,
       "pass": false,
@@ -46103,6 +47839,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/loop-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6849,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 17033.169107437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953636829596888e-05,
+      "max_err_over_tolerance": 75839.464386007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4363,
       "bit_equal": 3385,
@@ -46213,6 +47961,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"16\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3416,
+      "pass": true,
+      "max_abs_diff": 0.0008754730224609375,
+      "max_rel_diff": 2.912038246202567e-10,
+      "max_rel_diff_significant": 2.7731588053191453e-12,
+      "max_err_over_tolerance": 0.00195527886816007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3416,
@@ -46779,6 +48538,17 @@
       "pass": true,
       "max_abs_diff": 0.00159454345703125,
       "max_rel_diff": 5.7917750369918e-14,
+      "max_rel_diff_significant": 5.3926932574302156e-14,
+      "max_err_over_tolerance": 0.0005044807703195292,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2968,
+      "pass": true,
+      "max_abs_diff": 0.00159454345703125,
+      "max_rel_diff": 5.7917750369918e-14,
       "max_rel_diff_significant": 5.3926932574302156e-14
      }
     },
@@ -46890,6 +48660,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2964,
+      "pass": true,
+      "max_abs_diff": 0.015380859375,
+      "max_rel_diff": 5.771184275891039e-14,
+      "max_rel_diff_significant": 5.42951527444405e-14,
+      "max_err_over_tolerance": 0.000507925468206964,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2964,
@@ -47010,6 +48791,18 @@
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32\"]",
      "check": {
       "values": 7920,
+      "within_tolerance": 4673,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 10192.747234344482,
+      "max_rel_diff": 0.00012730312496986673,
+      "max_rel_diff_significant": 1.4988263770518207e-05,
+      "max_err_over_tolerance": 7417.245160009522,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 7920,
       "within_tolerance": 3340,
       "bit_equal": 2952,
       "pass": false,
@@ -47129,6 +48922,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4673,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 101960.80285644531,
+      "max_rel_diff": 0.0001273032122426359,
+      "max_rel_diff_significant": 1.4988382295450316e-05,
+      "max_err_over_tolerance": 7417.114173909263,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3140,
       "bit_equal": 2952,
@@ -47254,6 +49059,17 @@
       "pass": false,
       "max_abs_diff": 4132194.413909912,
       "max_rel_diff": 0.10229846114982424,
+      "max_rel_diff_significant": 0.004106788544826394,
+      "max_err_over_tolerance": 618875.2989214569,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 10445,
+      "bit_equal": 6236,
+      "pass": false,
+      "max_abs_diff": 4132194.413909912,
+      "max_rel_diff": 0.10229846114982424,
       "max_rel_diff_significant": 0.004106788544826394
      }
     },
@@ -47364,6 +49180,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 10445,
+      "bit_equal": 6225,
+      "pass": false,
+      "max_abs_diff": 41319867.2890625,
+      "max_rel_diff": 0.10356858906941481,
+      "max_rel_diff_significant": 0.00410854156247553,
+      "max_err_over_tolerance": 618838.4160051527,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 10445,
       "bit_equal": 6225,
@@ -47482,6 +49309,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7877,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 4208655.702056885,
+      "max_rel_diff": 0.10227199803385113,
+      "max_rel_diff_significant": 0.004105810897229546,
+      "max_err_over_tolerance": 619454.5435063526,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6410,
       "bit_equal": 6184,
@@ -47602,6 +49441,18 @@
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/ulsg/gpu-f32\"]",
      "check": {
       "values": 11355,
+      "within_tolerance": 7877,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 42084575.818359375,
+      "max_rel_diff": 0.10354181659420822,
+      "max_rel_diff_significant": 0.004107547284290409,
+      "max_err_over_tolerance": 619416.1797577817,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 11355,
       "within_tolerance": 6350,
       "bit_equal": 6184,
       "pass": false,
@@ -47721,6 +49572,17 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3455,
+      "pass": true,
+      "max_abs_diff": 0.0002741813659667969,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.7690108886736064e-12,
+      "max_err_over_tolerance": 0.001964319788254745,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3455,
       "pass": false,
@@ -47836,6 +49698,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3439,
+      "pass": true,
+      "max_abs_diff": 0.0027484893798828125,
+      "max_rel_diff": 2.9120380335378866e-10,
+      "max_rel_diff_significant": 2.7689446855910303e-12,
+      "max_err_over_tolerance": 0.001963574725611603,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3439,
@@ -47955,6 +49828,18 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 6849,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 16796.481607437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953643429097793e-05,
+      "max_err_over_tolerance": 75914.89854986146,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 4363,
       "bit_equal": 3385,
       "pass": false,
@@ -48071,6 +49956,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6850,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 167957.88604736328,
+      "max_rel_diff": 0.023973418046175036,
+      "max_rel_diff_significant": 9.953637324579753e-05,
+      "max_err_over_tolerance": 75916.67238291843,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4140,
       "bit_equal": 3385,
@@ -51261,6 +53158,18 @@
      },
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/myga/extra-gpu-f32\", \"PILOT_GPU_SORT=0\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4667,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 92454.80841064453,
+      "max_rel_diff": 0.00012731210305734906,
+      "max_rel_diff_significant": 1.4984156104332237e-05,
+      "max_err_over_tolerance": 7388.4451114373105,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3141,
       "bit_equal": 2952,
@@ -55315,6 +57224,16 @@
       "pass": true,
       "max_abs_diff": 2.3632310330867767e-08,
       "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55404,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
       "max_rel_diff_significant": 4.9577350254552975e-14
      }
     },
@@ -55438,6 +57357,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55401,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
       "values": 110880,
       "within_tolerance": 110880,
       "bit_equal": 55401,
@@ -55574,6 +57503,17 @@
       "max_abs_diff": 0.49483437766321003,
       "max_rel_diff": 0.00012735264441647215,
       "max_rel_diff_significant": 2.2025097128133752e-05,
+      "max_err_over_tolerance": 74782.67434969997,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 82446,
+      "bit_equal": 54971,
+      "pass": false,
+      "max_abs_diff": 0.49483437766321003,
+      "max_rel_diff": 0.00012735264441647215,
+      "max_rel_diff_significant": 2.2025097128133752e-05,
       "float32": true
      }
     },
@@ -55683,6 +57623,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89568,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89568,
@@ -55812,6 +57762,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 89573,
+      "pass": true,
+      "max_abs_diff": 9.802170097827911e-08,
+      "max_rel_diff": 9.192935921333613e-12,
+      "max_rel_diff_significant": 1.047357275203418e-13,
+      "max_err_over_tolerance": 0.0010310785354374179
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 89573,
@@ -55948,6 +57908,17 @@
       "max_abs_diff": 122.0656527292449,
       "max_rel_diff": 0.0006916115268967612,
       "max_rel_diff_significant": 0.00012940846665595562,
+      "max_err_over_tolerance": 1280509.288080504,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 102195,
+      "within_tolerance": 86165,
+      "bit_equal": 81834,
+      "pass": false,
+      "max_abs_diff": 122.0656527292449,
+      "max_rel_diff": 0.0006916115268967612,
+      "max_rel_diff_significant": 0.00012940846665595562,
       "float32": true
      }
     },
@@ -56057,6 +58028,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/loop-f64\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236268,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 338100,
       "bit_equal": 236268,
@@ -56192,6 +58173,16 @@
       "pass": true,
       "max_abs_diff": 3.754394128918648e-08,
       "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 236318,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
       "max_rel_diff_significant": 1.4743378549769898e-11
      }
     },
@@ -56315,6 +58306,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 264559,
+      "bit_equal": 226058,
+      "pass": false,
+      "max_abs_diff": 1.3550059349690855,
+      "max_rel_diff": 0.023974140559737053,
+      "max_rel_diff_significant": 0.0007611834001234778,
+      "max_err_over_tolerance": 755305.126369704,
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 264559,
       "bit_equal": 226058,
@@ -56858,6 +58860,16 @@
       "pass": true,
       "max_abs_diff": 0.000823974609375,
       "max_rel_diff": 2.965192328298369e-13,
+      "max_rel_diff_significant": 2.965192328298369e-13,
+      "max_err_over_tolerance": 0.0029651770769897295
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 3351,
+      "pass": true,
+      "max_abs_diff": 0.000823974609375,
+      "max_rel_diff": 2.965192328298369e-13,
       "max_rel_diff_significant": 2.965192328298369e-13
      }
     },
@@ -56967,6 +58979,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/myga/loop-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2961,
+      "pass": true,
+      "max_abs_diff": 0.003826141357421875,
+      "max_rel_diff": 1.1193066927090367e-13,
+      "max_rel_diff_significant": 1.1193066927090367e-13,
+      "max_err_over_tolerance": 0.0010874929659957803,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2964,
@@ -57082,6 +59105,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/myga/loop-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4672,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 8134.525177001953,
+      "max_rel_diff": 0.0001273121030574235,
+      "max_rel_diff_significant": 1.5001257205500043e-05,
+      "max_err_over_tolerance": 7404.969635031071,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3338,
       "bit_equal": 2952,
@@ -57204,6 +59239,17 @@
       "pass": true,
       "max_abs_diff": 0.003826141357421875,
       "max_rel_diff": 1.1193066927090367e-13,
+      "max_rel_diff_significant": 1.1193066927090367e-13,
+      "max_err_over_tolerance": 0.0010874929659957803,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2961,
+      "pass": true,
+      "max_abs_diff": 0.003826141357421875,
+      "max_rel_diff": 1.1193066927090367e-13,
       "max_rel_diff_significant": 1.1193066927090367e-13
      }
     },
@@ -57313,6 +59359,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 7999,
+      "pass": true,
+      "max_abs_diff": 0.00093841552734375,
+      "max_rel_diff": 1.4574287409282964e-13,
+      "max_rel_diff_significant": 7.721033974134991e-14,
+      "max_err_over_tolerance": 0.0010342133723275743
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 11355,
       "bit_equal": 7999,
@@ -57430,6 +59486,17 @@
      "check": {
       "values": 11355,
       "within_tolerance": 11355,
+      "bit_equal": 6198,
+      "pass": true,
+      "max_abs_diff": 0.01116943359375,
+      "max_rel_diff": 1.3471185176025604e-13,
+      "max_rel_diff_significant": 6.752519154905844e-14,
+      "max_err_over_tolerance": 0.0006016208985664365,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
       "bit_equal": 6195,
       "pass": true,
       "max_abs_diff": 0.0250244140625,
@@ -57543,6 +59610,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/ulsg/loop-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7928,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1210257.0285339355,
+      "max_rel_diff": 0.0006187639246594444,
+      "max_rel_diff_significant": 2.306327407677388e-05,
+      "max_err_over_tolerance": 90518.135101942,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6425,
       "bit_equal": 6184,
@@ -57665,6 +59744,17 @@
       "pass": true,
       "max_abs_diff": 0.01116943359375,
       "max_rel_diff": 1.3471185176025604e-13,
+      "max_rel_diff_significant": 6.752519154905844e-14,
+      "max_err_over_tolerance": 0.0006016208985664365,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6198,
+      "pass": true,
+      "max_abs_diff": 0.01116943359375,
+      "max_rel_diff": 1.3471185176025604e-13,
       "max_rel_diff_significant": 6.752519154905844e-14
      }
     },
@@ -57774,6 +59864,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 4637,
+      "pass": true,
+      "max_abs_diff": 2.491474151611328e-05,
+      "max_rel_diff": 2.9120482489989897e-10,
+      "max_rel_diff_significant": 2.77222695933917e-12,
+      "max_err_over_tolerance": 0.18205605688005144
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14700,
       "bit_equal": 4637,
@@ -57890,6 +59990,17 @@
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/loop-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3417,
+      "pass": true,
+      "max_abs_diff": 0.0008754730224609375,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.7731588053191453e-12,
+      "max_err_over_tolerance": 0.001954815751421993,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3400,
       "pass": false,
@@ -58004,6 +60115,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/loop-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6851,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 17033.169107437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953636829596888e-05,
+      "max_err_over_tolerance": 75839.464386007,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4363,
       "bit_equal": 3385,
@@ -58120,6 +60243,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"16\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3417,
+      "pass": true,
+      "max_abs_diff": 0.0008754730224609375,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.7731588053191453e-12,
+      "max_err_over_tolerance": 0.001954815751421993,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3417,
@@ -58745,6 +60879,17 @@
       "pass": true,
       "max_abs_diff": 0.00162506103515625,
       "max_rel_diff": 6.039110625760134e-14,
+      "max_rel_diff_significant": 5.576834002805882e-14,
+      "max_err_over_tolerance": 0.0005217069429645862,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2962,
+      "pass": true,
+      "max_abs_diff": 0.00162506103515625,
+      "max_rel_diff": 6.039110625760134e-14,
       "max_rel_diff_significant": 5.576834002805882e-14
      }
     },
@@ -58866,6 +61011,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2967,
+      "pass": true,
+      "max_abs_diff": 0.01568603515625,
+      "max_rel_diff": 5.837140667615508e-14,
+      "max_rel_diff_significant": 5.719596184957822e-14,
+      "max_err_over_tolerance": 0.0005118628749372506,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 7920,
       "bit_equal": 2967,
@@ -58996,6 +61152,18 @@
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/myga/gpu-f32\"]",
      "check": {
       "values": 7920,
+      "within_tolerance": 4655,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 10192.747234344482,
+      "max_rel_diff": 0.00012730312496986673,
+      "max_rel_diff_significant": 1.4988263770518207e-05,
+      "max_err_over_tolerance": 7417.245160009522,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 7920,
       "within_tolerance": 3246,
       "bit_equal": 2952,
       "pass": false,
@@ -59125,6 +61293,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4654,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 101960.80285644531,
+      "max_rel_diff": 0.0001273032122426359,
+      "max_rel_diff_significant": 1.4988382295450316e-05,
+      "max_err_over_tolerance": 7417.114173909263,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3109,
       "bit_equal": 2952,
@@ -59261,6 +61441,17 @@
       "pass": true,
       "max_abs_diff": 0.00225830078125,
       "max_rel_diff": 7.458187779481871e-13,
+      "max_rel_diff_significant": 5.046936793911569e-14,
+      "max_err_over_tolerance": 0.0001151697260401817,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6259,
+      "pass": true,
+      "max_abs_diff": 0.00225830078125,
+      "max_rel_diff": 7.458187779481871e-13,
       "max_rel_diff_significant": 5.046936793911569e-14
      }
     },
@@ -59390,6 +61581,17 @@
       "pass": true,
       "max_abs_diff": 0.01953125,
       "max_rel_diff": 7.43511144894534e-13,
+      "max_rel_diff_significant": 1.0221895359721405e-13,
+      "max_err_over_tolerance": 0.00012422533724627339,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6265,
+      "pass": true,
+      "max_abs_diff": 0.01953125,
+      "max_rel_diff": 7.43511144894534e-13,
       "max_rel_diff_significant": 1.0221895359721405e-13
      }
     },
@@ -59511,6 +61713,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7926,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1216535.4660339355,
+      "max_rel_diff": 0.0006189552589720913,
+      "max_rel_diff_significant": 2.389173578247414e-05,
+      "max_err_over_tolerance": 90816.62369138033,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6402,
       "bit_equal": 6184,
@@ -59640,6 +61854,18 @@
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/ulsg/gpu-f32\"]",
      "check": {
       "values": 11355,
+      "within_tolerance": 7924,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 12165191.647460938,
+      "max_rel_diff": 0.0006265049089535629,
+      "max_rel_diff_significant": 2.388446801632526e-05,
+      "max_err_over_tolerance": 90816.35975494637,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 11355,
       "within_tolerance": 6324,
       "bit_equal": 6184,
       "pass": false,
@@ -59768,6 +61994,17 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/gpu-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3473,
+      "pass": true,
+      "max_abs_diff": 0.0002741813659667969,
+      "max_rel_diff": 2.9120400591898137e-10,
+      "max_rel_diff_significant": 2.7692874164499756e-12,
+      "max_err_over_tolerance": 0.001964319788254745,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3473,
       "pass": false,
@@ -59892,6 +62129,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/gpu-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3435,
+      "pass": true,
+      "max_abs_diff": 0.0027513504028320312,
+      "max_rel_diff": 2.9120380335378866e-10,
+      "max_rel_diff_significant": 2.770050847577924e-12,
+      "max_err_over_tolerance": 0.001960598485027122,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3435,
@@ -60020,6 +62268,18 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/gpu-f32\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 6847,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 16796.481607437134,
+      "max_rel_diff": 0.023973418084197815,
+      "max_rel_diff_significant": 9.953643429097793e-05,
+      "max_err_over_tolerance": 75914.89854986146,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 4373,
       "bit_equal": 3385,
       "pass": false,
@@ -60145,6 +62405,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6848,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 167957.88604736328,
+      "max_rel_diff": 0.023973418046175036,
+      "max_rel_diff_significant": 9.953637324579753e-05,
+      "max_err_over_tolerance": 75916.67238291843,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4151,
       "bit_equal": 3385,
@@ -62296,6 +64568,18 @@
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/myga/extra-gpu-f32\", \"PILOT_GPU_UNSORTED=1\"]",
      "check": {
       "values": 7920,
+      "within_tolerance": 4652,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 92454.80841064453,
+      "max_rel_diff": 0.00012731210305734906,
+      "max_rel_diff_significant": 1.4984156104332237e-05,
+      "max_err_over_tolerance": 7388.4451114373105,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 7920,
       "within_tolerance": 3113,
       "bit_equal": 2952,
       "pass": false,
@@ -64271,6 +66555,16 @@
       "pass": true,
       "max_abs_diff": 2.3632310330867767e-08,
       "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.9577350254552975e-14,
+      "max_err_over_tolerance": 0.0004736093054814587
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55411,
+      "pass": true,
+      "max_abs_diff": 2.3632310330867767e-08,
+      "max_rel_diff": 7.573753926042633e-14,
       "max_rel_diff_significant": 4.9577350254552975e-14
      }
     },
@@ -64407,6 +66701,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/myga/gpu-f64\"]",
      "check": {
+      "values": 110880,
+      "within_tolerance": 110880,
+      "bit_equal": 55366,
+      "pass": true,
+      "max_abs_diff": 2.3515895009040833e-08,
+      "max_rel_diff": 7.573753926042633e-14,
+      "max_rel_diff_significant": 4.971355176624131e-14,
+      "max_err_over_tolerance": 0.0004749104299470671
+     },
+     "check_before_recheck": {
       "values": 110880,
       "within_tolerance": 110880,
       "bit_equal": 55366,
@@ -64556,6 +66860,17 @@
       "max_abs_diff": 0.49483437766321003,
       "max_rel_diff": 0.00012735264441647215,
       "max_rel_diff_significant": 2.1945378539308464e-05,
+      "max_err_over_tolerance": 74782.67434969997,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 110880,
+      "within_tolerance": 82692,
+      "bit_equal": 54971,
+      "pass": false,
+      "max_abs_diff": 0.49483437766321003,
+      "max_rel_diff": 0.00012735264441647215,
+      "max_rel_diff_significant": 2.1945378539308464e-05,
       "float32": true
      }
     },
@@ -64689,6 +67004,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 86118,
+      "pass": true,
+      "max_abs_diff": 5.2852556109428406e-08,
+      "max_rel_diff": 8.078119904931717e-12,
+      "max_rel_diff_significant": 1.9638538011944072e-13,
+      "max_err_over_tolerance": 0.0019498550224816653
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 86118,
@@ -64831,6 +67156,16 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/ulsg/gpu-f64\"]",
      "check": {
+      "values": 102195,
+      "within_tolerance": 102195,
+      "bit_equal": 86410,
+      "pass": true,
+      "max_abs_diff": 1.5366822481155396e-08,
+      "max_rel_diff": 8.078119904931717e-12,
+      "max_rel_diff_significant": 1.9638538011944072e-13,
+      "max_err_over_tolerance": 0.0019498550224816653
+     },
+     "check_before_recheck": {
       "values": 102195,
       "within_tolerance": 102195,
       "bit_equal": 86410,
@@ -64981,6 +67316,17 @@
       "max_abs_diff": 122.0656527292449,
       "max_rel_diff": 0.00070426405115931,
       "max_rel_diff_significant": 0.00012940846665595562,
+      "max_err_over_tolerance": 1280509.288080504,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 102195,
+      "within_tolerance": 86178,
+      "bit_equal": 81834,
+      "pass": false,
+      "max_abs_diff": 122.0656527292449,
+      "max_rel_diff": 0.00070426405115931,
+      "max_rel_diff_significant": 0.00012940846665595562,
       "float32": true
      }
     },
@@ -65114,6 +67460,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/va/loop-f64\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 235893,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 338100,
       "bit_equal": 235893,
@@ -65262,6 +67618,16 @@
       "pass": true,
       "max_abs_diff": 3.754394128918648e-08,
       "max_rel_diff": 3.1834881940596956e-10,
+      "max_rel_diff_significant": 1.4743378549769898e-11,
+      "max_err_over_tolerance": 0.015899574002895087
+     },
+     "check_before_recheck": {
+      "values": 338100,
+      "within_tolerance": 338100,
+      "bit_equal": 235891,
+      "pass": true,
+      "max_abs_diff": 3.754394128918648e-08,
+      "max_rel_diff": 3.1834881940596956e-10,
       "max_rel_diff_significant": 1.4743378549769898e-11
      }
     },
@@ -65399,6 +67765,17 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 338100,
+      "within_tolerance": 264465,
+      "bit_equal": 226058,
+      "pass": false,
+      "max_abs_diff": 1.4155528099690855,
+      "max_rel_diff": 0.024040020656487703,
+      "max_rel_diff_significant": 0.0007611834001234778,
+      "max_err_over_tolerance": 755305.126369704,
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 338100,
       "within_tolerance": 264465,
       "bit_equal": 226058,
@@ -65986,6 +68363,16 @@
       "pass": true,
       "max_abs_diff": 0.0006861686706542969,
       "max_rel_diff": 1.8711025232950008e-13,
+      "max_rel_diff_significant": 1.8711025232950008e-13,
+      "max_err_over_tolerance": 0.0018710942364458642
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2959,
+      "pass": true,
+      "max_abs_diff": 0.0006861686706542969,
+      "max_rel_diff": 1.8711025232950008e-13,
       "max_rel_diff_significant": 1.8711025232950008e-13
      }
     },
@@ -66126,6 +68513,17 @@
       "pass": true,
       "max_abs_diff": 0.0003604888916015625,
       "max_rel_diff": 5.5859407579307845e-14,
+      "max_rel_diff_significant": 4.9227464851440324e-14,
+      "max_err_over_tolerance": 0.00045348202177527733,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2969,
+      "pass": true,
+      "max_abs_diff": 0.0003604888916015625,
+      "max_rel_diff": 5.5859407579307845e-14,
       "max_rel_diff_significant": 4.9227464851440324e-14
      }
     },
@@ -66260,6 +68658,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"myga\", \"25000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/myga/loop-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4672,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 2034.12197971344,
+      "max_rel_diff": 0.00012731210305740983,
+      "max_rel_diff_significant": 1.5001239236951268e-05,
+      "max_err_over_tolerance": 7403.743688068006,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3405,
       "bit_equal": 2952,
@@ -66407,6 +68817,17 @@
       "pass": true,
       "max_abs_diff": 0.0014801025390625,
       "max_rel_diff": 5.885146005499825e-14,
+      "max_rel_diff_significant": 4.961056401919414e-14,
+      "max_err_over_tolerance": 0.00046248891928721774,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2973,
+      "pass": true,
+      "max_abs_diff": 0.0014801025390625,
+      "max_rel_diff": 5.885146005499825e-14,
       "max_rel_diff_significant": 4.961056401919414e-14
      }
     },
@@ -66541,6 +68962,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/ulsg/loop-f64\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6197,
+      "pass": true,
+      "max_abs_diff": 0.001880645751953125,
+      "max_rel_diff": 9.251367723176576e-13,
+      "max_rel_diff_significant": 1.195802988305317e-13,
+      "max_err_over_tolerance": 0.009141234085537187
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 11355,
       "bit_equal": 6197,
@@ -66687,6 +69118,17 @@
       "pass": true,
       "max_abs_diff": 0.00014495849609375,
       "max_rel_diff": 9.096408281489466e-13,
+      "max_rel_diff_significant": 3.376434054231881e-14,
+      "max_err_over_tolerance": 6.352232142227334e-05,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6390,
+      "pass": true,
+      "max_abs_diff": 0.00014495849609375,
+      "max_rel_diff": 9.096408281489466e-13,
       "max_rel_diff_significant": 3.376434054231881e-14
      }
     },
@@ -66821,6 +69263,18 @@
      },
      "_key": "[\"run\", \"loop-run\", \"ulsg\", \"25000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/ulsg/loop-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7925,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 324819.23780822754,
+      "max_rel_diff": 0.0005793068231734641,
+      "max_rel_diff_significant": 2.2242008636460184e-05,
+      "max_err_over_tolerance": 90921.02183273491,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6456,
       "bit_equal": 6184,
@@ -66968,6 +69422,17 @@
       "pass": true,
       "max_abs_diff": 0.00067138671875,
       "max_rel_diff": 5.00399778366946e-13,
+      "max_rel_diff_significant": 4.327118821949988e-14,
+      "max_err_over_tolerance": 6.319203825497647e-05,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6298,
+      "pass": true,
+      "max_abs_diff": 0.00067138671875,
+      "max_rel_diff": 5.00399778366946e-13,
       "max_rel_diff_significant": 4.327118821949988e-14
      }
     },
@@ -67099,6 +69564,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3424,
+      "pass": true,
+      "max_abs_diff": 6.651878356933594e-05,
+      "max_rel_diff": 2.9120482489989897e-10,
+      "max_rel_diff_significant": 2.769626737082134e-12,
+      "max_err_over_tolerance": 0.18205605688005144
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14700,
       "bit_equal": 3418,
@@ -67239,6 +69714,16 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3424,
+      "pass": true,
+      "max_abs_diff": 6.651878356933594e-05,
+      "max_rel_diff": 2.9120482489989897e-10,
+      "max_rel_diff_significant": 2.769626737082134e-12,
+      "max_err_over_tolerance": 0.18205605688005144
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14700,
       "bit_equal": 3424,
@@ -67386,6 +69871,17 @@
       "max_abs_diff": 1132.2045350074768,
       "max_rel_diff": 0.023973418084196937,
       "max_rel_diff_significant": 9.953636829300837e-05,
+      "max_err_over_tolerance": 14987752.92561207,
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 14700,
+      "within_tolerance": 4708,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 1132.2045350074768,
+      "max_rel_diff": 0.023973418084196937,
+      "max_rel_diff_significant": 9.953636829300837e-05,
       "float32": true
      }
     },
@@ -67520,6 +70016,17 @@
      },
      "_key": "[\"run\", \"loop-run\", \"va\", \"25000\", \"16\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/va/loop-f64\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3472,
+      "pass": true,
+      "max_abs_diff": 6.842613220214844e-05,
+      "max_rel_diff": 2.912038246202567e-10,
+      "max_rel_diff_significant": 2.7709465831081912e-12,
+      "max_err_over_tolerance": 0.001961043695104701,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 14700,
       "bit_equal": 3472,
@@ -68253,6 +70760,17 @@
       "pass": true,
       "max_abs_diff": 0.00145721435546875,
       "max_rel_diff": 5.6067807290319056e-14,
+      "max_rel_diff_significant": 4.86657684207117e-14,
+      "max_err_over_tolerance": 0.0004552631341907946,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2982,
+      "pass": true,
+      "max_abs_diff": 0.00145721435546875,
+      "max_rel_diff": 5.6067807290319056e-14,
       "max_rel_diff_significant": 4.86657684207117e-14
      }
     },
@@ -68401,6 +70919,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4649,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 7666.722244262695,
+      "max_rel_diff": 0.00012728000038228512,
+      "max_rel_diff_significant": 1.497523681027103e-05,
+      "max_err_over_tolerance": 7416.93340064499,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3254,
       "bit_equal": 2952,
@@ -68557,6 +71087,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/myga/gpu-f32\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4649,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 76694.71411132812,
+      "max_rel_diff": 0.00012728031917707427,
+      "max_rel_diff_significant": 1.4975607933539458e-05,
+      "max_err_over_tolerance": 7417.084831812445,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3113,
       "bit_equal": 2952,
@@ -68720,6 +71262,17 @@
       "pass": true,
       "max_abs_diff": 0.00042724609375,
       "max_rel_diff": 2.2310818143749187e-13,
+      "max_rel_diff_significant": 3.2844009510761094e-14,
+      "max_err_over_tolerance": 6.44359760159012e-05,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 11355,
+      "within_tolerance": 11355,
+      "bit_equal": 6580,
+      "pass": true,
+      "max_abs_diff": 0.00042724609375,
+      "max_rel_diff": 2.2310818143749187e-13,
       "max_rel_diff_significant": 3.2844009510761094e-14
      }
     },
@@ -68870,6 +71423,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7930,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 1294279.4660339355,
+      "max_rel_diff": 0.0005722195554253106,
+      "max_rel_diff_significant": 2.170291272179517e-05,
+      "max_err_over_tolerance": 91610.46927761061,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6436,
       "bit_equal": 6184,
@@ -69025,6 +71590,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/ulsg/gpu-f32\"]",
      "check": {
+      "values": 11355,
+      "within_tolerance": 7930,
+      "bit_equal": 6184,
+      "pass": false,
+      "max_abs_diff": 12942967.647460938,
+      "max_rel_diff": 0.0005794538212293396,
+      "max_rel_diff_significant": 2.1726342704156023e-05,
+      "max_err_over_tolerance": 91611.5729110594,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 11355,
       "within_tolerance": 6358,
       "bit_equal": 6184,
@@ -69182,6 +71759,17 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/va/gpu-f64\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 14700,
+      "bit_equal": 3687,
+      "pass": true,
+      "max_abs_diff": 0.0002738833427429199,
+      "max_rel_diff": 2.91203643321532e-10,
+      "max_rel_diff_significant": 2.771084846996376e-12,
+      "max_err_over_tolerance": 0.0019605994856254742,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 14699,
       "bit_equal": 3687,
       "pass": false,
@@ -69337,6 +71925,18 @@
      "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/va/gpu-f32\"]",
      "check": {
       "values": 14700,
+      "within_tolerance": 6826,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 17881.981607437134,
+      "max_rel_diff": 0.024039234886643168,
+      "max_rel_diff_significant": 0.00010398396994110494,
+      "max_err_over_tolerance": 77522.54152359824,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 14700,
       "within_tolerance": 4343,
       "bit_equal": 3385,
       "pass": false,
@@ -69491,6 +72091,18 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/va/gpu-f32\"]",
      "check": {
+      "values": 14700,
+      "within_tolerance": 6832,
+      "bit_equal": 3385,
+      "pass": false,
+      "max_abs_diff": 176106.88604736328,
+      "max_rel_diff": 0.024039234454155213,
+      "max_rel_diff_significant": 0.00010398403098623592,
+      "max_err_over_tolerance": 77523.457535746,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 14700,
       "within_tolerance": 4134,
       "bit_equal": 3385,
@@ -71067,6 +73679,16 @@
       "pass": true,
       "max_abs_diff": 0.0006861686706542969,
       "max_rel_diff": 1.8711025232950008e-13,
+      "max_rel_diff_significant": 1.8711025232950008e-13,
+      "max_err_over_tolerance": 0.0018710942364458642
+     },
+     "check_before_recheck": {
+      "values": 7920,
+      "within_tolerance": 7920,
+      "bit_equal": 2959,
+      "pass": true,
+      "max_abs_diff": 0.0006861686706542969,
+      "max_rel_diff": 1.8711025232950008e-13,
       "max_rel_diff_significant": 1.8711025232950008e-13
      }
     },
@@ -71352,6 +73974,18 @@
      },
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/myga/extra-gpu-f32\", \"PILOT_JAX_MEMO_ALL=1\"]",
      "check": {
+      "values": 7920,
+      "within_tolerance": 4649,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 7666.722244262695,
+      "max_rel_diff": 0.00012728000038228512,
+      "max_rel_diff_significant": 1.497523681027103e-05,
+      "max_err_over_tolerance": 7416.93340064499,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
       "values": 7920,
       "within_tolerance": 3254,
       "bit_equal": 2952,
@@ -71662,6 +74296,18 @@
      "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/myga/extra-gpu-f32\", \"PILOT_JAX_SORT=0\"]",
      "check": {
       "values": 7920,
+      "within_tolerance": 4655,
+      "bit_equal": 2952,
+      "pass": false,
+      "max_abs_diff": 88032.42761230469,
+      "max_rel_diff": 0.00012726176456226537,
+      "max_rel_diff_significant": 1.4967048268119886e-05,
+      "max_err_over_tolerance": 7445.750226522296,
+      "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+      "float32": true
+     },
+     "check_before_recheck": {
+      "values": 7920,
       "within_tolerance": 3116,
       "bit_equal": 2952,
       "pass": false,
@@ -71675,5 +74321,35 @@
   }
  },
  "minutes": 102.55394799289995,
- "predicted_minutes": 97.88416284422429
+ "predicted_minutes": 97.88416284422429,
+ "rechecked": {
+  "time": "2026-12-11T01:57:26Z",
+  "changed": [
+   "julia va loop 100000 x8 f64: FAIL -> pass (max err / tolerance 0.00197)",
+   "julia va loop 100000 x16 f64: FAIL -> pass (max err / tolerance 0.00197)",
+   "julia va gpu 100000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "julia va gpu 1000000 x1 f64: FAIL -> pass (max err / tolerance 0.00197)",
+   "rust va loop 100000 x8 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "rust va loop 100000 x16 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "rust va gpu 100000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "rust va gpu 1000000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "dotnet va loop 100000 x8 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "dotnet va loop 100000 x16 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "dotnet va gpu 100000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "dotnet va gpu 1000000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "codon va loop 100000 x8 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "codon va loop 100000 x16 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "codon va gpu 100000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "codon va gpu 1000000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "mojo va loop 100000 x8 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "mojo va loop 100000 x16 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "mojo va gpu 100000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "mojo va gpu 1000000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "cpp va loop 100000 x8 f64: FAIL -> pass (max err / tolerance 0.00195)",
+   "cpp va loop 100000 x16 f64: FAIL -> pass (max err / tolerance 0.00195)",
+   "cpp va gpu 100000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "cpp va gpu 1000000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)",
+   "jax va gpu 100000 x1 f64: FAIL -> pass (max err / tolerance 0.00196)"
+  ]
+ }
 }

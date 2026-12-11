@@ -1,0 +1,69 @@
+# cpp
+
+## Loop and GPU runs
+
+| model | form | book | policies | workers | precision | best s | reps | predicted pass s | check |
+|---|---|---|---|---|---|---|---|---|---|
+| myga | loop | shipped | 14 | 1 | f64 | 0.001 | 3 | 0.00 | pass |
+| myga | gpu | shipped | 14 | 1 | f64 | 0.017 | 3 | 0.00 | pass |
+| myga | gpu | shipped | 14 | 1 | f32 | 0.007 | 3 | 0.00 | rel 2.2e-05 |
+| ulsg | loop | shipped | 9 | 1 | f64 | 0.000 | 3 | 0.00 | pass |
+| ulsg | gpu | shipped | 9 | 1 | f64 | 0.017 | 3 | 0.00 | pass |
+| ulsg | gpu | shipped | 9 | 1 | f32 | 0.005 | 3 | 0.00 | rel 1.3e-04 |
+| va | loop | shipped | 23 | 1 | f64 | 0.003 | 3 | 0.00 | pass |
+| va | gpu | shipped | 23 | 1 | f64 | 0.047 | 3 | 0.00 | pass |
+| va | gpu | shipped | 23 | 1 | f32 | 0.038 | 3 | 0.00 | rel 7.6e-04 |
+| dv01 | loop | shipped | 14 | 1 | f64 | 0.036 | 3 | 0.04 | pass |
+| dv01 | gpu | shipped | 14 | 1 | f64 | 0.020 | 3 | 0.01 | pass |
+| dv01 | gpu | shipped | 14 | 1 | f32 | 0.005 | 3 | 0.00 | rel 1.6e-01 |
+| myga | loop | timing | 11200 | 1 | f64 | 0.555 | 3 | 0.56 | pass |
+| myga | loop | 100000 | 100000 | 8 | f64 | 0.862 | 3 | 0.85 | pass |
+| myga | loop | 100000 | 100000 | 8 | f32 | 0.925 | 3 | 0.66 | rel 1.5e-05 |
+| myga | loop | 100000 | 100000 | 16 | f64 | 0.573 | 3 | 0.43 | pass |
+| ulsg | loop | timing | 9000 | 1 | f64 | 0.381 | 3 | 0.49 | pass |
+| ulsg | loop | 100000 | 100000 | 8 | f64 | 0.730 | 3 | 0.73 | pass |
+| ulsg | loop | 100000 | 100000 | 8 | f32 | 0.733 | 3 | 0.57 | rel 2.3e-05 |
+| ulsg | loop | 100000 | 100000 | 16 | f64 | 0.495 | 3 | 0.36 | pass |
+| va | loop | timing | 6647 | 1 | f64 | 0.651 | 3 | 0.92 | pass |
+| va | loop | 100000 | 100000 | 8 | f64 | 1.794 | 3 | 1.69 | FAIL |
+| va | loop | 100000 | 100000 | 8 | f32 | 1.736 | 3 | 2.52 | rel 1.0e-04 |
+| va | loop | 100000 | 100000 | 16 | f64 | 1.246 | 3 | 0.84 | FAIL |
+| dv01 | loop | twins1050 | 1050 | 1 | f64 | 2.888 | 1 | 3.03 | pass |
+| dv01 | loop | twins1050 | 1050 | 8 | f64 | 0.454 | 3 | 0.50 | pass |
+| dv01 | loop | twins1050 | 1050 | 8 | f32 | 0.421 | 3 | 0.33 | rel 1.7e-01 |
+| dv01 | loop | twins1050 | 1050 | 16 | f64 | 0.348 | 3 | 0.25 | pass |
+| myga | gpu | 100000 | 100000 | 1 | f64 | 0.304 | 3 | 1.65 | pass |
+| myga | gpu | 1000000 | 1000000 | 1 | f64 | 3.547 | 1 | 3.04 | pass |
+| myga | gpu | 100000 | 100000 | 1 | f32 | 0.079 | 3 | 0.09 | rel 1.5e-05 |
+| myga | gpu | 1000000 | 1000000 | 1 | f32 | 0.812 | 3 | 0.79 | rel 1.5e-05 |
+| ulsg | gpu | 100000 | 100000 | 1 | f64 | 0.296 | 3 | 1.39 | pass |
+| ulsg | gpu | 1000000 | 1000000 | 1 | f64 | 3.462 | 3 | 2.96 | pass |
+| ulsg | gpu | 100000 | 100000 | 1 | f32 | 0.075 | 3 | 0.10 | rel 2.4e-05 |
+| ulsg | gpu | 1000000 | 1000000 | 1 | f32 | 0.754 | 3 | 0.75 | rel 2.4e-05 |
+| va | gpu | 100000 | 100000 | 1 | f64 | 0.782 | 3 | 1.90 | FAIL |
+| va | gpu | 1000000 | 1000000 | 1 | f64 | 9.938 | 1 | 7.82 | FAIL |
+| va | gpu | 100000 | 100000 | 1 | f32 | 0.358 | 3 | 0.66 | rel 1.0e-04 |
+| va | gpu | 1000000 | 1000000 | 1 | f32 | 3.137 | 1 | 3.58 | rel 1.0e-04 |
+| dv01 | gpu | twins1050 | 1050 | 1 | f64 | 0.192 | 3 | 0.68 | pass |
+| dv01 | gpu | 10500 | 10500 | 1 | f64 | 2.224 | 1 | 6.76 | n/a |
+| dv01 | gpu | twins1050 | 1050 | 1 | f32 | 0.022 | 3 | 0.04 | rel 1.8e-01 |
+| dv01 | gpu | 35000 | 35000 | 1 | f32 | 0.644 | 3 | 1.25 | n/a |
+
+## Precision tests
+
+| model | form | book | variant | against | worst ratio | result |
+|---|---|---|---|---|---|---|
+| myga | gpu | shipped | f32 | own f64 | 0.127 | FAIL |
+| myga | gpu | shipped | f32 | reference f64 | 0.127 | FAIL |
+| ulsg | gpu | shipped | f32 | own f64 | 0.129 | FAIL |
+| ulsg | gpu | shipped | f32 | reference f64 | 0.129 | FAIL |
+| va | gpu | shipped | f32 | own f64 | 0.295 | FAIL |
+| va | gpu | shipped | f32 | reference f64 | 0.295 | FAIL |
+| dv01 | loop | twins1050 | f32 | own f64 | 0.316 | PASS |
+| dv01 | loop | twins1050 | f32 | reference f64 | 0.316 | PASS |
+| dv01 | gpu | shipped | f32 | own f64 | 0.342 | PASS |
+| dv01 | gpu | shipped | f32 | reference f64 | 0.342 | PASS |
+| dv01 | gpu | twins1050 | f32 | own f64 | 0.356 | PASS |
+| dv01 | gpu | twins1050 | f32 | reference f64 | 0.356 | PASS |
+
+Tool chain (as its build reports it): {'cxx': 'g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0', 'cxxflags': '-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp'}

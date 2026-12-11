@@ -139,19 +139,33 @@ class Refs:
                 out[q, t] = math.fsum(cnt * self.shipped[:, q, t])
         return out
 
+    def totals_tol(self, N):
+        """The tolerance of each total of a book of N built by repeating the shipped policies: the per-policy
+        tolerance (abs 1e-6 + rel 1e-10) carried through the repeats, sum over p of count_p x (1e-6 + 1e-10 |ref_p|)
+        (laptop fix 1: a shipped value within its own tolerance, repeated ~4,350 times, failed the total's)."""
+        P = self.shipped.shape[0]
+        cnt = np.bincount(np.arange(N) % P, minlength=P).astype(np.float64)
+        return np.tensordot(cnt, 1e-6 + 1e-10 * np.abs(self.shipped), axes=(0, 0))
 
-def check(a, ref):
+
+def check(a, ref, tol=None):
+    """Per value: |a - ref| <= tol (default abs 1e-6 + rel 1e-10 of ref), or bit-equal."""
     a, ref = np.asarray(a, dtype=np.float64), np.asarray(ref)
     if a.size != ref.size:
         return {"pass": False, "error": f"{a.size} values for {ref.size}"}
     a = a.reshape(ref.shape)
     err = np.abs(a - ref)
-    ok = (err <= 1e-6 + 1e-10 * np.abs(ref)) | (a == ref)
+    lim = (1e-6 + 1e-10 * np.abs(ref)) if tol is None else tol
+    ok = (err <= lim) | (a == ref)
     rel = err / np.where(ref == 0, 1.0, np.abs(ref))
     sig = np.abs(ref) >= 1e-3 * max(1.0, float(np.abs(ref).max()))
-    return {"values": int(a.size), "within_tolerance": int(ok.sum()), "bit_equal": int((a == ref).sum()),
-            "pass": bool(ok.all()), "max_abs_diff": float(np.nanmax(err)), "max_rel_diff": float(np.nanmax(rel)),
-            "max_rel_diff_significant": float(np.nanmax(rel[sig])) if sig.any() else 0.0}
+    c = {"values": int(a.size), "within_tolerance": int(ok.sum()), "bit_equal": int((a == ref).sum()),
+         "pass": bool(ok.all()), "max_abs_diff": float(np.nanmax(err)), "max_rel_diff": float(np.nanmax(rel)),
+         "max_rel_diff_significant": float(np.nanmax(rel[sig])) if sig.any() else 0.0,
+         "max_err_over_tolerance": float(np.nanmax(err / np.where(lim > 0, lim, 1.0)))}
+    if tol is not None:
+        c["tolerance"] = "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+    return c
 
 
 def book_n(s, b):
@@ -171,7 +185,13 @@ def verify(s, refs, b, out, prec="f64"):
     p = out_path(s, b, out)
     if not os.path.isfile(p):
         return {"pass": False, "error": f"missing {os.path.basename(p)}"}
-    c = check(np.fromfile(p, "<f8"), refs.shipped if b == "shipped" else refs.totals(book_n(s, b)))
+    N = book_n(s, b)
+    if b == "shipped":
+        c = check(np.fromfile(p, "<f8"), refs.shipped)
+    elif b == "timing" or N == s["inputs"]["timing_policies"]:
+        c = check(np.fromfile(p, "<f8"), refs.totals(N))          # the timing book's own reference: unchanged
+    else:
+        c = check(np.fromfile(p, "<f8"), refs.totals(N), tol=refs.totals_tol(N))
     if prec != "f64":
         c["float32"] = True               # reported as the largest relative difference; the precision test judges
     return c
@@ -2450,9 +2470,15 @@ def main():
                          "PATH for every kit command")
     ap.add_argument("--out", default=os.path.join(BACK, "results-laptop"))
     ap.add_argument("--fresh", action="store_true", help="ignore the journals of an earlier run in --out")
+    ap.add_argument("--recheck", action="store_true", help="re-judge the saved outputs in --out and write the "
+                    "reports again; runs no back end")
     a = ap.parse_args()
     a.parts = (a.parts or ("recursive,loop,check-cpu,precision,asset,extras" if a.cpu_only else
                            "recursive,loop,gpu,precision,asset,extras")).split(",")
+    if a.recheck:
+        a.precs = a.precs.split(",")
+        a.out = os.path.abspath(a.out)
+        return recheck(a)
     if a.stage == "quick" and not a.cpu_only:
         ap.error("--stage quick is the cloud gate only: use it with --cpu-only (the laptop runs --stage full)")
     a.precs = a.precs.split(",")
@@ -2589,6 +2615,84 @@ def main():
             combined(R.results, a, cuts).split("\n", 2)[2] + "\n" + asset_table(R.results) + "\n" +
             extra_tables(R.results, R.drift) + "\n" + runs_tables(runs) + "\n" + setup_table(a.out)))
     log(f"done in {res_all['minutes']:.1f} min: {a.out}/summary-{a.stage}.md, DIAGNOSTICS.md, agreement.md")
+
+
+def recheck(a):
+    """Re-judge a finished run from its saved outputs, running no back end (laptop fixes 1 and 2): every single-level
+    loop/GPU cell's check (verify), and the precision tests (precision_check.py on the saved folders). The journals
+    get the new verdicts (the old one kept as check_before_recheck), then results-<stage>.json, summary-<stage>.md,
+    DIAGNOSTICS.md and agreement.md are written again; the summary keeps the run's own header (timing, plan)."""
+    rp = os.path.join(a.out, f"results-{a.stage}.json")
+    res_all = json.load(open(rp))
+    changed = []
+    for name, res in res_all["platforms"].items():
+        jp = os.path.join(a.out, name, "journal.jsonl")
+        J = Journal(jp, False) if os.path.isfile(jp) else None
+        for lst, sub in (("cases", ""), ("extras", "extra-")):
+            for r in res.get(lst, []):
+                m = r.get("model")
+                if not r.get("ok") or m not in KIT_MODEL or "levels" in sched(m) or r.get("part") not in ("loop", "gpu"):
+                    continue
+                s, prec, book = sched(m), r.get("precision", "f64"), str(r.get("book"))
+                o = os.path.join(a.out, name, "tmp", m, f"{sub}{r['part']}-{prec}")
+                if not os.path.isfile(out_path(s, book, o)):
+                    o2 = os.path.join(a.out, "totals", name, m, f"{sub}{r['part']}-{prec}")
+                    o = o2 if os.path.isfile(out_path(s, book, o2)) else o
+                new = verify(s, refs_of(m), book, o, prec)
+                old = r.get("check") or {}
+                if new.get("error") and not old.get("error"):
+                    continue                      # output no longer on disk: keep the run's verdict
+                if old.get("pass") != new.get("pass"):
+                    changed.append(f"{name} {m} {r['part']} {book} x{r.get('workers')} {prec}"
+                                   f"{' ' + r['extra'] if r.get('extra') else ''}: "
+                                   f"{'pass' if old.get('pass') else 'FAIL'} -> {'pass' if new.get('pass') else 'FAIL'}"
+                                   f" (max err / tolerance {new.get('max_err_over_tolerance', float('nan')):.3g})")
+                r["check_before_recheck"] = old
+                r["check"] = new
+                if J is not None and r.get("_key") in J.done:
+                    rec = dict(J.done[r["_key"]]); rec["check_before_recheck"] = old; rec["check"] = new
+                    J.put(r["_key"], rec)
+        if "precision" in a.parts and res.get("precision") is not None:
+            before = res["precision"]
+            res["precision_before_recheck"] = [{k: v for k, v in x.items() if k != "text"} for x in before]
+            res["precision"] = []
+            for m in sorted({x["model"] for x in before}):
+                precision_tests(name, m, sched(m), a, os.path.join(a.out, name, "tmp", m), res)
+            for x, y in zip(sorted(before, key=_pkey), sorted(res["precision"], key=_pkey)):
+                if bool(x.get("pass")) != bool(y.get("pass")):
+                    changed.append(f"{name} precision {x['model']} {x['part']} {x['book']} {x['precision']} vs "
+                                   f"{x['against']}: {'PASS' if x.get('pass') else 'FAIL'} -> "
+                                   f"{'PASS' if y.get('pass') else 'FAIL'}")
+    res_all["rechecked"] = {"time": D.now_iso(), "changed": changed}
+    with open(rp, "w") as f:
+        f.write(D.scrub(json.dumps(res_all, indent=1, default=str)))
+    results = res_all["platforms"]
+    runs = D.RunLog.read(a.out)
+    drift_p = os.path.join(a.out, "drift.json")
+    drift = json.load(open(drift_p)) if os.path.isfile(drift_p) else {}
+    try:
+        agr = D.agreement(a.out, list(results), a.models.split(","), sched, Refs)
+    except Exception as e:
+        agr = f"# Output agreement\n\nnot made: {type(e).__name__}: {e}\n"
+    open(os.path.join(a.out, "agreement.md"), "w").write(D.scrub(agr))
+    gate = os.path.join(ROOT, "results", "backends", "gate-quick-cpu")
+    open(os.path.join(a.out, "DIAGNOSTICS.md"), "w").write(D.diagnostics_md(a.out, runs, drift, results, gate))
+    sp = os.path.join(a.out, f"summary-{a.stage}.md")
+    head = open(sp).read().split("\n## Pass / fail\n", 1)[0] if os.path.isfile(sp) else f"# stage {a.stage}\n"
+    note = (f"\n\nRe-judged from the saved outputs at {res_all['rechecked']['time']} (runner --recheck; nothing was "
+            f"run): {len(changed)} verdicts changed (results-{a.stage}.json: rechecked).\n")
+    with open(sp, "w") as f:
+        f.write(D.scrub(head.rstrip("\n") + note + "\n## Pass / fail\n\n" + pass_fail(results) + "\n" +
+                        combined(results, a, res_all.get("cuts") or []).split("\n", 2)[2] + "\n" +
+                        asset_table(results) + "\n" + extra_tables(results, drift) + "\n" + runs_tables(runs) +
+                        "\n" + setup_table(a.out)))
+    for ln in changed:
+        print(ln)
+    print(f"recheck: {len(changed)} verdicts changed; written {rp}, {sp}, DIAGNOSTICS.md, agreement.md")
+
+
+def _pkey(x):
+    return (x.get("model"), x.get("part"), str(x.get("book")), x.get("precision"), x.get("against"))
 
 
 def calibration_plan(a, P, rates):
