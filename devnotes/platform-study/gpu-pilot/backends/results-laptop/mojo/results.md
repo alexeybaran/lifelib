@@ -78,23 +78,5 @@
 - data-prep ulsg  : data preparation not built: run.sh loop-build ulsg f64 builds it
 - data-prep va  : data preparation not built: run.sh loop-build va f64 builds it
 - data-prep dv01  : field sources missing: run.sh loop-build dv01 f64
-- taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_shipped_1/out shipped 1 myga shipped : exit 1: run.sh myga: run ./run.sh build myga first
-
-- taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_shipped_1/out shipped 1 ulsg shipped : exit 1: run.sh unseen: run ./run.sh build ulsg first
-
-- taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_shipped_1/out shipped 1 va shipped : exit 1: run.sh va: run ./run.sh build va first
-
-- taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_timing11200_1/out timing11200 1 myga timing11200 : exit 1: run.sh myga: run ./run.sh build myga first
-
-- ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_timing11200_8/out timing11200 8 myga timing11200 : exit 1: run.sh myga: run ./run.sh build myga first
-
-- taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_timing9000_1/out timing9000 1 ulsg timing9000 : exit 1: run.sh unseen: run ./run.sh build ulsg first
-
-- ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_timing9000_8/out timing9000 8 ulsg timing9000 : exit 1: run.sh unseen: run ./run.sh build ulsg first
-
-- taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_timing6647_1/out timing6647 1 va timing6647 : exit 1: run.sh va: run ./run.sh build va first
-
-- ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_timing6647_8/out timing6647 8 va timing6647 : exit 1: run.sh va: run ./run.sh build va first
-
 
 Tool chain (as its build reports it): Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings

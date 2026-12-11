@@ -39,15 +39,17 @@ Re-judged from the saved outputs at 2026-12-11T02:17:28Z (runner --recheck; noth
 
 Re-judged from the saved outputs at 2026-12-11T02:20:12Z (runner --recheck; nothing was run): 7 verdicts changed (results-full.json: rechecked).
 
+Re-judged from the saved outputs at 2026-12-11T02:25:32Z (runner --recheck; nothing was run): 13 verdicts changed (results-full.json: rechecked).
+
 ## Pass / fail
 
 | platform | data-prep | loop/GPU checks pass | gpu-check-cpu ok | recursive checks pass | precision tests pass | errors |
 |---|---|---|---|---|---|---|
 | julia | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
 | rust | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
-| dotnet | 3/4 | 45/47 | - | 12/12 | 14/15 | 5 |
+| dotnet | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
 | codon | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
-| mojo | 4/4 | 41/47 | - | 3/12 | 12/15 | 9 |
+| mojo | 4/4 | 41/47 | - | 12/12 | 12/15 | 0 |
 | incumbent | 0/0 | 0/0 | - | 12/12 | 0/0 | 0 |
 | cpp | 4/4 | 47/47 | - | 0/0 | 15/15 | 0 |
 | jax | 4/4 | 44/44 | - | 0/0 | 16/16 | 0 |
@@ -63,7 +65,7 @@ Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, t
 | rust | 2.712 s @ 11,200 (4,130/s, x1.1; pass) | 0.503 s @ 11,200 (22,262/s, x1.2; pass) | 0.622 s @ 11,200 (17,994/s, x4.9; pass) | 0.975 s @ 100,000 (102,573/s, x5.5; pass) | 0.910 s @ 100,000 (109,849/s, x5.9; rel 1.5e-05) | 1.115 s @ 1,000,000 (896,946/s, x47.8; rel 1.5e-05) | 2.516 s @ 1,000,000 (397,499/s, x21.2; pass) | x8.7 |
 | dotnet | 3.581 s @ 11,200 (3,127/s, x0.9; pass) | 0.657 s @ 11,200 (17,043/s, x0.9; pass) | 1.115 s @ 11,200 (10,049/s, x2.8; pass) | 1.570 s @ 100,000 (63,701/s, x3.4; pass) | 1.558 s @ 100,000 (64,194/s, x3.4; rel 1.5e-05) | 0.759 s @ 1,000,000 (1,318,310/s, x70.3; rel 1.5e-05) | 3.193 s @ 1,000,000 (313,229/s, x16.7; pass) | x20.7 |
 | codon | 3.379 s @ 11,200 (3,315/s, x0.9; pass) | 0.569 s @ 11,200 (19,700/s, x1.1; pass) | 0.601 s @ 11,200 (18,649/s, x5.1; pass) | 0.983 s @ 100,000 (101,774/s, x5.4; pass) | 1.002 s @ 100,000 (99,769/s, x5.3; rel 1.5e-05) | 0.658 s @ 1,000,000 (1,520,452/s, x81.1; rel 1.5e-05) | 2.525 s @ 1,000,000 (395,993/s, x21.1; pass) | x14.9 |
-| mojo | - | - | 0.704 s @ 11,200 (15,907/s, x4.4; pass) | 1.057 s @ 100,000 (94,652/s, x5.0; pass) | 0.989 s @ 100,000 (101,150/s, x5.4; rel 1.5e-05) | 1.149 s @ 1,000,000 (870,522/s, x46.4; rel 1.5e-05) | 3.830 s @ 1,000,000 (261,070/s, x13.9; pass) | x9.2 |
+| mojo | 6.867 s @ 11,200 (1,631/s, x0.4; pass) | 1.312 s @ 11,200 (8,538/s, x0.5; pass) | 0.704 s @ 11,200 (15,907/s, x4.4; pass) | 1.057 s @ 100,000 (94,652/s, x5.0; pass) | 0.989 s @ 100,000 (101,150/s, x5.4; rel 1.5e-05) | 1.149 s @ 1,000,000 (870,522/s, x46.4; rel 1.5e-05) | 3.830 s @ 1,000,000 (261,070/s, x13.9; pass) | x9.2 |
 | cpp | n/a | n/a | 0.555 s @ 11,200 (20,190/s, x5.5; pass) | 0.862 s @ 100,000 (115,969/s, x6.2; pass) | 0.925 s @ 100,000 (108,135/s, x5.8; rel 1.5e-05) | 0.812 s @ 1,000,000 (1,232,173/s, x65.7; rel 1.5e-05) | 3.547 s @ 1,000,000 (281,941/s, x15.0; pass) | x10.6 |
 | jax | n/a | n/a | 2.166 s @ 11,200 (5,171/s, x1.4; pass) | 0.882 s @ 25,000 (28,341/s, x1.5; pass) | 1.084 s @ 25,000 (23,057/s, x1.2; rel 1.5e-05) | 2.056 s @ 1,000,000 (486,345/s, x25.9; rel 1.5e-05) | 6.500 s @ 100,000 (15,385/s, x0.8; pass) | x17.2 |
 
@@ -76,7 +78,7 @@ Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, t
 | rust | 2.869 s @ 9,000 (3,137/s, x1.2; pass) | 0.541 s @ 9,000 (16,643/s, x1.2; pass) | 0.447 s @ 9,000 (20,144/s, x7.6; pass) | 0.806 s @ 100,000 (124,138/s, x9.2; pass) | 0.835 s @ 100,000 (119,738/s, x8.9; rel 2.3e-05) | 1.109 s @ 1,000,000 (901,907/s, x66.7; rel 2.4e-05) | 2.250 s @ 1,000,000 (444,473/s, x32.9; pass) | x7.3 |
 | dotnet | 4.069 s @ 9,000 (2,212/s, x0.8; pass) | 0.708 s @ 9,000 (12,717/s, x0.9; pass) | 0.955 s @ 9,000 (9,423/s, x3.5; pass) | 1.749 s @ 100,000 (57,190/s, x4.2; pass) | 1.761 s @ 100,000 (56,786/s, x4.2; rel 2.3e-05) | 0.449 s @ 1,000,000 (2,224,806/s, x164.5; rel 2.4e-05) | 2.329 s @ 1,000,000 (429,345/s, x31.7; pass) | x38.9 |
 | codon | 3.567 s @ 9,000 (2,523/s, x0.9; pass) | 0.657 s @ 9,000 (13,692/s, x1.0; pass) | 0.486 s @ 9,000 (18,525/s, x7.0; pass) | 0.968 s @ 100,000 (103,257/s, x7.6; pass) | 0.978 s @ 100,000 (102,259/s, x7.6; rel 2.3e-05) | 0.723 s @ 1,000,000 (1,382,492/s, x102.2; rel 2.4e-05) | 2.280 s @ 1,000,000 (438,535/s, x32.4; pass) | x13.4 |
-| mojo | - | - | 0.469 s @ 9,000 (19,184/s, x7.2; pass) | 0.892 s @ 100,000 (112,076/s, x8.3; pass) | 0.871 s @ 100,000 (114,789/s, x8.5; rel 2.3e-05) | 1.075 s @ 1,000,000 (930,452/s, x68.8; rel 4.1e-03) | 3.428 s @ 1,000,000 (291,724/s, x21.6; FAIL) | x8.3 |
+| mojo | 6.865 s @ 9,000 (1,311/s, x0.5; pass) | 1.377 s @ 9,000 (6,538/s, x0.5; pass) | 0.469 s @ 9,000 (19,184/s, x7.2; pass) | 0.892 s @ 100,000 (112,076/s, x8.3; pass) | 0.871 s @ 100,000 (114,789/s, x8.5; rel 2.3e-05) | 1.075 s @ 1,000,000 (930,452/s, x68.8; rel 4.1e-03) | 3.428 s @ 1,000,000 (291,724/s, x21.6; FAIL) | x8.3 |
 | cpp | n/a | n/a | 0.381 s @ 9,000 (23,625/s, x8.9; pass) | 0.730 s @ 100,000 (136,898/s, x10.1; pass) | 0.733 s @ 100,000 (136,470/s, x10.1; rel 2.3e-05) | 0.754 s @ 1,000,000 (1,326,786/s, x98.1; rel 2.4e-05) | 3.462 s @ 1,000,000 (288,815/s, x21.4; pass) | x9.7 |
 | jax | n/a | n/a | 1.742 s @ 9,000 (5,166/s, x1.9; pass) | 0.984 s @ 25,000 (25,394/s, x1.9; pass) | 0.949 s @ 25,000 (26,341/s, x1.9; rel 2.2e-05) | 3.932 s @ 1,000,000 (254,341/s, x18.8; rel 2.2e-05) | 4.670 s @ 100,000 (21,415/s, x1.6; pass) | x10.0 |
 
@@ -89,7 +91,7 @@ Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, t
 | rust | 2.605 s @ 6,647 (2,551/s, x1.4; pass) | 0.510 s @ 6,647 (13,026/s, x1.5; pass) | 0.793 s @ 6,647 (8,384/s, x4.5; pass) | 2.040 s @ 100,000 (49,010/s, x5.6; pass) | 2.044 s @ 100,000 (48,913/s, x5.5; rel 1.0e-04) | 3.917 s @ 1,000,000 (255,270/s, x29.0; rel 1.0e-04) | 6.613 s @ 1,000,000 (151,207/s, x17.2; pass) | x5.2 |
 | dotnet | 3.965 s @ 6,647 (1,676/s, x0.9; pass) | 0.694 s @ 6,647 (9,579/s, x1.1; pass) | 1.612 s @ 6,647 (4,123/s, x2.2; pass) | 4.143 s @ 100,000 (24,139/s, x2.7; pass) | 4.166 s @ 100,000 (24,005/s, x2.7; rel 9.5e-05) | 5.354 s @ 1,000,000 (186,766/s, x21.2; rel 1.0e-04) | 7.566 s @ 1,000,000 (132,177/s, x15.0; pass) | x7.7 |
 | codon | 3.879 s @ 6,647 (1,713/s, x0.9; pass) | 0.978 s @ 6,647 (6,798/s, x0.8; pass) | 0.784 s @ 6,647 (8,475/s, x4.5; pass) | 2.210 s @ 100,000 (45,247/s, x5.1; pass) | 2.189 s @ 100,000 (45,685/s, x5.2; rel 1.0e-04) | 3.435 s @ 1,000,000 (291,147/s, x33.0; rel 1.0e-04) | 6.860 s @ 1,000,000 (145,765/s, x16.5; pass) | x6.4 |
-| mojo | - | - | 0.808 s @ 6,647 (8,225/s, x4.4; pass) | 2.336 s @ 100,000 (42,804/s, x4.9; pass) | 2.235 s @ 100,000 (44,742/s, x5.1; rel 1.0e-04) | 3.845 s @ 1,000,000 (260,061/s, x29.5; rel 1.0e-04) | 9.600 s @ 1,000,000 (104,167/s, x11.8; pass) | x6.1 |
+| mojo | 6.525 s @ 6,647 (1,019/s, x0.5; pass) | 1.327 s @ 6,647 (5,008/s, x0.6; pass) | 0.808 s @ 6,647 (8,225/s, x4.4; pass) | 2.336 s @ 100,000 (42,804/s, x4.9; pass) | 2.235 s @ 100,000 (44,742/s, x5.1; rel 1.0e-04) | 3.845 s @ 1,000,000 (260,061/s, x29.5; rel 1.0e-04) | 9.600 s @ 1,000,000 (104,167/s, x11.8; pass) | x6.1 |
 | cpp | n/a | n/a | 0.651 s @ 6,647 (10,207/s, x5.5; pass) | 1.794 s @ 100,000 (55,735/s, x6.3; pass) | 1.736 s @ 100,000 (57,614/s, x6.5; rel 1.0e-04) | 3.137 s @ 1,000,000 (318,813/s, x36.2; rel 1.0e-04) | 9.938 s @ 1,000,000 (100,625/s, x11.4; pass) | x5.7 |
 | jax | n/a | n/a | 5.050 s @ 6,647 (1,316/s, x0.7; pass) | 1.159 s @ 6,647 (5,738/s, x0.7; pass) | 1.120 s @ 6,647 (5,935/s, x0.7; rel 1.0e-04) | 17.722 s @ 1,000,000 (56,426/s, x6.4; rel 1.0e-04) | 7.458 s @ 100,000 (13,409/s, x1.5; pass) | x9.8 |
 
@@ -238,16 +240,16 @@ Device memory per 1,000 policies is derived the same way from the two books' pea
 | codon | va | timing6647 | 8 | 1.046 | 0.978 | 4.034 | 136 | pass |
 | codon | dv01 | twins1050 | 1 | 8.808 | 8.700 | 35.141 | 91 | pass |
 | codon | dv01 | twins1050 | 8 | 1.433 | 1.484 | 5.966 | 397 | pass |
-| mojo | myga | shipped | 1 |  |  |  |  | FAIL |
-| mojo | ulsg | shipped | 1 |  |  |  |  | FAIL |
-| mojo | va | shipped | 1 |  |  |  |  | FAIL |
+| mojo | myga | shipped | 1 | 0.010 | 0.009 | 0.051 | 14 | pass |
+| mojo | ulsg | shipped | 1 | 0.010 | 0.007 | 0.045 | 14 | pass |
+| mojo | va | shipped | 1 | 0.028 | 0.023 | 0.124 | 29 | pass |
 | mojo | dv01 | shipped | 1 | 0.363 | 0.319 | 1.351 | 73 | pass |
-| mojo | myga | timing11200 | 1 |  |  |  |  | FAIL |
-| mojo | myga | timing11200 | 8 |  |  |  |  | FAIL |
-| mojo | ulsg | timing9000 | 1 |  |  |  |  | FAIL |
-| mojo | ulsg | timing9000 | 8 |  |  |  |  | FAIL |
-| mojo | va | timing6647 | 1 |  |  |  |  | FAIL |
-| mojo | va | timing6647 | 8 |  |  |  |  | FAIL |
+| mojo | myga | timing11200 | 1 | 6.939 | 6.867 | 27.755 | 31 | pass |
+| mojo | myga | timing11200 | 8 | 1.379 | 1.312 | 5.707 | 371 | pass |
+| mojo | ulsg | timing9000 | 1 | 7.056 | 6.865 | 28.001 | 37 | pass |
+| mojo | ulsg | timing9000 | 8 | 1.442 | 1.377 | 5.789 | 471 | pass |
+| mojo | va | timing6647 | 1 | 6.793 | 6.525 | 26.488 | 54 | pass |
+| mojo | va | timing6647 | 8 | 1.417 | 1.327 | 5.693 | 666 | pass |
 | mojo | dv01 | twins1050 | 1 | 25.337 | 24.675 | 99.535 | 105 | pass |
 | mojo | dv01 | twins1050 | 8 | 4.697 | 4.481 | 18.387 | 643 | pass |
 | incumbent | myga | shipped | 1 | 0.004 | 0.004 | 0.511 | 92 | pass |
@@ -523,6 +525,8 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | dotnet | dv01 | loop | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.6306849059198283e-05 | 0.005 | 0.005 | PASS |
 | dotnet | dv01 | loop | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0020286085871952866 | 0.005 | 0.406 | PASS |
 | dotnet | dv01 | loop | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 2.6306849062943155e-05 | 0.005 | 0.005 | PASS |
+| dotnet | dv01 | gpu | shipped | f32 | own f64 | total DV01 at time 0 (relative) | 0.0017107580185162907 | 0.005 | 0.342 | PASS |
+| dotnet | dv01 | gpu | shipped | f32 | own f64 | total CS01 at time 0 (relative) | 6.207782645897448e-05 | 0.005 | 0.012 | PASS |
 | dotnet | dv01 | gpu | shipped | f32 | reference f64 | total DV01 at time 0 (relative) | 0.001710758019481425 | 0.005 | 0.342 | PASS |
 | dotnet | dv01 | gpu | shipped | f32 | reference f64 | total CS01 at time 0 (relative) | 6.207782645149053e-05 | 0.005 | 0.012 | PASS |
 | dotnet | dv01 | gpu | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.0017827245546943357 | 0.005 | 0.357 | PASS |
@@ -924,7 +928,7 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | cpp | loop | va | 100000 | 100000 | 8 | f64 | ok | 1.7942 | 3 | 9.3% | 1.883 | 0.02 | 56.79 | 0.03 | 0.95 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.689 | disturbed |
 | cpp | loop | va | 100000 | 100000 | 16 | f64 | ok | 1.2459 | 3 | 1.0% | 1.251 | 0.02 | 79.45 | 0.03 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.845 | disturbed |
 | dotnet | gpu | dv01 | shipped | 14 | 1 | f32 | ok | 0.0067 | 3 | 0.4% | 0.007 | 5.02 | 5.53 | 0.66 | 1.10 | 480 | 96 | 28 | 0.0133 | 0.0000 | 128 | 4 | not measured: not reported | not measured: not reported | 0.001 | disturbed |
-| dotnet | gpu | dv01 | shipped | 14 | 1 | f64 | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 5.48 | 0.64 | 1.10 | 484 | 142 s | 29 | not measured: not reported | not measured: not reported | not measured: not reported | not measured: not reported | not measured: not reported | not measured: not reported | 0.009 | disturbed |
+| dotnet | gpu | dv01 | shipped | 14 | 1 | f64 | ok | 0.0245 | 3 | 0.1% | 0.024 | 3.09 | 3.30 | 0.55 | 1.04 | 388 | 96 | 27 | 0.0161 | 0.0000 | 128 | 4 | not measured: not reported | not measured: not reported | 0.009 | disturbed |
 | dotnet | gpu | dv01 | twins1050 | 1050 | 1 | f32 | ok | 0.0167 | 3 | 2.7% | 0.017 | 2.95 | 3.36 | 0.45 | 1.11 | 391 | 97 | 74 | 0.0151 | 0.0002 | 1152 | 4 | not measured: not reported | not measured: not reported | 0.038 | disturbed |
 | dotnet | gpu | dv01 | twins1050 | 1050 | 1 | f64 | ok | 0.1389 | 3 | 2.3% | 0.149 | 3.21 | 4.38 | 0.44 | 1.16 | 386 | 97 | 62 | 0.0137 | 0.0002 | 1152 | 4 | not measured: not reported | not measured: not reported | 0.676 | disturbed |
 | dotnet | gpu | dv01 | 10500 | 10500 | 1 | f64 | ok | 1.5219 | 1 | not measured: one pass | 1.526 | 3.24 | 7.15 | 0.50 | 1.14 | 397 | 101 | 73 | 0.0173 | 0.0014 | 1408 | 25 | not measured: not reported | not measured: not reported | 6.763 | disturbed |
@@ -947,7 +951,7 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | dotnet | gpu | va | 100000 | 100000 | 1 | f64 | ok | 0.6875 | 3 | 0.8% | 0.702 | 10.38 | 15.04 | 1.72 | 1.14 | 1441 | 274 | 58 | 0.0675 | not measured: not reported | 26368 | 8 | not measured: not reported | sorted by projection horizon | 1.902 | disturbed |
 | dotnet | gpu | va | 1000000 | 1000000 | 1 | f32 | ok | 5.3543 | 1 | not measured: one pass | 5.343 | 11.06 | 23.38 | 1.97 | 1.07 | 1941 | 547 | 71 | 0.2779 | not measured: not reported | 11904 | 170 | not measured: not reported | sorted by projection horizon | 5.269 | disturbed |
 | dotnet | gpu | va | 1000000 | 1000000 | 1 | f64 | ok | 7.5656 | 1 | not measured: one pass | 7.576 | 10.66 | 27.84 | 1.66 | 1.08 | 1807 | 659 | 81 | 0.2937 | not measured: not reported | 32128 | 64 | not measured: not reported | sorted by projection horizon | 6.875 | disturbed |
-| dotnet | loop | dv01 | shipped | 14 | 1 | f64 | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.08 | 0.03 | 0.69 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.036 | disturbed |
+| dotnet | loop | dv01 | shipped | 14 | 1 | f64 | ok | 0.0803 | 3 | 7.7% | 0.216 | 0.14 | 0.56 | 0.04 | 0.93 | 47 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.051 | disturbed |
 | dotnet | loop | dv01 | twins1050 | 1050 | 1 | f64 | ok | 4.6351 | 3 | 2.3% | 4.919 | 0.14 | 19.00 | 0.04 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 2.703 | disturbed |
 | dotnet | loop | dv01 | twins1050 | 1050 | 8 | f32 | ok | 0.6642 | 3 | 1.8% | 0.826 | 0.13 | 22.66 | 0.05 | 0.95 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.371 | disturbed |
 | dotnet | loop | dv01 | twins1050 | 1050 | 8 | f64 | ok | 0.6974 | 3 | 3.3% | 0.868 | 0.13 | 23.98 | 0.08 | 0.96 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.799 | disturbed |
@@ -1147,15 +1151,15 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | mojo | recursive | dv01 | shipped |  | 1 |  | ok | 0.3185 | 1 | not measured: one pass | 0.363 | 1.18 | 1.71 | 0.08 | 0.92 | 73 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | not measured: no prediction | - |
 | mojo | recursive | dv01 | twins1050 | 1050 | 1 |  | ok | 24.6755 | 1 | not measured: one pass | 25.337 | 49.65 | 99.45 | 0.09 | 1.00 | 105 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 19.093 | disturbed |
 | mojo | recursive | dv01 | twins1050 | 1050 | 8 |  | ok | 4.4807 | 1 | not measured: one pass | 4.697 | 9.33 | 138.43 | 1.77 | 0.94 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 4.254 | disturbed |
-| mojo | recursive | myga | shipped |  | 1 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.00 | 0.01 | 0.07 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | not measured: no prediction | - |
-| mojo | recursive | myga | timing11200 | 11200 | 1 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.00 | 0.00 | 0.09 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 5.448 | disturbed |
-| mojo | recursive | myga | timing11200 | 11200 | 8 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.00 | 0.00 | 0.01 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.939 | disturbed |
-| mojo | recursive | ulsg | shipped |  | 1 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.00 | 0.01 | 0.06 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | not measured: no prediction | - |
-| mojo | recursive | ulsg | timing9000 | 9000 | 1 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.00 | 0.00 | 0.08 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 6.021 | disturbed |
-| mojo | recursive | ulsg | timing9000 | 9000 | 8 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.00 | 0.00 | 0.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.038 | disturbed |
-| mojo | recursive | va | shipped |  | 1 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.00 | 0.01 | 0.09 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | not measured: no prediction | - |
-| mojo | recursive | va | timing6647 | 6647 | 1 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.01 | 0.00 | 0.11 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 6.801 | disturbed |
-| mojo | recursive | va | timing6647 | 6647 | 8 |  | failed | not measured: not reported | 0 | not measured: one pass | not measured: not reported | not measured: no passes | 0.01 | 0.00 | 0.02 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.173 | disturbed |
+| mojo | recursive | myga | shipped |  | 1 |  | ok | 0.0086 | 1 | not measured: one pass | 0.010 | 0.12 | 0.06 | 0.02 | 0.48 | 42 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | not measured: no prediction | disturbed |
+| mojo | recursive | myga | timing11200 | 11200 | 1 |  | ok | 6.8671 | 1 | not measured: one pass | 6.939 | 14.02 | 27.75 | 0.04 | 1.00 | 42 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 5.448 | disturbed |
+| mojo | recursive | myga | timing11200 | 11200 | 8 |  | ok | 1.3118 | 1 | not measured: one pass | 1.379 | 3.10 | 38.52 | 0.38 | 0.83 | 140 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.184 | disturbed |
+| mojo | recursive | ulsg | shipped |  | 1 |  | ok | 0.0071 | 1 | not measured: one pass | 0.010 | 0.10 | 0.05 | 0.02 | 0.48 | 42 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | not measured: no prediction | disturbed |
+| mojo | recursive | ulsg | timing9000 | 9000 | 1 |  | ok | 6.8651 | 1 | not measured: one pass | 7.056 | 14.16 | 28.00 | 0.04 | 1.00 | 42 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 6.021 | disturbed |
+| mojo | recursive | ulsg | timing9000 | 9000 | 8 |  | ok | 1.3766 | 1 | not measured: one pass | 1.442 | 3.06 | 40.52 | 0.51 | 0.86 | 192 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.184 | disturbed |
+| mojo | recursive | va | shipped |  | 1 |  | ok | 0.0226 | 1 | not measured: one pass | 0.028 | 0.15 | 0.13 | 0.02 | 0.63 | 42 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | not measured: no prediction | disturbed |
+| mojo | recursive | va | timing6647 | 6647 | 1 |  | ok | 6.5255 | 1 | not measured: one pass | 6.793 | 13.25 | 26.50 | 0.05 | 1.00 | 54 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 6.801 | disturbed |
+| mojo | recursive | va | timing6647 | 6647 | 8 |  | ok | 1.3272 | 1 | not measured: one pass | 1.417 | 3.03 | 39.66 | 0.83 | 0.86 | 250 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.125 | disturbed |
 | rust | gpu | dv01 | shipped | 14 | 1 | f32 | ok | 0.0053 | 3 | 0.5% | 0.005 | 1.39 | 0.95 | 0.22 | 0.68 | 180 | 34 | 17 | 0.0202 | 0.0003 | 128 | 3 | not measured: not reported | not measured: not reported | 0.001 | disturbed,implicit build |
 | rust | gpu | dv01 | shipped | 14 | 1 | f64 | ok | 0.0231 | 3 | 1.3% | 0.023 | 1.46 | 1.08 | 0.22 | 0.70 | 186 | 34 | 19 | 0.0196 | 0.0003 | 128 | 3 | not measured: not reported | not measured: not reported | 0.009 | disturbed,implicit build |
 | rust | gpu | dv01 | twins1050 | 1050 | 1 | f32 | ok | 0.0248 | 3 | 2.2% | 0.025 | 0.36 | 0.18 | 0.17 | 0.39 | 137 | 34 | 106 | 0.0214 | 0.0005 | 10112 | 3 | not measured: not reported | not measured: not reported | 0.038 | disturbed,implicit build |
@@ -1298,9 +1302,9 @@ generate s and compile s as the back end reports them (generate_s, build_s); reb
 | codon | loop-build | dv01 | f32 | ok | 21.08 | 0.03 | 21.00 | not measured: not run | 588 | 22.6 | 2554 | 1.1 | not measured: not reported | not measured: not reported | codon/logs/loop-build-dv01-f32.log |
 | codon | gpu-build | dv01 | f64 | ok | 14.32 | 0.05 | 14.22 | not measured: not run | 543 | 17.0 | 6067 | 1.6 | not measured: not reported | not measured: not reported | codon/logs/gpu-build-dv01-f64.log |
 | codon | gpu-build | dv01 | f32 | ok | 13.46 | 0.06 | 13.37 | not measured: not run | 539 | 16.2 | 6083 | 0.8 | not measured: not reported | not measured: not reported | codon/logs/gpu-build-dv01-f32.log |
-| mojo | recursive-build | myga |  | failed | 0.57 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 43 | 0.3 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/mojo/myga/clean.log |
-| mojo | recursive-build | ulsg |  | failed | 0.35 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 43 | 0.2 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/mojo/unseen/clean.log |
-| mojo | recursive-build | va |  | failed | 0.47 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 44 | 0.3 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/mojo/va/clean.log |
+| mojo | recursive-build | myga |  | ok | 22.01 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 616 | 47.1 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/mojo/myga/clean.log |
+| mojo | recursive-build | ulsg |  | ok | 20.02 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 604 | 45.5 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/mojo/unseen/clean.log |
+| mojo | recursive-build | va |  | ok | 32.93 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 840 | 72.2 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/mojo/va/clean.log |
 | mojo | loop-build | myga | f64 | ok | 16.53 | 0.04 | 7.12 | 4.67 | 450 | 33.8 | 3090 | 0.5 | not measured: not reported | not measured: not reported | mojo/logs/loop-build-myga-f64.log |
 | mojo | loop-build | myga | f32 | ok | 8.75 | 0.03 | 6.83 | not measured: not run | 431 | 15.3 | 3090 | 0.7 | not measured: not reported | not measured: not reported | mojo/logs/loop-build-myga-f32.log |
 | mojo | gpu-build | myga | f64 | ok | 11.28 | 0.03 | 9.34 | not measured: not run | 562 | 21.3 | 3090 | 1.0 | not measured: not reported | not measured: not reported | mojo/logs/gpu-build-myga-f64.log |
@@ -1385,7 +1389,7 @@ generate s and compile s as the back end reports them (generate_s, build_s); reb
 | dotnet | myga | ok | 3.38 | not measured: not reported | not measured: not kept | 172 |
 | dotnet | ulsg | ok | 0.13 | not measured: not reported | not measured: not kept | 71 |
 | dotnet | va | ok | 0.23 | not measured: not reported | not measured: not kept | 71 |
-| dotnet | dv01 | failed | 0.28 | not measured: not reported | not measured: not kept | 71 |
+| dotnet | dv01 | ok | 0.18 | not measured: not reported | not measured: not kept | 46 |
 | dotnet | dv01 | failed | 0.28 | not measured: not reported | not measured: not kept | 71 |
 | dotnet | dv01 | failed | 0.30 | not measured: not reported | not measured: not kept | 71 |
 | codon | myga | ok | 33.12 | 0.024 | not measured: not kept | 687 |

@@ -1,0 +1,6 @@
+{
+ "platform": "mojo", "variant": "release", "task": "va", "book": "shipped", "threads": 1,
+ "workers_kind": "processes", "cores": 1, "load_average_at_start": 2.84, "process_s": 0.124335,
+ "load_inputs_s": 0.005066507997980807, "first_run_s": 0.02755271000205539, "warm_run_s": 0.022564364997379016,
+ "peak_rss_mb": 29.296875, "n_projection_items": 23, "rss_after_load_mb": 16.046875
+}

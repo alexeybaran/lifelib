@@ -1,7 +1,1 @@
-Traceback (most recent call last):
-  File "~/claude/toolkit-recursive/src/pilot/mojo/tools/frontend2.py", line 26, in <module>
-    from frontend import module_parts, names_in, data_uses  # noqa: E402  (source parsing only)
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "~/claude/toolkit-recursive/src/pilot/mojo/tools/frontend.py", line 29, in <module>
-    import pandas
-ModuleNotFoundError: No module named 'pandas'
+{"cells_kept": 127, "data_values": 56, "translated": 36, "reference": 0, "hand": 20, "MISSING": 0, "missing": []}

@@ -1,33 +1,6 @@
 # Diagnostics
 
-759 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
-
-## failed
-
-- dotnet loop dv01 x f32 (data-prep): exit 1; Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.    at Interop.ThrowExcep
-- dotnet loop dv01 shipped x1 f64 (run): exit 1; DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.
-- dotnet gpu dv01 shipped x1 f64 (run): exit 1; DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.
-- mojo recursive myga x  (recursive-build): exit None; None
-- mojo recursive ulsg x  (recursive-build): exit None; None
-- mojo recursive va x  (recursive-build): exit None; None
-- mojo recursive myga shipped x1  (run): exit 1; exit 1: run.sh myga: run ./run.sh build myga first
-
-- mojo recursive ulsg shipped x1  (run): exit 1; exit 1: run.sh unseen: run ./run.sh build ulsg first
-
-- mojo recursive va shipped x1  (run): exit 1; exit 1: run.sh va: run ./run.sh build va first
-
-- mojo recursive myga timing11200 x1  (run): exit 1; exit 1: run.sh myga: run ./run.sh build myga first
-
-- mojo recursive myga timing11200 x8  (run): exit 1; exit 1: run.sh myga: run ./run.sh build myga first
-
-- mojo recursive ulsg timing9000 x1  (run): exit 1; exit 1: run.sh unseen: run ./run.sh build ulsg first
-
-- mojo recursive ulsg timing9000 x8  (run): exit 1; exit 1: run.sh unseen: run ./run.sh build ulsg first
-
-- mojo recursive va timing6647 x1  (run): exit 1; exit 1: run.sh va: run ./run.sh build va first
-
-- mojo recursive va timing6647 x8  (run): exit 1; exit 1: run.sh va: run ./run.sh build va first
-
+762 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
 
 ## skipped
 
@@ -80,6 +53,8 @@
 - dotnet loop va shipped x1 f64: 1-minute load before it 1.61
 - dotnet gpu va shipped x1 f64: 1-minute load before it 1.56
 - dotnet gpu va shipped x1 f32: 1-minute load before it 1.46
+- dotnet loop dv01 shipped x1 f64: 1-minute load before it 2.44
+- dotnet gpu dv01 shipped x1 f64: 1-minute load before it 2.44
 - dotnet gpu dv01 shipped x1 f32: 1-minute load before it 1.79
 - codon recursive myga shipped x1 : 1-minute load before it 2.87
 - codon recursive ulsg shipped x1 : 1-minute load before it 2.87
@@ -94,6 +69,9 @@
 - codon loop va shipped x1 f64: 1-minute load before it 1.18
 - codon gpu va shipped x1 f64: 1-minute load before it 1.13
 - codon gpu va shipped x1 f32: 1-minute load before it 1.08
+- mojo recursive myga shipped x1 : 1-minute load before it 2.84
+- mojo recursive ulsg shipped x1 : 1-minute load before it 2.84
+- mojo recursive va shipped x1 : 1-minute load before it 2.84
 - mojo loop myga shipped x1 f64: 1-minute load before it 1.08
 - mojo gpu myga shipped x1 f64: 1-minute load before it 1.07
 - mojo gpu myga shipped x1 f32: 1-minute load before it 1.05
@@ -247,6 +225,12 @@
 - codon loop dv01 twins1050 x8 f32: 1-minute load before it 7.31
 - codon loop dv01 twins1050 x16 f64: 1-minute load before it 7.36
 - cpp loop myga timing x1 f64: 1-minute load before it 7.36
+- mojo recursive myga timing11200 x1 : 1-minute load before it 2.84
+- mojo recursive myga timing11200 x8 : 1-minute load before it 2.21
+- mojo recursive ulsg timing9000 x1 : 1-minute load before it 2.67
+- mojo recursive ulsg timing9000 x8 : 1-minute load before it 2.08
+- mojo recursive va timing6647 x1 : 1-minute load before it 2.72
+- mojo recursive va timing6647 x8 : 1-minute load before it 2.04
 - mojo recursive dv01 twins1050 x1 : 1-minute load before it 6.94
 - mojo recursive dv01 twins1050 x8 : 1-minute load before it 2.23
 - mojo asset asset x1 : 1-minute load before it 3.87
@@ -467,6 +451,9 @@
 - codon recursive va timing6647 x1 : 12.6 s (wall 20.4 s)
 - codon recursive dv01 twins1050 x1 : 27.8 s (wall 45.3 s)
 - codon recursive dv01 twins1050 x8 : 13.3 s (wall 16.2 s)
+- mojo recursive myga timing11200 x1 : 14.0 s (wall 27.8 s)
+- mojo recursive ulsg timing9000 x1 : 14.2 s (wall 28.1 s)
+- mojo recursive va timing6647 x1 : 13.2 s (wall 26.6 s)
 - mojo recursive dv01 twins1050 x1 : 49.6 s (wall 99.7 s)
 - jax loop va timing x1 f64: 25.0 s (wall 35.1 s)
 - jax loop va timing x8 f64: 28.4 s (wall 33.2 s)
@@ -540,6 +527,7 @@
 - dotnet loop va shipped x1 f64: predicted 0.006 s, measured 0.040 s
 - dotnet gpu va shipped x1 f64: predicted 0.000 s, measured 0.049 s
 - dotnet gpu va shipped x1 f32: predicted 0.000 s, measured 0.035 s
+- dotnet gpu dv01 shipped x1 f64: predicted 0.009 s, measured 0.024 s
 - dotnet gpu dv01 shipped x1 f32: predicted 0.001 s, measured 0.007 s
 - codon gpu myga shipped x1 f64: predicted 0.000 s, measured 0.017 s
 - codon gpu myga shipped x1 f32: predicted 0.000 s, measured 0.007 s
@@ -749,10 +737,14 @@
 - jax loop va shipped 1 f64: 8.588e-03 s/policy against 1.849e-04
 - jax gpu va shipped 1 f64: 7.472e-03 s/policy against 2.077e-03
 - jax gpu va shipped 1 f32: 5.733e-03 s/policy against 1.590e-03
-- jax loop dv01 shipped 1 f64: 1.381e-01 s/policy against 2.612e-03
-- jax gpu dv01 shipped 1 f64: 3.505e-02 s/policy against 1.511e-03
+- dotnet loop dv01 shipped 1 f64: 5.739e-03 s/policy against 2.646e-03
+- jax loop dv01 shipped 1 f64: 1.381e-01 s/policy against 2.646e-03
+- jax gpu dv01 shipped 1 f64: 3.505e-02 s/policy against 1.579e-03
 - julia gpu dv01 shipped 1 f32: 1.839e-03 s/policy against 4.137e-04
 - jax gpu dv01 shipped 1 f32: 2.322e-02 s/policy against 4.137e-04
+- mojo recursive myga timing11200 1 None: 6.131e-04 s/policy against 3.017e-04
+- mojo recursive myga timing11200 8 None: 1.171e-04 s/policy against 5.331e-05
+- mojo recursive ulsg timing9000 8 None: 1.530e-04 s/policy against 7.395e-05
 - mojo recursive dv01 twins1050 1 None: 2.350e-02 s/policy against 8.286e-03
 - mojo recursive dv01 twins1050 8 None: 4.267e-03 s/policy against 1.477e-03
 - jax loop myga timing 1 f64: 1.934e-04 s/policy against 5.922e-05
@@ -803,8 +795,6 @@
 - jax loop f64 dv01: 3.55x (per-policy rates)
 
 ## outside tolerance
-
-- dotnet precision test dv01 gpu shipped f32 vs own f64: files: FAIL [Errno 2] No such file or directory: '~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped/liability_pv.bin'
 
 - mojo precision test dv01 gpu shipped f32 vs reference f64: total DV01 at time 0 (relative), total CS01 at time 0 (relative)
 - mojo precision test dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative)

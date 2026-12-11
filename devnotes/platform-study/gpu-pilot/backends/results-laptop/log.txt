@@ -1082,3 +1082,63 @@
 [22:15:19] julia phase 3: 1.3 min elapsed against 0.7 predicted; run so far 2.3 min of 1.5 predicted
 [22:15:19] == phase 3 done: 1.3 min elapsed against 0.7 predicted
 [22:15:19] done in 2.3 min (--no-report: reports not written; run --recheck)
+[22:21:54] stage full; machine: {"os": "Ubuntu 24.04.5 LTS", "kernel": "6.18.58.1-microsoft-standard-WSL2", "wsl": true, "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics", "logical_cpus": 16, "threads_per_core": "2", "memory_gb": 23.5, "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB", "cuda_driver": null, "python3": "3.12.3", "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "taskset": true}
+[22:21:54] Predicted minutes, stage full:
+[22:21:54] 
+[22:21:54] | platform | 1 recursive builds (all at once)* | 1 shipped checks (GPU*) | 2 CPU runs | total |
+[22:21:54] |---|---|---|---|---|
+[22:21:54] | mojo | 1.4 | 0.0 | 1.5 | 2.9 |
+[22:21:54] | **all** | **1.4** | **0.0** | **1.5** | **2.9** |
+[22:21:54] 
+[22:21:54] * assumed, nothing measured yet: the six recursive builds at once take max(longest, sum / 3); gpu-build as long as loop-build; each gpu-run 2 s plus the reference route's compile time plus its passes at the reference routes' rates (laptop, Windows); the precision test 3 s.
+[22:21:54] == phase 1: builds and shipped-book checks; predicted 1.4 min
+[22:21:55] recursive builds, all at once: mojo
+[22:23:10] mojo recursive builds: ok after 75 s (concurrent)
+[22:23:10]   mojo note: steps from an earlier run in the kit folder (the kit skips a step that succeeded): setup_main
+[22:23:10] recursive builds, all at once: 1.3 min wall
+[22:23:10] mojo recursive: the kit's main entry
+[22:23:10] mojo recursive kit-build (setup build prep): ok, 75 s; myga clean 22.0 s; ulsg clean 20.0 s; va clean 32.9 s
+[22:23:10] mojo recursive myga shipped x1: first 0.010 s, warm 0.009 s, peak 14 MB, check pass
+[22:23:10] mojo recursive unseen shipped x1: first 0.010 s, warm 0.007 s, peak 14 MB, check pass
+[22:23:11] mojo recursive va shipped x1: first 0.028 s, warm 0.023 s, peak 29 MB, check pass
+[22:23:11] mojo phase 1: 0.0 min elapsed against 1.4 predicted; run so far 1.3 min of 2.9 predicted
+[22:23:11] == phase 1 done: 1.3 min elapsed against 1.4 predicted
+[22:23:11] == phase 2: timed CPU runs (nothing else running); predicted 1.5 min
+[22:23:39] mojo recursive myga timing11200 x1: first 6.939 s, warm 6.867 s, peak 31 MB, check pass
+[22:23:45] mojo recursive myga timing11200 x8: first 1.379 s, warm 1.312 s, peak 371 MB, check pass
+[22:24:13] mojo recursive unseen timing9000 x1: first 7.056 s, warm 6.865 s, peak 37 MB, check pass
+[22:24:19] mojo recursive unseen timing9000 x8: first 1.442 s, warm 1.377 s, peak 471 MB, check pass
+[22:24:46] mojo recursive va timing6647 x1: first 6.793 s, warm 6.525 s, peak 54 MB, check pass
+[22:24:52] mojo recursive va timing6647 x8: first 1.417 s, warm 1.327 s, peak 666 MB, check pass
+[22:24:52] mojo phase 2: 1.7 min elapsed against 1.5 predicted; run so far 3.0 min of 2.9 predicted
+[22:24:52] == phase 2 done: 1.7 min elapsed against 1.5 predicted
+[22:24:52] done in 3.0 min (--no-report: reports not written; run --recheck)
+[22:24:52] DV01 inputs (models/dv01/inputs, not in git): made, 37 files, sha256 dcd5d1cfcdfc (the folder existed before: remade)
+[22:24:52] stage full; machine: {"os": "Ubuntu 24.04.5 LTS", "kernel": "6.18.58.1-microsoft-standard-WSL2", "wsl": true, "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics", "logical_cpus": 16, "threads_per_core": "2", "memory_gb": 23.5, "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB", "cuda_driver": null, "python3": "3.12.3", "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "taskset": true}
+[22:24:52] Predicted minutes, stage full (what is left in this folder):
+[22:24:52] 
+[22:24:52] | platform | 1 data-prep, loop builds | 1 GPU builds* | 1 shipped checks (GPU*) | 3 GPU runs*, precision | total |
+[22:24:52] |---|---|---|---|---|---|
+[22:24:52] | dotnet | 0.0 | 0.0 | 0.1 | 0.1 | 0.1 |
+[22:24:52] | **all** | **0.0** | **0.0** | **0.1** | **0.1** | **0.1** |
+[22:24:52] 
+[22:24:52] * assumed, nothing measured yet: the six recursive builds at once take max(longest, sum / 3); gpu-build as long as loop-build; each gpu-run 2 s plus the reference route's compile time plus its passes at the reference routes' rates (laptop, Windows); the precision test 3 s.
+[22:24:52] == phase 1: builds and shipped-book checks; predicted 0.1 min
+[22:24:53] dotnet dv01 data-prep: ok, 0.178 s
+[22:24:53] dotnet dv01 loop-build f64: ok
+[22:24:53] dotnet dv01 loop shipped x1 f64: best 0.080 s, check pass [predicted 0.05 s, measured] flags ['disturbed']
+[22:24:53] dotnet dv01 gpu-build f64: ok
+[22:24:57] dotnet dv01 gpu shipped x1 f64: kernel 0.024 s, check pass; device-order total 4.8e-13 (ok) [predicted 0.01 s, seed] flags ['disturbed']
+[22:24:57] dotnet phase 1: 0.1 min elapsed against 0.1 predicted; run so far 0.1 min of 0.1 predicted
+[22:24:57] == phase 1 done: 0.1 min elapsed against 0.1 predicted
+[22:24:57] == phase 3: GPU runs; predicted 0.1 min
+[22:24:57] dotnet dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.406)
+[22:24:57] dotnet dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.406)
+[22:24:57] dotnet dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.342)
+[22:24:57] dotnet dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.342)
+[22:24:57] dotnet dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.357)
+[22:24:57] dotnet dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.357)
+[22:24:57] dotnet after dv01: 0.0 min elapsed, 0.1 predicted to here, 0.1 for the platform
+[22:24:57] dotnet phase 3: 0.0 min elapsed against 0.1 predicted; run so far 0.1 min of 0.1 predicted
+[22:24:57] == phase 3 done: 0.0 min elapsed against 0.1 predicted
+[22:24:57] done in 0.1 min (--no-report: reports not written; run --recheck)

@@ -164,6 +164,53 @@ Kernel times are about the same:
 For fix 4: Mojo's GPU DV01 is a different code base, but the same pattern is worth checking there: block partials
 that are written only for some months and read for all of them.
 
+## Fix 5. Cells that never ran: recursive Mojo; .NET DV01 f64 (rerun; no code changed)
+
+**Fault.**
+- *Recursive Mojo myga, ulsg and va:* the kit's builds failed in the original run. `frontend.py` line 29,
+  `import pandas`, raised ModuleNotFoundError under the system Python 3.12, but the runner recorded the kit build
+  as `"ok": true`. Every recursive Mojo cell of those models then failed with "run ./run.sh build <model> first"
+  (3 of 12 recursive checks passing, DV01's only).
+- *.NET DV01 f64:* data-prep, the loop shipped run and the GPU shipped run failed on DirectoryNotFoundException,
+  because `models/dv01/inputs` did not exist yet when they ran (made by hand later in that run). So the GPU f32
+  precision test against its own f64 had no f64 output.
+
+**Change.** None in the back ends. The runner from the coordinator's be923fff judges a kit build from the kit's
+`steps.tsv`, puts the toolkit Python first on PATH for kit commands, and makes `models/dv01/inputs` before any
+command. `--toolkit-python ~/claude/py313-venv`: the Python 3.13 environment made for the Mojo set-up (numpy 2.5.3,
+pandas 3.0.5), the same versions `setup_wsl.sh` puts in toolkit-python.
+
+**Rerun.** Old records kept in `before-fixes/fix5-reruns/`: Mojo's recursive.jsonl, the kit's steps.tsv, and
+.NET's DV01 journal records. Laptop on mains with Best performance (read from Windows: battery status on AC, AC
+overlay Best performance), nothing else running.
+- `--platforms mojo --forget '^\["kit-build"\]$|^\["rec", "(myga|unseen|va)"'`, then `--platforms mojo --models
+  myga,ulsg,va --parts recursive --toolkit-python ~/claude/py313-venv --no-report`. The kit build (phases setup,
+  build, prep) ran again. The kit skipped `setup_main`, which had succeeded before, and built myga, ulsg and va
+  clean (22.0, 20.0 and 32.9 s). Then the shipped checks and the timed cells at 1 and 8 workers ran.
+- `--platforms dotnet --models dv01 --parts loop,gpu,precision --only '^(loop|gpu)-run dv01 shipped x1 f64$'
+  --no-report`: data-prep, the loop and GPU shipped f64 runs (builds resumed: they had succeeded), and the DV01
+  precision tests.
+- Then `--recheck`.
+
+**Check.**
+
+| cell (rerun) | result |
+|---|---|
+| Mojo recursive myga, ulsg, va shipped x1 | check pass |
+| Mojo recursive myga timing11200 x1 / x8 | warm 6.867 s / 1.312 s, check pass |
+| Mojo recursive ulsg timing9000 x1 / x8 | warm 6.865 s / 1.377 s, check pass |
+| Mojo recursive va timing6647 x1 / x8 | warm 6.525 s / 1.327 s, check pass |
+| .NET DV01 data-prep | ok |
+| .NET DV01 loop shipped x1 f64 | check pass |
+| .NET DV01 GPU shipped f64 | check pass, device-order total 4.8e-13 |
+| .NET DV01 precision tests (6) | all PASS; GPU shipped f32 against its own f64 FAIL -> PASS (0.342) |
+
+Now: Mojo recursive checks 12/12 (was 3/12), .NET data-prep 4/4, loop/GPU checks 47/47 and precision 15/15, with no
+errors. The timed Mojo cells carry the runner's "1-minute load before it" note at 2.1 to 2.8. The original run's
+recursive cells were at 1.8 to 3.5 (julia 1.8 to 2.4, rust 2.6 to 3.5), so the conditions are comparable. The kit
+build just before the Mojo cells adds to the load. These cells come from a rerun, not from the original run, and
+outside its drift calibration window.
+
 ## Fix 6. DV01 books without a reference: cross-back-end check (runner; nothing rerun)
 
 (Done before fixes 4 and 5, which need the owner at the machine.)

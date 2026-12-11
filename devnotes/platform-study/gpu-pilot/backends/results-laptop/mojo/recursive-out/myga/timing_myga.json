@@ -1,0 +1,6 @@
+{
+ "platform": "mojo", "variant": "release", "task": "myga", "book": "shipped", "threads": 1,
+ "workers_kind": "processes", "cores": 1, "load_average_at_start": 2.84, "process_s": 0.051116,
+ "load_inputs_s": 0.0005467589944601059, "first_run_s": 0.010357696999562904, "warm_run_s": 0.008618261002993677,
+ "peak_rss_mb": 13.8984375, "n_projection_items": 14, "rss_after_load_mb": 9.1484375
+}

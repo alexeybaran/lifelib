@@ -24259,34 +24259,47 @@
      "platform": "dotnet",
      "command": "data-prep",
      "model": "dv01",
-     "ok": false,
-     "error": "Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.    at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String path, OpenFlags flags, Int32 mode, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64& fileLength, UnixFileMode& filePermissions, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)    at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)    at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)    at System.IO.File.ReadAllText(String path, Encoding encoding)    at DataPrep.Run(String[] a) in ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/gen/Gen/DataPrep.cs:line 34    at Gen.Main(String[] a) in ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/gen/Gen/Gen.cs:line 574",
-     "wall_s": 0.29841868599760346,
-     "start": "2026-12-11T00:17:00Z",
-     "end": "2026-12-11T00:17:01Z",
-     "exit_code": 1,
+     "ok": true,
+     "error": null,
+     "process_s": 0.152,
+     "result": {
+      "prepare_s": 0.0381371,
+      "model_dir": "~/claude/lifelib/lifelib/libraries/uslib/products/fixed_deferred_annuity/MYGA_US_SEC",
+      "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/data/dv01",
+      "fields_from_data_layer": 25,
+      "fields_equal_to_shipped": 25,
+      "max_abs_difference": 0,
+      "fields_differing": [],
+      "fields_kept_as_shipped_files": [
+       "esg_P",
+       "shock_key_months"
+      ]
+     },
+     "wall_s": 0.17764947000250686,
+     "start": "2026-12-11T02:24:52Z",
+     "end": "2026-12-11T02:24:53Z",
+     "exit_code": 0,
      "rusage": {
-      "user_s": 0.055,
-      "sys_s": 0.057,
-      "peak_rss_mb": 70.7,
+      "user_s": 0.082,
+      "sys_s": 0.05,
+      "peak_rss_mb": 46.2,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "stderr_tail40": "",
      "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh data-prep dv01 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/data/dv01",
-     "after": "loop-build",
      "flags": [
       "disturbed"
      ],
      "machine": {
       "load1": {
-       "min": 1.5,
-       "mean": 1.5,
-       "max": 1.5
+       "min": 2.44,
+       "mean": 2.44,
+       "max": 2.44
       },
       "mem_avail_mb": {
-       "min": 23008,
-       "mean": 23008.0,
-       "max": 23008
+       "min": 23261,
+       "mean": 23261.0,
+       "max": 23261
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -24294,36 +24307,14 @@
        "max": 3193.9
       },
       "cpu_temp_c": null,
-      "gpu_util_pct": {
-       "min": 0.0,
-       "mean": 0.0,
-       "max": 0.0
-      },
-      "gpu_mem_mb": {
-       "min": 1118.0,
-       "mean": 1118.0,
-       "max": 1118.0
-      },
-      "gpu_temp_c": {
-       "min": 59.5,
-       "mean": 59.5,
-       "max": 59.5
-      },
-      "gpu_power_w": {
-       "min": 14.47,
-       "mean": 14.47,
-       "max": 14.47
-      },
-      "gpu_sm_mhz": {
-       "min": 210.0,
-       "mean": 210.0,
-       "max": 210.0
-      },
-      "gpu_throttle_reasons": [
-       "0x0000000000000001"
-      ],
+      "gpu_util_pct": null,
+      "gpu_mem_mb": null,
+      "gpu_temp_c": null,
+      "gpu_power_w": null,
+      "gpu_sm_mhz": null,
+      "gpu_throttle_reasons": null,
       "samples": 1,
-      "load1_before": 1.5
+      "load1_before": 2.44
      },
      "_key": "[\"data-prep\", \"data-prep\", \"dv01\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/data/dv01\"]"
     }
@@ -26878,28 +26869,47 @@
      "platform": "dotnet",
      "command": "loop-run",
      "model": "dv01",
-     "ok": false,
-     "error": "DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.",
+     "ok": true,
+     "error": null,
      "precision": "f64",
      "toolchain": ".NET 10.0.16 (.NET 10.0.16), RyuJIT, server GC False, no FMA contraction (RyuJIT never contracts), no fast-math",
-     "wall_s": 0.11607726699730847,
-     "start": "2026-12-11T00:17:01Z",
-     "end": "2026-12-11T00:17:01Z",
-     "exit_code": 1,
+     "warmup_s": 0.2158868,
+     "book": "shipped",
+     "policies": 14,
+     "items_per_policy": 39,
+     "workers": 1,
+     "runs_s": [
+      0.0864983,
+      0.0806347,
+      0.0803481
+     ],
+     "best_s": 0.0803481,
+     "policies_per_s": 174.2418302361848,
+     "book_projection_end": 495,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/loop-f64/shipped/liability_pv.bin",
+     "workers_kind": "the calling thread (no parallel machinery)",
+     "wall_s": 0.6047315180039732,
+     "start": "2026-12-11T02:24:53Z",
+     "end": "2026-12-11T02:24:53Z",
+     "exit_code": 0,
      "rusage": {
-      "user_s": 0.08,
-      "sys_s": 0.029,
-      "peak_rss_mb": 70.7,
+      "user_s": 0.564,
+      "sys_s": 0.044,
+      "peak_rss_mb": 47.3,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "stderr_tail40": "",
      "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh loop-run dv01 shipped 1 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/loop-f64/shipped",
      "part": "loop",
-     "book": "shipped",
-     "workers": 1,
      "n": 14,
-     "predicted_pass_s": 0.03604084933333333,
-     "predicted_from": "seed",
+     "predicted_pass_s": 0.05121524533333333,
+     "predicted_from": "measured",
      "reps": 3,
      "info": null,
      "flags": [
@@ -26907,14 +26917,14 @@
      ],
      "machine": {
       "load1": {
-       "min": 1.5,
-       "mean": 1.5,
-       "max": 1.5
+       "min": 2.44,
+       "mean": 2.44,
+       "max": 2.44
       },
       "mem_avail_mb": {
-       "min": 23008,
-       "mean": 23008.0,
-       "max": 23008
+       "min": 23261,
+       "mean": 23261.0,
+       "max": 23261
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -26922,87 +26932,98 @@
        "max": 3193.9
       },
       "cpu_temp_c": null,
-      "gpu_util_pct": {
-       "min": 0.0,
-       "mean": 0.0,
-       "max": 0.0
-      },
-      "gpu_mem_mb": {
-       "min": 1118.0,
-       "mean": 1118.0,
-       "max": 1118.0
-      },
-      "gpu_temp_c": {
-       "min": 59.5,
-       "mean": 59.5,
-       "max": 59.5
-      },
-      "gpu_power_w": {
-       "min": 14.47,
-       "mean": 14.47,
-       "max": 14.47
-      },
-      "gpu_sm_mhz": {
-       "min": 210.0,
-       "mean": 210.0,
-       "max": 210.0
-      },
-      "gpu_throttle_reasons": [
-       "0x0000000000000001"
-      ],
+      "gpu_util_pct": null,
+      "gpu_mem_mb": null,
+      "gpu_temp_c": null,
+      "gpu_power_w": null,
+      "gpu_sm_mhz": null,
+      "gpu_throttle_reasons": null,
       "samples": 1,
-      "load1_before": 1.5
+      "load1_before": 2.44
      },
-     "_key": "[\"run\", \"loop-run\", \"dv01\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/loop-f64/shipped\"]"
+     "_key": "[\"run\", \"loop-run\", \"dv01\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/loop-f64/shipped\"]",
+     "check": {
+      "pass": true,
+      "lines": [
+       "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 6.312e-10, max relative 6.826e-14: PASS",
+       "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 6 bit-equal; max abs difference 1.048e-09, max relative 6.050e-10: PASS",
+       "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 5.788e-10, max relative 7.662e-11: PASS",
+       "shipped: PASS"
+      ]
+     }
     },
     {
      "platform": "dotnet",
      "command": "gpu-run",
      "model": "dv01",
-     "ok": false,
-     "error": "DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.",
+     "ok": true,
+     "error": null,
      "precision": "f64",
      "toolchain": "ILGPU 1.5.3.0 + ILGPU.Algorithms; pow: libdevice __nv_pow/__nv_powf via libNVVM (~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/.toolchain/nvvm/nvidia/cu13/lib/libnvvm.so.4); .NET 10.0.16; MathMode.Default, OptimizationLevel.O2",
      "route": "ilgpu-libdevice",
      "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
      "accelerator_type": "Cuda",
-     "compile_s": 4.4285331,
-     "wall_s": 4.971512506999716,
-     "start": "2026-12-11T00:17:05Z",
-     "end": "2026-12-11T00:17:10Z",
-     "exit_code": 1,
+     "compile_s": 2.3678968,
+     "h2d_s": 0.0135702,
+     "first_launch_s": 0.0363977,
+     "warmup_s": 0.0244602,
+     "d2h_s": 0.0024831,
+     "transfer_s": 0.0160533,
+     "report_s": 3.49e-05,
+     "book": "shipped",
+     "policies": 14,
+     "items_per_policy": 39,
+     "runs_s": [
+      0.0244959,
+      0.0244697,
+      0.0245064
+     ],
+     "best_s": 0.0244697,
+     "policies_per_s": 572.1361520574425,
+     "chunk": 128,
+     "launches": 4,
+     "dv01_device_order_max_rel_diff": 5.988442128236927e-10,
+     "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+     },
+     "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped/liability_pv.bin",
+     "peak_device_mb": 96.44969940185547,
+     "wall_s": 3.1842243950013653,
+     "start": "2026-12-11T02:24:53Z",
+     "end": "2026-12-11T02:24:56Z",
+     "exit_code": 0,
      "rusage": {
-      "user_s": 5.483,
-      "sys_s": 0.638,
-      "peak_rss_mb": 483.7,
+      "user_s": 3.303,
+      "sys_s": 0.545,
+      "peak_rss_mb": 388.0,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "stderr_tail40": "",
      "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh gpu-run dv01 shipped f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped",
      "part": "gpu",
-     "book": "shipped",
      "workers": 1,
      "n": 14,
      "predicted_pass_s": 0.009017876676418679,
      "predicted_from": "seed",
      "reps": 3,
      "info": null,
-     "peak_gpu_mb_sampler": 142.0,
-     "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-     "gpu_power_mean_w": 28.59,
+     "gpu_power_mean_w": 26.88,
      "flags": [
       "disturbed"
      ],
      "machine": {
       "load1": {
-       "min": 1.86,
-       "mean": 1.86,
-       "max": 1.86
+       "min": 2.32,
+       "mean": 2.38,
+       "max": 2.44
       },
       "mem_avail_mb": {
-       "min": 22662,
-       "mean": 22827.4,
-       "max": 23039
+       "min": 22947,
+       "mean": 23066.75,
+       "max": 23215
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -27016,32 +27037,48 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1123.0,
-       "mean": 1203.2,
-       "max": 1260.0
+       "min": 1225.0,
+       "mean": 1293.5,
+       "max": 1362.0
       },
       "gpu_temp_c": {
-       "min": 59.5,
-       "mean": 60.38,
-       "max": 61.1
+       "min": 58.2,
+       "mean": 58.92,
+       "max": 59.7
       },
       "gpu_power_w": {
-       "min": 15.96,
-       "mean": 28.59,
-       "max": 37.13
+       "min": 14.42,
+       "mean": 26.88,
+       "max": 36.93
       },
       "gpu_sm_mhz": {
        "min": 210.0,
-       "mean": 1020.0,
+       "mean": 885.0,
        "max": 1560.0
       },
       "gpu_throttle_reasons": [
        "0x0000000000000001"
       ],
-      "samples": 5,
-      "load1_before": 1.86
+      "samples": 4,
+      "load1_before": 2.44
      },
-     "_key": "[\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped\"]"
+     "_key": "[\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped\"]",
+     "check": {
+      "pass": true,
+      "lines": [
+       "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 27 bit-equal; max abs difference 6.312e-10, max relative 7.131e-14: PASS",
+       "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 10 bit-equal; max abs difference 1.048e-09, max relative 5.988e-10: PASS",
+       "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 5.788e-10, max relative 7.656e-11: PASS",
+       "shipped: PASS"
+      ],
+      "device_order": {
+       "file": "dv01_device.bin",
+       "total_dv01_t0_rel": 4.833941325204037e-13,
+       "limit": 0.005,
+       "pass": true,
+       "max_rel_per_value": 5.988442128236927e-10
+      }
+     }
     },
     {
      "platform": "dotnet",
@@ -31671,14 +31708,55 @@
      "text": "close -1 (time 0): total DV01 reference 50936.2643 candidate 50832.9346; total CS01 reference 60228.7019 candidate 60227.1174\ntotal DV01 at time 0 (relative): PASS  2.03e-03, limit 0.005 (ratio 0.406)\ntotal CS01 at time 0 (relative): PASS  2.63e-05, limit 0.005 (ratio 0.005)\n  info liability_pv per policy (relative): 9.56e-06 (earlier limit 1e-05, ratio 0.956)\n  info liability_pv book totals (relative): 6.30e-06 (earlier limit 1e-05, ratio 0.630)\n  info (a) key-rate dv01, error / |close total DV01|: 1.09e-03 (earlier limit 0.001, ratio 1.089)\n  info (b) close total DV01, all closes (relative): 3.44e-03 (earlier limit 0.001, ratio 3.435)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.84e-03 (earlier limit 0.001, ratio 2.841)\n  info (d) cs01 per close and key (relative): 1.08e-03 (earlier limit 0.001, ratio 1.078)\n  info total CS01, all closes (relative): 3.92e-04 (earlier limit 0.001, ratio 0.392)\nprecision dv01: PASS\n"
     },
     {
-     "pass": false,
-     "error": "files: FAIL [Errno 2] No such file or directory: '~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped/liability_pv.bin'\n",
      "model": "dv01",
+     "tests": {
+      "total DV01 at time 0 (relative)": {
+       "pass": true,
+       "worst": 0.0017107580185162907,
+       "limit": 0.005
+      },
+      "total CS01 at time 0 (relative)": {
+       "pass": true,
+       "worst": 6.207782645897448e-05,
+       "limit": 0.005
+      }
+     },
+     "info": {
+      "liability_pv per policy (relative)": {
+       "worst": 1.0621448395338809e-05,
+       "earlier_limit": 1e-05
+      },
+      "liability_pv book totals (relative)": {
+       "worst": 2.010272877248798e-06,
+       "earlier_limit": 1e-05
+      },
+      "(a) key-rate dv01, error / |close total DV01|": {
+       "worst": 0.0007515236472021967,
+       "earlier_limit": 0.001
+      },
+      "(b) close total DV01, all closes (relative)": {
+       "worst": 0.002106430288641437,
+       "earlier_limit": 0.001
+      },
+      "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+       "worst": 1.1520963203043275,
+       "earlier_limit": 0.001
+      },
+      "(d) cs01 per close and key (relative)": {
+       "worst": 0.001221879313979586,
+       "earlier_limit": 0.001
+      },
+      "total CS01, all closes (relative)": {
+       "worst": 0.00031005508822705657,
+       "earlier_limit": 0.001
+      }
+     },
+     "pass": true,
      "part": "gpu",
      "book": "shipped",
      "precision": "f32",
      "against": "own f64",
-     "text": "files: FAIL [Errno 2] No such file or directory: '~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped/liability_pv.bin'\n"
+     "text": "close -1 (time 0): total DV01 reference 481.657985 candidate 480.833984; total CS01 reference 592.476189 candidate 592.512969\ntotal DV01 at time 0 (relative): PASS  1.71e-03, limit 0.005 (ratio 0.342)\ntotal CS01 at time 0 (relative): PASS  6.21e-05, limit 0.005 (ratio 0.012)\n  info liability_pv per policy (relative): 1.06e-05 (earlier limit 1e-05, ratio 1.062)\n  info liability_pv book totals (relative): 2.01e-06 (earlier limit 1e-05, ratio 0.201)\n  info (a) key-rate dv01, error / |close total DV01|: 7.52e-04 (earlier limit 0.001, ratio 0.752)\n  info (b) close total DV01, all closes (relative): 2.11e-03 (earlier limit 0.001, ratio 2.106)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 1.15e+00 (earlier limit 0.001, ratio 1152.096)\n  info (d) cs01 per close and key (relative): 1.22e-03 (earlier limit 0.001, ratio 1.222)\n  info total CS01, all closes (relative): 3.10e-04 (earlier limit 0.001, ratio 0.310)\nprecision dv01: PASS\n"
     },
     {
      "model": "dv01",
@@ -35632,6 +35710,249 @@
      "book": "twins1050",
      "precision": "f32",
      "against": "reference f64"
+    }
+   ],
+   "replaced_by_rerun": [
+    {
+     "platform": "dotnet",
+     "command": "loop-run",
+     "model": "dv01",
+     "ok": false,
+     "error": "DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.",
+     "precision": "f64",
+     "toolchain": ".NET 10.0.16 (.NET 10.0.16), RyuJIT, server GC False, no FMA contraction (RyuJIT never contracts), no fast-math",
+     "wall_s": 0.11607726699730847,
+     "start": "2026-12-11T00:17:01Z",
+     "end": "2026-12-11T00:17:01Z",
+     "exit_code": 1,
+     "rusage": {
+      "user_s": 0.08,
+      "sys_s": 0.029,
+      "peak_rss_mb": 70.7,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "stderr_tail40": "",
+     "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh loop-run dv01 shipped 1 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/loop-f64/shipped",
+     "part": "loop",
+     "book": "shipped",
+     "workers": 1,
+     "n": 14,
+     "predicted_pass_s": 0.03604084933333333,
+     "predicted_from": "seed",
+     "reps": 3,
+     "info": null,
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 1.5,
+       "mean": 1.5,
+       "max": 1.5
+      },
+      "mem_avail_mb": {
+       "min": 23008,
+       "mean": 23008.0,
+       "max": 23008
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1118.0,
+       "mean": 1118.0,
+       "max": 1118.0
+      },
+      "gpu_temp_c": {
+       "min": 59.5,
+       "mean": 59.5,
+       "max": 59.5
+      },
+      "gpu_power_w": {
+       "min": 14.47,
+       "mean": 14.47,
+       "max": 14.47
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 1,
+      "load1_before": 1.5
+     },
+     "_key": "[\"run\", \"loop-run\", \"dv01\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/loop-f64/shipped\"]"
+    },
+    {
+     "platform": "dotnet",
+     "command": "gpu-run",
+     "model": "dv01",
+     "ok": false,
+     "error": "DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.",
+     "precision": "f64",
+     "toolchain": "ILGPU 1.5.3.0 + ILGPU.Algorithms; pow: libdevice __nv_pow/__nv_powf via libNVVM (~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/.toolchain/nvvm/nvidia/cu13/lib/libnvvm.so.4); .NET 10.0.16; MathMode.Default, OptimizationLevel.O2",
+     "route": "ilgpu-libdevice",
+     "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+     "accelerator_type": "Cuda",
+     "compile_s": 4.4285331,
+     "wall_s": 4.971512506999716,
+     "start": "2026-12-11T00:17:05Z",
+     "end": "2026-12-11T00:17:10Z",
+     "exit_code": 1,
+     "rusage": {
+      "user_s": 5.483,
+      "sys_s": 0.638,
+      "peak_rss_mb": 483.7,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "stderr_tail40": "",
+     "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh gpu-run dv01 shipped f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped",
+     "part": "gpu",
+     "book": "shipped",
+     "workers": 1,
+     "n": 14,
+     "predicted_pass_s": 0.009017876676418679,
+     "predicted_from": "seed",
+     "reps": 3,
+     "info": null,
+     "peak_gpu_mb_sampler": 142.0,
+     "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+     "gpu_power_mean_w": 28.59,
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 1.86,
+       "mean": 1.86,
+       "max": 1.86
+      },
+      "mem_avail_mb": {
+       "min": 22662,
+       "mean": 22827.4,
+       "max": 23039
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1123.0,
+       "mean": 1203.2,
+       "max": 1260.0
+      },
+      "gpu_temp_c": {
+       "min": 59.5,
+       "mean": 60.38,
+       "max": 61.1
+      },
+      "gpu_power_w": {
+       "min": 15.96,
+       "mean": 28.59,
+       "max": 37.13
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 1020.0,
+       "max": 1560.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 5,
+      "load1_before": 1.86
+     },
+     "_key": "[\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped\"]"
+    },
+    {
+     "platform": "dotnet",
+     "command": "data-prep",
+     "model": "dv01",
+     "ok": false,
+     "error": "Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.    at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String path, OpenFlags flags, Int32 mode, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64& fileLength, UnixFileMode& filePermissions, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)    at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)    at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)    at System.IO.File.ReadAllText(String path, Encoding encoding)    at DataPrep.Run(String[] a) in ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/gen/Gen/DataPrep.cs:line 34    at Gen.Main(String[] a) in ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/gen/Gen/Gen.cs:line 574",
+     "wall_s": 0.29841868599760346,
+     "start": "2026-12-11T00:17:00Z",
+     "end": "2026-12-11T00:17:01Z",
+     "exit_code": 1,
+     "rusage": {
+      "user_s": 0.055,
+      "sys_s": 0.057,
+      "peak_rss_mb": 70.7,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "stderr_tail40": "",
+     "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/dotnet/run.sh data-prep dv01 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/data/dv01",
+     "after": "loop-build",
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 1.5,
+       "mean": 1.5,
+       "max": 1.5
+      },
+      "mem_avail_mb": {
+       "min": 23008,
+       "mean": 23008.0,
+       "max": 23008
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1118.0,
+       "mean": 1118.0,
+       "max": 1118.0
+      },
+      "gpu_temp_c": {
+       "min": 59.5,
+       "mean": 59.5,
+       "max": 59.5
+      },
+      "gpu_power_w": {
+       "min": 14.47,
+       "mean": 14.47,
+       "max": 14.47
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 1,
+      "load1_before": 1.5
+     },
+     "_key": "[\"data-prep\", \"data-prep\", \"dv01\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/data/dv01\"]"
     }
    ]
   },
@@ -56740,50 +57061,83 @@
    "recursive": [
     {
      "command": "taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_shipped_1/out shipped 1",
-     "wall_s": 0.04942893599945819,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:22:32Z",
-     "end": "2026-12-11T00:22:32Z",
+     "wall_s": 0.1356331470014993,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:23:10Z",
+     "end": "2026-12-11T02:23:10Z",
      "rusage": {
-      "user_s": 0.0036699999999999997,
-      "sys_s": 0.005856,
-      "peak_rss_mb": 70.7,
+      "user_s": 0.06458599999999999,
+      "sys_s": 0.016012,
+      "peak_rss_mb": 41.5,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": true,
      "placement": "core 3 (taskset), as the kit",
-     "peak_rss_mb_measured": 11.63671875,
-     "stderr_tail40": "run.sh myga: run ./run.sh build myga first",
+     "peak_rss_mb_measured": 14.42578125,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "myga",
+      "book": "shipped",
+      "threads": 1,
+      "workers_kind": "processes",
+      "cores": 1,
+      "load_average_at_start": 2.84,
+      "process_s": 0.051116,
+      "load_inputs_s": 0.0005467589944601059,
+      "first_run_s": 0.010357696999562904,
+      "warm_run_s": 0.008618261002993677,
+      "peak_rss_mb": 13.8984375,
+      "n_projection_items": 14,
+      "rss_after_load_mb": 9.1484375
+     },
+     "load_inputs_s": 0.0005467589944601059,
+     "first_run_s": 0.010357696999562904,
+     "warm_run_s": 0.008618261002993677,
+     "process_s": 0.051116,
+     "peak_rss_mb": 13.8984375,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "myga_results.bin: MISSING",
-       "shipped: MISSING"
+       "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00",
+       "myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00",
+       "timing_myga.json: all fields present (information)",
+       "shipped: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh myga: run ./run.sh build myga first\n",
+     "ok": true,
      "part": "recursive",
      "model": "myga",
      "book": "shipped",
      "workers": 1,
      "n": 0,
      "predicted_pass_s": null,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
-     "flags": [],
+     "runs_s": [
+      0.008618261002993677
+     ],
+     "warmup_s": 0.010357696999562904,
+     "best_s": 0.008618261002993677,
+     "startup_s": 0.014903519991456067,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+     "flags": [
+      "disturbed"
+     ],
      "machine": {
       "load1": {
-       "min": 1.0,
-       "mean": 1.0,
-       "max": 1.0
+       "min": 2.91,
+       "mean": 2.91,
+       "max": 2.91
       },
       "mem_avail_mb": {
-       "min": 23038,
-       "mean": 23038.0,
-       "max": 23038
+       "min": 23010,
+       "mean": 23010.0,
+       "max": 23010
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -56797,77 +57151,112 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1302.0,
-       "mean": 1302.0,
-       "max": 1302.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 61.6,
-       "mean": 61.6,
-       "max": 61.6
+       "min": 56.8,
+       "mean": 56.8,
+       "max": 56.8
       },
       "gpu_power_w": {
-       "min": 28.29,
-       "mean": 28.29,
-       "max": 28.29
+       "min": 14.15,
+       "mean": 14.15,
+       "max": 14.15
       },
       "gpu_sm_mhz": {
-       "min": 1560.0,
-       "mean": 1560.0,
-       "max": 1560.0
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
       },
-      "gpu_throttle_reasons": null,
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
       "samples": 1,
-      "load1_before": 1.0
+      "load1_before": 2.84
      },
      "_key": "[\"rec\", \"myga\", \"shipped\", 1]"
     },
     {
      "command": "taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_shipped_1/out shipped 1",
-     "wall_s": 0.0467170449992409,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:22:32Z",
-     "end": "2026-12-11T00:22:32Z",
+     "wall_s": 0.11311599000327988,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:23:10Z",
+     "end": "2026-12-11T02:23:10Z",
      "rusage": {
-      "user_s": 0.0027359999999999997,
-      "sys_s": 0.006921999999999999,
-      "peak_rss_mb": 70.7,
+      "user_s": 0.054238999999999996,
+      "sys_s": 0.019757999999999998,
+      "peak_rss_mb": 41.5,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": true,
      "placement": "core 3 (taskset), as the kit",
-     "peak_rss_mb_measured": 11.671875,
-     "stderr_tail40": "run.sh unseen: run ./run.sh build ulsg first",
+     "peak_rss_mb_measured": 14.75390625,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "unseen",
+      "book": "shipped",
+      "threads": 1,
+      "workers_kind": "processes",
+      "cores": 1,
+      "load_average_at_start": 2.84,
+      "process_s": 0.045073,
+      "load_inputs_s": 0.0004260929999873042,
+      "first_run_s": 0.009590951005520765,
+      "warm_run_s": 0.007148781995056197,
+      "peak_rss_mb": 14.375,
+      "n_projection_items": 9,
+      "rss_after_load_mb": 9.046875
+     },
+     "load_inputs_s": 0.0004260929999873042,
+     "first_run_s": 0.009590951005520765,
+     "warm_run_s": 0.007148781995056197,
+     "process_s": 0.045073,
+     "peak_rss_mb": 14.375,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "unseen_results.bin: MISSING",
-       "shipped: MISSING"
+       "pols_if: 6813 of 6813 within tolerance, 6813 bit-equal, max abs difference 0.000e+00",
+       "unseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00",
+       "timing_unseen.json: all fields present (information)",
+       "shipped: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh unseen: run ./run.sh build ulsg first\n",
+     "ok": true,
      "part": "recursive",
      "model": "ulsg",
      "book": "shipped",
      "workers": 1,
      "n": 0,
      "predicted_pass_s": null,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
-     "flags": [],
+     "runs_s": [
+      0.007148781995056197
+     ],
+     "warmup_s": 0.009590951005520765,
+     "best_s": 0.007148781995056197,
+     "startup_s": 0.014035703009310646,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+     "flags": [
+      "disturbed"
+     ],
      "machine": {
       "load1": {
-       "min": 1.0,
-       "mean": 1.0,
-       "max": 1.0
+       "min": 2.91,
+       "mean": 2.91,
+       "max": 2.91
       },
       "mem_avail_mb": {
-       "min": 23038,
-       "mean": 23038.0,
-       "max": 23038
+       "min": 23010,
+       "mean": 23010.0,
+       "max": 23010
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -56881,77 +57270,112 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1302.0,
-       "mean": 1302.0,
-       "max": 1302.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 61.6,
-       "mean": 61.6,
-       "max": 61.6
+       "min": 56.8,
+       "mean": 56.8,
+       "max": 56.8
       },
       "gpu_power_w": {
-       "min": 28.29,
-       "mean": 28.29,
-       "max": 28.29
+       "min": 14.15,
+       "mean": 14.15,
+       "max": 14.15
       },
       "gpu_sm_mhz": {
-       "min": 1560.0,
-       "mean": 1560.0,
-       "max": 1560.0
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
       },
-      "gpu_throttle_reasons": null,
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
       "samples": 1,
-      "load1_before": 1.0
+      "load1_before": 2.84
      },
      "_key": "[\"rec\", \"unseen\", \"shipped\", 1]"
     },
     {
      "command": "taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_shipped_1/out shipped 1",
-     "wall_s": 0.049225804999878164,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:22:33Z",
-     "end": "2026-12-11T00:22:33Z",
+     "wall_s": 0.19851381800253876,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:23:10Z",
+     "end": "2026-12-11T02:23:11Z",
      "rusage": {
-      "user_s": 0.004399999999999999,
-      "sys_s": 0.005149,
-      "peak_rss_mb": 70.7,
+      "user_s": 0.126007,
+      "sys_s": 0.024385,
+      "peak_rss_mb": 41.5,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": true,
      "placement": "core 3 (taskset), as the kit",
-     "peak_rss_mb_measured": 11.62890625,
-     "stderr_tail40": "run.sh va: run ./run.sh build va first",
+     "peak_rss_mb_measured": 29.70703125,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "va",
+      "book": "shipped",
+      "threads": 1,
+      "workers_kind": "processes",
+      "cores": 1,
+      "load_average_at_start": 2.84,
+      "process_s": 0.124335,
+      "load_inputs_s": 0.005066507997980807,
+      "first_run_s": 0.02755271000205539,
+      "warm_run_s": 0.022564364997379016,
+      "peak_rss_mb": 29.296875,
+      "n_projection_items": 23,
+      "rss_after_load_mb": 16.046875
+     },
+     "load_inputs_s": 0.005066507997980807,
+     "first_run_s": 0.02755271000205539,
+     "warm_run_s": 0.022564364997379016,
+     "process_s": 0.124335,
+     "peak_rss_mb": 29.296875,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "va_results.bin: MISSING",
-       "shipped: MISSING"
+       "pols_if: 16905 of 16905 within tolerance, 16905 bit-equal, max abs difference 0.000e+00",
+       "va_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 338100 bit-equal; max abs difference 0.000e+00",
+       "timing_va.json: all fields present (information)",
+       "shipped: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh va: run ./run.sh build va first\n",
+     "ok": true,
      "part": "recursive",
      "model": "va",
      "book": "shipped",
      "workers": 1,
      "n": 0,
      "predicted_pass_s": null,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
-     "flags": [],
+     "runs_s": [
+      0.022564364997379016
+     ],
+     "warmup_s": 0.02755271000205539,
+     "best_s": 0.022564364997379016,
+     "startup_s": 0.02908919500580756,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
+     "flags": [
+      "disturbed"
+     ],
      "machine": {
       "load1": {
-       "min": 1.0,
-       "mean": 1.0,
-       "max": 1.0
+       "min": 2.84,
+       "mean": 2.84,
+       "max": 2.84
       },
       "mem_avail_mb": {
-       "min": 23038,
-       "mean": 23038.0,
-       "max": 23038
+       "min": 22994,
+       "mean": 22994.0,
+       "max": 22994
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -56965,28 +57389,30 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1302.0,
-       "mean": 1302.0,
-       "max": 1302.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 61.6,
-       "mean": 61.6,
-       "max": 61.6
+       "min": 56.8,
+       "mean": 56.8,
+       "max": 56.8
       },
       "gpu_power_w": {
-       "min": 28.29,
-       "mean": 28.29,
-       "max": 28.29
+       "min": 14.15,
+       "mean": 14.15,
+       "max": 14.15
       },
       "gpu_sm_mhz": {
-       "min": 1560.0,
-       "mean": 1560.0,
-       "max": 1560.0
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
       },
-      "gpu_throttle_reasons": null,
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
       "samples": 1,
-      "load1_before": 1.0
+      "load1_before": 2.84
      },
      "_key": "[\"rec\", \"va\", \"shipped\", 1]"
     },
@@ -57112,52 +57538,83 @@
     },
     {
      "command": "taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_timing11200_1/out timing11200 1",
-     "wall_s": 0.04933039499883307,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:53:05Z",
-     "end": "2026-12-11T00:53:05Z",
+     "wall_s": 27.82769321899832,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:23:11Z",
+     "end": "2026-12-11T02:23:39Z",
      "rusage": {
-      "user_s": 0.00454,
-      "sys_s": 0.004966,
-      "peak_rss_mb": 86.9,
+      "user_s": 27.752299999999998,
+      "sys_s": 0.042415,
+      "peak_rss_mb": 41.5,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": true,
      "placement": "core 3 (taskset), as the kit",
-     "peak_rss_mb_measured": 11.64453125,
-     "stderr_tail40": "run.sh myga: run ./run.sh build myga first",
+     "peak_rss_mb_measured": 30.80859375,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "myga",
+      "book": "timing11200",
+      "threads": 1,
+      "workers_kind": "processes",
+      "cores": 1,
+      "load_average_at_start": 2.84,
+      "process_s": 27.755494,
+      "load_inputs_s": 0.0038293580000754446,
+      "first_run_s": 6.939315500996599,
+      "warm_run_s": 6.867080923002504,
+      "peak_rss_mb": 30.55859375,
+      "n_projection_items": 11200,
+      "rss_after_load_mb": 13.18359375
+     },
+     "load_inputs_s": 0.0038293580000754446,
+     "first_run_s": 6.939315500996599,
+     "warm_run_s": 6.867080923002504,
+     "process_s": 27.755494,
+     "peak_rss_mb": 30.55859375,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "myga_totals.bin: MISSING",
-       "timing: MISSING"
+       "pols_if: 495 of 495 within tolerance, 495 bit-equal, max abs difference 0.000e+00",
+       "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00",
+       "timing_myga.json: all fields present (information)",
+       "timing: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh myga: run ./run.sh build myga first\n",
+     "ok": true,
      "part": "recursive",
      "model": "myga",
      "book": "timing11200",
      "workers": 1,
      "n": 11200,
      "predicted_pass_s": 5.447700021000173,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
+     "runs_s": [
+      6.867080923002504
+     ],
+     "warmup_s": 6.939315500996599,
+     "best_s": 6.867080923002504,
+     "startup_s": 0.2149357299958865,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
      "flags": [
       "disturbed"
      ],
      "machine": {
       "load1": {
-       "min": 6.94,
-       "mean": 6.94,
-       "max": 6.94
+       "min": 2.21,
+       "mean": 2.52,
+       "max": 2.84
       },
       "mem_avail_mb": {
-       "min": 23180,
-       "mean": 23180.0,
-       "max": 23180
+       "min": 22994,
+       "mean": 23170.59,
+       "max": 23280
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -57171,81 +57628,112 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1232.0,
-       "mean": 1232.0,
-       "max": 1232.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 62.0,
-       "mean": 62.0,
-       "max": 62.0
+       "min": 56.8,
+       "mean": 57.07,
+       "max": 57.3
       },
       "gpu_power_w": {
-       "min": 14.72,
-       "mean": 14.72,
-       "max": 14.72
+       "min": 6.1,
+       "mean": 14.33,
+       "max": 19.73
       },
       "gpu_sm_mhz": {
        "min": 210.0,
-       "mean": 210.0,
-       "max": 210.0
+       "mean": 231.72,
+       "max": 420.0
       },
       "gpu_throttle_reasons": [
        "0x0000000000000001"
       ],
-      "samples": 1,
-      "load1_before": 6.94
+      "samples": 29,
+      "load1_before": 2.84
      },
      "_key": "[\"rec\", \"myga\", \"timing11200\", 1]"
     },
     {
      "command": "./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_timing11200_8/out timing11200 8",
-     "wall_s": 0.04719902500073658,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:53:05Z",
-     "end": "2026-12-11T00:53:05Z",
+     "wall_s": 5.794637894003245,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:23:39Z",
+     "end": "2026-12-11T02:23:45Z",
      "rusage": {
-      "user_s": 0.002238,
-      "sys_s": 0.00363,
-      "peak_rss_mb": 86.9,
+      "user_s": 38.524357,
+      "sys_s": 0.379943,
+      "peak_rss_mb": 139.8,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": false,
      "placement": "left to the operating system",
-     "peak_rss_mb_measured": 11.65625,
-     "stderr_tail40": "run.sh myga: run ./run.sh build myga first",
+     "peak_rss_mb_measured": 139.7734375,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "myga",
+      "book": "timing11200",
+      "threads": 8,
+      "workers_kind": "processes",
+      "cores": 16,
+      "load_average_at_start": 2.21,
+      "process_s": 5.706839,
+      "load_inputs_s": 0.0036845499998889863,
+      "first_run_s": 1.3790510350008844,
+      "warm_run_s": 1.3117927760031307,
+      "peak_rss_mb": 370.6171875,
+      "n_projection_items": 11200,
+      "rss_after_load_mb": 15.3984375
+     },
+     "load_inputs_s": 0.0036845499998889863,
+     "first_run_s": 1.3790510350008844,
+     "warm_run_s": 1.3117927760031307,
+     "process_s": 5.706839,
+     "peak_rss_mb": 370.6171875,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "myga_totals.bin: MISSING",
-       "timing: MISSING"
+       "pols_if: 495 of 495 within tolerance, 3 bit-equal, max abs difference 1.073e-09",
+       "myga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2971 bit-equal; max abs difference 5.560e-04",
+       "timing_myga.json: all fields present (information)",
+       "timing: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh myga: run ./run.sh build myga first\n",
+     "ok": true,
      "part": "recursive",
      "model": "myga",
      "book": "timing11200",
      "workers": 8,
      "n": 11200,
-     "predicted_pass_s": 0.9392586243103747,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
+     "predicted_pass_s": 1.1839794694831904,
+     "runs_s": [
+      1.3117927760031307
+     ],
+     "warmup_s": 1.3790510350008844,
+     "best_s": 1.3117927760031307,
+     "startup_s": 0.39240963698972386,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
      "flags": [
       "disturbed"
      ],
      "machine": {
       "load1": {
-       "min": 6.94,
-       "mean": 6.94,
-       "max": 6.94
+       "min": 2.21,
+       "mean": 2.54,
+       "max": 2.67
       },
       "mem_avail_mb": {
-       "min": 23160,
-       "mean": 23160.0,
-       "max": 23160
+       "min": 23110,
+       "mean": 23166.14,
+       "max": 23280
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -57259,19 +57747,19 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1232.0,
-       "mean": 1232.0,
-       "max": 1232.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 61.9,
-       "mean": 61.9,
-       "max": 61.9
+       "min": 57.1,
+       "mean": 57.29,
+       "max": 57.5
       },
       "gpu_power_w": {
-       "min": 14.73,
-       "mean": 14.73,
-       "max": 14.73
+       "min": 13.78,
+       "mean": 14.04,
+       "max": 14.35
       },
       "gpu_sm_mhz": {
        "min": 210.0,
@@ -57281,59 +57769,90 @@
       "gpu_throttle_reasons": [
        "0x0000000000000001"
       ],
-      "samples": 1,
-      "load1_before": 6.94
+      "samples": 7,
+      "load1_before": 2.21
      },
      "_key": "[\"rec\", \"myga\", \"timing11200\", 8]"
     },
     {
      "command": "taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_timing9000_1/out timing9000 1",
-     "wall_s": 0.047194339997076895,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:53:05Z",
-     "end": "2026-12-11T00:53:05Z",
+     "wall_s": 28.08389156699559,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:23:45Z",
+     "end": "2026-12-11T02:24:13Z",
      "rusage": {
-      "user_s": 0.0040089999999999995,
-      "sys_s": 0.004641,
-      "peak_rss_mb": 86.9,
+      "user_s": 27.999435,
+      "sys_s": 0.043271,
+      "peak_rss_mb": 42.1,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": true,
      "placement": "core 3 (taskset), as the kit",
-     "peak_rss_mb_measured": 11.6640625,
-     "stderr_tail40": "run.sh unseen: run ./run.sh build ulsg first",
+     "peak_rss_mb_measured": 36.890625,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "unseen",
+      "book": "timing9000",
+      "threads": 1,
+      "workers_kind": "processes",
+      "cores": 1,
+      "load_average_at_start": 2.67,
+      "process_s": 28.001296,
+      "load_inputs_s": 0.002361961996939499,
+      "first_run_s": 7.056083902003593,
+      "warm_run_s": 6.865141868001956,
+      "peak_rss_mb": 36.640625,
+      "n_projection_items": 9000,
+      "rss_after_load_mb": 11.5625
+     },
+     "load_inputs_s": 0.002361961996939499,
+     "first_run_s": 7.056083902003593,
+     "warm_run_s": 6.865141868001956,
+     "process_s": 28.001296,
+     "peak_rss_mb": 36.640625,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "unseen_totals.bin: MISSING",
-       "timing: MISSING"
+       "pols_if: 757 of 757 within tolerance, 757 bit-equal, max abs difference 0.000e+00",
+       "unseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 11355 bit-equal; max abs difference 0.000e+00",
+       "timing_unseen.json: all fields present (information)",
+       "timing: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh unseen: run ./run.sh build ulsg first\n",
+     "ok": true,
      "part": "recursive",
      "model": "ulsg",
      "book": "timing9000",
      "workers": 1,
      "n": 9000,
      "predicted_pass_s": 6.021375205499908,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
+     "runs_s": [
+      6.865141868001956
+     ],
+     "warmup_s": 7.056083902003593,
+     "best_s": 6.865141868001956,
+     "startup_s": 0.34978649399053907,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
      "flags": [
       "disturbed"
      ],
      "machine": {
       "load1": {
-       "min": 6.94,
-       "mean": 6.94,
-       "max": 6.94
+       "min": 2.08,
+       "mean": 2.33,
+       "max": 2.67
       },
       "mem_avail_mb": {
-       "min": 23160,
-       "mean": 23160.0,
-       "max": 23160
+       "min": 23229,
+       "mean": 23248.55,
+       "max": 23261
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -57347,81 +57866,112 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1232.0,
-       "mean": 1232.0,
-       "max": 1232.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 61.9,
-       "mean": 61.9,
-       "max": 61.9
+       "min": 57.3,
+       "mean": 57.59,
+       "max": 58.0
       },
       "gpu_power_w": {
-       "min": 14.73,
-       "mean": 14.73,
-       "max": 14.73
+       "min": 6.1,
+       "mean": 14.15,
+       "max": 19.68
       },
       "gpu_sm_mhz": {
        "min": 210.0,
-       "mean": 210.0,
-       "max": 210.0
+       "mean": 224.48,
+       "max": 420.0
       },
       "gpu_throttle_reasons": [
        "0x0000000000000001"
       ],
-      "samples": 1,
-      "load1_before": 6.94
+      "samples": 29,
+      "load1_before": 2.67
      },
      "_key": "[\"rec\", \"unseen\", \"timing9000\", 1]"
     },
     {
      "command": "./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_timing9000_8/out timing9000 8",
-     "wall_s": 0.04939996500615962,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:53:05Z",
-     "end": "2026-12-11T00:53:05Z",
+     "wall_s": 5.876248492997547,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:24:13Z",
+     "end": "2026-12-11T02:24:19Z",
      "rusage": {
-      "user_s": 0.000535,
-      "sys_s": 0.00499,
-      "peak_rss_mb": 86.9,
+      "user_s": 40.524811,
+      "sys_s": 0.5111749999999999,
+      "peak_rss_mb": 192.4,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": false,
      "placement": "left to the operating system",
-     "peak_rss_mb_measured": 11.64453125,
-     "stderr_tail40": "run.sh unseen: run ./run.sh build ulsg first",
+     "peak_rss_mb_measured": 192.3671875,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "unseen",
+      "book": "timing9000",
+      "threads": 8,
+      "workers_kind": "processes",
+      "cores": 16,
+      "load_average_at_start": 2.08,
+      "process_s": 5.788973,
+      "load_inputs_s": 0.002181391006160993,
+      "first_run_s": 1.4420121009970899,
+      "warm_run_s": 1.3766057920001913,
+      "peak_rss_mb": 471.1484375,
+      "n_projection_items": 9000,
+      "rss_after_load_mb": 13.7265625
+     },
+     "load_inputs_s": 0.002181391006160993,
+     "first_run_s": 1.4420121009970899,
+     "warm_run_s": 1.3766057920001913,
+     "process_s": 5.788973,
+     "peak_rss_mb": 471.1484375,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "unseen_totals.bin: MISSING",
-       "timing: MISSING"
+       "pols_if: 757 of 757 within tolerance, 32 bit-equal, max abs difference 4.284e-10",
+       "unseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6214 bit-equal; max abs difference 1.930e-03",
+       "timing_unseen.json: all fields present (information)",
+       "timing: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh unseen: run ./run.sh build ulsg first\n",
+     "ok": true,
      "part": "recursive",
      "model": "ulsg",
      "book": "timing9000",
      "workers": 8,
      "n": 9000,
-     "predicted_pass_s": 1.0381681388792945,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
+     "predicted_pass_s": 1.1836451496555096,
+     "runs_s": [
+      1.3766057920001913
+     ],
+     "warmup_s": 1.4420121009970899,
+     "best_s": 1.3766057920001913,
+     "startup_s": 0.21714352300233664,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
      "flags": [
       "disturbed"
      ],
      "machine": {
       "load1": {
-       "min": 6.94,
-       "mean": 6.94,
-       "max": 6.94
+       "min": 2.08,
+       "mean": 2.45,
+       "max": 2.72
       },
       "mem_avail_mb": {
-       "min": 23160,
-       "mean": 23160.0,
-       "max": 23160
+       "min": 23064,
+       "mean": 23096.14,
+       "max": 23254
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -57435,81 +57985,112 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1232.0,
-       "mean": 1232.0,
-       "max": 1232.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 61.9,
-       "mean": 61.9,
-       "max": 61.9
+       "min": 57.3,
+       "mean": 57.5,
+       "max": 57.8
       },
       "gpu_power_w": {
-       "min": 14.73,
-       "mean": 14.73,
-       "max": 14.73
+       "min": 14.14,
+       "mean": 15.91,
+       "max": 20.19
       },
       "gpu_sm_mhz": {
        "min": 210.0,
-       "mean": 210.0,
-       "max": 210.0
+       "mean": 240.0,
+       "max": 420.0
       },
       "gpu_throttle_reasons": [
        "0x0000000000000001"
       ],
-      "samples": 1,
-      "load1_before": 6.94
+      "samples": 7,
+      "load1_before": 2.08
      },
      "_key": "[\"rec\", \"unseen\", \"timing9000\", 8]"
     },
     {
      "command": "taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_timing6647_1/out timing6647 1",
-     "wall_s": 0.04706674900080543,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:53:05Z",
-     "end": "2026-12-11T00:53:05Z",
+     "wall_s": 26.566998913003772,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:24:19Z",
+     "end": "2026-12-11T02:24:45Z",
      "rusage": {
-      "user_s": 0.005033999999999999,
-      "sys_s": 0.00433,
-      "peak_rss_mb": 86.9,
+      "user_s": 26.502368,
+      "sys_s": 0.052514,
+      "peak_rss_mb": 54.0,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": true,
      "placement": "core 3 (taskset), as the kit",
-     "peak_rss_mb_measured": 11.640625,
-     "stderr_tail40": "run.sh va: run ./run.sh build va first",
+     "peak_rss_mb_measured": 53.95703125,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "va",
+      "book": "timing6647",
+      "threads": 1,
+      "workers_kind": "processes",
+      "cores": 1,
+      "load_average_at_start": 2.72,
+      "process_s": 26.488242,
+      "load_inputs_s": 0.006287352996878326,
+      "first_run_s": 6.79330166499858,
+      "warm_run_s": 6.525462901001447,
+      "peak_rss_mb": 53.68359375,
+      "n_projection_items": 6647,
+      "rss_after_load_mb": 17.67578125
+     },
+     "load_inputs_s": 0.006287352996878326,
+     "first_run_s": 6.79330166499858,
+     "warm_run_s": 6.525462901001447,
+     "process_s": 26.488242,
+     "peak_rss_mb": 53.68359375,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "va_totals.bin: MISSING",
-       "timing: MISSING"
+       "pols_if: 735 of 735 within tolerance, 735 bit-equal, max abs difference 0.000e+00",
+       "va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 14700 bit-equal; max abs difference 0.000e+00",
+       "timing_va.json: all fields present (information)",
+       "timing: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh va: run ./run.sh build va first\n",
+     "ok": true,
      "part": "recursive",
      "model": "va",
      "book": "timing6647",
      "workers": 1,
      "n": 6647,
      "predicted_pass_s": 6.800580721499728,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
+     "runs_s": [
+      6.525462901001447
+     ],
+     "warmup_s": 6.79330166499858,
+     "best_s": 6.525462901001447,
+     "startup_s": 0.11855163199707874,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
      "flags": [
       "disturbed"
      ],
      "machine": {
       "load1": {
-       "min": 6.94,
-       "mean": 6.94,
-       "max": 6.94
+       "min": 2.13,
+       "mean": 2.37,
+       "max": 2.72
       },
       "mem_avail_mb": {
-       "min": 23160,
-       "mean": 23160.0,
-       "max": 23160
+       "min": 23080,
+       "mean": 23198.41,
+       "max": 23239
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -57523,81 +58104,112 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1232.0,
-       "mean": 1232.0,
-       "max": 1232.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 61.9,
-       "mean": 61.9,
-       "max": 61.9
+       "min": 57.7,
+       "mean": 57.96,
+       "max": 58.3
       },
       "gpu_power_w": {
-       "min": 14.73,
-       "mean": 14.73,
-       "max": 14.73
+       "min": 6.1,
+       "mean": 14.14,
+       "max": 17.5
       },
       "gpu_sm_mhz": {
        "min": 210.0,
-       "mean": 210.0,
-       "max": 210.0
+       "mean": 225.56,
+       "max": 420.0
       },
       "gpu_throttle_reasons": [
        "0x0000000000000001"
       ],
-      "samples": 1,
-      "load1_before": 6.94
+      "samples": 27,
+      "load1_before": 2.72
      },
      "_key": "[\"rec\", \"va\", \"timing6647\", 1]"
     },
     {
      "command": "./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_timing6647_8/out timing6647 8",
-     "wall_s": 0.047431979000975844,
-     "exit": 1,
-     "exit_code": 1,
-     "start": "2026-12-11T00:53:05Z",
-     "end": "2026-12-11T00:53:05Z",
+     "wall_s": 5.7749817989970325,
+     "exit": 0,
+     "exit_code": 0,
+     "start": "2026-12-11T02:24:46Z",
+     "end": "2026-12-11T02:24:51Z",
      "rusage": {
-      "user_s": 0.007208999999999999,
-      "sys_s": 0.0,
-      "peak_rss_mb": 86.9,
+      "user_s": 39.655614,
+      "sys_s": 0.8284039999999999,
+      "peak_rss_mb": 250.5,
       "peak_rss_note": "largest resident set of any process of the tree (wait4)"
      },
      "pinned": false,
      "placement": "left to the operating system",
-     "peak_rss_mb_measured": 11.640625,
-     "stderr_tail40": "run.sh va: run ./run.sh build va first",
+     "peak_rss_mb_measured": 250.49609375,
+     "stderr_tail40": "",
+     "timing_raw": {
+      "platform": "mojo",
+      "variant": "release",
+      "task": "va",
+      "book": "timing6647",
+      "threads": 8,
+      "workers_kind": "processes",
+      "cores": 16,
+      "load_average_at_start": 2.04,
+      "process_s": 5.693019,
+      "load_inputs_s": 0.005909922001592349,
+      "first_run_s": 1.4168420049973065,
+      "warm_run_s": 1.3272112249978818,
+      "peak_rss_mb": 666.3828125,
+      "n_projection_items": 6647,
+      "rss_after_load_mb": 19.74609375
+     },
+     "load_inputs_s": 0.005909922001592349,
+     "first_run_s": 1.4168420049973065,
+     "warm_run_s": 1.3272112249978818,
+     "process_s": 5.693019,
+     "peak_rss_mb": 666.3828125,
+     "variant": "release",
+     "workers_kind": "processes",
+     "warm_median_s": null,
+     "warm_runs_s": null,
      "check": {
-      "pass": false,
+      "pass": true,
       "lines": [
-       "va_totals.bin: MISSING",
-       "timing: MISSING"
+       "pols_if: 735 of 735 within tolerance, 1 bit-equal, max abs difference 3.047e-10",
+       "va_totals.bin: 14700 of 14700 within tolerance (abs 1e-6 + rel 1e-10); 3520 bit-equal; max abs difference 6.866e-05",
+       "timing_va.json: all fields present (information)",
+       "timing: PASS"
       ]
      },
-     "ok": false,
-     "error": "exit 1: run.sh va: run ./run.sh build va first\n",
+     "ok": true,
      "part": "recursive",
      "model": "va",
      "book": "timing6647",
      "workers": 8,
      "n": 6647,
-     "predicted_pass_s": 1.172513917499953,
-     "runs_s": [],
-     "warmup_s": null,
-     "best_s": null,
+     "predicted_pass_s": 1.1250798105174908,
+     "runs_s": [
+      1.3272112249978818
+     ],
+     "warmup_s": 1.4168420049973065,
+     "best_s": 1.3272112249978818,
+     "startup_s": 0.2945433200090477,
+     "startup_note": "process_s minus the first pass and 3 x the best warm pass (the kit reports the best warm pass only)",
      "flags": [
       "disturbed"
      ],
      "machine": {
       "load1": {
-       "min": 6.94,
-       "mean": 6.94,
-       "max": 6.94
+       "min": 2.04,
+       "mean": 2.11,
+       "max": 2.44
       },
       "mem_avail_mb": {
-       "min": 23160,
-       "mean": 23160.0,
-       "max": 23160
+       "min": 22902,
+       "mean": 22962.67,
+       "max": 23213
       },
       "cpu_mhz": {
        "min": 3193.9,
@@ -57611,30 +58223,30 @@
        "max": 0.0
       },
       "gpu_mem_mb": {
-       "min": 1232.0,
-       "mean": 1232.0,
-       "max": 1232.0
+       "min": 1225.0,
+       "mean": 1225.0,
+       "max": 1225.0
       },
       "gpu_temp_c": {
-       "min": 61.9,
-       "mean": 61.9,
-       "max": 61.9
+       "min": 57.7,
+       "mean": 57.7,
+       "max": 57.7
       },
       "gpu_power_w": {
-       "min": 14.73,
-       "mean": 14.73,
-       "max": 14.73
+       "min": 14.09,
+       "mean": 15.1,
+       "max": 19.78
       },
       "gpu_sm_mhz": {
        "min": 210.0,
-       "mean": 210.0,
-       "max": 210.0
+       "mean": 245.0,
+       "max": 420.0
       },
       "gpu_throttle_reasons": [
        "0x0000000000000001"
       ],
-      "samples": 1,
-      "load1_before": 6.94
+      "samples": 6,
+      "load1_before": 2.04
      },
      "_key": "[\"rec\", \"va\", \"timing6647\", 8]"
     },
@@ -58890,10 +59502,79 @@
    ],
    "kit_build": {
     "kind": "kit-build",
+    "wall_s": 75.37085719899915,
+    "kit_exit": 0,
+    "kit_output_tail": "2026-12-11T02:21:55Z setup mojo: done before, skipped\n2026-12-11T02:23:10Z build mojo done\n",
+    "steps": [
+     {
+      "step": "setup_main",
+      "ok": true,
+      "exit": 0,
+      "seconds": 153.659,
+      "log": "setup/mojo/setup_main.log",
+      "time": "2026-12-10T23:55:27Z",
+      "earlier_run": true
+     },
+     {
+      "step": "build_myga",
+      "ok": true,
+      "exit": 0,
+      "seconds": 22.011,
+      "log": "builds/mojo/myga/build_myga.log",
+      "time": "2026-12-11T02:22:17Z",
+      "earlier_run": false
+     },
+     {
+      "step": "build_unseen",
+      "ok": true,
+      "exit": 0,
+      "seconds": 20.018,
+      "log": "builds/mojo/unseen/build_unseen.log",
+      "time": "2026-12-11T02:22:37Z",
+      "earlier_run": false
+     },
+     {
+      "step": "build_va",
+      "ok": true,
+      "exit": 0,
+      "seconds": 32.926,
+      "log": "builds/mojo/va/build_va.log",
+      "time": "2026-12-11T02:23:10Z",
+      "earlier_run": false
+     },
+     {
+      "step": "prep_myga",
+      "ok": true,
+      "exit": 0,
+      "seconds": 0.079,
+      "log": "prep/mojo/prep_myga.log",
+      "time": "2026-12-11T02:23:10Z",
+      "earlier_run": false
+     },
+     {
+      "step": "prep_unseen",
+      "ok": true,
+      "exit": 0,
+      "seconds": 0.079,
+      "log": "prep/mojo/prep_unseen.log",
+      "time": "2026-12-11T02:23:10Z",
+      "earlier_run": false
+     },
+     {
+      "step": "prep_va",
+      "ok": true,
+      "exit": 0,
+      "seconds": 0.077,
+      "log": "prep/mojo/prep_va.log",
+      "time": "2026-12-11T02:23:10Z",
+      "earlier_run": false
+     }
+    ],
+    "failed_steps": [],
+    "fast_builds": [],
     "ok": true,
-    "wall_s": 2.00843442799669,
-    "concurrent": true,
     "error": null,
+    "concurrent": true,
     "_key": "[\"kit-build\"]"
    },
    "precision_before_recheck": [
@@ -59430,6 +60111,788 @@
      "book": "twins1050",
      "precision": "f32",
      "against": "reference f64"
+    }
+   ],
+   "replaced_by_rerun": [
+    {
+     "command": "taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_shipped_1/out shipped 1",
+     "wall_s": 0.04942893599945819,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:22:32Z",
+     "end": "2026-12-11T00:22:32Z",
+     "rusage": {
+      "user_s": 0.0036699999999999997,
+      "sys_s": 0.005856,
+      "peak_rss_mb": 70.7,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": true,
+     "placement": "core 3 (taskset), as the kit",
+     "peak_rss_mb_measured": 11.63671875,
+     "stderr_tail40": "run.sh myga: run ./run.sh build myga first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "myga_results.bin: MISSING",
+       "shipped: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh myga: run ./run.sh build myga first\n",
+     "part": "recursive",
+     "model": "myga",
+     "book": "shipped",
+     "workers": 1,
+     "n": 0,
+     "predicted_pass_s": null,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [],
+     "machine": {
+      "load1": {
+       "min": 1.0,
+       "mean": 1.0,
+       "max": 1.0
+      },
+      "mem_avail_mb": {
+       "min": 23038,
+       "mean": 23038.0,
+       "max": 23038
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1302.0,
+       "mean": 1302.0,
+       "max": 1302.0
+      },
+      "gpu_temp_c": {
+       "min": 61.6,
+       "mean": 61.6,
+       "max": 61.6
+      },
+      "gpu_power_w": {
+       "min": 28.29,
+       "mean": 28.29,
+       "max": 28.29
+      },
+      "gpu_sm_mhz": {
+       "min": 1560.0,
+       "mean": 1560.0,
+       "max": 1560.0
+      },
+      "gpu_throttle_reasons": null,
+      "samples": 1,
+      "load1_before": 1.0
+     },
+     "_key": "[\"rec\", \"myga\", \"shipped\", 1]"
+    },
+    {
+     "command": "taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_shipped_1/out shipped 1",
+     "wall_s": 0.0467170449992409,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:22:32Z",
+     "end": "2026-12-11T00:22:32Z",
+     "rusage": {
+      "user_s": 0.0027359999999999997,
+      "sys_s": 0.006921999999999999,
+      "peak_rss_mb": 70.7,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": true,
+     "placement": "core 3 (taskset), as the kit",
+     "peak_rss_mb_measured": 11.671875,
+     "stderr_tail40": "run.sh unseen: run ./run.sh build ulsg first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "unseen_results.bin: MISSING",
+       "shipped: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh unseen: run ./run.sh build ulsg first\n",
+     "part": "recursive",
+     "model": "ulsg",
+     "book": "shipped",
+     "workers": 1,
+     "n": 0,
+     "predicted_pass_s": null,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [],
+     "machine": {
+      "load1": {
+       "min": 1.0,
+       "mean": 1.0,
+       "max": 1.0
+      },
+      "mem_avail_mb": {
+       "min": 23038,
+       "mean": 23038.0,
+       "max": 23038
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1302.0,
+       "mean": 1302.0,
+       "max": 1302.0
+      },
+      "gpu_temp_c": {
+       "min": 61.6,
+       "mean": 61.6,
+       "max": 61.6
+      },
+      "gpu_power_w": {
+       "min": 28.29,
+       "mean": 28.29,
+       "max": 28.29
+      },
+      "gpu_sm_mhz": {
+       "min": 1560.0,
+       "mean": 1560.0,
+       "max": 1560.0
+      },
+      "gpu_throttle_reasons": null,
+      "samples": 1,
+      "load1_before": 1.0
+     },
+     "_key": "[\"rec\", \"unseen\", \"shipped\", 1]"
+    },
+    {
+     "command": "taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_shipped_1/out shipped 1",
+     "wall_s": 0.049225804999878164,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:22:33Z",
+     "end": "2026-12-11T00:22:33Z",
+     "rusage": {
+      "user_s": 0.004399999999999999,
+      "sys_s": 0.005149,
+      "peak_rss_mb": 70.7,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": true,
+     "placement": "core 3 (taskset), as the kit",
+     "peak_rss_mb_measured": 11.62890625,
+     "stderr_tail40": "run.sh va: run ./run.sh build va first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "va_results.bin: MISSING",
+       "shipped: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh va: run ./run.sh build va first\n",
+     "part": "recursive",
+     "model": "va",
+     "book": "shipped",
+     "workers": 1,
+     "n": 0,
+     "predicted_pass_s": null,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [],
+     "machine": {
+      "load1": {
+       "min": 1.0,
+       "mean": 1.0,
+       "max": 1.0
+      },
+      "mem_avail_mb": {
+       "min": 23038,
+       "mean": 23038.0,
+       "max": 23038
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1302.0,
+       "mean": 1302.0,
+       "max": 1302.0
+      },
+      "gpu_temp_c": {
+       "min": 61.6,
+       "mean": 61.6,
+       "max": 61.6
+      },
+      "gpu_power_w": {
+       "min": 28.29,
+       "mean": 28.29,
+       "max": 28.29
+      },
+      "gpu_sm_mhz": {
+       "min": 1560.0,
+       "mean": 1560.0,
+       "max": 1560.0
+      },
+      "gpu_throttle_reasons": null,
+      "samples": 1,
+      "load1_before": 1.0
+     },
+     "_key": "[\"rec\", \"va\", \"shipped\", 1]"
+    },
+    {
+     "command": "taskset -c 3 ./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_timing11200_1/out timing11200 1",
+     "wall_s": 0.04933039499883307,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:53:05Z",
+     "end": "2026-12-11T00:53:05Z",
+     "rusage": {
+      "user_s": 0.00454,
+      "sys_s": 0.004966,
+      "peak_rss_mb": 86.9,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": true,
+     "placement": "core 3 (taskset), as the kit",
+     "peak_rss_mb_measured": 11.64453125,
+     "stderr_tail40": "run.sh myga: run ./run.sh build myga first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "myga_totals.bin: MISSING",
+       "timing: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh myga: run ./run.sh build myga first\n",
+     "part": "recursive",
+     "model": "myga",
+     "book": "timing11200",
+     "workers": 1,
+     "n": 11200,
+     "predicted_pass_s": 5.447700021000173,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 6.94,
+       "mean": 6.94,
+       "max": 6.94
+      },
+      "mem_avail_mb": {
+       "min": 23180,
+       "mean": 23180.0,
+       "max": 23180
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1232.0,
+       "mean": 1232.0,
+       "max": 1232.0
+      },
+      "gpu_temp_c": {
+       "min": 62.0,
+       "mean": 62.0,
+       "max": 62.0
+      },
+      "gpu_power_w": {
+       "min": 14.72,
+       "mean": 14.72,
+       "max": 14.72
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 1,
+      "load1_before": 6.94
+     },
+     "_key": "[\"rec\", \"myga\", \"timing11200\", 1]"
+    },
+    {
+     "command": "./run.sh myga SRC/pilot-package/myga-inputs ~/claude/toolkit-recursive/laptop/mojo/myga_timing11200_8/out timing11200 8",
+     "wall_s": 0.04719902500073658,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:53:05Z",
+     "end": "2026-12-11T00:53:05Z",
+     "rusage": {
+      "user_s": 0.002238,
+      "sys_s": 0.00363,
+      "peak_rss_mb": 86.9,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": false,
+     "placement": "left to the operating system",
+     "peak_rss_mb_measured": 11.65625,
+     "stderr_tail40": "run.sh myga: run ./run.sh build myga first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "myga_totals.bin: MISSING",
+       "timing: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh myga: run ./run.sh build myga first\n",
+     "part": "recursive",
+     "model": "myga",
+     "book": "timing11200",
+     "workers": 8,
+     "n": 11200,
+     "predicted_pass_s": 0.9392586243103747,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 6.94,
+       "mean": 6.94,
+       "max": 6.94
+      },
+      "mem_avail_mb": {
+       "min": 23160,
+       "mean": 23160.0,
+       "max": 23160
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1232.0,
+       "mean": 1232.0,
+       "max": 1232.0
+      },
+      "gpu_temp_c": {
+       "min": 61.9,
+       "mean": 61.9,
+       "max": 61.9
+      },
+      "gpu_power_w": {
+       "min": 14.73,
+       "mean": 14.73,
+       "max": 14.73
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 1,
+      "load1_before": 6.94
+     },
+     "_key": "[\"rec\", \"myga\", \"timing11200\", 8]"
+    },
+    {
+     "command": "taskset -c 3 ./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_timing9000_1/out timing9000 1",
+     "wall_s": 0.047194339997076895,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:53:05Z",
+     "end": "2026-12-11T00:53:05Z",
+     "rusage": {
+      "user_s": 0.0040089999999999995,
+      "sys_s": 0.004641,
+      "peak_rss_mb": 86.9,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": true,
+     "placement": "core 3 (taskset), as the kit",
+     "peak_rss_mb_measured": 11.6640625,
+     "stderr_tail40": "run.sh unseen: run ./run.sh build ulsg first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "unseen_totals.bin: MISSING",
+       "timing: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh unseen: run ./run.sh build ulsg first\n",
+     "part": "recursive",
+     "model": "ulsg",
+     "book": "timing9000",
+     "workers": 1,
+     "n": 9000,
+     "predicted_pass_s": 6.021375205499908,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 6.94,
+       "mean": 6.94,
+       "max": 6.94
+      },
+      "mem_avail_mb": {
+       "min": 23160,
+       "mean": 23160.0,
+       "max": 23160
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1232.0,
+       "mean": 1232.0,
+       "max": 1232.0
+      },
+      "gpu_temp_c": {
+       "min": 61.9,
+       "mean": 61.9,
+       "max": 61.9
+      },
+      "gpu_power_w": {
+       "min": 14.73,
+       "mean": 14.73,
+       "max": 14.73
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 1,
+      "load1_before": 6.94
+     },
+     "_key": "[\"rec\", \"unseen\", \"timing9000\", 1]"
+    },
+    {
+     "command": "./run.sh unseen SRC/pilot-package/unseen-inputs ~/claude/toolkit-recursive/laptop/mojo/unseen_timing9000_8/out timing9000 8",
+     "wall_s": 0.04939996500615962,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:53:05Z",
+     "end": "2026-12-11T00:53:05Z",
+     "rusage": {
+      "user_s": 0.000535,
+      "sys_s": 0.00499,
+      "peak_rss_mb": 86.9,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": false,
+     "placement": "left to the operating system",
+     "peak_rss_mb_measured": 11.64453125,
+     "stderr_tail40": "run.sh unseen: run ./run.sh build ulsg first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "unseen_totals.bin: MISSING",
+       "timing: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh unseen: run ./run.sh build ulsg first\n",
+     "part": "recursive",
+     "model": "ulsg",
+     "book": "timing9000",
+     "workers": 8,
+     "n": 9000,
+     "predicted_pass_s": 1.0381681388792945,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 6.94,
+       "mean": 6.94,
+       "max": 6.94
+      },
+      "mem_avail_mb": {
+       "min": 23160,
+       "mean": 23160.0,
+       "max": 23160
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1232.0,
+       "mean": 1232.0,
+       "max": 1232.0
+      },
+      "gpu_temp_c": {
+       "min": 61.9,
+       "mean": 61.9,
+       "max": 61.9
+      },
+      "gpu_power_w": {
+       "min": 14.73,
+       "mean": 14.73,
+       "max": 14.73
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 1,
+      "load1_before": 6.94
+     },
+     "_key": "[\"rec\", \"unseen\", \"timing9000\", 8]"
+    },
+    {
+     "command": "taskset -c 3 ./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_timing6647_1/out timing6647 1",
+     "wall_s": 0.04706674900080543,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:53:05Z",
+     "end": "2026-12-11T00:53:05Z",
+     "rusage": {
+      "user_s": 0.005033999999999999,
+      "sys_s": 0.00433,
+      "peak_rss_mb": 86.9,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": true,
+     "placement": "core 3 (taskset), as the kit",
+     "peak_rss_mb_measured": 11.640625,
+     "stderr_tail40": "run.sh va: run ./run.sh build va first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "va_totals.bin: MISSING",
+       "timing: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh va: run ./run.sh build va first\n",
+     "part": "recursive",
+     "model": "va",
+     "book": "timing6647",
+     "workers": 1,
+     "n": 6647,
+     "predicted_pass_s": 6.800580721499728,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 6.94,
+       "mean": 6.94,
+       "max": 6.94
+      },
+      "mem_avail_mb": {
+       "min": 23160,
+       "mean": 23160.0,
+       "max": 23160
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1232.0,
+       "mean": 1232.0,
+       "max": 1232.0
+      },
+      "gpu_temp_c": {
+       "min": 61.9,
+       "mean": 61.9,
+       "max": 61.9
+      },
+      "gpu_power_w": {
+       "min": 14.73,
+       "mean": 14.73,
+       "max": 14.73
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 1,
+      "load1_before": 6.94
+     },
+     "_key": "[\"rec\", \"va\", \"timing6647\", 1]"
+    },
+    {
+     "command": "./run.sh va SRC/pilot-package/va-inputs ~/claude/toolkit-recursive/laptop/mojo/va_timing6647_8/out timing6647 8",
+     "wall_s": 0.047431979000975844,
+     "exit": 1,
+     "exit_code": 1,
+     "start": "2026-12-11T00:53:05Z",
+     "end": "2026-12-11T00:53:05Z",
+     "rusage": {
+      "user_s": 0.007208999999999999,
+      "sys_s": 0.0,
+      "peak_rss_mb": 86.9,
+      "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+     },
+     "pinned": false,
+     "placement": "left to the operating system",
+     "peak_rss_mb_measured": 11.640625,
+     "stderr_tail40": "run.sh va: run ./run.sh build va first",
+     "check": {
+      "pass": false,
+      "lines": [
+       "va_totals.bin: MISSING",
+       "timing: MISSING"
+      ]
+     },
+     "ok": false,
+     "error": "exit 1: run.sh va: run ./run.sh build va first\n",
+     "part": "recursive",
+     "model": "va",
+     "book": "timing6647",
+     "workers": 8,
+     "n": 6647,
+     "predicted_pass_s": 1.172513917499953,
+     "runs_s": [],
+     "warmup_s": null,
+     "best_s": null,
+     "flags": [
+      "disturbed"
+     ],
+     "machine": {
+      "load1": {
+       "min": 6.94,
+       "mean": 6.94,
+       "max": 6.94
+      },
+      "mem_avail_mb": {
+       "min": 23160,
+       "mean": 23160.0,
+       "max": 23160
+      },
+      "cpu_mhz": {
+       "min": 3193.9,
+       "mean": 3193.9,
+       "max": 3193.9
+      },
+      "cpu_temp_c": null,
+      "gpu_util_pct": {
+       "min": 0.0,
+       "mean": 0.0,
+       "max": 0.0
+      },
+      "gpu_mem_mb": {
+       "min": 1232.0,
+       "mean": 1232.0,
+       "max": 1232.0
+      },
+      "gpu_temp_c": {
+       "min": 61.9,
+       "mean": 61.9,
+       "max": 61.9
+      },
+      "gpu_power_w": {
+       "min": 14.73,
+       "mean": 14.73,
+       "max": 14.73
+      },
+      "gpu_sm_mhz": {
+       "min": 210.0,
+       "mean": 210.0,
+       "max": 210.0
+      },
+      "gpu_throttle_reasons": [
+       "0x0000000000000001"
+      ],
+      "samples": 1,
+      "load1_before": 6.94
+     },
+     "_key": "[\"rec\", \"va\", \"timing6647\", 8]"
     }
    ]
   },
@@ -82874,15 +84337,21 @@
  "minutes": 102.55394799289995,
  "predicted_minutes": 97.88416284422429,
  "rechecked": {
-  "time": "2026-12-11T02:20:12Z",
+  "time": "2026-12-11T02:25:32Z",
   "changed": [
-   "julia dv01 gpu 10500 f64: cross-back-end check: True",
-   "rust dv01 gpu 10500 f64: cross-back-end check: True",
-   "dotnet dv01 gpu 10500 f64: cross-back-end check: True",
-   "codon dv01 gpu 10500 f64: cross-back-end check: True",
-   "mojo dv01 gpu 10500 f64: cross-back-end check: False",
-   "cpp dv01 gpu 10500 f64: cross-back-end check: True",
-   "jax dv01 gpu 10500 f64: cross-back-end check: True"
+   "dotnet cases: rerun record taken in: [\"run\", \"loop-run\", \"dv01\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/loop-f64/shipped\"]",
+   "dotnet cases: rerun record taken in: [\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped\"]",
+   "dotnet data_prep: rerun record taken in: [\"data-prep\", \"data-prep\", \"dv01\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/data/dv01\"]",
+   "dotnet precision dv01 gpu shipped f32 vs own f64: FAIL -> PASS",
+   "mojo recursive: rerun record taken in: [\"rec\", \"myga\", \"shipped\", 1]",
+   "mojo recursive: rerun record taken in: [\"rec\", \"unseen\", \"shipped\", 1]",
+   "mojo recursive: rerun record taken in: [\"rec\", \"va\", \"shipped\", 1]",
+   "mojo recursive: rerun record taken in: [\"rec\", \"myga\", \"timing11200\", 1]",
+   "mojo recursive: rerun record taken in: [\"rec\", \"myga\", \"timing11200\", 8]",
+   "mojo recursive: rerun record taken in: [\"rec\", \"unseen\", \"timing9000\", 1]",
+   "mojo recursive: rerun record taken in: [\"rec\", \"unseen\", \"timing9000\", 8]",
+   "mojo recursive: rerun record taken in: [\"rec\", \"va\", \"timing6647\", 1]",
+   "mojo recursive: rerun record taken in: [\"rec\", \"va\", \"timing6647\", 8]"
   ]
  }
 }

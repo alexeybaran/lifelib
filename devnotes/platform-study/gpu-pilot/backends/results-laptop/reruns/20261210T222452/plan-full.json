@@ -1,0 +1,93 @@
+{
+ "stage": "full",
+ "cuts": [],
+ "tasks": {
+  "dotnet": [
+   {
+    "plat": "dotnet",
+    "spec": "dotnet",
+    "phase": 1,
+    "part": "loop",
+    "kind": "data-prep",
+    "model": "dv01",
+    "pred_s": 0.104,
+    "pred_pass_s": null,
+    "skip": null,
+    "done": false
+   },
+   {
+    "plat": "dotnet",
+    "spec": "dotnet",
+    "phase": 1,
+    "part": "loop",
+    "kind": "loop-build",
+    "model": "dv01",
+    "prec": "f64",
+    "pred_s": 2.754,
+    "pred_pass_s": null,
+    "skip": null,
+    "done": true
+   },
+   {
+    "plat": "dotnet",
+    "spec": "dotnet",
+    "phase": 1,
+    "part": "loop",
+    "kind": "loop-run",
+    "model": "dv01",
+    "book": "shipped",
+    "n": 14,
+    "workers": 1,
+    "prec": "f64",
+    "form": "loop",
+    "pred_s": 0.5608609813333333,
+    "pred_pass_s": 0.05121524533333333,
+    "skip": null,
+    "pred_src": "measured",
+    "done": false
+   },
+   {
+    "plat": "dotnet",
+    "spec": "dotnet",
+    "phase": 1,
+    "part": "gpu",
+    "kind": "gpu-build",
+    "model": "dv01",
+    "prec": "f64",
+    "pred_s": 2.754,
+    "pred_pass_s": null,
+    "skip": null,
+    "done": true
+   },
+   {
+    "plat": "dotnet",
+    "spec": "dotnet",
+    "phase": 1,
+    "part": "gpu",
+    "kind": "gpu-run",
+    "model": "dv01",
+    "book": "shipped",
+    "n": 14,
+    "workers": 1,
+    "prec": "f64",
+    "form": "gpu",
+    "pred_s": 4.233071506705675,
+    "pred_pass_s": 0.009017876676418679,
+    "skip": null,
+    "pred_src": "seed",
+    "done": false
+   },
+   {
+    "plat": "dotnet",
+    "spec": "dotnet",
+    "phase": 3,
+    "part": "precision",
+    "kind": "precision",
+    "model": "dv01",
+    "pred_s": 3.0,
+    "pred_pass_s": null,
+    "skip": null
+   }
+  ]
+ }
+}

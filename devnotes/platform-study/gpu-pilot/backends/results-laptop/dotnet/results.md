@@ -13,8 +13,8 @@
 | va | loop | shipped | 23 | 1 | f64 | 0.040 | 3 | 0.01 | pass |
 | va | gpu | shipped | 23 | 1 | f64 | 0.049 | 3 | 0.00 | pass |
 | va | gpu | shipped | 23 | 1 | f32 | 0.035 | 3 | 0.00 | rel 7.6e-04 |
-| dv01 | loop | shipped | 14 | 1 | f64 | ERROR | 3 | 0.04 | error |
-| dv01 | gpu | shipped | 14 | 1 | f64 | ERROR | 3 | 0.01 | error |
+| dv01 | loop | shipped | 14 | 1 | f64 | 0.080 | 3 | 0.05 | pass |
+| dv01 | gpu | shipped | 14 | 1 | f64 | 0.024 | 3 | 0.01 | pass |
 | dv01 | gpu | shipped | 14 | 1 | f32 | 0.007 | 3 | 0.00 | rel 1.6e-01 |
 | myga | loop | timing | 11200 | 1 | f64 | 1.115 | 3 | 0.59 | pass |
 | myga | loop | 100000 | 100000 | 8 | f64 | 1.570 | 3 | 1.72 | pass |
@@ -58,7 +58,7 @@
 |---|---|---|---|---|---|---|
 | dv01 | loop | twins1050 | f32 | own f64 | 0.406 | PASS |
 | dv01 | loop | twins1050 | f32 | reference f64 | 0.406 | PASS |
-| dv01 | gpu | shipped | f32 | own f64 |  | FAIL |
+| dv01 | gpu | shipped | f32 | own f64 | 0.342 | PASS |
 | dv01 | gpu | shipped | f32 | reference f64 | 0.342 | PASS |
 | dv01 | gpu | twins1050 | f32 | own f64 | 0.357 | PASS |
 | dv01 | gpu | twins1050 | f32 | reference f64 | 0.357 | PASS |
@@ -74,9 +74,6 @@
 
 ## Errors and timeouts
 
-- loop-run dv01 shipped f64: DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.
-- gpu-run dv01 shipped f64: DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.
-- data-prep dv01  : Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.    at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String path, OpenFlags flags, Int32 mode, Boolean failForSymlink, Boolean& wa
 - data-prep dv01  : Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.    at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String path, OpenFlags flags, Int32 mode, Boolean failForSymlink, Boolean& wa
 - data-prep dv01  : Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.    at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String path, OpenFlags flags, Int32 mode, Boolean failForSymlink, Boolean& wa
 

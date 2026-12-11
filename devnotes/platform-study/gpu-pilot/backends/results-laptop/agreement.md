@@ -150,7 +150,7 @@ gpu, shipped, myga_results.bin:
 - rust myga_results.bin: 7.57e-14 at claims_death month 23 policy 1 (55,404/110,880 bit-equal)
 - dotnet myga_results.bin: 7.57e-14 at claims_death month 23 policy 1 (55,375/110,880 bit-equal)
 - codon myga_results.bin: 7.57e-14 at claims_death month 23 policy 1 (55,404/110,880 bit-equal)
-- mojo myga_results.bin: cannot align: the recursive form writes no file of that name or size
+- mojo myga_results.bin: 7.57e-14 at claims_death month 23 policy 1 (55,404/110,880 bit-equal)
 - incumbent myga_results.bin: cannot align: no loop output (no loop form on this platform, or it did not run)
 
 ## ulsg
@@ -301,7 +301,7 @@ gpu, shipped, unseen_results.bin:
 - rust unseen_results.bin: 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (89,573/102,195 bit-equal)
 - dotnet unseen_results.bin: 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (90,570/102,195 bit-equal)
 - codon unseen_results.bin: 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (89,570/102,195 bit-equal)
-- mojo unseen_results.bin: cannot align: the recursive form writes no file of that name or size
+- mojo unseen_results.bin: 9.19e-12 at mth_deduction_forgone_pp month 244 policy 1 (89,573/102,195 bit-equal)
 - incumbent unseen_results.bin: cannot align: no loop output (no loop form on this platform, or it did not run)
 
 ## va
@@ -450,7 +450,7 @@ gpu, shipped, va_results.bin:
 - rust va_results.bin: 3.18e-10 at sa_pp_1 month 251 policy 4 (236,275/338,100 bit-equal)
 - dotnet va_results.bin: 3.18e-10 at sa_pp_1 month 251 policy 4 (236,288/338,100 bit-equal)
 - codon va_results.bin: 3.18e-10 at sa_pp_1 month 251 policy 4 (236,275/338,100 bit-equal)
-- mojo va_results.bin: cannot align: the recursive form writes no file of that name or size
+- mojo va_results.bin: 3.18e-10 at sa_pp_1 month 251 policy 4 (236,275/338,100 bit-equal)
 - incumbent va_results.bin: cannot align: no loop output (no loop form on this platform, or it did not run)
 
 ## dv01
@@ -501,12 +501,18 @@ gpu, shipped, va_results.bin:
 | rust | gpu | f32 | twins1050 | liability_pv.bin | 1.06e-05 (0/40,950 bit-equal) |
 | rust | gpu | f32 | twins1050 | dv01.bin | 1.79e-01 (0/36 bit-equal) |
 | rust | gpu | f32 | twins1050 | cs01.bin | 1.08e-03 (0/36 bit-equal) |
+| dotnet | loop | f64 | shipped | liability_pv.bin | bit-identical |
+| dotnet | loop | f64 | shipped | dv01.bin | bit-identical |
+| dotnet | loop | f64 | shipped | cs01.bin | bit-identical |
 | dotnet | loop | f64 | twins1050 | liability_pv.bin | bit-identical |
 | dotnet | loop | f64 | twins1050 | dv01.bin | bit-identical |
 | dotnet | loop | f64 | twins1050 | cs01.bin | 1.24e-14 (0/36 bit-equal) |
 | dotnet | loop | f32 | twins1050 | liability_pv.bin | 9.56e-06 (0/40,950 bit-equal) |
 | dotnet | loop | f32 | twins1050 | dv01.bin | 1.79e-01 (0/36 bit-equal) |
 | dotnet | loop | f32 | twins1050 | cs01.bin | 1.08e-03 (0/36 bit-equal) |
+| dotnet | gpu | f64 | shipped | liability_pv.bin | 3.05e-15 (173/546 bit-equal) |
+| dotnet | gpu | f64 | shipped | dv01.bin | 3.02e-10 (18/36 bit-equal) |
+| dotnet | gpu | f64 | shipped | cs01.bin | 1.37e-13 (4/36 bit-equal) |
 | dotnet | gpu | f64 | twins1050 | liability_pv.bin | 3.05e-15 (7,950/40,950 bit-equal) |
 | dotnet | gpu | f64 | twins1050 | dv01.bin | 3.49e-10 (28/36 bit-equal) |
 | dotnet | gpu | f64 | twins1050 | cs01.bin | 1.08e-13 (1/36 bit-equal) |
@@ -623,6 +629,9 @@ gpu, shipped, va_results.bin:
 | rust | f32 | twins1050 | liability_pv.bin | 2.32e-06 (11,250/40,950 bit-equal) |
 | rust | f32 | twins1050 | dv01.bin | 1.03e-01 (9/36 bit-equal) |
 | rust | f32 | twins1050 | cs01.bin | 2.90e-07 (0/36 bit-equal) |
+| dotnet | f64 | shipped | liability_pv.bin | 3.05e-15 (173/546 bit-equal) |
+| dotnet | f64 | shipped | dv01.bin | 3.02e-10 (18/36 bit-equal) |
+| dotnet | f64 | shipped | cs01.bin | 1.37e-13 (4/36 bit-equal) |
 | dotnet | f64 | twins1050 | liability_pv.bin | 3.05e-15 (7,950/40,950 bit-equal) |
 | dotnet | f64 | twins1050 | dv01.bin | 3.49e-10 (28/36 bit-equal) |
 | dotnet | f64 | twins1050 | cs01.bin | 1.04e-13 (1/36 bit-equal) |
@@ -700,9 +709,9 @@ gpu, twins1050, dv01.bin:
 - rust liability_pv.bin: 7.12e-14 (27/546 bit-equal)
 - rust dv01.bin: 5.99e-10 (9/36 bit-equal)
 - rust cs01.bin: 3.41e-10 (0/36 bit-equal)
-- dotnet liability_pv.bin: cannot align: no loop output (no loop form on this platform, or it did not run)
-- dotnet dv01.bin: cannot align: no loop output (no loop form on this platform, or it did not run)
-- dotnet cs01.bin: cannot align: no loop output (no loop form on this platform, or it did not run)
+- dotnet liability_pv.bin: 6.83e-14 (26/546 bit-equal)
+- dotnet dv01.bin: 6.05e-10 (6/36 bit-equal)
+- dotnet cs01.bin: 3.41e-10 (0/36 bit-equal)
 - codon liability_pv.bin: 7.12e-14 (27/546 bit-equal)
 - codon dv01.bin: 5.99e-10 (9/36 bit-equal)
 - codon cs01.bin: 3.41e-10 (0/36 bit-equal)
