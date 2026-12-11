@@ -1,277 +1,525 @@
 # Julia + CUDA.jl versus C/C++ + CUDA: technical status as of 11 December 2026
 
-Research note for the actuarial platform selection review. Scope: compiler and runtime, GPU route, deployment (sizes and start-up where published), interactive development, stability and licensing, plus a claim-by-claim check of handover A (section 7, Julia and C++ parts) and handover B (sections 6, 7, 12, 18, 19).
+Research note for the actuarial platform selection review. It covers each stack's compiler and runtime, GPU route, deployment (with sizes and start-up times where published), interactive development, stability and licensing. It then checks the claims in handover A (section 7, Julia and C++ parts) and handover B (sections 6, 7, 12, 18 and 19) one by one.
 
-**Access limits during this research (read this first).** This session's network allowlist blocked several primary hosts: juliagpu.org, cuda.juliagpu.org, julialang.github.io (PackageCompiler docs), jso.dev (Krylov docs), docs.nvidia.com, developer.nvidia.com, gcc.gnu.org, juliabloggers.com, daily.dev and wrocpp.github.io. Where I could, I read the same content from its GitHub source (for example, the Krylov.jl docs Markdown and the CUDA.jl docs Markdown) or from GitHub release pages. Otherwise the findings rest on web-search result summaries that quote those pages. Such findings are marked **[search summary; primary not fetched]** and should be re-checked once the hosts are allowed. GitHub API access (`gh api`) was also refused for these repositories. Nothing was built or run: every size and timing below is a published figure, not a reproduced one.
+**Evidence tags used on every finding**
+- **[verified]**: read in the primary source, either by a live fetch in this session or in the local copy of the primary page supplied by the coordinator (`scratchpad/webcache/text/<file>`; the file is named in each citation).
+- **[secondary]**: known only from a web-search summary or a secondary write-up; the primary page was not read.
+- **[unverified]**: background knowledge, or a point not found in any source read. It is stated only so that it can be checked.
+
+Nothing was built or run. Every size and timing below is a published figure, not an independently reproduced result. Live fetches from juliagpu.org, cuda.juliagpu.org, docs.nvidia.com, developer.nvidia.com, gcc.gnu.org, jso.dev and julialang.github.io failed in this session. Those pages were verified from the coordinator's local copies instead.
 
 ---
 
 ## Q1. Julia compiler and runtime: current versions, latency, threading, GC
 
 ### Takeaway
-The current stable release is Julia 1.13.5 (10 December 2026). The LTS is still 1.10.x (1.10.14), and 1.14 is in beta. Julia 1.13 (10 September 2026) brought large measured latency and GC improvements: roughly 30% faster precompilation than 1.12, about 20% faster start-up, and much shorter full-GC pauses. Julia 1.12 (October 2025) changed the threading defaults and made struct and constant redefinition possible, which matters for Revise.
+The current stable release is Julia 1.13.5 (10 December 2026). The LTS is still 1.10.x (1.10.14), and 1.14 is in beta.
+
+Julia 1.13 (highlights post dated 10 September 2026) has large measured gains:
+- precompilation roughly 30% faster than 1.12;
+- start-up 69.1 ms falling to 56.7 ms;
+- a full garbage collection (GC) in a bare session falling from 35 ms to 2 ms.
+
+Julia 1.12 (8 October 2025) changed the threading defaults and made structs and constants redefinable.
 
 ### Cited Findings
-- julialang.org/downloads: "The current stable release is Julia 1.13.5 (December 10, 2026)"; "The long-term support (LTS) release is Julia 1.10.14." — [Julia downloads](https://julialang.org/downloads/)
-- GitHub release list: v1.13.5 on 10 Dec (Latest); v1.14.0-beta2 on 30 Nov; v1.10.14 on 21 Nov; v1.13.4 on 13 Nov; v1.14.0-beta1 on 13 Nov; v1.13.3 on 26 Oct; v1.14.0-alpha1 on 21 Oct; v1.13.2 on 15 Oct. — [JuliaLang/julia releases](https://github.com/JuliaLang/julia/releases)
-- The Julia 1.12 highlights post is dated 8 October 2025. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/)
-- The Julia 1.13 highlights post is dated 10 September 2026. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/). The Discourse announcement says v1.13.0 "contains no breaking changes". — [Discourse: Julia v1.13.0 released](https://discourse.julialang.org/t/julia-v1-13-0-has-been-released/139326) [search summary]
-- 1.13 latency: "Julia 1.13 takes roughly 30% less time to precompile packages than 1.12, and roughly 10-20% less time than 1.10 (LTS) depending on the machine." Start-up was 69.1 ms on 1.12 and 56.7 ms on 1.13 (hyperfine, about 1.22x). TTFX tracking started 7 Sep 2026 at perf.julialang.org/ttfx. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/)
-- 1.13 GC: sysimage and package-image objects "are loaded as permanently marked and the mark phase never enters them". A full GC in a bare session fell from 35 ms (1.12) to 2 ms (1.13), and after `using GLMakie` from 187 ms to 68 ms. A Dict benchmark went from 1.699 s to 0.566 s, with GC share falling from 79.80% to 44.32%. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/)
-- 1.13 threading: idle threads park in a dedicated scheduler task, and `@spawn` wakes one idle thread rather than all of them. Reported speed-ups: none on macOS, 1.1–1.6x on a 16-core Linux machine, 10–300x on Windows and heavily oversubscribed machines. Task cancellation is planned for 1.14. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/)
-- 1.13 NEWS also lists: a `JULIA_CPU_TARGET` `sysimage` keyword and `Sys.sysimage_target()`; `PaddedSpinLock`; `Base.active_manifest()`; Apple Silicon core-count defaults now count all cores; and behaviour changes in the `hash` algorithm for some types, the `@doc` return value and `--sysimage-native-code=no` (deprecated). — [Julia v1.13.0 NEWS.md](https://raw.githubusercontent.com/JuliaLang/julia/v1.13.0/NEWS.md)
-- 1.12 threading: Julia starts with one interactive thread by default (`-t1,1`). Under `docker run --cpus=4` with `--threads=auto`, 1.11 reported 22 threads and 11 BLAS threads, whereas 1.12 reports 4 and 2 (CPU-affinity aware). — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/)
-- 1.12 redefinition: bindings take part in world-age, so structs and constants can be redefined; before 1.12, redefining a struct errored. Revise work is in progress to re-define methods automatically. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/)
-- 1.12 compile time: BOLT-optimised libLLVM, libjulia-internal and libjulia-codegen give about 10% on inference benchmarks and up to about 23% combined with PGO and LTO (BOLT on Linux x86_64 and aarch64 only). New tools: `--trace-compile-timing`, `@trace_compile`, `@trace_dispatch`. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/)
-- 1.12 Pkg added workspaces (shared manifests across projects) and "apps" (`[apps]` in Project.toml). A failing `@testset` prints its RNG state so the run can be reproduced. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/)
+- **Current releases.** "The current stable release is Julia 1.13.5 (December 10, 2026)." "The long-term support (LTS) release is Julia 1.10.14." — [Julia downloads](https://julialang.org/downloads/) [verified]
+- **Release sequence on GitHub.** v1.13.5 on 10 Dec, v1.14.0-beta2 on 30 Nov, v1.10.14 on 21 Nov, v1.13.4 on 13 Nov, v1.14.0-beta1 on 13 Nov, v1.13.3 on 26 Oct, v1.14.0-alpha1 on 21 Oct, v1.13.2 on 15 Oct. — [JuliaLang/julia releases](https://github.com/JuliaLang/julia/releases) [verified]
+- **1.13 announcement.** The highlights post is dated 10 September 2026. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/) [verified]. The Discourse announcement says v1.13.0 "contains no breaking changes". — [Discourse](https://discourse.julialang.org/t/julia-v1-13-0-has-been-released/139326) [secondary]
+- **1.13 latency.** Precompilation takes "roughly 30% less time … than 1.12, and roughly 10-20% less time than 1.10 (LTS)". Start-up measured with hyperfine is 69.1 ms on 1.12 and 56.7 ms on 1.13. Time-to-first-execution (TTFX) tracking started on 7 September 2026. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/) [verified]
+- **1.13 garbage collection.** Sysimage and package-image objects "are loaded as permanently marked and the mark phase never enters them". Measured effects:
+  - full GC in a bare session: 35 ms → 2 ms;
+  - full GC after `using GLMakie`: 187 ms → 68 ms;
+  - a Dict benchmark: 1.699 s → 0.566 s, with the GC share falling from 79.80% to 44.32%.
+
+  — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/) [verified]
+- **1.13 threading.** Idle threads now park, and `@spawn` wakes one thread instead of all of them. Reported gains: none on macOS, 1.1–1.6x on 16-core Linux, 10–300x on Windows and on oversubscribed machines. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/) [verified]
+- **1.13 NEWS: new items.** A `JULIA_CPU_TARGET` `sysimage` keyword, `PaddedSpinLock` and `Base.active_manifest()`. — [Julia v1.13.0 NEWS.md](https://raw.githubusercontent.com/JuliaLang/julia/v1.13.0/NEWS.md) [verified]
+- **1.13 NEWS: behaviour changes.** These come despite the "no breaking changes" message:
+  - the `hash` values changed for some types;
+  - the `@doc` return value changed;
+  - `--sysimage-native-code=no` is deprecated.
+
+  — [Julia v1.13.0 NEWS.md](https://raw.githubusercontent.com/JuliaLang/julia/v1.13.0/NEWS.md) [verified]
+- **1.12 changes.**
+  - Julia starts with one interactive thread by default (`-t1,1`).
+  - `--threads=auto` respects CPU limits: in Docker with 4 CPUs it reports 4 threads, where 1.11 reported 22.
+  - Structs and constants can now be redefined; Revise integration is in progress.
+  - BOLT builds speed compilation by up to about 23% when combined with PGO and LTO (Linux only).
+  - Pkg gains workspaces and apps.
+
+  — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/) [verified]
+- **Deployment-related core work.** The May 2026 "This Month in Julia World":
+  - Serialization was made more trim-compatible.
+  - System and package images were split so the serialised heap lives in `.ji` files, which lowers peak memory when building images.
+  - Work is under way to port C++/LLVM parts out of `libjulia-internal` to C, "for smaller embedded deployments and for JuliaC-generated binaries".
+
+  — [This Month in Julia World, Mar–Apr 2026](https://julialang.org/blog/2026/05/this-month-in-julia-world/index.html) (cached 0522.txt) [verified]
 
 ### Inferences
-- For a platform that generates model code and compiles it at run time, the 1.13 gains (precompilation, start-up, GC pauses) bear directly on time to first result and interactive turnaround. They do not remove JIT latency for newly generated code, which still has to be type-inferred and compiled. That cost must be measured on real generated models.
-- Long-term support remains 1.10. A production platform that wants an LTS base would sit two minor versions behind the features (trimming, 1.13 GC) that make Julia attractive here. Effectively, the choice is between tracking 1.13/1.14 and losing JuliaC, trimming and the 1.13 GC work.
+- The 1.13 gains reduce time to first result and GC pauses. They do not remove type inference and LLVM compilation for newly generated model code, so measure that latency on real generated models.
+- The LTS (1.10) has neither trimming nor the 1.13 GC work. A production platform built on these features has to track current minor releases.
 
 ### Gaps
-- I found no official statement on when the LTS designation will move off 1.10.
-- I found no independent benchmark of memory footprint (resident set size) per Julia process for 1.13. Reproduce this locally.
+- I found no statement on when the LTS designation moves off 1.10. [unverified]
+- I found no independent memory-footprint measurement for 1.13. [unverified]
 
 ---
 
 ## Q2. Julia static deployment: JuliaC and `--trim`, PackageCompiler, StaticCompiler and StaticTools
 
 ### Takeaway
-JuliaC.jl (Julia 1.12 or later) builds executables, shared libraries (with exported `ccallable` entry points) and relocatable bundles on Linux, macOS and Windows. `--trim=safe` removes code that cannot be reached from the entry points. Trimming was introduced as experimental in 1.12 and is not declared stable in 1.13: it still sits under `Base.Experimental.entrypoint` and may need `--experimental`. The published Krylov.jl shared library is about 269 MB untrimmed and about 19 MB trimmed (Linux x86-64, Julia 1.13 or later, JuliaC 0.3.10 or later), and is a genuine C/Fortran-callable library with a bundled runtime. StaticCompiler.jl remains explicitly experimental, with heavy restrictions.
+JuliaC.jl (Julia 1.12 or later) builds three things on Linux, macOS and Windows:
+- executables;
+- shared libraries that export C-callable entry points;
+- relocatable bundles.
+
+`--trim=safe` keeps only code reachable from the entry points. Trimming is still not declared stable in 1.13:
+- the entry-point marker is `Base.Experimental.entrypoint`;
+- some builds need `--experimental`;
+- the devdocs warn that a program trimmable in one version may not be trimmable in later versions.
+
+The published Krylov.jl library bundle is about 269 MB untrimmed and about 19 MB with `--trim=safe` (Linux x86-64, embedded runtime). PackageCompiler apps bundle the whole runtime and still compile missed methods at run time. StaticCompiler.jl remains explicitly experimental.
 
 ### Cited Findings
-- **1.12 trimming status.** `--trim` is a "new experimental feature"; building a system image with it also needs `--experimental`. Code reachable from entry points must not use dynamic dispatch, otherwise trimming is unsafe and compilation errors. JuliaC.jl is the expected interface. The `@main` hello-world example produces a binary listed at **1.1M**. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/)
-- **1.13 trimming.** "The juliac.jl script is now the JuliaC.jl package/application". More code is trimmable (finalizers, `@cfunction`, `mapreduce`) and several trimming bugs were fixed. The page neither calls trimming stable nor gives sizes. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/)
-- **Devdocs (built with Julia 1.13.5).** Tracing starts at methods marked with `Base.Experimental.entrypoint`. Calls "too dynamic" to narrow down give a compile-time error at the call site. `--trim=unsafe` and `--trim=unsafe-warn` skip those errors but may crash at run time. Problems arise from reflection and dynamic lookup (for example `getglobal(Base, Symbol(...))`) and from type instabilities. `stdout` and `stderr` are non-constant, so code must print to a concretely typed IO such as `Core.stdout`. Generic packages cannot be fully checked; use concrete entry points. Recommended size flags are `--strip-ir`, `--strip-metadata` and Unix `strip`. The page warns that trimming "introduces new compatibility issues between minor versions" and recommends a CI job that does a trimmed build and runs the tests. For checking, it suggests JET.jl, Cthulhu.jl and SnoopCompile. — [Julia devdocs: System image / trimming](https://docs.julialang.org/en/v1/devdocs/sysimg/)
-- **JuliaC.jl README.** Requires Julia 1.12 or later. Flags: `--output-exe`, `--output-lib`, `--output-sysimage`, `--output-o`, `--output-bc`, `--bundle <dir>` (copies libraries and artefacts, relative rpath), `--bundle-lazy-artifacts`, `--privatize` (prefixes bundled libjulia names and symbol versions; Unix only), `--trim[=mode]`, `--compile-ccallable` and `--experimental` ("required for `--trim` on some builds"). Linux and macOS need clang or gcc on PATH; Windows uses an MSYS2 mingw compiler (or `JULIA_CC`). The README shows no release tags; the repository had 136 commits and 52 open issues at fetch time. — [JuliaC.jl](https://github.com/JuliaLang/JuliaC.jl)
-- **Krylov.jl published example.** `libkrylov` is a shared library built with `juliac --project . --compile-ccallable --trim=safe --bundle interfaces/build --output-lib .../libkrylov.so interfaces/src/LibKrylov.jl`. Requirements: Julia ≥ 1.13, JuliaC.jl ≥ 0.3.10 and a C compiler or gfortran. Bundle layout is `lib/libkrylov.so`, `lib/julia/` (embedded runtime) and `include/` (generated `krylov.h` and `krylov.f90`). Size on Linux x86-64, covering all solvers in 4 precisions: **about 269 MB untrimmed and about 19 MB with `--trim=safe`**. Pre-built bundles are attached to releases from v0.10.7 for Linux (x86-64, aarch64), macOS (arm64, x86-64) and Windows (x86-64). Consumers link with `-Wl,-rpath,'$ORIGIN/../lib/julia'`. — [Krylov.jl docs source: interfaces/building.md](https://github.com/JuliaSmoothOptimizers/Krylov.jl/blob/main/docs/src/interfaces/building.md) (rendered page at jso.dev not reachable from this session)
-- **PackageCompiler.jl** produces custom sysimages, apps (an executable plus bundled libraries that run without Julia installed) and relocatable C library bundles; version 2.0 had breaking changes. — [PackageCompiler.jl README](https://github.com/JuliaLang/PackageCompiler.jl). No official size or start-up figure was found. A Discourse reply gives about 300 MB minimum for a trivial app because the runtime is bundled; this is an old, single forum post. — [Discourse thread](https://discourse.julialang.org/t/how-fast-ist-a-binary-file-from-packagecomplier-jl-and-what-is-its-file-size/51415) [search summary]
-- **StaticCompiler.jl** calls itself "an experimental package to compile Julia code to standalone libraries", with Windows "Extra experimental" (tested in CI) and WebAssembly "more experimental". Restrictions: no GC-tracked allocations or globals without a GC replacement; called functions generally inlined or returning native types; errors only via an explicit `@override`; type-unstable code generally cannot compile; avoid Arrays, Strings and Dicts in favour of StaticTools types (StaticStrings, MallocArrays). The example hello world is **8.4K**. At fetch time it had 258 commits and 12 open issues; no release or last-commit date was visible, and JuliaC and trimming are not mentioned. — [StaticCompiler.jl](https://github.com/tshort/StaticCompiler.jl)
+- **1.12 trimming.** `--trim` is a "new experimental feature", and building a system image with it requires `--experimental`. Dynamic dispatch reachable from the entry points is an error. The hello-world `@main` example produces a binary listed at **1.1M**. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/) [verified]
+- **1.13 trimming.** "The juliac.jl script is now the JuliaC.jl package/application." More constructs can be trimmed (finalizers, `@cfunction`, `mapreduce`), and several trimming bugs were fixed. — [Julia 1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/) [verified]
+- **Trimming devdocs** (generated 10 Dec 2026 with Julia 1.13.5):
+  - Tracing starts from methods marked with `Base.Experimental.entrypoint`.
+  - A call that is "too dynamic to reasonably narrow down" gives a compile-time error naming the call site.
+  - `--trim=unsafe` and `--trim=unsafe-warn` skip those errors, but the result "may crash at run time".
+  - Reflection (for example `getglobal(Base, Symbol(readchomp(stdin)))`) and type instability defeat trimming.
+  - `stdin`, `stdout` and `stderr` are non-constant, so code should use `print(Core.stdout, x)`.
+  - Use `--strip-ir` with `--trim`; `--strip-metadata` and `strip` shrink the binary further but remove debug info.
+  - "Most users should build trimmed binaries with JuliaC.jl."
+  - Some Base changes that enable trimming "would be considered breaking", so they apply only when trimming is requested (an opt-in to new variants of Base and some standard libraries).
+  - Projects should run a CI job that performs a trimmed build and tests the result.
+  - Trimming is only expected to work from concrete entry points. `@inferred` and `JET.@report_call` are the closest checks available to package authors.
+  - Trimming "introduces new compatibility issues between minor versions … we are not able to guarantee that a program that can be trimmed in one version of Julia can also be trimmed in all future versions".
+
+  — [Julia devdocs: System image building, Trimming](https://docs.julialang.org/en/v1.13/devdocs/sysimg/) (cached 9009.txt) [verified]
+- **JuliaC.jl README.**
+  - Requires Julia 1.12 or later.
+  - Output flags: `--output-exe`, `--output-lib`, `--output-sysimage`, `--output-o`, `--output-bc`.
+  - `--bundle <dir>` copies the needed libraries and artefacts and sets a relative rpath. `--bundle-lazy-artifacts` also bundles lazily downloaded artefacts.
+  - `--privatize` renames the bundled libjulia (Unix only).
+  - Other flags: `--trim[=mode]`, `--compile-ccallable`, and `--experimental` ("required for `--trim` on some builds").
+  - Toolchain: gcc or clang on Linux and macOS, MSYS2 mingw on Windows.
+
+  — [JuliaC.jl](https://github.com/JuliaLang/JuliaC.jl) [verified]
+- **Krylov.jl published example.**
+  - Requirements: Julia ≥ 1.13 and JuliaC.jl ≥ 0.3.10. `--bundle` "produces a self-contained library that embeds the Julia runtime".
+  - Build command: `juliac --project . --compile-ccallable --trim=safe --bundle interfaces/build --output-lib .../libkrylov.so interfaces/src/LibKrylov.jl`.
+  - Bundle layout: `lib/libkrylov.so`, `lib/julia/` (the runtime) and `include/` (generated `krylov.h` and `krylov.f90`).
+  - Size on Linux x86-64, all solvers in 4 precisions: **about 269 MB untrimmed, about 19 MB with `--trim=safe`**.
+  - Pre-built bundles are published from v0.10.7 for Linux (x86-64, aarch64), macOS (arm64, x86-64) and Windows x86-64.
+
+  — [Krylov.jl docs source](https://github.com/JuliaSmoothOptimizers/Krylov.jl/blob/main/docs/src/interfaces/building.md) [verified]; [rendered page](https://jso.dev/Krylov.jl/dev/interfaces/building/) (cached 0112.txt) [verified]
+- **PackageCompiler: three workflows.**
+  - Sysimages, which "in general … are not relocatable to other machines".
+  - Relocatable apps, which bundle "all dependencies … and Julia itself".
+  - C libraries.
+
+  It relies on "tracing" an example session, and "Any methods that were missed will still be compiled as they are needed (by default)". Version 2.0 excludes lazy artefacts from apps by default. — [PackageCompiler docs home](https://julialang.github.io/PackageCompiler.jl/stable/) (cached 0045.txt) [verified]
+- **PackageCompiler apps.**
+  - Apps run "on another machine where the same Julia that created the app can run".
+  - Apps default to `incremental=false`; "With the example app, a non-incremental sysimage is about 70MB smaller than the default sysimage."
+  - `filter_stdlibs=true` makes the image smaller and "possibly load faster", but it is not the default because of hidden standard-library dependencies.
+  - "The Julia package ecosystem has rarely given much thought to relocatability."
+  - No absolute app size or start-up time is given.
+
+  — [PackageCompiler: Apps](https://julialang.github.io/PackageCompiler.jl/stable/apps.html) (cached 9005.txt) [verified]
+- **PackageCompiler size estimate.** A Discourse reply puts the minimum for a trivial app at about 300 MB. This is old and anecdotal. — [Discourse](https://discourse.julialang.org/t/how-fast-ist-a-binary-file-from-packagecomplier-jl-and-what-is-its-file-size/51415) [secondary]
+- **StaticCompiler.jl.**
+  - It describes itself as "an experimental package to compile Julia code to standalone libraries". Windows is "Extra experimental" and WebAssembly "more experimental".
+  - No GC-tracked allocations or globals.
+  - Errors can be thrown only through an explicit `@override`.
+  - Type-unstable code generally cannot be compiled.
+  - Arrays, Strings and Dicts should be avoided in favour of StaticTools types.
+  - The hello-world example is **8.4K**.
+  - At fetch time the repository had 258 commits and 12 open issues, with no visible release or last-commit date.
+
+  — [StaticCompiler.jl](https://github.com/tshort/StaticCompiler.jl) [verified]
 
 ### Inferences
-- **"Runtime-free" versus "compact".** JuliaC with `--trim` gives genuine native code but still ships libjulia and its runtime libraries (the Krylov bundle's `lib/julia/`). StaticCompiler gives runtime-free binaries only for a C-like subset of Julia. For an actuarial engine that generates code, the generator could target the trimmable subset (concrete types, no reflection, typed IO) relatively easily, because the generator controls the output.
-- **The 19 MB Krylov figure** is the best published "real library" datum. It covers a whole linear-solver library in 4 precisions, so a trimmed actuarial engine of similar scope could plausibly land in the tens of MB. That is an inference, not a measurement.
-- **Trimming as a release gate.** Because trimming can break between minor versions (devdocs), pin the Julia minor version for any deployed artefact and run a trimmed-build CI job, as the docs recommend.
+- **What JuliaC trimming actually gives.** The output is genuine native code, but the bundled libjulia runtime still ships with it. StaticCompiler is the only route to a runtime-free binary, and only for a C-like subset of Julia.
+- **Fit with code generation.** A code generator can emit the trimmable subset by construction: concrete types, no reflection, typed IO.
+- **Likely size.** Krylov's 19 MB covers a whole library in 4 precisions. That suggests a trimmed actuarial engine of similar scope would land in the tens of MB. This is an inference, not a measurement.
 
 ### Gaps
-- The 1.1 MB hello-world figure: the 1.12 post does not say whether the size excludes the bundled runtime libraries. Handover B's "excluding accompanying runtime libraries" could not be confirmed from the page text.
-- No published start-up time was found for a JuliaC-trimmed executable, for a PackageCompiler app, or for StaticCompiler output.
-- The JuliaC release or version history (beyond Krylov's "≥ 0.3.10") could not be read: GitHub showed no releases and API access was blocked.
-- Current StaticCompiler maintenance activity (last commit date, supported Julia versions) could not be determined.
-- PackageCompiler's official docs (julialang.github.io) were not reachable, so incremental and `filter_stdlibs` sizes are unverified.
+- Whether the 1.1M hello-world figure excludes the bundled runtime libraries is not stated in the post. [unverified]
+- I found no published start-up time for any JuliaC, PackageCompiler or StaticCompiler binary. [unverified]
+- JuliaC release history beyond Krylov's "v0.3.10" could not be read. [unverified]
+- StaticCompiler's current maintenance, supported Julia versions and use of GPUCompiler are not established. [unverified]
 
 ---
 
-## Q3. CUDA.jl: version, binary caching, toolkits, kernel restrictions, AOT and JuliaC
+## Q3. CUDA.jl: version, binary caching, toolkits, kernel restrictions, ahead-of-time compilation and JuliaC
 
 ### Takeaway
-CUDA.jl 6.4.0 was released on 14 September 2026, and its announcement post ("NVIDIA Jetson support, and compiled code caching") describes persistent caching of compiled CUBINs. However, CUDA.jl has since moved to 6.5.0 (26 October), 6.5.1 (3 November) and **6.6.0 (5 December 2026, with CUDA 13.5 as the default toolkit on CUDA 13 drivers)**. The first-call timings (about 1.3 s, about 130 ms and about 5 ms) appear in search summaries of the blog, but the primary post could not be fetched. The blog itself says static compilation of CUDA.jl with JuliaC still needs "lots of work". Kernels must be type-stable, non-allocating, isbits-only and without dynamic dispatch. No turnkey route was found for shipping AOT GPU kernels without the Julia compiler.
+CUDA.jl 6.4 (14 September 2026) added persistent caching of compiled GPU binaries (CUBINs), on top of the 6.3 cache of inferred code. In the developers' benchmark, the first call fell from 1.3 s (no caching) to 0.13 s (6.3) to **0.004722 s** (6.4). The benchmark used Float32, an RTX 5080, Julia 1.13 and CUDA 13.4, and 80.82% of the 4.7 ms was still compilation. The developers say this is "a major step towards supporting static compilation of CUDA.jl with JuliaC.jl, though there is still lots of work to be done".
+
+The current CUDA.jl version is 6.6.0 (5 December 2026). Kernels must:
+- return nothing;
+- avoid run-time dispatch;
+- use only isbits, Symbol or type constants;
+- use device-accessible bits-type memory.
+
+Recursion is not documented. No turnkey workflow exists for shipping GPU kernels without the Julia compiler.
 
 ### Cited Findings
-- **Releases.** v6.6.0 on 05 Dec, v6.5.1 on 03 Nov, v6.5.0 on 26 Oct, v6.4.2 on 03 Oct, v6.4.1 on 30 Sep, **v6.4.0 on 14 Sep**, v6.3.1 on 28 Aug, v6.3.0 on 18 Aug (the page omits years; the sequence is consistent with 2026). — [CUDA.jl releases](https://github.com/JuliaGPU/CUDA.jl/releases)
-- **Toolkits per release.** v6.6.0 adds CUDA 13.5 as "the default toolkit on CUDA 13 drivers" plus cuDNN 9.28, fixes unified-memory corruption on driver 615, and adds `set_runtime_version!(:none)` for GPU-less environments. v6.5.0 supports CUDA 13.4 Update 2 and cuDNN 9.27, and says cuDNN does not work on pre-Turing GPUs. v6.4.0 updates to CUDA 13.4 GA and "restores best-effort CUDA 10.2 and 11 support". — [CUDA.jl releases](https://github.com/JuliaGPU/CUDA.jl/releases); [v6.4.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.4.0)
-- **v6.4.0 release notes** list Jetson and Tegra fixes, Enzyme kernel rules in the `@cuda` launch path, separated "PTX and cubin target compatibility" (#3261), device-scope atomics by default (#3268) and adaptation to the library-based NVPTX backend (#3267). The release page itself names **no explicit binary-cache PR**. — [CUDA.jl v6.4.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.4.0)
-- **6.4 announcement.** The JuliaGPU post titled "CUDA.jl 6.4: NVIDIA Jetson support, and compiled code caching" says v6.3 cached inferred GPU code and v6.4 caches compiled CUBINs, made possible by GPUCompiler changes that make compiled code relocatable. It calls this "a major step towards supporting static compilation of CUDA.jl with JuliaC.jl, though there is still lots of work to be done". — [JuliaGPU: CUDA.jl 6.4](https://juliagpu.org/post/2026-09-14-cuda_6.4/index.html) **[search summary; primary not fetched]**
-- **Timings.** About 1.3 s without caching and 0.13 s with 6.3, per the JuliaGPU post as summarised by search. Secondary write-ups report roughly 5 ms or "0.0047 s" with 6.4 binary caching on an RTX 5080 with Julia 1.13 and CUDA 13.4. — [JuliaGPU: CUDA.jl 6.4](https://juliagpu.org/post/2026-09-14-cuda_6.4/index.html); [JuliaBloggers mirror](https://www.juliabloggers.com/cuda-jl-6-4-nvidia-jetson-support-and-compiled-code-caching/); [daily.dev summary](https://daily.dev/posts/cuda-jl-6-4-nvidia-jetson-support-and-compiled-code-caching-xwtwvkaly) **[search summaries; none fetched]**
-- **Mechanism.** Issue #56 ("Caching compiled kernels across sessions") was closed as completed on **19 Oct 2026** via CUDA.jl PR #3200 and GPUCompiler.jl PR #878. On Julia 1.12 or later, kernels compiled during a package's precompile workload are stored in its package image and relocated at load. The maintainer earlier rejected a `@cuda_static`-style user cache as fragile. — [CUDA.jl issue #56](https://github.com/JuliaGPU/CUDA.jl/issues/56). Issue #56 is listed among the closed issues of v6.5.0. — [CUDA.jl v6.5.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.5.0). A downstream PR notes that on Julia 1.10 the cache stays session-local. — [Laddie.jl PR #20](https://github.com/fesmc/Laddie.jl/pull/20) [search summary]
-- **v6.5.0** adds in-session caching (`cufunction` lookup via GPUCompiler's `cached_lookup`, cached launch configuration), runs ptxas and nvlink outside the lock, makes CUDA graphs usable, adds `CUDA.@metrics` and `CUDA.@sample` (hardware counters and PC sampling), makes "`@profile` and `@metrics` output usable by scripts and coding agents" (#3467), requires kernel constants to be isbits, Symbols or types (#3427), supports KernelAbstractions 0.10, and drops the Visual C++ redistributable requirement on Windows. — [CUDA.jl v6.5.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.5.0). One downstream PR reports that 6.5 removed a global kernel cache that some inspection tools relied on. — [GPUDiagnostics.jl PR #52](https://github.com/SebastianM-C/GPUDiagnostics.jl/pull/52) [search summary]
-- **Installation and artefacts.** "The Julia CUDA stack only requires users to have a functional NVIDIA driver"; the toolkit is not required. CUDA.jl checks the driver and "automatically download[s] an appropriate artifact containing all the libraries" (CUDA_Runtime_jll and CUDA_Compiler_jll). `CUDA.set_runtime_version!(v"…")` pins a version in LocalPreferences.toml, and `set_runtime_version!(local_toolkit=true)` uses a local toolkit and prevents downloads. Packages can be precompiled without a GPU. CUDA 10.2 and 11 are "best-effort"; artefacts exist for Linux (x86_64, Tegra aarch64) and Windows. — [CUDA.jl docs source: installation/overview.md](https://github.com/JuliaGPU/CUDA.jl/blob/master/docs/src/installation/overview.md)
-- **Kernel restrictions (docs).** Kernels cannot return values. "We are not allowed to have runtime dispatches." Unsupported code fails with `InvalidIRError`. Bounds checks throw unless `@inbounds`. Global constants must be isbits, Symbols or types. `@cuprintf` and `@cuprintln` support only limited types. Shared memory is available (`CuStaticSharedArray`, `CuDynamicSharedArray`), as are atomics (8- and 16-bit emulated), warp intrinsics, cooperative groups, WMMA and dynamic parallelism. The page does not cover recursion, FP64 or libdevice. — [CUDA.jl docs source: development/kernel.md](https://github.com/JuliaGPU/CUDA.jl/blob/master/docs/src/development/kernel.md)
-- **Recursion.** Historical user reports show `KernelError: recursion is currently not supported` (CUDAnative and early CUDA.jl era). — [Discourse 2019](https://discourse.julialang.org/t/kernel-compilation-error-kernelerror-recursion-is-currently-not-supported/30853); [Discourse 2020](https://discourse.julialang.org/t/kernelerror-recursion-is-currently-not-supported/33233) [search summary]. No current documentation on recursion was found.
-- **Ecosystem overview.** The JuliaGPU "State of Julia's GPU ecosystem in 2026" post (3 Aug 2026) presents CUDA.jl as the primary NVIDIA interface and KernelAbstractions as the recommended portable layer. — [JuliaGPU 2026 ecosystem post](https://juliagpu.org/post/2026-08-03-gpu_ecosystem/index.html) **[search summary; primary not fetched]**
+- **CUDA.jl 6.4 post** ("NVIDIA Jetson support, and compiled code caching", September 14, 2026, Tim Besard):
+  - "CUDA.jl v6.3 introduced the ability to cache inferred GPU code … With CUDA.jl v6.4 we take this further by actually caching compiled GPU code (CUBINs) as well. This relies on work in GPUCompiler.jl to make compiled code relocatable across sessions, and as such is available to any GPU back-end that opts in."
+  - Benchmark: a `Blur` module with a one-dimensional blur kernel (`blur_kernel!`, Float32, `@compile_workload` via PrecompileTools). The first call in a fresh session, "on an RTX 5080 with Julia 1.13 and CUDA 13.4", took `0.004722 seconds (255 allocations: 1.052 MiB, 80.82% compilation time)`. That is "a significant improvement over the 0.13s it took on CUDA.jl v6.3, and the 1.3s it took without any caching at all".
+  - "It is also a major step towards supporting static compilation of CUDA.jl with JuliaC.jl, though there is still lots of work to be done in that area."
+  - Toolkits: CUDA 12 "is still the minimum for full support", with best-effort support for CUDA 10 and 11 (older Jetsons).
+  - Other changes: CUDA 13.4 support, and "The compiler has been upgraded to LLVM 23."
+
+  — [JuliaGPU: CUDA.jl 6.4](https://juliagpu.org/post/2026-09-14-cuda_6.4/) (cached 9001.txt) [verified]
+- **Releases.** v6.6.0 on 05 Dec, v6.5.1 on 03 Nov, v6.5.0 on 26 Oct, v6.4.2 on 03 Oct, v6.4.1 on 30 Sep, v6.4.0 on 14 Sep, v6.3.0 on 18 Aug. — [CUDA.jl releases](https://github.com/JuliaGPU/CUDA.jl/releases) [verified]
+- **Toolkit support per release.**
+  - v6.6.0 makes CUDA 13.5 "the default toolkit on CUDA 13 drivers", with cuDNN 9.28.
+  - v6.5.0 supports CUDA 13.4 Update 2.
+  - v6.4.0 moves to CUDA 13.4 GA and restores best-effort CUDA 10.2 and 11.
+
+  — [CUDA.jl releases](https://github.com/JuliaGPU/CUDA.jl/releases) [verified]
+- **JuliaGPU blog list.**
+  - "CUDA.jl 6.5 and 6.6: Kernel profiling, fused FFTs, and faster sorting" (Dec 5, 2026).
+  - "AMDGPU.jl 2.8–2.12: ROCm as artifacts…" (Nov 16).
+  - "oneAPI.jl 2.11" and "Metal.jl 1.11 to 1.13" (Dec 5).
+  - "cuTile.jl 1.0" (Aug 19).
+
+  — [JuliaGPU blog](https://juliagpu.org/post/) (cached 9008.txt) [verified]
+- **Which release shipped the binary cache.** The 6.4 post says 6.4 caches CUBINs. [verified] Issue #56 ("Caching compiled kernels across sessions") was closed on 19 Oct 2026 via CUDA.jl PR #3200 and GPUCompiler.jl PR #878. On Julia 1.12 or later, kernels compiled in a package's precompile workload are stored in its package image. — [CUDA.jl issue #56](https://github.com/JuliaGPU/CUDA.jl/issues/56) [verified]. The issue appears among the closed issues of v6.5.0, and the v6.4.0 release page names no caching pull request. — [v6.4.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.4.0), [v6.5.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.5.0) [verified]
+- **What 6.5.0 adds.**
+  - In-session caching: kernel lookup and launch configuration.
+  - Usable CUDA graphs.
+  - `CUDA.@metrics` and `CUDA.@sample`, plus profiling output that is "usable by scripts and coding agents" (#3467).
+  - A requirement that kernel constants be isbits, Symbols or types (#3427).
+  - KernelAbstractions 0.10 support.
+  - No Visual C++ redistributable needed on Windows.
+
+  — [CUDA.jl v6.5.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.5.0) [verified]
+- **Installation.** "The Julia CUDA stack only requires users to have a functional NVIDIA driver." CUDA.jl downloads CUDA_Runtime_jll and CUDA_Compiler_jll artefacts. `CUDA.set_runtime_version!` pins a version, and `local_toolkit=true` uses a local toolkit and prevents downloads. Packages can be precompiled without a GPU. — [CUDA.jl docs source: installation/overview.md](https://github.com/JuliaGPU/CUDA.jl/blob/master/docs/src/installation/overview.md) [verified]
+- **Kernel compilation requirements.**
+  - "First, the memory must be accessible on the GPU … CuArray's data with bits type."
+  - "Second, we are not allowed to have runtime dispatches. All function calls need to be determined at compile time." Functions that are not fully specialised can introduce dispatch, and the result is an `InvalidIRError` ("unsupported dynamic function invocation").
+  - "Third, global constants used by a kernel must be isbits values … or Symbols and types."
+  - Kernels return `nothing`, and indexing is bounds-checked unless `@inbounds`.
+  - `@cuprintf` and `@cuprintln` support only limited formats and types.
+  - Available features: shared memory (`CuStaticSharedArray`, `CuDynamicSharedArray`), atomics (8- and 16-bit emulated through 32-bit CAS), warp intrinsics, cooperative groups, WMMA, and device-side `malloc` (mentioned only for padding).
+  - Dynamic parallelism is "useful for recursive algorithms".
+  - The page does not say whether ordinary function recursion is supported.
+
+  — [CUDA.jl: Kernel programming](https://cuda.juliagpu.org/stable/development/kernel/) (cached 9006.txt) [verified]
+- **Historical recursion reports.** Users hit `KernelError: recursion is currently not supported` in the CUDAnative and early CUDA.jl era. — [Discourse 2020](https://discourse.julialang.org/t/kernelerror-recursion-is-currently-not-supported/33233) [secondary]
+- **Ecosystem overview.** The JuliaGPU "State of Julia's GPU ecosystem in 2026" (August 3, 2026, Guillaume Dalle) is noted as "written by Claude Sonnet 4.6, then reviewed and edited". It calls CUDA "the most mature part of Julia's GPU stack". — [JuliaGPU 2026 ecosystem](https://juliagpu.org/post/2026-08-03-gpu_ecosystem/index.html) (cached 0520.txt) [verified]
 
 ### Inferences
-- **No standalone GPU executable yet.** The 6.4 caching speeds up first calls inside a Julia session whose package image was precompiled. It still needs the Julia runtime and compiler loaded, and it is not a standalone AOT GPU executable. Handover B's caution ("do not equate persistent GPU binary caching with fully standalone AOT GPU deployment") is correct.
-- **A hand-built AOT route.** One could compile kernels to PTX or CUBIN with GPUCompiler (CUDA.jl exposes code reflection) and load them from a small JuliaC- or C-hosted launcher through the driver API. I found no documented, supported workflow for this; it would be custom engineering.
-- **Kernel subset.** Generated actuarial kernels must be type-stable, isbits-only and allocation-free, the same subset that trimming favours. That alignment helps a code generator, which can enforce the subset by construction.
+- **The binary cache is not standalone deployment.** It makes first calls fast inside a Julia process that loads a precompiled package image. It still needs the Julia runtime and compiler, and 80% of the remaining 4.7 ms was compilation. It is not ahead-of-time GPU deployment.
+- **The benchmark is Float32.** FP64 actuarial kernels would need their own measurement.
+- **A possible hand-built route.** Emit PTX or cubin through GPUCompiler and load it from a small JuliaC or C launcher through the CUDA driver API. I found no documented, supported workflow for this.
+- **Kernel subset matches the trimming subset.** Generated kernels must be isbits-only, dispatch-free and allocation-free, which is the same subset trimming favours. A code generator can guarantee that subset by construction.
 
 ### Gaps
-- The exact 6.4 benchmark text (the "4.7 ms" figure, the image-processing function, what was still compiled) could not be read from the primary post because juliagpu.org is blocked. Secondary sources disagree slightly ("under 5 ms" against "about 0.0047 s").
-- **Version mismatch.** The handover dates the feature to 6.4 (14 Sep), but the closing of issue #56 (19 Oct, listed under v6.5.0) and the v6.4.0 notes do not show the caching PR. The post may describe a feature that shipped in 6.4 with the issue closed later. Confirm against the 6.4 post and PR #3200's merge date.
-- Minimum driver version per CUDA.jl release was not stated in the pages read.
-- FP64 and device maths: I could not open CUDA.jl's device maths source (404 at the guessed path). Background knowledge, **not verified this session**, is that CUDA.jl maps Base maths functions to NVIDIA libdevice (`__nv_*`) on the device, and that Float64 is fully supported in kernels at whatever FP64 rate the hardware offers.
-- Current recursion support in CUDA.jl kernels is undocumented. Test self- and mutual recursion directly.
+- Minimum NVIDIA driver per CUDA.jl release is not stated. [unverified]
+- Device maths (libdevice) and Float64: I could not open CUDA.jl's device maths source. Background knowledge says Base maths functions map to NVIDIA libdevice `__nv_*` functions and Float64 is fully supported at the hardware's FP64 rate. [unverified]
+- Current support for ordinary recursion in kernels (self and mutual) is undocumented. [unverified; test directly]
 
 ---
 
-## Q4. Julia non-NVIDIA GPU backends and portability (KernelAbstractions, AMDGPU, Metal, oneAPI)
+## Q4. Julia non-NVIDIA backends and portability (KernelAbstractions, AMDGPU, Metal, oneAPI, OpenCL)
 
 ### Takeaway
-KernelAbstractions.jl (now 0.10, supported by CUDA.jl 6.5) is the official portable kernel layer across CUDA, ROCm, oneAPI, Metal, OpenCL and CPU. AMDGPU.jl, Metal.jl and oneAPI.jl are actively developed but documented less than CUDA.jl, and oneAPI on Windows is experimental. The JuliaActuary nested-VA study reportedly ran the same kernel on KernelAbstractions' CPU backend (handover A); I did not verify that here.
+KernelAbstractions' `@kernel` compiles one Julia kernel to CUDA, ROCm, oneAPI, Metal, OpenCL and CPU. All vendor backends released new versions in November and December 2026. CUDA remains the most mature backend, and Metal is described as having "known limitations".
 
 ### Cited Findings
-- The KernelAbstractions README lists NVIDIA CUDA, AMD ROCm, Intel oneAPI and Apple Metal backends and shows a CPU CI badge. — [KernelAbstractions.jl](https://github.com/JuliaGPU/KernelAbstractions.jl)
-- CUDA.jl 6.5.0: "Implement KernelInterface and support KernelAbstractions 0.10 (#3314)". — [CUDA.jl v6.5.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.5.0)
-- The 2026 ecosystem post: the unified `@kernel` macro compiles to CUDA, ROCm, oneAPI, Metal, OpenCL and CPU. oneAPI.jl 2.11 adds kernel exceptions and a profiler. Metal.jl 1.11–1.13 add zero-copy arrays, Enzyme support and Xcode profiling. JACC.jl 1.0 and AcceleratedKernels.jl provide higher-level portable layers. — [JuliaGPU 2026 ecosystem post](https://juliagpu.org/post/2026-08-03-gpu_ecosystem/index.html) **[search summary; primary not fetched]**
-- The oneAPI.jl README says it is verified only with Intel's Linux Compute Runtime and calls Windows experimental (the README may predate 2026). — [oneAPI.jl fork README](https://github.com/tam724/oneAPI.jl) [search summary]
-- AMDGPU.jl GitHub at fetch time: 1,813 commits, 83 open issues, active CI. The README states neither supported ROCm versions nor OS support. — [AMDGPU.jl](https://github.com/JuliaGPU/AMDGPU.jl)
-- A julialang.org roundup (May 2026) calls KernelAbstractions "fairly low-level" but a good "lowest common denominator", with vendor-specific kernels reserved for cases that need them. — [This Month in Julia World, Mar–Apr 2026](https://julialang.org/blog/2026/05/this-month-in-julia-world/index.html) [search summary]
+- **KernelAbstractions.** It "provides a unified, minimal @kernel macro that compiles to NVIDIA CUDA, AMD ROCm, Intel oneAPI, Apple Metal, OpenCL and the CPU without any backend-specific rewrites". — [JuliaGPU 2026 ecosystem](https://juliagpu.org/post/2026-08-03-gpu_ecosystem/index.html) (cached 0520.txt) [verified]
+- **OpenCL.jl.** It compiles native Julia functions to SPIR-V, and "Through PoCL, it also provides a way of running GPU kernels on the CPU". — same source [verified]
+- **Metal.jl.** It is "still under active development with some known limitations". — same source [verified]
+- **Portable libraries.** JACC.jl offers a Kokkos-like `parallel_for` and `parallel_reduce` across NVIDIA, AMD, Apple and Intel GPUs and CPU threads. AcceleratedKernels.jl covers sorting, reductions and similar operations across CPU, CUDA, ROCm, oneAPI and Metal. — same source [verified]
+- **Recent backend releases.** AMDGPU.jl 2.8–2.12 ("ROCm as artifacts", 16 Nov 2026), oneAPI.jl 2.11 and Metal.jl 1.11–1.13 (5 Dec 2026). — [JuliaGPU blog](https://juliagpu.org/post/) (cached 9008.txt) [verified, titles only]
+- **KernelAbstractions in CUDA.jl.** CUDA.jl 6.5.0 supports KernelAbstractions 0.10. — [v6.5.0](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.5.0) [verified]
+- **How the project positions it.** KernelAbstractions is "fairly low-level, but … a good 'lowest common denominator' implementation, with backend-specific kernels reserved for cases where performance or vendor features justify them". — [This Month in Julia World](https://julialang.org/blog/2026/05/this-month-in-julia-world/index.html) (cached 0522.txt) [verified]
+- **oneAPI on Windows.** A oneAPI.jl README calls Windows experimental and verified only with Intel's Linux Compute Runtime. It may be out of date. — [oneAPI.jl fork README](https://github.com/tam724/oneAPI.jl) [secondary]
 
 ### Inferences
-- Julia's portability layer generates kernels from the same Julia source for every backend through GPUCompiler, so a single generated kernel can target NVIDIA, AMD, Intel, Apple and CPU without separate toolchains. That is a structural advantage over C++, where each vendor needs a different compiler.
+- One compiler stack (GPUCompiler and LLVM) serves every vendor. A single generated Julia kernel can therefore target NVIDIA, AMD, Intel, Apple and CPU without separate vendor toolchains. That is a structural advantage over C++.
 
 ### Gaps
-- No maturity or performance benchmark of AMDGPU.jl against CUDA.jl for FP64 workloads was found.
-- The AMDGPU.jl docs (amdgpu.juliagpu.org) were blocked, so supported ROCm versions and GPUs are unverified.
+- No FP64 benchmark of AMDGPU against CUDA.jl was found. Supported ROCm versions and GPUs were not read. [unverified]
 
 ---
 
 ## Q5. Julia interactive tooling, reproducibility, insurance adoption, weaknesses and licence
 
 ### Takeaway
-Julia's interactive story (REPL, Revise, Pluto, IJulia) is strong and improved further with struct redefinition in 1.12. Project.toml and Manifest.toml give exact, reproducible environments, and 1.12 adds workspaces. Evidence of insurance use is mainly advocacy and consulting material (Milliman 2024 and 2026, the SOA "Julia for Actuaries", JuliaHub's blog); I found no named large insurer publicly documented as running Julia production valuation. The best-documented practitioner criticism is correctness and composability across generic packages (Vishnevsky 2022), alongside latency.
+Julia's interactive tooling is strong, and 1.12 removed a major restart cause by making struct redefinition possible. Project.toml and Manifest.toml give exact environments, and workspaces arrived in 1.12.
+
+Insurance evidence is mostly from consulting and vendor sources: Milliman (2024 and 2026), JuliaHub and the SOA. There is also an older NVIDIA blog on an actuarial domain-specific language (Actulus). I found no named large insurer publicly documented as running Julia in production.
+
+The main practitioner criticism is correctness and composability of generic code, together with latency.
 
 ### Cited Findings
-- 1.12 lets structs and constants be redefined; Revise is being extended to redefine dependent methods automatically. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/)
-- 1.12 Pkg: workspaces share one manifest across projects, and `Pkg.status()` flags loaded-but-different versions. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/). 1.13 adds `Base.active_manifest()`. — [1.13 NEWS](https://raw.githubusercontent.com/JuliaLang/julia/v1.13.0/NEWS.md)
-- Milliman's March 2026 white paper argues that (re)insurers and pension funds should consider Julia for actuarial, reserving and ALM models. It credits Julia's package management, environment isolation and testing tools with supporting "strong model governance and reproducibility". — [Milliman white paper, 3 Mar 2026](https://www.milliman.com/en/insight/actuarial-use-cases-model-governance-julia) (local copy in inputs/milliman_julia_whitepaper_2026-03.txt). Milliman is a consultancy promoting this approach and also markets its own platform (Milliman Mind) in the same paper.
-- The Milliman paper cites a JuliaHub post on "US national security standards and Julia's memory-safe capabilities" (juliahub.com/blog/us-national-security-standards-and-julias-memory-safe…, URL broken across lines in the local text). This is vendor positioning, not an official classification. — local file milliman_julia_whitepaper_2026-03.txt, reference list
-- JuliaHub's "Julia for Actuaries" blog is vendor material; the SOA "Julia for Actuaries" article mentions a Solvency II workload "about 1000x faster" than a prior vendor solution without details. — [JuliaHub blog](https://juliahub.com/blog/julia-for-actuaries); [SOA article](https://www.soa.org/digital-publishing-platform/emerging-topics/julia-for-actuaries/) [search summaries]
-- Practitioner criticism: Yuri Vishnevsky's 2022 "Why I no longer recommend Julia" cites correctness and composability bugs (for example, OffsetArrays with `@inbounds` causing out-of-bounds reads), with a long Discourse discussion. — [Discourse discussion](https://discourse.julialang.org/t/discussion-on-why-i-no-longer-recommend-julia-by-yuri-vishnevsky/81151); follow-up thread [Did Julia community do something to improve its correctness?](https://discourse.julialang.org/t/did-julia-community-do-something-to-improve-its-correctness/102515/64) [search summaries]
-- The 1.13 NEWS lists behaviour changes despite "no breaking changes": the hash algorithm changed for some types (third-party `hash` overrides may need removal), `@doc` now returns a different value, `--sysimage-native-code=no` is deprecated, and `merge(combine, …)` is deprecated. — [1.13 NEWS](https://raw.githubusercontent.com/JuliaLang/julia/v1.13.0/NEWS.md)
+- **Redefinition and Pkg.** Struct and constant redefinition arrived in 1.12, with Revise work in progress. Pkg workspaces also arrived in 1.12. — [Julia 1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/) [verified]. 1.13 adds `Base.active_manifest()`. — [1.13 NEWS](https://raw.githubusercontent.com/JuliaLang/julia/v1.13.0/NEWS.md) [verified]
+- **Milliman white paper (3 March 2026).** It argues that (re)insurers and pension funds should consider Julia for reserving and ALM models. It credits Julia's package management and environment isolation with supporting "strong model governance and reproducibility". The authors are a consultancy that also markets Milliman Mind in the same paper. — [Milliman](https://www.milliman.com/en/insight/actuarial-use-cases-model-governance-julia) (local copy inputs/milliman_julia_whitepaper_2026-03.txt) [verified]
+- **Memory-safety positioning.** The Milliman paper cites a JuliaHub blog post on "US national security standards and Julia's memory-safe capabilities". This is vendor positioning, not an official classification. — local copy, reference list [verified that the citation exists; JuliaHub post not read]
+- **Earlier actuarial DSL on GPUs.** An NVIDIA blog describes the Actulus Modeling Language (AML), which generates reserve and cash-flow kernels from declarative product descriptions. Its GPU implementation (Alea GPU and F#, Tesla K40) reached a "30-65x speedup over single-threaded CPU code". The blog dates from the Solvency II start (2016 era) and is a design precedent, not a current product. — [NVIDIA: GPUs and DSLs for Life Insurance Modeling](https://developer.nvidia.com/blog/gpus-dsls-life-insurance-modeling/) (cached 0027.txt) [verified]
+- **Correctness criticism.** Vishnevsky (2022) describes correctness and composability bugs, for example OffsetArrays combined with `@inbounds`. — [Discourse discussion](https://discourse.julialang.org/t/discussion-on-why-i-no-longer-recommend-julia-by-yuri-vishnevsky/81151) [secondary]
+- **Vendor and advocacy material.** JuliaHub's "Julia for Actuaries" and the SOA's "Julia for Actuaries" are advocacy pieces. The SOA article cites an unspecified Solvency II workload "about 1000x faster". — [JuliaHub](https://juliahub.com/blog/julia-for-actuaries), [SOA](https://www.soa.org/digital-publishing-platform/emerging-topics/julia-for-actuaries/) [secondary]
 
 ### Inferences
-- For AI-agent-driven development, two points stand out. CUDA.jl 6.5 explicitly made profiling output "usable by scripts and coding agents". Trimming errors give compile-time locations for dynamic calls. Both shorten agent feedback loops.
-- Correctness risk in Julia is concentrated in generic composition (OffsetArrays, `@inbounds`) rather than memory unsafety in ordinary code. A code generator that emits concrete, 1-based, bounds-checked or verified code avoids most of that surface.
+- **Agent-friendly tooling.** CUDA.jl 6.5's agent-readable profiling output and trimming's compile-time error locations shorten feedback loops for AI coding agents.
+- **Containing the correctness risk.** Julia's correctness risk sits mainly in generic composition, not in unsafe memory. Generated code that is concrete, 1-based and verified avoids most of it.
 
 ### Gaps
-- **Licences, not verified this session.** Background knowledge, not re-checked: Julia is MIT-licensed and CUDA.jl and most JuliaGPU packages are MIT. CUDA.jl downloads NVIDIA binaries under NVIDIA's own licence.
-- JuliaHub's current commercial products and prices were not researched (vendor site not fetched).
-- I found no regulator or auditor statement specific to Julia.
-- I found no independent 2026 measurement of Julia memory footprint or latency complaints. The Pluto, Debugger and Revise version status was not checked.
+- Licences: Julia (MIT) and CUDA.jl and JuliaGPU packages (MIT) are background knowledge only. CUDA.jl's downloaded NVIDIA binaries fall under NVIDIA's EULA (see Q6). [unverified for Julia and CUDA.jl]
+- JuliaHub's commercial offerings were not researched. [unverified]
+- I found no regulator or auditor acceptance statement specific to Julia. [unverified]
+- Current versions of Revise, Pluto and the debugger were not checked. [unverified]
 
 ---
 
-## Q6. CUDA Toolkit status, driver versioning, NVRTC, nvJitLink, wheels, AOT and WSL2
+## Q6. CUDA Toolkit status, driver versioning, NVRTC, nvJitLink, redistribution, AOT and WSL2
 
 ### Takeaway
-The current toolkit is CUDA 13.5, released in November 2026 per secondary sources (Vera Rubin GA, driver branch R620). "CUDA 13.x" on a driver means the driver supports applications built with any 13.x toolkit: CUDA minor-version compatibility lets 13.x applications run on drivers ≥ 580. CUDA 13.0 removed offline compilation for GPUs below compute capability 7.5 (Maxwell, Pascal, Volta). The CUDA EULA (13.3) lists NVRTC, nvrtc-builtins, libnvvm and nvJitLink among the redistributable files. NVRTC pip wheels are about 47 MB on manylinux x86_64 for CUDA 13.2.
+The current toolkit is **CUDA 13.5**, announced on 4 November 2026; the documentation set is now at 13.5 Update 1. Its driver branch is R620.
+
+What "CUDA 13.x" on a driver means: each 13.x minor release has its own driver branch, from R580 (13.0) to R620 (13.5). Under minor-version compatibility, any 13.x application runs on a driver ≥ 580, but features new in 13.5 need R620.
+
+Other key points:
+- CUDA 13.0 removed offline compilation for compute capability below 7.5.
+- NVRTC (CUDA C++ source to PTX, cubin or LTO-IR at run time) needs no other toolkit files and no GPU.
+- Since 13.3, NVRTC bundles the CUDA headers inside nvrtc-builtins.
+- The EULA's Attachment A lets you redistribute cudart (including static), NVRTC and nvrtc-builtins, libnvvm, nvJitLink and libdevice, among others. Each must be incorporated in your application, and some conditions apply.
 
 ### Cited Findings
-- **CUDA 13.5.** Vera Rubin support reaches GA; CUDA Tile multi-GPU communication; MPS v3; CCCL 3.5 (reproducible floating-point scans); Windows on Arm (GA since 13.4) extended to DGX Station. Drivers are no longer bundled with the toolkit. The release date is 4 Nov 2026 per secondary sources, but an NVIDIA install-guide manifest shows "2026-08-13" (conflict). R620 or driver 620.70.06 is named as the companion. — [NVIDIA blog: CUDA 13.5 brings Vera Rubin GA](https://developer.nvidia.com/blog/nvidia-cuda-13-5-brings-nvidia-vera-rubin-ga-support/); [VideoCardz](https://videocardz.com/newz/nvidia-cuda-13-5-released-with-vera-rubin-support-and-improved-gpu-resource-management) **[search summaries; primary not fetched]**
-- CUDA.jl 6.6.0 (5 Dec 2026) treats CUDA 13.5 as the default on CUDA 13 drivers, independently confirming that 13.5 is current. — [CUDA.jl releases](https://github.com/JuliaGPU/CUDA.jl/releases)
-- NVIDIA's release-notes PDF is titled "Release 13.4, Oct 12, 2026" (archived 13.4.x up to 13.4.3 exist). — [CUDA Toolkit release notes PDF](https://docs.nvidia.com/cuda/pdf/CUDA_Toolkit_Release_Notes.pdf) [search summary]
-- **Drivers.** CUDA 13.1 GA needs Linux driver ≥ 590.44.01 (Update 2 ≥ 590.48.01). From 13.1 the Windows driver is no longer bundled. Under minor-version compatibility, CUDA 13.x applications run on drivers ≥ 580. — [CUDA 13.1 Update 2 release notes](https://docs.nvidia.com/cuda/archive/13.1.2/cuda-toolkit-release-notes/index.html); [Minor version compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html) **[search summaries]**
-- **Architectures.** CUDA 13.0 removed offline compilation and library support for CC < 7.5 (Maxwell, Pascal, Volta). NVIDIA advises staying on 12.9 and driver branch 580 (supported about 3 years, into 2028) for those GPUs. — [NVIDIA: Navigating GPU architecture support](https://developer.nvidia.com/blog/navigating-gpu-architecture-support-a-guide-for-nvidia-cuda-developers); [CUDA features archive](https://docs.nvidia.com/cuda/archive/13.4.2/cuda-features-archive/index.html) **[search summaries]**
-- **EULA (Release 13.3, 25 Jun 2026), Attachment A (redistributables).** Runtime compilation: `nvrtc.h`, the nvrtc and nvrtc-builtins shared libraries (Windows, macOS, Linux), `libnvvm.so` (Linux) and static NVRTC archives on Linux. JIT linking: `libnvJitLink` (DLL and lib on Windows; the 12.6.3 EULA lists `libnvJitLink.so` and `libnvJitLink_static.a` for Linux). A third-party project reads Attachment A as excluding headers such as `cuda_runtime.h`, `cooperative_groups.h` and `mma.h`. — [CUDA EULA PDF 13.3](https://docs.nvidia.com/cuda/pdf/EULA.pdf); [EULA 12.6.3](https://docs.nvidia.com/cuda/archive/12.6.3/eula/index.html); [mlxcel issue #3538](https://github.com/lablup/mlxcel/issues/3538) **[search summaries; verify the exact file list for the shipped release]**
-- **Wheels.** PyPI `nvidia-cuda-nvrtc` 13.2.51 is 47.0 MB (manylinux x86_64), 44.8 MB (aarch64) and 40.8 MB (Windows); CUDA 11.8 was 23.2 MB. Its licence is "Other/Proprietary License (NVIDIA Proprietary Software)". — [PyPI nvidia-cuda-nvrtc](https://pypi.org/project/nvidia-cuda-nvrtc/); [PyPI nvidia-cuda-nvrtc-cu11](https://pypi.python.org/pypi/nvidia-cuda-nvrtc-cu11) [search summary; PyPI page did not render in fetch]
-- **Fat binaries and JIT.** An application can embed cubins for several architectures plus PTX. The driver JIT-compiles PTX at context creation, which costs start-up time but gives forward compatibility. `CUDA_FORCE_PTX_JIT=1` tests the PTX path. The nvFatbin library builds fatbins at run time from cubin, PTX or LTO-IR for `cuModuleLoadData` (with `libnvfatbin_static.a` on Linux). — [NVIDIA: Understand fat binaries and JIT caching](https://developer.nvidia.com/blog/parallelforall/cuda-pro-tip-understand-fat-binaries-jit-caching/); [nvFatbin docs](https://docs.nvidia.com/cuda/archive/13.4.1/nvfatbin/index.html) **[search summaries]**
-- **WSL2.** NVIDIA's CUDA on WSL guide has "Known Limitations": NVML and nvidia-smi gaps (no GPU utilisation or active-process queries), no ECC, compute-mode or persistence-mode changes, and memory limits for some large workloads. — [CUDA on WSL User Guide](https://docs.nvidia.com/cuda/wsl-user-guide/index.html) **[search summary; the 13.x specifics were not read]**
+- **CUDA 13.5 announcement.** NVIDIA blog "NVIDIA CUDA 13.5 Brings NVIDIA Vera Rubin GA Support", Nov 04, 2026, by Jonathan Bentz:
+  - Vera Rubin support reaches general availability (GA).
+  - Windows on Arm extends to DGX Station.
+  - MPS v3; CUDA Tile multi-GPU communication.
+  - CCCL 3.5 with "reproducible floating-point scans".
+  - cuBLAS Ozaki-II emulation extended to FP64 symmetric rank-k updates.
+  - TCC driver mode is not supported on Rubin and later GPUs.
+
+  — [NVIDIA blog](https://developer.nvidia.com/blog/nvidia-cuda-13-5-brings-nvidia-vera-rubin-ga-support/) (cached 0527.txt) [verified]
+- **Release notes (13.5 Update 1).**
+  - Driver branch per toolkit: 13.5 → R620, 13.4 → R615, 13.3 → R610, 13.2 → R595, 13.1 → R590, 13.0 → R580.
+  - "Existing CUDA 13.x applications run on drivers >=580 under CUDA minor version compatibility. CUDA 13.5 new features and newly enabled platforms require an R620 or later driver."
+  - Minor-version compatibility ranges: 13.x ≥ 580; 12.x ≥ 525 and < 580; 11.x ≥ 450 and < 525.
+  - "The NVIDIA driver is no longer bundled with the CUDA Toolkit – on Windows starting with CUDA 13.1, and on Linux starting with CUDA 13.4."
+  - The compiler supports PTX ISA 9.5.
+  - Deprecated or dropped features: "None".
+  - No release date is printed.
+
+  — [CUDA Toolkit release notes](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html) (cached 9004.txt) [verified]
+- **Compatibility guide.** "From CUDA 11 onwards, applications compiled with a CUDA Toolkit release from within a CUDA major release family can run, with limited feature-set, on systems having at least the minimum required driver version." CUDA 13.x needs ≥ 580. — [CUDA Compatibility: minor version](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html) (cached 0531.txt) [verified]
+- **Architecture support.** CUDA 13.0 removed offline compilation for GPUs below compute capability 7.5 (Maxwell, Pascal, Volta). "The NVIDIA driver branch 580 … is an LTS branch that will support pre-CC 7.5 GPUs through mid-year 2028." Applications built with 12.9 or earlier keep running. — [NVIDIA: Navigating GPU architecture support](https://developer.nvidia.com/blog/navigating-gpu-architecture-support-a-guide-for-nvidia-cuda-developers) (cached 0532.txt) [verified]
+- **NVRTC 13.5 documentation.**
+  - What it is: "NVRTC is a runtime compilation library for CUDA C++." The PTX, cubin or cuda_tile IR it produces is loaded with `cuModuleLoadData` or `cuModuleLoadDataEx`, and can be linked with nvJitLink.
+  - Platforms: Linux x86_64, Linux aarch64 and Windows x86_64.
+  - Dependencies: "NVRTC does not depend on any other libraries or headers from the CUDA toolkit, and can be run on a system without a GPU."
+  - Outputs: PTX, cubin (only for a real architecture), and LTO-IR (with `-dlto`).
+  - C++ dialect: C++17 by default, with `-std` up to C++23.
+  - Builtins: each NVRTC library works only with the NVRTC-builtins library from the same toolkit.
+  - Cache: from 12.9, NVRTC uses a cache implemented in the driver library.
+  - Threads: concurrent calls are safe except on the same `nvrtcProgram`.
+  - Bundled headers (13.3 and later): NVRTC "bundles a set of CUDA C++ headers within the libnvrtc-builtins library", including `cooperative_groups.h`. They are extracted with `nvrtcInstallBundledHeaders()`.
+  - Static library: the NVRTC static library also needs the builtins and PTX-compiler static libraries.
+
+  — [NVRTC docs](https://docs.nvidia.com/cuda/nvrtc/index.html) (cached 9002.txt) [verified]
+- **EULA, Attachment A** ("Last updated: January 26, 2026"). It lists files that "may be distributed with applications developed by you":
+  - CUDA Runtime (`libcudart.so`, `libcudart_static.a`, `libcudadevrt.a`; the Windows equivalents);
+  - cuFFT, cuBLAS and cuBLASLt, cuSPARSE, cuSOLVER, cuRAND, NPP and nvJPEG;
+  - NVRTC (`nvrtc.h`; `libnvrtc.so`, `libnvrtc-builtins.so`, `libnvrtc_static.a`, `libnvrtc-builtins_static.a`; Windows DLLs);
+  - libnvvm;
+  - nvJitLink (`libnvJitLink.so`, `libnvJitLink_static.a`; Windows DLL and lib);
+  - `libdevice.10.bc`;
+  - floating-point type headers;
+  - "CUDA Headers for Runtime Compilation" (`cuda_runtime_api.h`, `cuda.h`, `cuComplex.h`, `vector_types.h`, `cuda/std/…` and others);
+  - CUPTI and NVTX;
+  - driver libraries (`libcuda.so`, `libnvidia-ptxjitcompiler.so`, `libnvptxcompiler_static.a`).
+
+  — [CUDA EULA](https://docs.nvidia.com/cuda/eula/index.html) (cached 9003.txt) [verified]
+- **EULA conditions.**
+  - Distributable files may be shipped only "as incorporated in object code format into a software application", and "shall only be accessed by your application".
+  - Your application's terms must be consistent with the EULA.
+  - No stand-alone redistribution of the SDK.
+  - "You may not reverse engineer … the output generated using SDK elements for the purpose of translating such output artifacts to target a non-NVIDIA platform."
+  - The SDK is not certified for "Critical Applications".
+
+  — [CUDA EULA](https://docs.nvidia.com/cuda/eula/index.html) (cached 9003.txt) [verified]
+- **Fat binaries and JIT.**
+  - nvcc compiles in two stages (source → PTX → binary).
+  - "If binary code is not found but PTX is available, then the driver compiles the PTX code", which can delay "CUDA context creation".
+  - The fix is to embed binaries for the target architectures and use the JIT cache (`CUDA_CACHE_MAXSIZE`, `CUDA_CACHE_PATH`).
+
+  — [NVIDIA: Understand fat binaries and JIT caching](https://developer.nvidia.com/blog/parallelforall/cuda-pro-tip-understand-fat-binaries-jit-caching/) (cached 0539.txt) [verified]. nvFatbin builds fatbins at run time from cubin, PTX or LTO-IR. — [nvFatbin docs](https://docs.nvidia.com/cuda/archive/13.4.1/nvfatbin/index.html) (cached 0540.txt, not read in detail) [secondary]
+- **WSL2 (guide v13.5).**
+  - Requirements: WSL 2 or later; "CUDA Toolkit 13.x supports Turing and later GPU architectures"; Windows 11, or Windows 10 21H2 or later.
+  - Limitations:
+    - full managed (unified) memory is unavailable;
+    - "Concurrent CPU/GPU access is not supported";
+    - pinned memory is limited;
+    - Docker supports only `--gpus all`;
+    - NVML is partial (no GPU utilisation or process queries; no ECC, compute or persistence modes).
+  - The WSL-Ubuntu repository is deprecated from 13.4.
+
+  — [CUDA on WSL User Guide](https://docs.nvidia.com/cuda/wsl-user-guide/index.html) (cached 0541.txt) [verified]
+- **NVRTC pip wheel sizes.** `nvidia-cuda-nvrtc` 13.2.51 is about 47.0 MB (manylinux x86_64), 44.8 MB (aarch64) and 40.8 MB (Windows), licensed "NVIDIA Proprietary Software". — [PyPI nvidia-cuda-nvrtc](https://pypi.org/project/nvidia-cuda-nvrtc/) [secondary]
 
 ### Inferences
-- **Minimum footprint for C++ with AOT kernels.** A host executable statically linked to cudart (`cudart_static`), with an embedded fatbin of SASS for the target architectures plus PTX, needs only the NVIDIA driver (`libcuda`) on the target, so no toolkit is required. This is standard CUDA practice from background knowledge; I could not re-verify it this session because docs.nvidia.com was blocked. The footprint is then the host code plus cubins (typically KB to a few MB).
-- **Run-time code generation in C++.** To generate kernels at run time (formula changes without a rebuild), ship NVRTC and nvrtc-builtins (about 47 MB as a wheel; a smaller subset as raw libraries) and optionally nvJitLink. The EULA permits redistribution of these files, but the headers available to NVRTC programs are restricted: generated code must avoid non-redistributable CUDA headers or ship its own declarations.
-- **Equivalent Julia route.** CUDA.jl downloads CUDA_Runtime_jll and CUDA_Compiler_jll artefacts (hundreds of MB of NVIDIA libraries in practice; not measured here) unless a local toolkit is pinned.
+- **Minimum footprint for AOT kernels.** A C++ host linked to `libcudart_static.a`, with an embedded fatbin of cubins for the target architectures plus PTX, needs only the driver (`libcuda`) on a clean machine. Both static cudart and libcuda appear in the EULA's redistributable list. The artefact is then host code plus cubins, from KB to a few MB. This is the established route; I took no size measurement.
+- **Run-time generated kernels (formula changes without a rebuild).** Ship NVRTC plus builtins, about 47 MB as a wheel. Since 13.3 the CUDA headers are bundled inside builtins, which removes the earlier worry about which headers may be shipped. Add nvJitLink if LTO linking is needed. All of these are redistributable inside your application.
+- **The EULA's non-NVIDIA clause.** It forbids reverse-engineering NVIDIA tool output to retarget non-NVIDIA hardware. Portable kernels should therefore be generated from the platform's own IR or source, not translated from PTX or cubin.
+- **WSL2 for development.** Workable, but designs that depend on unified memory or concurrent CPU/GPU access would fail on WSL2.
 
 ### Gaps
-- The exact CUDA 13.5 GA date and minimum driver (the 4 Nov against 13 Aug conflict) and the CUDA 13.5 compiler support matrix (GCC and Clang versions accepted by nvcc) could not be read from docs.nvidia.com.
-- The NVRTC and nvJitLink documentation pages themselves were not reachable. Whether `nvidia-nvvm` and `nvidia-cuda-nvcc` wheels exist for 13.x, and their sizes, was not verified.
-- CUDA C++ device recursion rules (handover B §18) could not be checked against the current Programming Guide.
+- The CUDA 13.5 Update 1 release date is not printed. GA is taken from the 4 Nov 2026 blog. [verified for blog date only]
+- nvcc's 13.5 host compiler support matrix (supported GCC and Clang versions) was not read. [unverified]
+- Wheel sizes for `nvidia-nvvm` and `nvidia-cuda-nvcc` 13.x are not known. [unverified]
 
 ---
 
 ## Q7. C/C++ compilers, flags and vectorised maths
 
 ### Takeaway
-The current compilers are GCC 16.1 (30 April 2026) and LLVM/Clang 23.1 (23.1.0 on 25 July 2026, with point releases through about 23.1.6 in November). std::simd is part of C++26. For pow, exp and log vectorised across policies within 1 ulp, SLEEF's `_u10` variants are the documented 1-ulp option, whereas glibc libmvec is described as having a 4-ulp bound.
+GCC 16.1 was released on 30 April 2026 and GCC 16.2 on 7 August 2026. GCC 16 defaults to `-std=gnu++20`, implements C++26 reflection, contracts and erroneous behaviour, and adds experimental `std::simd` in libstdc++. LLVM/Clang 23.1.0 came out in July 2026 (secondary sources only). For vectorised pow, exp and log within 1 ulp, SLEEF's `_u10` functions are the documented option; libmvec is reported at 4 ulp.
 
 ### Cited Findings
-- GCC 16.1 was released on 30 April 2026. — [GCC releases](https://gcc.gnu.org/releases.html) [search summary; gcc.gnu.org blocked]
-- LLVM 22.1.0 was released on 24 Feb 2026. — [Phoronix](https://www.phoronix.com/news/LLVM-Clang-22.1-Released) [search summary]. LLVM 23.1.0 is dated 25 July 2026 on the releases page (23.1.4 on 20 Oct listed there), and Wikipedia shows 23.1.6 as of 17 Nov 2026 (conflict on the latest point release). LLVM 23.1 brings partial C++26 support (`-std=c++2c`) and Zen 6. — [LLVM releases](https://releases.llvm.org/); [Clang on Wikipedia](https://en.wikipedia.org/wiki/Clang) [search summaries]
-- std::simd was approved for C++26; follow-up papers on user-defined element types (P2964R3) and others are pending. — [WG21 2026 papers](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2026/) [search summary]
-- SLEEF provides 1.0-ULP (`_u10`) and 3.5-ULP (`_u35`) variants and a GNU-ABI build compatible with libmvec. The SLEEF paper states that libmvec (derived from SVML code) has a 4-ULP error bound. — [SLEEF paper (arXiv 2001.09258)](https://arxiv.org/pdf/2001.09258) [search summary]. Paul Zimmermann's comparison papers give measured maximum errors for scalar libm functions. — [glibc 2.40 accuracy comparison](https://homepages.loria.fr/PZimmermann/papers/glibc240.pdf) [search summary]
+- **GCC release dates.** GCC 13.5 on September 11, 2026; GCC 16.2 on August 7, 2026; GCC 14.4 on June 26, 2026; GCC 15.3 on June 12, 2026; GCC 16.1 on April 30, 2026. — [GCC Releases](https://gcc.gnu.org/releases.html) (cached 0542.txt) [verified]
+- **GCC 16 changes.**
+  - "C++20 by default: GCC 16 changes the default language version … from -std=gnu++17 to -std=gnu++20" (modules still need `-fmodules`).
+  - C++26 features: P2996R13 Reflection (`-std=c++26 -freflection`), P2900R14 Contracts, P2795R5 Erroneous behaviour, P1306R5 expansion statements.
+  - libstdc++: "Improved experimental support for C++26, including: std::simd, std::inplace_vector …".
+  - Vectoriser: support for uncounted loops and better handling of early-break loops.
+  - OpenMP 5.x and 6.0 additions, and AMD GPU (AMDGCN) and NVPTX offload changes.
+
+  — [GCC 16 changes](https://gcc.gnu.org/gcc-16/changes.html) (cached 9007.txt) [verified]
+- **LLVM releases.** LLVM 22.1.0 came out on 24 Feb 2026. — [Phoronix](https://www.phoronix.com/news/LLVM-Clang-22.1-Released) [secondary]. LLVM 23.1.0 is dated 25 July 2026, with point releases to 23.1.4 (20 Oct) or 23.1.6 (17 Nov); the two sources conflict. — [LLVM releases](https://releases.llvm.org/) [secondary]. CUDA.jl 6.4 says "The compiler has been upgraded to LLVM 23", which is consistent with this. — [CUDA.jl 6.4 post](https://juliagpu.org/post/2026-09-14-cuda_6.4/) (cached 9001.txt) [verified]
+- **SLEEF and libmvec accuracy.** SLEEF provides 1.0-ulp (`_u10`) and 3.5-ulp (`_u35`) variants and a libmvec-compatible ABI. The SLEEF paper says libmvec has a 4-ulp bound. — [SLEEF paper](https://arxiv.org/pdf/2001.09258) [secondary]
+- **Floating-point behaviour on NVIDIA GPUs.** GPUs implement IEEE 754 double precision with FMA. Contracting into FMA, or not, legitimately changes results between CPU and GPU. Flags such as `-ftz`, `-prec-div` and `-prec-sqrt` control single-precision behaviour. — [NVIDIA Floating Point and IEEE 754 (12.9)](https://docs.nvidia.com/cuda/archive/12.9.2/floating-point/index.html) (cached 0493.txt) [verified]
 
 ### Inferences
-- **Floating-point flags.** For reproducible actuarial results, avoid `-ffast-math`. Use `-fno-math-errno`, which allows vectorised maths calls without changing results, and consider `-ffp-contract=off`, or deliberate FMA use, to keep CPU and GPU in agreement. nvcc contracts FMAs by default (`--fmad=true`), and GCC contracts by default in GNU mode, which is a known source of CPU/GPU differences. This is background knowledge, not re-verified this session.
-- **libmvec accuracy.** A 4-ulp bound means libmvec alone does not meet a "within 1 ulp" gate for vectorised pow, exp and log. SLEEF u10, or scalar CORE-MATH or glibc in a SIMD-friendly loop, would be needed. Measure on the target workloads.
+- **Flags for reproducibility.** Avoid `-ffast-math`; use `-fno-math-errno`. Control FMA contraction explicitly on both sides (`-ffp-contract=off` or deliberate `fma`, and nvcc `--fmad`) so CPU and GPU results agree to a defined tolerance. The nvcc `--fmad` default was not confirmed in the pages read. [unverified]
+- **libmvec fails a 1-ulp gate.** At 4 ulp, libmvec would not meet a "within 1 ulp" gate for vectorised pow, exp and log. Use SLEEF u10 or a correctly rounded library, and measure.
 
 ### Gaps
-- The GCC 16 and Clang 23 release notes (LTO, PGO, `-march` details) were not read because the hosts were blocked.
-- The Intel SVML accuracy class and licence for redistribution were not checked.
-- glibc's own libmvec ULP table was not read.
+- Release notes for Clang 23 were not read. [unverified]
+- Intel SVML accuracy and licence were not checked. [unverified]
+- glibc's own libmvec ULP table was not read. [unverified]
 
 ---
 
 ## Q8. C++ portability layers: Kokkos, SYCL (AdaptiveCpp, DPC++), HIP, OpenMP offload and stdpar
 
 ### Takeaway
-Kokkos (currently 5.1.0, C++20) is the most mature single-source C++ layer that maps one kernel to CUDA (NVIDIA), HIP (AMD), SYCL (Intel) and OpenMP, threads or serial CPU. AdaptiveCpp's generic single-pass JIT compiles once for NVIDIA, AMD, Intel and host CPU, and its stdpar mode is the first able to use several devices automatically. NVIDIA's nvc++ (HPC SDK 26.11, 17 Nov 2026) supports `-stdpar=gpu` and C++26 std::execution, but for NVIDIA GPUs only.
+Kokkos (currently 5.1.0, needs C++20) is the most mature way to map one C++ kernel to CUDA, HIP, SYCL and CPU (OpenMP or threads), but each backend needs its own vendor compiler build. AdaptiveCpp's generic single-pass JIT targets all GPU vendors and the host CPU from one compile. NVIDIA's nvc++ standard parallelism (`-stdpar=gpu`, C++26 `std::execution`) runs on NVIDIA only. GCC 16 continues OpenMP offload work for AMD and NVIDIA.
 
 ### Cited Findings
-- Kokkos: the GitHub README shows 5.1.0 as current (Debian packages 5.0.2), requires a C++20 compiler, and supports CUDA, HIP, SYCL, HPX, OpenMP and C++ threads backends. Version 5.0 adopted semantic versioning (milestone July 2025). — [Kokkos GitHub](https://github.com/kokkos/kokkos/); [Debian kokkos 5.0.2 README](https://sources.debian.org/src/kokkos/5.0.2-1/README.md) [search summaries]
-- An ORNL report (Dec 2025) on SYCL on AMD with Kokkos notes that Kokkos' SYCL backend uses DPC++. — [OSTI 3016989](https://www.osti.gov/biblio/3016989) [search summary]
-- AdaptiveCpp 25.10 notes: stdpar automatic multi-device scheduling and JIT-time non-aliasing detection (over 50% speed-up on one benchmark). The default generic SSCP JIT also targets the host CPU and has an on-disk kernel cache. Version status is inconsistent across indices (25.02 against 25.10). — [AdaptiveCpp releases](https://api.github.com/repos/AdaptiveCpp/AdaptiveCpp/releases); [AdaptiveCpp compilation flows](https://github.com/AdaptiveCpp/AdaptiveCpp/blob/develop/doc/compilation.md); [IWOCL 2026 talk](https://www.iwocl.org/wp-content/uploads/IWOCL-2026-Alpay-AdaptiveCpp.pdf) [search summaries]
-- Intel oneAPI DPC++ 2026.0 has a "SYCL breaking changes" article. — [Intel](https://www.intel.com/content/www/us/en/developer/articles/technical/sycl-breaking-changes-oneapi-dpcpp-compiler-2026.html) [search summary; content not read]
-- NVIDIA HPC SDK 26.3 adds `-std=c++26`; GPU execution of std::execution or stdexec needs `-stdpar=gpu`. 26.5 needs libstdc++ from GCC 12 or later. 26.11 was released on 17 Nov 2026. — [HPC SDK 26.3 release notes](https://docs.nvidia.com/hpc-sdk/archive/26.3/release-notes/index.html); [HPC SDK 26.11 notes](https://docs.nvidia.com/hpc-sdk/archive/26.11/pdf/hpc-sdk2611rn.pdf) **[search summaries]**
+- **NVIDIA HPC SDK 26.11** (Nov 17, 2026). It supports CUDA 13.x and 12.x, and its packages include CUDA 13.4U1 and 12.9U1. — [HPC SDK 26.11 release notes](https://docs.nvidia.com/hpc-sdk/archive/26.11/pdf/hpc-sdk2611rn.pdf) (cached 0557.txt) [verified]
+- **NVIDIA HPC SDK 26.3.** It adds `-std=c++26` and "an implementation of C++26 std::execution". "To execute any std::execution or stdexec code on a GPU, you must include the -stdpar=gpu flag." The API is "not fully guaranteed" while C++26 is not final. — [HPC SDK 26.3 release notes](https://docs.nvidia.com/hpc-sdk/archive/26.3/release-notes/index.html) (cached 0556.txt) [verified]
+- **GCC 16 OpenMP.** OpenMP 5.x and 6.0 features and AMD and NVPTX offloading changes. — [GCC 16 changes](https://gcc.gnu.org/gcc-16/changes.html) (cached 9007.txt) [verified]
+- **Kokkos.** Version 5.1.0 is current on GitHub (Debian ships 5.0.2). It needs C++20 and has CUDA, HIP, SYCL, HPX, OpenMP and threads backends. — [Kokkos GitHub](https://github.com/kokkos/kokkos/) [secondary]
+- **SYCL implementations.** Kokkos' SYCL backend uses DPC++. — [OSTI 3016989](https://www.osti.gov/biblio/3016989) [secondary]. AdaptiveCpp 25.10 adds stdpar multi-device scheduling, and its generic JIT also targets the host CPU, with an on-disk kernel cache. — [AdaptiveCpp releases](https://api.github.com/repos/AdaptiveCpp/AdaptiveCpp/releases), [compilation flows](https://github.com/AdaptiveCpp/AdaptiveCpp/blob/develop/doc/compilation.md) [secondary]
 
 ### Inferences
-- **One kernel on NVIDIA, AMD, Intel and CPU SIMD.** Kokkos achieves this at source level, but each backend needs its own vendor compiler build (nvcc or clang-CUDA, hipcc, icpx), multiplying CI and deployment artefacts. AdaptiveCpp's generic JIT is the closest C++ analogue to Julia's "one compiler, many targets", but it is a small academic-led project. stdpar on nvc++ is NVIDIA-only.
+- **Cost of C++ portability.** In C++, "one generated kernel on NVIDIA, AMD, Intel and CPU SIMD" means one source compiled by several vendor toolchains (nvcc or clang-CUDA, hipcc, icpx). That multiplies CI and deployment artefacts. Only AdaptiveCpp approaches Julia's single-compiler model, and it is a small, academically led project.
 
 ### Gaps
-- Kokkos 5.x release notes and dates were not read directly.
-- No FP64 actuarial-style benchmark comparing Kokkos backends was found.
-- The OpenMP offload maturity in GCC 16 and Clang 23 was not researched.
+- Release dates and notes for Kokkos 5.x were not read. [unverified]
+- I found no FP64 actuarial-style benchmark across Kokkos backends. [unverified]
 
 ---
 
 ## Q9. Interactive C++, build reproducibility, memory safety and bindings
 
 ### Takeaway
-Interactive C++ now centres on clang-repl (in LLVM), CppInterOp and xeus-cpp. The cppyy ecosystem is in transition: upstream has been frozen since June 2026 and the compiler-research forks have moved to a new "cppjit" project. C++26 has std::simd and hardening features, but safety Profiles are not in C++26, and the "Safe C++" (borrow-checking) direction was rejected in a 2025 SG23 poll. For Python embedding, nanobind (free-threaded support since 2.2.0, about 10x lower overhead than pybind11 by its own claim) and a plain C ABI are the realistic options.
+Interactive C++ now centres on clang-repl, CppInterOp and xeus-cpp. cppyy is in transition: its upstream has been frozen since June 2026 and development is moving to "cppjit".
+
+C++26 brings reflection, contracts and erroneous behaviour; GCC 16 implements them, which makes those parts verified. Safety Profiles are not confirmed for C++26.
+
+For Python embedding, nanobind or a plain C ABI are the realistic options.
 
 ### Cited Findings
-- xeus-cpp embeds clang-repl as a C/C++ Jupyter kernel on Linux, macOS and Windows; a FOSDEM 2026 talk covers LLDB-DAP debugging of JIT code. CppInterOp was presented at EuroLLVM 2026 as "interactive C++ as a service" on `clang::Interpreter`. — [FOSDEM 2026 talk](https://fosdem.org/2026/schedule/event/building_interactive_cc_workflows_in_jupyter_through_clang-repl); [EuroLLVM 2026 slides](https://www.llvm.org/devmtg/2026-04/slides/technical_talk/technical_talk_jomy.pdf); [xeus-cpp](https://github.com/compiler-research/xeus-cpp) [search summaries]
-- A CERN slide deck dated 4 Aug 2026 says the compiler-research forks of cppyy, CPyCppyy and cppyy-backend are archived and development continues in compiler-research/cppjit. Upstream wlav/cppyy has been frozen since June 2026. Alpha and beta dates of 11 and 25 Aug are planned; whether they shipped is unconfirmed. — [CERN Indico: CppJIT transition plan](https://indico.cern.ch/event/1687111/contributions/7217071/attachments/3324299/5952774/CppJIT%20transition%20plan.pdf); [PyPI cppjit](https://pypi.org/project/cppjit/) [search summaries]
-- Safety: P3081 "Core safety profiles for C++26" was proposed. At the Hagenberg meeting (Feb 2025), SG23 polled 19 for Profiles, 9 for Safe C++ and 11 for both, and the Safe C++ approach was not pursued. A 2026 timeline paper (P3970R0) and an implementation-status paper (P4415R0) exist, but no source confirms Profiles in C++26. — [P3081R2](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3081r2.pdf); [WG21 2026 papers](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2026/); [cor3ntin: Legacy safety](https://cor3ntin.github.io/posts/profiles/) [search summaries]. A 2026 paper "Do not remove Contracts from C++26" (P4433R0) shows contracts were still contested in 2026. — [P4433R0](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2026/p4433r0.pdf) [search summary]
-- nanobind supports free-threaded Python from 2.2.0; there is no stable ABI for free-threaded builds yet (PEP 803 "abi3t" is targeted at Python 3.15). nanobind claims about 10x lower run-time overhead than pybind11. — [nanobind free-threaded docs](https://nanobind.readthedocs.io/en/latest/free_threaded.html); [nanobind "why"](https://nanobind.readthedocs.io/en/latest/why.html); [PEP 803](https://peps.python.org/0803) [search summaries]
+- **C++26 features in GCC 16.** P2795R5 "Erroneous behaviour" and P2900R14 "Contracts" are implemented in GCC 16. — [GCC 16 changes](https://gcc.gnu.org/gcc-16/changes.html) (cached 9007.txt) [verified]
+- **Interactive C++ tools.** xeus-cpp is a Jupyter kernel built on clang-repl; a FOSDEM 2026 talk covers debugging JIT-compiled code with LLDB-DAP. — [FOSDEM 2026](https://fosdem.org/2026/schedule/event/building_interactive_cc_workflows_in_jupyter_through_clang-repl) [secondary]. CppInterOp was presented at EuroLLVM 2026. — [slides](https://www.llvm.org/devmtg/2026-04/slides/technical_talk/technical_talk_jomy.pdf) [secondary]
+- **cppyy transition.** According to a CERN slide deck dated 4 Aug 2026, the compiler-research forks of cppyy are archived, development moves to compiler-research/cppjit, and upstream wlav/cppyy has been frozen since June 2026. — [CERN Indico](https://indico.cern.ch/event/1687111/contributions/7217071/attachments/3324299/5952774/CppJIT%20transition%20plan.pdf) [secondary]
+- **Safety standardisation.** At Hagenberg (February 2025), SG23 polled 19 for Profiles, 9 for Safe C++ and 11 for both. Safe C++ was not pursued. 2026 papers include P3970R0 (timeline) and P4415R0 (implementation status), and there is no confirmation that Profiles are in C++26. — [P3081R2](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2025/p3081r2.pdf), [WG21 2026 papers](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2026/) [secondary]
+- **nanobind.** It has supported free-threaded Python since 2.2.0 and claims about 10x lower overhead than pybind11 (its own claim). — [nanobind docs](https://nanobind.readthedocs.io/en/latest/free_threaded.html) [secondary]
 
 ### Inferences
-- **Memory safety for generated C/C++.** The practical mitigation is a restricted, generator-controlled subset: no raw new or delete, fixed-size arenas, bounds-checked accessors in debug builds, and CI under ASan, UBSan and (for CUDA) compute-sanitizer. The generator owns the code shape, so risk is concentrated in the generator and runtime rather than in hand-written model code. Standardised language-level safety (Profiles) will not arrive in C++26.
-- **Interactive C++** is viable through clang-repl and xeus-cpp for exploration. The cppyy transition is a stability risk for any design that relies on cppyy as the Python–C++ bridge, so prefer nanobind or a C ABI for production embedding.
+- **Memory safety for generated C/C++.** Rely on a generator-controlled subset:
+  - arenas instead of `new` and `delete`;
+  - bounds-checked accessors in debug builds;
+  - CI under ASan, UBSan and compute-sanitizer;
+  - optionally, compiling with C++26 erroneous-behaviour semantics.
+
+  Language-level Profiles are not available for this.
+- **Bridge choice.** Prefer nanobind or a C ABI over cppyy for the production bridge, given cppyy's transition.
 
 ### Gaps
-- The CMake presets, Conan 2, vcpkg and Nix status were not researched in this session for lack of tool budget. They are mature, widely used options (background knowledge).
-- C++26 final ballot and publication status were not confirmed.
-- pybind11's 2026 release state was not confirmed.
+- CMake presets, Conan 2, vcpkg and Nix were not researched in this session. [unverified]
+- The final C++26 ballot outcome is not confirmed. [unverified]
 
 ---
 
 ## Q10. Handover claim verification (A §7 Julia and C++; B §§6, 7, 12, 18, 19)
 
 ### Takeaway
-Most Julia deployment claims are confirmed, including the 1.12 experimental trimming, the 1.13 improvements, the 1.1M hello world, Krylov's 269 MB to 19 MB and StaticCompiler's 8.4K hello world and restrictions. The CUDA.jl 6.4 claim (14 Sep 2026, compiled-binary caching, JuliaC work outstanding) is confirmed in outline, but the exact timings rest on secondary sources, and CUDA.jl is now at 6.6.0. Several items are out of date (CUDA.jl version, cppyy status) or could not be checked against NVIDIA primary documentation.
+After checking the primary pages, nearly all Julia, CUDA.jl and CUDA claims are confirmed, including the 6.4 timings (1.3 s, 0.13 s, 4.7 ms) and the JuliaC caveat. Four corrections:
+1. CUDA.jl's current version is 6.6.0, not 6.4.
+2. Trimming is still not stable.
+3. The 6.4 benchmark is a Float32 blur kernel in which 80.82% of the 4.7 ms was still compilation.
+4. cppyy is no longer a stable interactive route.
 
 ### Cited Findings (verdicts)
-- **B §6, Julia characteristics** (dynamic typing with inference, multiple dispatch, macros, native threads, GC, no concrete inheritance): **confirmed** as standard language design. Threading and GC behaviour is now materially better in 1.12 and 1.13 — [1.12](https://julialang.org/blog/2025/10/julia-1.12-highlights/), [1.13](https://julialang.org/blog/2026/09/julia-1.13-highlights/). The `@cell` macro is correctly labelled as a proposal, not an existing feature.
-- **B §6, "Pluto reactivity is not equivalent to modelx argument-level memoisation"**: **reasonable, not tested** (Pluto docs not fetched).
-- **B §7.1, PackageCompiler bundles "potentially hundreds of MB", run-time initialisation, possible run-time compilation**: **consistent** with the published evidence (a forum estimate of about 300 MB minimum; Krylov untrimmed 269 MB) — [Discourse](https://discourse.julialang.org/t/how-fast-ist-a-binary-file-from-packagecomplier-jl-and-what-is-its-file-size/51415); [Krylov docs](https://github.com/JuliaSmoothOptimizers/Krylov.jl/blob/main/docs/src/interfaces/building.md). No official figure exists.
-- **B §7.2, "Julia 1.12 introduced experimental code trimming"**: **confirmed** — [1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/).
-- **B §7.2, "Julia 1.13 expanded its capabilities and reliability"**: **confirmed** (more trimmable constructs, bug fixes, JuliaC became a package or app) — [1.13 highlights](https://julialang.org/blog/2026/09/julia-1.13-highlights/). Note that trimming is **still not declared stable** (`Base.Experimental.entrypoint`; `--experimental` needed on some builds; may break between minor versions) — [devdocs](https://docs.julialang.org/en/v1/devdocs/sysimg/); [JuliaC](https://github.com/JuliaLang/JuliaC.jl).
-- **B §7.2, JuliaC supports executables, shared libraries, bundled runtime dependencies, removal of unreachable code, and removal of metadata and IR**: **confirmed** (`--output-exe`, `--output-lib`, `--bundle`, `--trim`; `--strip-ir`, `--strip-metadata` in devdocs) — [JuliaC](https://github.com/JuliaLang/JuliaC.jl); [devdocs](https://docs.julialang.org/en/v1/devdocs/sysimg/).
-- **B §7.2, "safe trimming requires statically resolvable paths; dynamic dispatch and run-time codegen prevent compilation"**: **confirmed**, and reflection and non-constant `stdout` should be added to the list — [devdocs](https://docs.julialang.org/en/v1/devdocs/sysimg/).
-- **B §7.2, "1.12 announcement: about 1.1 MB Hello World executable, excluding accompanying runtime libraries"**: 1.1M is **confirmed**. The "excluding runtime libraries" qualifier is **not verifiable** from the post text — [1.12 highlights](https://julialang.org/blog/2025/10/julia-1.12-highlights/).
-- **B §7.2, Krylov.jl with Julia 1.13: about 269 MB untrimmed and about 19 MB trimmed, including runtime dependencies, Linux x86-64**: **confirmed**. The requirements are Julia ≥ 1.13 and JuliaC ≥ 0.3.10, and the build covers all solvers in 4 precisions, with the embedded runtime in `lib/julia/` — [Krylov docs source](https://github.com/JuliaSmoothOptimizers/Krylov.jl/blob/main/docs/src/interfaces/building.md). The handover's URL (jso.dev/Krylov.jl/dev/interfaces/building/) could not be opened from this session.
-- **B §7.2, reference URL docs.julialang.org/en/v1.13/devdocs/sysimg/**: the equivalent v1 page (built with 1.13.5) **exists** — [devdocs](https://docs.julialang.org/en/v1/devdocs/sysimg/).
-- **B §7.3, StaticCompiler experimental; no GC allocations, restricted exceptions, avoid Arrays, Strings and Dicts, Windows experimental; 8.4 KB hello world**: **confirmed** — [StaticCompiler.jl](https://github.com/tshort/StaticCompiler.jl). "Uses GPUCompiler.jl and LLVM": **not verified** this session (not stated in the fetched summary). Current maintenance level: **not verifiable**.
-- **B §7.4, JuliaC produces genuine native binaries that load accompanying runtime libraries; StaticCompiler can eliminate the runtime**: **confirmed** by the Krylov bundle layout and the StaticCompiler README.
-- **B §12, "Interactive tools include Cling, cppyy and Jupyter C++ kernels"**: **corrected/updated**. xeus-cpp is now built on clang-repl (LLVM). Upstream cppyy has been frozen since June 2026 and the compiler-research forks were archived in favour of "cppjit" (Aug 2026) — [CERN slides](https://indico.cern.ch/event/1687111/contributions/7217071/attachments/3324299/5952774/CppJIT%20transition%20plan.pdf); [FOSDEM 2026](https://fosdem.org/2026/schedule/event/building_interactive_cc_workflows_in_jupyter_through_clang-repl).
-- **B §12, other C++ advantages and disadvantages** (native performance, SIMD, HIP and SYCL, UB risks): **confirmed in general**. No safety Profiles exist in C++26 (see Q9).
-- **B §18, "CUDA C++ supports recursion in device functions; global kernel entry functions have restrictions"**: **not verifiable this session** (docs.nvidia.com blocked). It matches long-standing CUDA documentation from background knowledge, with recursion needing stack space — [NVIDIA forum](https://forums.developer.nvidia.com/t/does-cuda-support-recursion/37096) [search summary].
-- **B §18, "Numba CUDA supports some self-recursion but not mutual recursion"**: **confirmed** — [Numba CUDA supported features](https://numba.readthedocs.io/en/stable/cuda/cudapysupported.html) [search summary].
-- **B §18, "CUDA.jl requires experimental verification for mutually recursive models"**: **agreed**. Older CUDA.jl reports show "recursion is currently not supported" errors and no current documentation was found — [Discourse](https://discourse.julialang.org/t/kernelerror-recursion-is-currently-not-supported/33233).
-- **B §18, memory example**: 100 cells × 360 periods × 9 bytes = 324,000 bytes (about 324 KB), and × 100,000 projections = 32.4 GB. The arithmetic is **confirmed** (decimal units).
-- **B §19, "CUDA.jl 6.4, released September 14, 2026"**: **confirmed** — [v6.4.0 release](https://github.com/JuliaGPU/CUDA.jl/releases/tag/v6.4.0). **Out of date as "current"**: the latest is v6.6.0 (5 Dec 2026) — [releases](https://github.com/JuliaGPU/CUDA.jl/releases).
-- **B §19, "introduced persistent caching of compiled GPU binaries"**: **confirmed in outline**. The 6.4 post title and summary say compiled CUBINs are cached and relocatable — [JuliaGPU 6.4 post](https://juliagpu.org/post/2026-09-14-cuda_6.4/index.html) **[search summary]**. The mechanism is package-image storage on Julia 1.12 or later — [issue #56](https://github.com/JuliaGPU/CUDA.jl/issues/56). Caveat: issue #56 closed on 19 Oct and appears under v6.5.0's closed issues.
-- **B §19, benchmark (Julia 1.13, CUDA 13.4, RTX 5080; about 1.3 s, about 130 ms, about 4.7 ms)**: **partially confirmed**. 1.3 s and 0.13 s appear in search summaries of the primary post. About 4.7 ms ("about 0.0047 s", "under 5 ms") and the hardware and software setup appear only in secondary summaries — [JuliaGPU 6.4 post](https://juliagpu.org/post/2026-09-14-cuda_6.4/index.html); [JuliaBloggers](https://www.juliabloggers.com/cuda-jl-6-4-nvidia-jetson-support-and-compiled-code-caching/) **[search summaries]**. That the test used an "image-processing function" and that "some compilation remained" is **not verifiable** this session.
-- **B §19, "developers identified static CUDA.jl compilation through JuliaC as requiring further work"**: **confirmed** (quoted: "a major step towards supporting static compilation of CUDA.jl with JuliaC.jl, though there is still lots of work to be done") — [JuliaGPU 6.4 post](https://juliagpu.org/post/2026-09-14-cuda_6.4/index.html) **[search summary]**.
-- **B §19, "standalone Julia GPU executable is plausible but not turnkey"**: **confirmed**. No documented turnkey workflow was found.
-- **A §7, Julia row and deployment bullet** ("JuliaC was reported to support native executable and shared-library creation and trimming on Julia 1.12+"): **confirmed** — [JuliaC](https://github.com/JuliaLang/JuliaC.jl). The requirement that "dynamic dispatch and ordinary CPU packages are not automatically GPU-compatible" is **confirmed** — [CUDA.jl kernel docs](https://github.com/JuliaGPU/CUDA.jl/blob/master/docs/src/development/kernel.md).
-- **A §7, C++/CUDA row** ("standard CPU library calls generally cannot execute in device kernels"): **consistent** with CUDA practice. Not re-verified against NVIDIA docs (blocked).
-- **A §7 and A §5 hint, NVIDIA CUDA Rust** (github.com/NVIDIA/cuda-rust): out of scope for this note; not checked.
+- **B §6, Julia language characteristics:** **confirmed**. The 1.12 and 1.13 threading and GC changes improve them further. — [1.12](https://julialang.org/blog/2025/10/julia-1.12-highlights/), [1.13](https://julialang.org/blog/2026/09/julia-1.13-highlights/) [verified]. The `@cell` macro is correctly labelled as a proposal.
+- **B §7.1, PackageCompiler ("hundreds of MB", run-time initialisation, run-time compilation possible):** **confirmed**. The docs say missed methods "will still be compiled as they are needed (by default)", the bundle includes "Julia itself", and a non-incremental image is "about 70MB smaller". No absolute size is published; the forum estimate is about 300 MB. — [PackageCompiler](https://julialang.github.io/PackageCompiler.jl/stable/), [Apps](https://julialang.github.io/PackageCompiler.jl/stable/apps.html) [verified]; forum [secondary]
+- **B §7.2, "1.12 introduced experimental code trimming":** **confirmed** [verified].
+- **B §7.2, "1.13 expanded its capabilities and reliability":** **confirmed** [verified]. **Add:** trimming remains non-guaranteed across minor versions and needs opt-in Base variants. — [devdocs](https://docs.julialang.org/en/v1.13/devdocs/sysimg/) [verified]
+- **B §7.2, JuliaC features (executables, shared libraries, bundles, unreachable-code removal, metadata and IR removal):** **confirmed**. — [JuliaC](https://github.com/JuliaLang/JuliaC.jl), [devdocs](https://docs.julialang.org/en/v1.13/devdocs/sysimg/) [verified]
+- **B §7.2, static resolvability required; dynamic dispatch and run-time codegen block compilation:** **confirmed**. **Add:** reflection and non-constant `stdout` also block it. [verified]
+- **B §7.2, about 1.1 MB hello world "excluding accompanying runtime libraries":** 1.1M is **confirmed** [verified]. The exclusion qualifier is **not verifiable** from the post [unverified].
+- **B §7.2, Krylov 269 MB to 19 MB, Julia 1.13, Linux x86-64, including runtime:** **confirmed** (Julia ≥ 1.13, JuliaC ≥ 0.3.10, all solvers in 4 precisions, runtime embedded). [verified]
+- **B §7.2, the 1.13 sysimg devdocs URL:** **exists**, generated with Julia 1.13.5 on 10 Dec 2026. [verified]
+- **B §7.3, StaticCompiler restrictions and 8.4 KB hello world; Windows experimental:** **confirmed** [verified]. "Uses GPUCompiler.jl and LLVM" and current maintenance status are **not verifiable** [unverified].
+- **B §7.4, JuliaC binaries load the runtime libraries while StaticCompiler can eliminate them:** **confirmed** by Krylov's `lib/julia/` and the StaticCompiler README. [verified]
+- **B §12, "Interactive tools include Cling, cppyy and Jupyter C++ kernels":** **corrected**. xeus-cpp is now based on clang-repl, and cppyy's upstream is frozen, with forks moving to cppjit. [secondary]
+- **B §12, C++ advantages (native performance, SIMD, compact executables, CUDA, HIP, SYCL) and UB risks:** **confirmed in general**. GCC 16 adds C++26 contracts and erroneous behaviour; Profiles are not standardised. [verified for GCC 16; secondary for Profiles]
+- **B §18, "CUDA C++ supports recursion in device functions, global kernel entry functions have restrictions":** **confirmed**. The current Programming Guide (§5.3.10.5.1) says "__global__, __tile_global__ and __tile__ functions do not support recursion, while __device__ and __host__ __device__ functions do not have such restriction." The handover's reference URL is the correct page. — [CUDA Programming Guide: C++ language support](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-support.html) (cached 0235.txt) [verified]
+- **B §18, Numba CUDA supports self-recursion but not mutual recursion:** **confirmed**. — [Numba CUDA docs](https://numba.readthedocs.io/en/stable/cuda/cudapysupported.html) [secondary]
+- **B §18, "CUDA.jl needs experimental verification for mutually recursive models":** **agreed**. The current kernel docs say nothing about ordinary recursion; older reports show "recursion not supported" errors. — [CUDA.jl kernel docs](https://cuda.juliagpu.org/stable/development/kernel/) (cached 9006.txt) [verified that it is undocumented]
+- **B §18, memory example:** 100 × 360 × 9 B = 324,000 B ≈ 324 KB, and × 100,000 = 32.4 GB. **Confirmed arithmetically.**
+- **B §19, "CUDA.jl 6.4, released September 14, 2026":** **confirmed** [verified]. It is **no longer current**: CUDA.jl 6.6.0 was released on 5 Dec 2026. [verified]
+- **B §19, "introduced persistent caching of compiled GPU binaries":** **confirmed**. The post says 6.4 caches CUBINs, relocatable across sessions, built on 6.3's cache of inferred code. [verified]. Bookkeeping caveat: issue #56 closed on 19 Oct and is listed under v6.5.0, but the maintainer's post attributes the feature to 6.4.
+- **B §19, benchmark (Julia 1.13, CUDA 13.4, RTX 5080; about 1.3 s, about 130 ms, about 4.7 ms):** **confirmed exactly**: 0.004722 s, 0.13 s and 1.3 s. [verified]. "First call … in a fresh Julia session" is **confirmed**. "Some compilation remained" is **confirmed** as "80.82% compilation time" of the 4.7 ms. **Corrections:**
+  - The workload is a Float32 one-dimensional blur kernel compiled in a PrecompileTools workload. It is a toy kernel, not FP64.
+  - The handover's "image-processing function" is a fair description.
+- **B §19, "static CUDA.jl compilation through JuliaC requires further work":** **confirmed verbatim** ("there is still lots of work to be done in that area"). [verified]
+- **B §19, "do not equate binary caching with standalone AOT GPU deployment":** **confirmed**. The cache lives in package images loaded by a Julia process. [verified via issue #56 and the post]
+- **A §7, JuliaC executables, shared libraries and trimming on 1.12+:** **confirmed** [verified].
+- **A §7, "dynamic dispatch and ordinary CPU packages are not automatically GPU-compatible":** **confirmed** (no run-time dispatch; isbits constants; `InvalidIRError`). [verified]
+- **A §7, "standard CPU library calls generally cannot run in device kernels" (C++):** **consistent**. Kernel code is restricted to device-annotated functions. [verified in principle via the Programming Guide's execution-space rules; no explicit quote extracted]
 
 ### Inferences
-- The handovers are broadly accurate on Julia deployment. Their main weaknesses are staleness (CUDA.jl 6.4 presented as current; cppyy described as a stable interactive route) and reliance on figures (4.7 ms) that only secondary sources reproduce.
+- The handovers are accurate on facts but dated on versions. The 6.4 benchmark is weaker evidence than it looks for actuarial work: it is a single Float32 toy kernel, measured inside a Julia session.
 
 ### Gaps
-- Each **[search summary]** item should be re-checked once juliagpu.org, cuda.juliagpu.org, docs.nvidia.com, developer.nvidia.com, gcc.gnu.org, jso.dev and julialang.github.io are allowed in the session's network settings.
+- **Still unverified after the local copies:**
+  - LLVM 23 point-release dates;
+  - Kokkos and AdaptiveCpp versions;
+  - cppyy/cppjit status;
+  - C++26 Profiles and final ballot;
+  - nanobind and pybind11 versions;
+  - SLEEF, libmvec and SVML accuracy;
+  - NVIDIA pip wheel sizes and licence metadata;
+  - nvcc host-compiler matrix and `--fmad` default;
+  - CUDA.jl minimum driver and libdevice/Float64 mapping;
+  - CUDA.jl kernel recursion;
+  - StaticCompiler maintenance;
+  - whether the 1.1 MB hello world excludes runtime libraries;
+  - Julia and CUDA.jl licence texts;
+  - JuliaHub offerings;
+  - CMake presets, Conan, vcpkg and Nix.

@@ -577,3 +577,9 @@ Shortlist: C/C++, Rust, Codon, Julia, .NET. Dropped from further work: JAX (4 to
 Also decided: the extent of caching need not be the same on every platform. Fixes and experiments are done by the laptop worker, not by cloud agents; the coordinator guides and reviews.
 
 Remaining steps: three laptop follow-ups (generic caching on C/C++, Rust's single-precision GPU gap, the change test), complexity sizing on the final code, ratings of the criteria the pilot did not measure, scorecard, recommendation.
+
+## Scope of the selection research widened (owner, 11 December 2026)
+
+- Asset and actuarial library availability carries little weight: such libraries are immature, often slow and easy to port. General-purpose platform extensions (data processing, database connectivity, web interfaces and the like) matter more, because it makes little sense to write them only for this engine.
+- Python does not have to be the source of the formulas. This reopens the earlier "option A" decision (Python formulas as the single source, platform code always generated). The research is to revisit everything around platform maintenance, development and use, not to assume the current converter design.
+- Research notes and report: `devnotes/platform-study/research_notes/Actuarial platform selection review/` and `devnotes/platform-study/reports/`.
