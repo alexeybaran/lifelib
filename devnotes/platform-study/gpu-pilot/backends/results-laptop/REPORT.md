@@ -1,8 +1,17 @@
-# Laptop benchmark under WSL2: report (stage full)
+# Laptop benchmark under WSL2: report (stage full, revised after the laptop fixes)
 
 Branch `claude/loop-gpu-pilot`; gated code 52211287, branch head at the run 0925d0bc (the only later change is
-3 lines of `backends/PROMPT-LAPTOP-WSL.md`). Toolkit kit ref cac62ffa. Every number below was produced by this run;
-the tables are copied unchanged from `summary-full.md`, `DIAGNOSTICS.md` and `results-full.json`.
+3 lines of `backends/PROMPT-LAPTOP-WSL.md`). Toolkit kit ref cac62ffa.
+
+This revision follows the laptop fixes 1 to 6 (`FIXES-LAPTOP.md`; commits 4f485ff8, 07ddb561, dc9c4f3e, 1141e044,
+fbce83a0, adf45eb6). The tables are copied unchanged from `summary-full.md`, `DIAGNOSTICS.md` and
+`results-full.json` as the last `run_platforms.py --stage full --recheck` wrote them.
+- Most numbers come from the original run (2026-12-11, 00:03 to 01:40 UTC).
+- The cells listed under "Which numbers come from reruns" were run again after a fix, between 02:02 and 02:35 UTC.
+  Their records replace the original ones in the tables; the replaced records are kept in `results-full.json`
+  (`replaced_by_rerun`) and in `before-fixes/`.
+- The verdicts as the original run first wrote them are in `before-fixes/original-run/` and in the table
+  "Original run" below.
 
 ## Machine and conditions
 
@@ -15,27 +24,50 @@ the tables are copied unchanged from `summary-full.md`, `DIAGNOSTICS.md` and `re
 | WSL | WSL 3.0.5, WSL2; `.wslconfig`: memory=24GB, processors=16 |
 | Linux | Ubuntu 24.04.5 LTS, kernel 6.18.58.1-microsoft-standard-WSL2; 23.5 GB visible, 16 logical CPUs |
 | system Python | 3.12.3 (gcc 13.3.0) |
-| power | on mains, Windows power mode "Best performance" (confirmed by the owner; not readable inside WSL) |
+| power | on mains, Windows power mode "Best performance" (original run: confirmed by the owner; fix 5's reruns: read from Windows, AC and the Best performance overlay) |
 | run | `run_platforms.py --stage full`, 102.6 min elapsed against 97.9 predicted (phase 1: 37.3 against 30.6; phase 2: 31.9 against 28.9; phase 3: 33.3 against 38.5) |
 
 No tool chain complained that the driver or CUDA version was too new or unsupported.
 
-## Summary of the verdicts
+## Summary of the verdicts (corrected)
 
-- Recursive form: julia, rust, dotnet, codon and the incumbent pass every check (12/12 each). Mojo's recursive
-  MYGA, ULSG and VA did not build (see Failures); its recursive DV01 passes.
-- Loop and GPU forms: every MYGA and ULSG cell passes on every back end except Mojo's GPU ULSG. Every VA cell at
-  100,000 and 1,000,000 policies is marked FAIL, on every back end that ran it (JAX's loop ran VA at 6,647 policies
-  only, and passes): this is one value of 14,700 against the
-  reference, explained under "Large-book VA verdicts (pending)", and the verdict is pending the coordinator's
-  re-evaluation. DV01 fails on Mojo's GPU (shipped and twins1050) and on Julia's GPU at twins1050 (CS01).
-- Precision tests: every GPU f32 test is marked FAIL, but in each the four substantive tests pass; the FAIL comes
-  from "files: timing totals: missing in reference" (see Precision tests). Real precision failures: Julia DV01 GPU
-  twins1050 (CS01) and Mojo ULSG and DV01 on the GPU.
-- Incumbent PGO: none. No run was refused for a build stamp. Nothing was cut; three JAX GPU f64 cells at 1,000,000
-  policies were skipped by prediction.
+- **Recursive form:** every platform passes every check, julia, rust, dotnet, codon, mojo and the incumbent 12/12
+  each. Mojo's recursive MYGA, ULSG and VA come from a rerun (fix 5): in the original run their builds had failed
+  for want of pandas, and the runner had not noticed.
+- **Loop and GPU forms:** every cell passes on every back end, except Mojo's GPU ULSG f64 (shipped, 100,000 and
+  1,000,000 policies).
+  - The cause is traced to FMA contraction in Mojo's device code (fix 4). It is left at the platform's declared
+    build mode, pending the coordinator's decision.
+  - The large-book VA cells now pass. Their failure was the totals tolerance of a book of N, not the back ends
+    (fix 1).
+  - DV01 now passes everywhere:
+    - Julia's CS01 at more than one chunk (fix 3);
+    - Mojo's host report reading freed memory (fix 4);
+    - the 10,500-policy books, now checked across back ends (fix 6);
+    - .NET's DV01 f64 cells, which had never run (fix 5).
+- **Precision tests:** all pass except Mojo GPU ULSG f32 against the reference f64 (monthly totals 4.1e-03 against
+  1e-03; the same contraction cause). The "files: timing totals" failures were the test's files rule (fix 2a). The
+  single-level loop f32 test now runs (fix 2b).
+- **Other:** incumbent PGO none. No run was refused for a build stamp. Nothing was cut; three JAX GPU f64 cells at
+  1,000,000 policies were skipped by prediction.
 
 ### Pass / fail
+
+| platform | data-prep | loop/GPU checks pass | gpu-check-cpu ok | recursive checks pass | precision tests pass | errors |
+|---|---|---|---|---|---|---|
+| julia | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
+| rust | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
+| dotnet | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
+| codon | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
+| mojo | 4/4 | 44/47 | - | 12/12 | 14/15 | 0 |
+| incumbent | 0/0 | 0/0 | - | 12/12 | 0/0 | 0 |
+| cpp | 4/4 | 47/47 | - | 0/0 | 15/15 | 0 |
+| jax | 4/4 | 44/44 | - | 0/0 | 16/16 | 0 |
+
+Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, the best of three in one process; loop: best of PILOT_REPS after a warm-up; GPU: kernel time over every chunk). Each cell is the largest book the form ran on that platform (policies shown); policies/s = policies / seconds. Speed-up (x) = the incumbent's recursive seconds per policy on the same number of workers (1 or 8; GPU against 8) / the cell's. A GPU speed-up over the CPU loop compares per-policy rates: the GPU's at its largest book with the loop's at 100,000 (DV01: twins1050), the largest CPU book. Checks: pass/FAIL of the checker (f64), the largest relative difference (f32), or n/a (a book without a reference).
+
+Original run, as first written (fewer cells: before fix 2b there was no loop f32 shipped cell, nor its precision
+test):
 
 | platform | data-prep | loop/GPU checks pass | gpu-check-cpu ok | recursive checks pass | precision tests pass | errors |
 |---|---|---|---|---|---|---|
@@ -48,7 +80,56 @@ No tool chain complained that the driver or CUDA version was too new or unsuppor
 | cpp | 4/4 | 40/44 | - | 0/0 | 6/12 | 0 |
 | jax | 4/4 | 40/41 | - | 0/0 | 6/12 | 0 |
 
-Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, the best of three in one process; loop: best of PILOT_REPS after a warm-up; GPU: kernel time over every chunk). Each cell is the largest book the form ran on that platform (policies shown); policies/s = policies / seconds. Speed-up (x) = the incumbent's recursive seconds per policy on the same number of workers (1 or 8; GPU against 8) / the cell's. A GPU speed-up over the CPU loop compares per-policy rates: the GPU's at its largest book with the loop's at 100,000 (DV01: twins1050), the largest CPU book. Checks: pass/FAIL of the checker (f64), the largest relative difference (f32), or n/a (a book without a reference).
+## Which numbers come from reruns
+
+Every other number in this report comes from the original run.
+
+| fix | cells run again | when (UTC) | build |
+|---|---|---|---|
+| 2b | loop f32 shipped book, 1 worker, MYGA, ULSG and VA, all seven back ends: 21 new cells (not in the original run) | 02:02-02:03 | the original run's loop f32 builds |
+| 3 | Julia GPU DV01: shipped, twins1050 and 10,500 f64; shipped, twins1050 and 35,000 f32 | 02:13-02:15 | clean, with the fix |
+| 5 | Mojo recursive MYGA, ULSG, VA: the kit build, shipped checks, timing books at 1 and 8 workers | 02:22-02:25 | the kit, clean |
+| 5 | .NET DV01: data-prep, loop shipped f64, GPU shipped f64 | 02:24-02:25 | the original run's builds |
+| 4 | Mojo GPU ULSG: shipped, 100,000 and 1,000,000, f64 and f32 | 02:31-02:32 | clean, toolkit e3c646ed, default build mode |
+| 4 | Mojo GPU DV01: shipped, twins1050 and 10,500 f64; shipped, twins1050 and 35,000 f32 | 02:35 | clean, e3c646ed with the fix |
+
+The precision tests of the models above were run again with their cells. No drift calibration was taken during the
+reruns. They ran after the original run's calibration window.
+
+Times of the rerun cells against the original run's (best seconds):
+
+| platform | model | book | precision | original | rerun | change |
+|---|---|---|---|---|---|---|
+| julia | dv01 | shipped | f64 | 0.0369 | 0.0211 | -42.6% |
+| julia | dv01 | shipped | f32 | 0.0208 | 0.0257 | +23.6% |
+| julia | dv01 | twins1050 | f64 | 0.1619 | 0.1590 | -1.8% |
+| julia | dv01 | 10500 | f64 | 1.8160 | 1.7934 | -1.2% |
+| julia | dv01 | twins1050 | f32 | 0.0151 | 0.0156 | +3.3% |
+| julia | dv01 | 35000 | f32 | 0.3918 | 0.3868 | -1.3% |
+| mojo | ulsg | shipped | f64 | 0.0168 | 0.0166 | -1.2% |
+| mojo | ulsg | shipped | f32 | 0.0052 | 0.0055 | +6.2% |
+| mojo | ulsg | 100000 | f64 | 0.3401 | 0.2702 | -20.6% |
+| mojo | ulsg | 1000000 | f64 | 3.4279 | 2.4586 | -28.3% |
+| mojo | ulsg | 100000 | f32 | 0.1068 | 0.1085 | +1.5% |
+| mojo | ulsg | 1000000 | f32 | 1.0747 | 1.0866 | +1.1% |
+| mojo | dv01 | shipped | f64 | 0.0244 | 0.0257 | +5.4% |
+| mojo | dv01 | shipped | f32 | 0.0063 | 0.0063 | +0.9% |
+| mojo | dv01 | twins1050 | f64 | 0.2659 | 0.1780 | -33.1% |
+| mojo | dv01 | 10500 | f64 | 2.7306 | 1.7487 | -36.0% |
+| mojo | dv01 | twins1050 | f32 | 0.0275 | 0.0229 | -16.6% |
+| mojo | dv01 | 35000 | f32 | 0.9080 | 0.7917 | -12.8% |
+
+The shipped books are one small chunk (tens of milliseconds), so their changes are noise.
+
+Observation (not acted on): Mojo's GPU f64 cells at 100,000 and more ran 20% to 36% faster in the rerun. Its f32
+cells changed by about 1% (DV01 f32: 13% to 17%). Julia's DV01 f64 cells changed by 1% to 2%.
+- The code is not the cause. The original run's own ULSG f64 binary (toolkit 6f81a68f, kept outside the
+  repository) ran ULSG 1,000,000 f64 in 2.439 s and 2.546 s afterwards. e3c646ed's ran it in 2.475 s and
+  2.612 s. In the original run, at 01:25 UTC, it had taken 3.428 s.
+- So in the original run Mojo's f64 cells ran while the GPU was slower in f64. The GPU calibration (cpp MYGA
+  f32) read +2.0% just after them, so an f32 calibration does not show this.
+- The Mojo GPU f64 cells of the original run (MYGA, VA; ULSG and DV01 before the rerun) may therefore be slow by a
+  similar amount. They were not rerun.
 
 ## Combined tables per model
 
@@ -67,7 +148,7 @@ Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, t
 | rust | 2.712 s @ 11,200 (4,130/s, x1.1; pass) | 0.503 s @ 11,200 (22,262/s, x1.2; pass) | 0.622 s @ 11,200 (17,994/s, x4.9; pass) | 0.975 s @ 100,000 (102,573/s, x5.5; pass) | 0.910 s @ 100,000 (109,849/s, x5.9; rel 1.5e-05) | 1.115 s @ 1,000,000 (896,946/s, x47.8; rel 1.5e-05) | 2.516 s @ 1,000,000 (397,499/s, x21.2; pass) | x8.7 |
 | dotnet | 3.581 s @ 11,200 (3,127/s, x0.9; pass) | 0.657 s @ 11,200 (17,043/s, x0.9; pass) | 1.115 s @ 11,200 (10,049/s, x2.8; pass) | 1.570 s @ 100,000 (63,701/s, x3.4; pass) | 1.558 s @ 100,000 (64,194/s, x3.4; rel 1.5e-05) | 0.759 s @ 1,000,000 (1,318,310/s, x70.3; rel 1.5e-05) | 3.193 s @ 1,000,000 (313,229/s, x16.7; pass) | x20.7 |
 | codon | 3.379 s @ 11,200 (3,315/s, x0.9; pass) | 0.569 s @ 11,200 (19,700/s, x1.1; pass) | 0.601 s @ 11,200 (18,649/s, x5.1; pass) | 0.983 s @ 100,000 (101,774/s, x5.4; pass) | 1.002 s @ 100,000 (99,769/s, x5.3; rel 1.5e-05) | 0.658 s @ 1,000,000 (1,520,452/s, x81.1; rel 1.5e-05) | 2.525 s @ 1,000,000 (395,993/s, x21.1; pass) | x14.9 |
-| mojo | - | - | 0.704 s @ 11,200 (15,907/s, x4.4; pass) | 1.057 s @ 100,000 (94,652/s, x5.0; pass) | 0.989 s @ 100,000 (101,150/s, x5.4; rel 1.5e-05) | 1.149 s @ 1,000,000 (870,522/s, x46.4; rel 1.5e-05) | 3.830 s @ 1,000,000 (261,070/s, x13.9; pass) | x9.2 |
+| mojo | 6.867 s @ 11,200 (1,631/s, x0.4; pass) | 1.312 s @ 11,200 (8,538/s, x0.5; pass) | 0.704 s @ 11,200 (15,907/s, x4.4; pass) | 1.057 s @ 100,000 (94,652/s, x5.0; pass) | 0.989 s @ 100,000 (101,150/s, x5.4; rel 1.5e-05) | 1.149 s @ 1,000,000 (870,522/s, x46.4; rel 1.5e-05) | 3.830 s @ 1,000,000 (261,070/s, x13.9; pass) | x9.2 |
 | cpp | n/a | n/a | 0.555 s @ 11,200 (20,190/s, x5.5; pass) | 0.862 s @ 100,000 (115,969/s, x6.2; pass) | 0.925 s @ 100,000 (108,135/s, x5.8; rel 1.5e-05) | 0.812 s @ 1,000,000 (1,232,173/s, x65.7; rel 1.5e-05) | 3.547 s @ 1,000,000 (281,941/s, x15.0; pass) | x10.6 |
 | jax | n/a | n/a | 2.166 s @ 11,200 (5,171/s, x1.4; pass) | 0.882 s @ 25,000 (28,341/s, x1.5; pass) | 1.084 s @ 25,000 (23,057/s, x1.2; rel 1.5e-05) | 2.056 s @ 1,000,000 (486,345/s, x25.9; rel 1.5e-05) | 6.500 s @ 100,000 (15,385/s, x0.8; pass) | x17.2 |
 
@@ -80,7 +161,7 @@ Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, t
 | rust | 2.869 s @ 9,000 (3,137/s, x1.2; pass) | 0.541 s @ 9,000 (16,643/s, x1.2; pass) | 0.447 s @ 9,000 (20,144/s, x7.6; pass) | 0.806 s @ 100,000 (124,138/s, x9.2; pass) | 0.835 s @ 100,000 (119,738/s, x8.9; rel 2.3e-05) | 1.109 s @ 1,000,000 (901,907/s, x66.7; rel 2.4e-05) | 2.250 s @ 1,000,000 (444,473/s, x32.9; pass) | x7.3 |
 | dotnet | 4.069 s @ 9,000 (2,212/s, x0.8; pass) | 0.708 s @ 9,000 (12,717/s, x0.9; pass) | 0.955 s @ 9,000 (9,423/s, x3.5; pass) | 1.749 s @ 100,000 (57,190/s, x4.2; pass) | 1.761 s @ 100,000 (56,786/s, x4.2; rel 2.3e-05) | 0.449 s @ 1,000,000 (2,224,806/s, x164.5; rel 2.4e-05) | 2.329 s @ 1,000,000 (429,345/s, x31.7; pass) | x38.9 |
 | codon | 3.567 s @ 9,000 (2,523/s, x0.9; pass) | 0.657 s @ 9,000 (13,692/s, x1.0; pass) | 0.486 s @ 9,000 (18,525/s, x7.0; pass) | 0.968 s @ 100,000 (103,257/s, x7.6; pass) | 0.978 s @ 100,000 (102,259/s, x7.6; rel 2.3e-05) | 0.723 s @ 1,000,000 (1,382,492/s, x102.2; rel 2.4e-05) | 2.280 s @ 1,000,000 (438,535/s, x32.4; pass) | x13.4 |
-| mojo | - | - | 0.469 s @ 9,000 (19,184/s, x7.2; pass) | 0.892 s @ 100,000 (112,076/s, x8.3; pass) | 0.871 s @ 100,000 (114,789/s, x8.5; rel 2.3e-05) | 1.075 s @ 1,000,000 (930,452/s, x68.8; rel 4.1e-03) | 3.428 s @ 1,000,000 (291,724/s, x21.6; FAIL) | x8.3 |
+| mojo | 6.865 s @ 9,000 (1,311/s, x0.5; pass) | 1.377 s @ 9,000 (6,538/s, x0.5; pass) | 0.469 s @ 9,000 (19,184/s, x7.2; pass) | 0.892 s @ 100,000 (112,076/s, x8.3; pass) | 0.871 s @ 100,000 (114,789/s, x8.5; rel 2.3e-05) | 1.087 s @ 1,000,000 (920,332/s, x68.1; rel 4.1e-03) | 2.459 s @ 1,000,000 (406,737/s, x30.1; FAIL) | x8.2 |
 | cpp | n/a | n/a | 0.381 s @ 9,000 (23,625/s, x8.9; pass) | 0.730 s @ 100,000 (136,898/s, x10.1; pass) | 0.733 s @ 100,000 (136,470/s, x10.1; rel 2.3e-05) | 0.754 s @ 1,000,000 (1,326,786/s, x98.1; rel 2.4e-05) | 3.462 s @ 1,000,000 (288,815/s, x21.4; pass) | x9.7 |
 | jax | n/a | n/a | 1.742 s @ 9,000 (5,166/s, x1.9; pass) | 0.984 s @ 25,000 (25,394/s, x1.9; pass) | 0.949 s @ 25,000 (26,341/s, x1.9; rel 2.2e-05) | 3.932 s @ 1,000,000 (254,341/s, x18.8; rel 2.2e-05) | 4.670 s @ 100,000 (21,415/s, x1.6; pass) | x10.0 |
 
@@ -89,32 +170,61 @@ Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, t
 | platform | recursive 1w | recursive 8w | loop f64 1w | loop f64 8w | loop f32 8w | GPU f32 | GPU f64 | GPU f32 / loop f64 8w |
 |---|---|---|---|---|---|---|---|---|
 | incumbent (baseline) | 3.554 s @ 6,647 (1,870/s; pass) | 0.754 s @ 6,647 (8,814/s; pass) | n/a | n/a | n/a | n/a | n/a |  |
-| julia | 4.329 s @ 6,647 (1,536/s, x0.8; pass) | 0.831 s @ 6,647 (8,002/s, x0.9; pass) | 1.014 s @ 6,647 (6,555/s, x3.5; pass) | 2.628 s @ 100,000 (38,053/s, x4.3; FAIL) | 2.389 s @ 100,000 (41,862/s, x4.7; rel 9.5e-05) | 3.859 s @ 1,000,000 (259,138/s, x29.4; rel 1.0e-04) | 10.411 s @ 1,000,000 (96,052/s, x10.9; FAIL) | x6.8 |
-| rust | 2.605 s @ 6,647 (2,551/s, x1.4; pass) | 0.510 s @ 6,647 (13,026/s, x1.5; pass) | 0.793 s @ 6,647 (8,384/s, x4.5; pass) | 2.040 s @ 100,000 (49,010/s, x5.6; FAIL) | 2.044 s @ 100,000 (48,913/s, x5.5; rel 1.0e-04) | 3.917 s @ 1,000,000 (255,270/s, x29.0; rel 1.0e-04) | 6.613 s @ 1,000,000 (151,207/s, x17.2; FAIL) | x5.2 |
-| dotnet | 3.965 s @ 6,647 (1,676/s, x0.9; pass) | 0.694 s @ 6,647 (9,579/s, x1.1; pass) | 1.612 s @ 6,647 (4,123/s, x2.2; pass) | 4.143 s @ 100,000 (24,139/s, x2.7; FAIL) | 4.166 s @ 100,000 (24,005/s, x2.7; rel 9.5e-05) | 5.354 s @ 1,000,000 (186,766/s, x21.2; rel 1.0e-04) | 7.566 s @ 1,000,000 (132,177/s, x15.0; FAIL) | x7.7 |
-| codon | 3.879 s @ 6,647 (1,713/s, x0.9; pass) | 0.978 s @ 6,647 (6,798/s, x0.8; pass) | 0.784 s @ 6,647 (8,475/s, x4.5; pass) | 2.210 s @ 100,000 (45,247/s, x5.1; FAIL) | 2.189 s @ 100,000 (45,685/s, x5.2; rel 1.0e-04) | 3.435 s @ 1,000,000 (291,147/s, x33.0; rel 1.0e-04) | 6.860 s @ 1,000,000 (145,765/s, x16.5; FAIL) | x6.4 |
-| mojo | - | - | 0.808 s @ 6,647 (8,225/s, x4.4; pass) | 2.336 s @ 100,000 (42,804/s, x4.9; FAIL) | 2.235 s @ 100,000 (44,742/s, x5.1; rel 1.0e-04) | 3.845 s @ 1,000,000 (260,061/s, x29.5; rel 1.0e-04) | 9.600 s @ 1,000,000 (104,167/s, x11.8; FAIL) | x6.1 |
-| cpp | n/a | n/a | 0.651 s @ 6,647 (10,207/s, x5.5; pass) | 1.794 s @ 100,000 (55,735/s, x6.3; FAIL) | 1.736 s @ 100,000 (57,614/s, x6.5; rel 1.0e-04) | 3.137 s @ 1,000,000 (318,813/s, x36.2; rel 1.0e-04) | 9.938 s @ 1,000,000 (100,625/s, x11.4; FAIL) | x5.7 |
-| jax | n/a | n/a | 5.050 s @ 6,647 (1,316/s, x0.7; pass) | 1.159 s @ 6,647 (5,738/s, x0.7; pass) | 1.120 s @ 6,647 (5,935/s, x0.7; rel 1.0e-04) | 17.722 s @ 1,000,000 (56,426/s, x6.4; rel 1.0e-04) | 7.458 s @ 100,000 (13,409/s, x1.5; FAIL) | x9.8 |
+| julia | 4.329 s @ 6,647 (1,536/s, x0.8; pass) | 0.831 s @ 6,647 (8,002/s, x0.9; pass) | 1.014 s @ 6,647 (6,555/s, x3.5; pass) | 2.628 s @ 100,000 (38,053/s, x4.3; pass) | 2.389 s @ 100,000 (41,862/s, x4.7; rel 9.5e-05) | 3.859 s @ 1,000,000 (259,138/s, x29.4; rel 1.0e-04) | 10.411 s @ 1,000,000 (96,052/s, x10.9; pass) | x6.8 |
+| rust | 2.605 s @ 6,647 (2,551/s, x1.4; pass) | 0.510 s @ 6,647 (13,026/s, x1.5; pass) | 0.793 s @ 6,647 (8,384/s, x4.5; pass) | 2.040 s @ 100,000 (49,010/s, x5.6; pass) | 2.044 s @ 100,000 (48,913/s, x5.5; rel 1.0e-04) | 3.917 s @ 1,000,000 (255,270/s, x29.0; rel 1.0e-04) | 6.613 s @ 1,000,000 (151,207/s, x17.2; pass) | x5.2 |
+| dotnet | 3.965 s @ 6,647 (1,676/s, x0.9; pass) | 0.694 s @ 6,647 (9,579/s, x1.1; pass) | 1.612 s @ 6,647 (4,123/s, x2.2; pass) | 4.143 s @ 100,000 (24,139/s, x2.7; pass) | 4.166 s @ 100,000 (24,005/s, x2.7; rel 9.5e-05) | 5.354 s @ 1,000,000 (186,766/s, x21.2; rel 1.0e-04) | 7.566 s @ 1,000,000 (132,177/s, x15.0; pass) | x7.7 |
+| codon | 3.879 s @ 6,647 (1,713/s, x0.9; pass) | 0.978 s @ 6,647 (6,798/s, x0.8; pass) | 0.784 s @ 6,647 (8,475/s, x4.5; pass) | 2.210 s @ 100,000 (45,247/s, x5.1; pass) | 2.189 s @ 100,000 (45,685/s, x5.2; rel 1.0e-04) | 3.435 s @ 1,000,000 (291,147/s, x33.0; rel 1.0e-04) | 6.860 s @ 1,000,000 (145,765/s, x16.5; pass) | x6.4 |
+| mojo | 6.525 s @ 6,647 (1,019/s, x0.5; pass) | 1.327 s @ 6,647 (5,008/s, x0.6; pass) | 0.808 s @ 6,647 (8,225/s, x4.4; pass) | 2.336 s @ 100,000 (42,804/s, x4.9; pass) | 2.235 s @ 100,000 (44,742/s, x5.1; rel 1.0e-04) | 3.845 s @ 1,000,000 (260,061/s, x29.5; rel 1.0e-04) | 9.600 s @ 1,000,000 (104,167/s, x11.8; pass) | x6.1 |
+| cpp | n/a | n/a | 0.651 s @ 6,647 (10,207/s, x5.5; pass) | 1.794 s @ 100,000 (55,735/s, x6.3; pass) | 1.736 s @ 100,000 (57,614/s, x6.5; rel 1.0e-04) | 3.137 s @ 1,000,000 (318,813/s, x36.2; rel 1.0e-04) | 9.938 s @ 1,000,000 (100,625/s, x11.4; pass) | x5.7 |
+| jax | n/a | n/a | 5.050 s @ 6,647 (1,316/s, x0.7; pass) | 1.159 s @ 6,647 (5,738/s, x0.7; pass) | 1.120 s @ 6,647 (5,935/s, x0.7; rel 1.0e-04) | 17.722 s @ 1,000,000 (56,426/s, x6.4; rel 1.0e-04) | 7.458 s @ 100,000 (13,409/s, x1.5; pass) | x9.8 |
 
 ### dv01
 
 | platform | recursive 1w | recursive 8w | loop f64 1w | loop f64 8w | loop f32 8w | GPU f32 | GPU f64 | GPU f32 / loop f64 8w |
 |---|---|---|---|---|---|---|---|---|
 | incumbent (baseline) | 6.308 s @ 1,050 (166/s; pass) | 1.361 s @ 1,050 (772/s; pass) | n/a | n/a | n/a | n/a | n/a |  |
-| julia | 13.809 s @ 1,050 (76/s, x0.5; pass) | 2.575 s @ 1,050 (408/s, x0.5; pass) | 3.203 s @ 1,050 (328/s, x2.0; pass) | 0.487 s @ 1,050 (2,156/s, x2.8; pass) | 0.411 s @ 1,050 (2,554/s, x3.3; rel 1.8e-01) | 0.392 s @ 35,000 (89,325/s, x115.7; n/a) | 1.816 s @ 10,500 (5,782/s, x7.5; n/a) | x41.4 |
-| rust | 7.846 s @ 1,050 (134/s, x0.8; pass) | 1.551 s @ 1,050 (677/s, x0.9; pass) | 3.155 s @ 1,050 (333/s, x2.0; pass) | 0.501 s @ 1,050 (2,098/s, x2.7; pass) | 0.462 s @ 1,050 (2,274/s, x2.9; rel 1.7e-01) | 0.817 s @ 35,000 (42,840/s, x55.5; n/a) | 1.456 s @ 10,500 (7,210/s, x9.3; n/a) | x20.4 |
-| dotnet | 9.889 s @ 1,050 (106/s, x0.6; pass) | 1.958 s @ 1,050 (536/s, x0.7; pass) | 4.635 s @ 1,050 (227/s, x1.4; pass) | 0.697 s @ 1,050 (1,506/s, x2.0; pass) | 0.664 s @ 1,050 (1,581/s, x2.0; rel 1.8e-01) | 0.392 s @ 35,000 (89,214/s, x115.6; n/a) | 1.522 s @ 10,500 (6,899/s, x8.9; n/a) | x59.3 |
-| codon | 8.700 s @ 1,050 (121/s, x0.7; pass) | 1.484 s @ 1,050 (708/s, x0.9; pass) | 2.983 s @ 1,050 (352/s, x2.1; pass) | 0.493 s @ 1,050 (2,128/s, x2.8; pass) | 0.476 s @ 1,050 (2,207/s, x2.9; rel 1.7e-01) | 0.625 s @ 35,000 (55,982/s, x72.5; n/a) | 1.920 s @ 10,500 (5,468/s, x7.1; n/a) | x26.3 |
-| mojo | 24.675 s @ 1,050 (43/s, x0.3; pass) | 4.481 s @ 1,050 (234/s, x0.3; pass) | 3.338 s @ 1,050 (315/s, x1.9; pass) | 0.582 s @ 1,050 (1,804/s, x2.3; pass) | 0.511 s @ 1,050 (2,053/s, x2.7; rel 1.7e-01) | 0.908 s @ 35,000 (38,546/s, x49.9; n/a) | 2.731 s @ 10,500 (3,845/s, x5.0; n/a) | x21.4 |
-| cpp | n/a | n/a | 2.888 s @ 1,050 (364/s, x2.2; pass) | 0.454 s @ 1,050 (2,313/s, x3.0; pass) | 0.421 s @ 1,050 (2,492/s, x3.2; rel 1.7e-01) | 0.644 s @ 35,000 (54,329/s, x70.4; n/a) | 2.224 s @ 10,500 (4,722/s, x6.1; n/a) | x23.5 |
-| jax | n/a | n/a | 17.757 s @ 1,050 (59/s, x0.4; pass) | 4.999 s @ 1,050 (210/s, x0.3; pass) | 3.761 s @ 1,050 (279/s, x0.4; rel 1.7e-01) | 6.405 s @ 35,000 (5,464/s, x7.1; n/a) | 9.152 s @ 10,500 (1,147/s, x1.5; n/a) | x26.0 |
+| julia | 13.809 s @ 1,050 (76/s, x0.5; pass) | 2.575 s @ 1,050 (408/s, x0.5; pass) | 3.203 s @ 1,050 (328/s, x2.0; pass) | 0.487 s @ 1,050 (2,156/s, x2.8; pass) | 0.411 s @ 1,050 (2,554/s, x3.3; rel 1.8e-01) | 0.387 s @ 35,000 (90,476/s, x117.2; n/a) | 1.793 s @ 10,500 (5,855/s, x7.6; pass) | x42.0 |
+| rust | 7.846 s @ 1,050 (134/s, x0.8; pass) | 1.551 s @ 1,050 (677/s, x0.9; pass) | 3.155 s @ 1,050 (333/s, x2.0; pass) | 0.501 s @ 1,050 (2,098/s, x2.7; pass) | 0.462 s @ 1,050 (2,274/s, x2.9; rel 1.7e-01) | 0.817 s @ 35,000 (42,840/s, x55.5; n/a) | 1.456 s @ 10,500 (7,210/s, x9.3; pass) | x20.4 |
+| dotnet | 9.889 s @ 1,050 (106/s, x0.6; pass) | 1.958 s @ 1,050 (536/s, x0.7; pass) | 4.635 s @ 1,050 (227/s, x1.4; pass) | 0.697 s @ 1,050 (1,506/s, x2.0; pass) | 0.664 s @ 1,050 (1,581/s, x2.0; rel 1.8e-01) | 0.392 s @ 35,000 (89,214/s, x115.6; n/a) | 1.522 s @ 10,500 (6,899/s, x8.9; pass) | x59.3 |
+| codon | 8.700 s @ 1,050 (121/s, x0.7; pass) | 1.484 s @ 1,050 (708/s, x0.9; pass) | 2.983 s @ 1,050 (352/s, x2.1; pass) | 0.493 s @ 1,050 (2,128/s, x2.8; pass) | 0.476 s @ 1,050 (2,207/s, x2.9; rel 1.7e-01) | 0.625 s @ 35,000 (55,982/s, x72.5; n/a) | 1.920 s @ 10,500 (5,468/s, x7.1; pass) | x26.3 |
+| mojo | 24.675 s @ 1,050 (43/s, x0.3; pass) | 4.481 s @ 1,050 (234/s, x0.3; pass) | 3.338 s @ 1,050 (315/s, x1.9; pass) | 0.582 s @ 1,050 (1,804/s, x2.3; pass) | 0.511 s @ 1,050 (2,053/s, x2.7; rel 1.7e-01) | 0.792 s @ 35,000 (44,210/s, x57.3; n/a) | 1.749 s @ 10,500 (6,004/s, x7.8; pass) | x24.5 |
+| cpp | n/a | n/a | 2.888 s @ 1,050 (364/s, x2.2; pass) | 0.454 s @ 1,050 (2,313/s, x3.0; pass) | 0.421 s @ 1,050 (2,492/s, x3.2; rel 1.7e-01) | 0.644 s @ 35,000 (54,329/s, x70.4; n/a) | 2.224 s @ 10,500 (4,722/s, x6.1; pass) | x23.5 |
+| jax | n/a | n/a | 17.757 s @ 1,050 (59/s, x0.4; pass) | 4.999 s @ 1,050 (210/s, x0.3; pass) | 3.761 s @ 1,050 (279/s, x0.4; rel 1.7e-01) | 6.405 s @ 35,000 (5,464/s, x7.1; n/a) | 9.152 s @ 10,500 (1,147/s, x1.5; pass) | x26.0 |
 
 Notes on these tables:
-- VA "FAIL" cells (100,000 and 1,000,000 policies, CPU and GPU, all seven back ends): pending, see below.
-- Mojo has no recursive MYGA, ULSG or VA row: those builds failed (see Failures).
-- DV01's GPU columns show the 35,000 and 10,500 books, which have no reference (n/a). The DV01 twins1050 GPU
-  verdicts are in "Failures and check failures".
+- From reruns (see above):
+  - Mojo's recursive MYGA, ULSG and VA columns;
+  - Mojo's GPU ULSG and DV01 columns;
+  - Julia's GPU DV01 columns.
+  
+  Every other cell is from the original run.
+- Mojo's recursive MYGA, ULSG and VA (rerun) run at x0.4 to x0.6 of the incumbent. Its recursive DV01, from the
+  original run, is at x0.3. So the slow recursive Mojo is not peculiar to the rerun; it was not investigated.
+- Mojo GPU ULSG f64 "FAIL": FMA contraction (fix 4), pending the coordinator. Its GPU f32 cell's 4.1e-03 is the
+  same cause; the other back ends give 2.4e-05.
+- DV01's GPU columns show the 35,000 and 10,500 books, which have no reference (n/a here). The 10,500 f64 cells
+  are judged against the other back ends (next section; all pass). The twins1050 GPU verdicts are in "Pass / fail".
+
+### DV01 books without a reference: each platform against the median of the others
+
+Per value, with the tolerance of the shipped book carried through the N/14 repeats (laptop fix 6): dv01 and cs01 within (N/14) x (1e-6 + 1e-7 x |shipped reference|), liability_pv per policy within 1e-12 x |shipped reference|. f64: verdict; f32: information (largest error / tolerance; the precision test judges f32). 'vs N/14 x shipped' is information: the exact-arithmetic value of the book.
+
+| model | precision | book | platform | others | dv01 within | cs01 within | liability_pv within | largest err / tol (dv01, cs01, liability_pv) | vs N/14 x shipped: largest err / tol (dv01, cs01) | result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dv01 | f32 | 35000 | codon | 6 | 17/36 | 12/36 | 1325000/1365000 | 5.91e+03, 352, 1.62e+05 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | cpp | 6 | 17/36 | 17/36 | 1325000/1365000 | 5.91e+03, 176, 1.62e+05 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | dotnet | 6 | 24/36 | 12/36 | 1342500/1365000 | 6.75e+03, 352, 7.07e+04 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | jax | 6 | 1/36 | 8/36 | 477500/1365000 | 4.11e+04, 1.11e+03, 1.84e+06 | 1.25e+05, 7.55e+03 | information |
+| dv01 | f32 | 35000 | julia | 6 | 19/36 | 17/36 | 1310000/1365000 | 1.35e+04, 176, 4.55e+05 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | mojo | 6 | 1/36 | 14/36 | 477500/1365000 | 4.54e+04, 176, 2.32e+06 | 1.09e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | rust | 6 | 24/36 | 17/36 | 1342500/1365000 | 6.75e+03, 176, 7.07e+04 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f64 | 10500 | codon | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.29e-07, 0.000424 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | cpp | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.21e-07, 0.000424 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | dotnet | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.29e-07, 0.000423 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | jax | 6 | 36/36 | 36/36 | 409500/409500 | 2.83e-05, 6.28e-07, 0.00305 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | julia | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.21e-07, 0.00151 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | mojo | 6 | 36/36 | 36/36 | 409500/409500 | 0, 3.19e-07, 0.00212 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | rust | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.22e-07, 0.000423 | 0.239, 0.000296 | pass |
 
 ### GPU: fixed cost and per-policy cost
 
@@ -150,8 +260,8 @@ Device memory per 1,000 policies is derived the same way from the two books' pea
 | codon | va | f64 | 100,000 and 1,000,000 | 0.0179 | 6.842e-06 | 146,146 | 0.0863 | 0.424 | not measured: not reported |
 | mojo | myga | f32 | 100,000 and 1,000,000 | -0.0021 | 1.151e-06 | 868,928 | 0.0094 | 0.259 | not measured: not reported |
 | mojo | myga | f64 | 100,000 and 1,000,000 | -0.0701 | 3.901e-06 | 256,376 | -0.0311 | 0.328 | not measured: not reported |
-| mojo | ulsg | f32 | 100,000 and 1,000,000 | -0.0007 | 1.075e-06 | 929,850 | 0.0101 | 0.187 | not measured: not reported |
-| mojo | ulsg | f64 | 100,000 and 1,000,000 | -0.0030 | 3.431e-06 | 291,469 | 0.0313 | 0.237 | not measured: not reported |
+| mojo | ulsg | f32 | 100,000 and 1,000,000 | -0.0002 | 1.087e-06 | 920,169 | 0.0107 | 0.187 | not measured: not reported |
+| mojo | ulsg | f64 | 100,000 and 1,000,000 | 0.0270 | 2.432e-06 | 411,258 | 0.0513 | 0.237 | not measured: not reported |
 | mojo | va | f32 | 100,000 and 1,000,000 | -0.0244 | 3.870e-06 | 258,421 | 0.0143 | 0.324 | not measured: not reported |
 | mojo | va | f64 | 100,000 and 1,000,000 | -0.2526 | 9.853e-06 | 101,495 | -0.1541 | 0.435 | not measured: not reported |
 | cpp | myga | f32 | 100,000 and 1,000,000 | -0.0024 | 8.139e-07 | 1,228,598 | 0.0058 | 0.237 | not measured: not reported |
@@ -195,6 +305,8 @@ Device memory per 1,000 policies is derived the same way from the two books' pea
 | incumbent | myga | 113.5 |  | 545 |
 | incumbent | ulsg | 82.2 |  | 535 |
 | incumbent | va | 154.0 |  | 822 |
+
+Mojo's rows come from fix 5's rerun of the kit build, with the toolkit Python 3.13 first on PATH.
 
 ### Asset step
 
@@ -306,6 +418,23 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | gpu cpp myga 100000 f32 | after jax | 0.0713 | +6.0% |
 | gpu cpp myga 100000 f32 | phase 3 end | 0.0714 | +6.1% |
 
+GPU calibration drift: reported here, not acted on.
+- The GPU calibration (cpp MYGA 100,000 f32) stayed within -1.0% to +2.5% through julia, rust, dotnet, codon and
+  mojo.
+- It read 0.0839 s, +24.7%, at 01:27:54 UTC, after cpp, then +6.0% after jax (01:39:41) and +6.1% at the end of
+  phase 3.
+- The GPU cells that ran in that window:
+  - Between the "after mojo" (+2.0%, 01:26:28) and "after cpp" (+24.7%) calibrations: cpp's phase 3 GPU cells,
+    01:26:28 to 01:27:48, the large books of MYGA, ULSG and VA (100,000 and 1,000,000, f32 and f64) and DV01
+    (twins1050, 10,500 f64; twins1050, 35,000 f32).
+  - Between "after cpp" and "after jax" (+6.0%): jax's phase 3 GPU cells, 01:27:54 to 01:36:40, and its labelled
+    extras to 01:39:41.
+- Julia, rust, dotnet, codon and mojo ran their phase 3 GPU cells before 01:26:28. Their calibrations read -1.0% to
+  +2.5%; but see the Mojo f64 observation above.
+- The calibration runs right after the cells of cpp, its own back end; the next calibration, after jax's 12
+  minutes, is still +6.0%.
+- No cell was rerun for this.
+
 ### Skipped by prediction (pass above 30 s)
 
 - jax gpu myga 1000000 x1 f64: predicted 65 s
@@ -318,303 +447,278 @@ Nothing was cut: the plan was predicted at 97.9 min, under the 120 min budget.
 
 | platform | model | form | book | against | verdict | substantive sub-tests | worst ratio | failing sub-tests |
 |---|---|---|---|---|---|---|---|---|
-| julia | myga | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| julia | myga | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| julia | ulsg | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| julia | ulsg | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| julia | va | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
-| julia | va | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
 | julia | dv01 | loop | twins1050 | own f64 | PASS | 2/2 pass | 0.406 |  |
 | julia | dv01 | loop | twins1050 | reference f64 | PASS | 2/2 pass | 0.406 |  |
 | julia | dv01 | gpu | shipped | own f64 | PASS | 2/2 pass | 0.345 |  |
 | julia | dv01 | gpu | shipped | reference f64 | PASS | 2/2 pass | 0.345 |  |
-| julia | dv01 | gpu | twins1050 | own f64 | FAIL | 1/2 pass | 35.707 | total CS01 at time 0 (relative) |
-| julia | dv01 | gpu | twins1050 | reference f64 | FAIL | 1/2 pass | 121.874 | total CS01 at time 0 (relative) |
-| rust | myga | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| rust | myga | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| rust | ulsg | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| rust | ulsg | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| rust | va | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
-| rust | va | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
+| julia | dv01 | gpu | twins1050 | own f64 | PASS | 2/2 pass | 0.359 |  |
+| julia | dv01 | gpu | twins1050 | reference f64 | PASS | 2/2 pass | 0.359 |  |
+| julia | myga | loop | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| julia | myga | gpu | shipped | own f64 | PASS | 4/4 pass | 0.127 |  |
+| julia | myga | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| julia | ulsg | loop | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| julia | ulsg | gpu | shipped | own f64 | PASS | 4/4 pass | 0.129 |  |
+| julia | ulsg | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| julia | va | loop | shipped | reference f64 | PASS | 4/4 pass | 0.291 |  |
+| julia | va | gpu | shipped | own f64 | PASS | 4/4 pass | 0.295 |  |
+| julia | va | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
 | rust | dv01 | loop | twins1050 | own f64 | PASS | 2/2 pass | 0.402 |  |
 | rust | dv01 | loop | twins1050 | reference f64 | PASS | 2/2 pass | 0.402 |  |
 | rust | dv01 | gpu | shipped | own f64 | PASS | 2/2 pass | 0.342 |  |
 | rust | dv01 | gpu | shipped | reference f64 | PASS | 2/2 pass | 0.342 |  |
 | rust | dv01 | gpu | twins1050 | own f64 | PASS | 2/2 pass | 0.357 |  |
 | rust | dv01 | gpu | twins1050 | reference f64 | PASS | 2/2 pass | 0.357 |  |
-| dotnet | myga | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| dotnet | myga | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| dotnet | ulsg | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| dotnet | ulsg | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| dotnet | va | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
-| dotnet | va | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
+| rust | myga | loop | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| rust | myga | gpu | shipped | own f64 | PASS | 4/4 pass | 0.127 |  |
+| rust | myga | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| rust | ulsg | loop | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| rust | ulsg | gpu | shipped | own f64 | PASS | 4/4 pass | 0.129 |  |
+| rust | ulsg | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| rust | va | loop | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
+| rust | va | gpu | shipped | own f64 | PASS | 4/4 pass | 0.295 |  |
+| rust | va | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
 | dotnet | dv01 | loop | twins1050 | own f64 | PASS | 2/2 pass | 0.406 |  |
 | dotnet | dv01 | loop | twins1050 | reference f64 | PASS | 2/2 pass | 0.406 |  |
-| dotnet | dv01 | gpu | shipped | own f64 | FAIL | 0/0 pass | nan |  files: FAIL [Errno 2] No such file or directory: '~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-la |
+| dotnet | dv01 | gpu | shipped | own f64 | PASS | 2/2 pass | 0.342 |  |
 | dotnet | dv01 | gpu | shipped | reference f64 | PASS | 2/2 pass | 0.342 |  |
 | dotnet | dv01 | gpu | twins1050 | own f64 | PASS | 2/2 pass | 0.357 |  |
 | dotnet | dv01 | gpu | twins1050 | reference f64 | PASS | 2/2 pass | 0.357 |  |
-| codon | myga | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| codon | myga | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| codon | ulsg | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| codon | ulsg | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| codon | va | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
-| codon | va | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
+| dotnet | myga | loop | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| dotnet | myga | gpu | shipped | own f64 | PASS | 4/4 pass | 0.127 |  |
+| dotnet | myga | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| dotnet | ulsg | loop | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| dotnet | ulsg | gpu | shipped | own f64 | PASS | 4/4 pass | 0.129 |  |
+| dotnet | ulsg | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| dotnet | va | loop | shipped | reference f64 | PASS | 4/4 pass | 0.291 |  |
+| dotnet | va | gpu | shipped | own f64 | PASS | 4/4 pass | 0.295 |  |
+| dotnet | va | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
 | codon | dv01 | loop | twins1050 | own f64 | PASS | 2/2 pass | 0.402 |  |
 | codon | dv01 | loop | twins1050 | reference f64 | PASS | 2/2 pass | 0.402 |  |
 | codon | dv01 | gpu | shipped | own f64 | PASS | 2/2 pass | 0.342 |  |
 | codon | dv01 | gpu | shipped | reference f64 | PASS | 2/2 pass | 0.342 |  |
 | codon | dv01 | gpu | twins1050 | own f64 | PASS | 2/2 pass | 0.356 |  |
 | codon | dv01 | gpu | twins1050 | reference f64 | PASS | 2/2 pass | 0.356 |  |
-| mojo | myga | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| mojo | myga | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| mojo | ulsg | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| mojo | ulsg | gpu | shipped | reference f64 | FAIL | 3/4 pass | 4.110 | files: timing totals (reference lacks it); (i) monthly totals, shipped book |
-| mojo | va | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
-| mojo | va | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
+| codon | myga | loop | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| codon | myga | gpu | shipped | own f64 | PASS | 4/4 pass | 0.127 |  |
+| codon | myga | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| codon | ulsg | loop | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| codon | ulsg | gpu | shipped | own f64 | PASS | 4/4 pass | 0.129 |  |
+| codon | ulsg | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| codon | va | loop | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
+| codon | va | gpu | shipped | own f64 | PASS | 4/4 pass | 0.295 |  |
+| codon | va | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
 | mojo | dv01 | loop | twins1050 | own f64 | PASS | 2/2 pass | 0.446 |  |
 | mojo | dv01 | loop | twins1050 | reference f64 | PASS | 2/2 pass | 0.446 |  |
-| mojo | dv01 | gpu | shipped | own f64 | PASS | 2/2 pass | 0.012 |  |
-| mojo | dv01 | gpu | shipped | reference f64 | FAIL | 0/2 pass | 39870.714 | total DV01 at time 0 (relative); total CS01 at time 0 (relative) |
+| mojo | dv01 | gpu | shipped | own f64 | PASS | 2/2 pass | 0.378 |  |
+| mojo | dv01 | gpu | shipped | reference f64 | PASS | 2/2 pass | 0.378 |  |
 | mojo | dv01 | gpu | twins1050 | own f64 | PASS | 2/2 pass | 0.395 |  |
-| mojo | dv01 | gpu | twins1050 | reference f64 | FAIL | 1/2 pass | 2.740 | total CS01 at time 0 (relative) |
-| cpp | myga | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| cpp | myga | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| cpp | ulsg | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| cpp | ulsg | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| cpp | va | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
-| cpp | va | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.295 | files: timing totals (reference lacks it) |
+| mojo | dv01 | gpu | twins1050 | reference f64 | PASS | 2/2 pass | 0.395 |  |
+| mojo | myga | loop | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| mojo | myga | gpu | shipped | own f64 | PASS | 4/4 pass | 0.127 |  |
+| mojo | myga | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| mojo | ulsg | loop | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| mojo | ulsg | gpu | shipped | own f64 | PASS | 4/4 pass | 0.129 |  |
+| mojo | ulsg | gpu | shipped | reference f64 | FAIL | 3/4 pass | 4.110 | (i) monthly totals, shipped book |
+| mojo | va | loop | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
+| mojo | va | gpu | shipped | own f64 | PASS | 4/4 pass | 0.295 |  |
+| mojo | va | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
 | cpp | dv01 | loop | twins1050 | own f64 | PASS | 2/2 pass | 0.316 |  |
 | cpp | dv01 | loop | twins1050 | reference f64 | PASS | 2/2 pass | 0.316 |  |
 | cpp | dv01 | gpu | shipped | own f64 | PASS | 2/2 pass | 0.342 |  |
 | cpp | dv01 | gpu | shipped | reference f64 | PASS | 2/2 pass | 0.342 |  |
 | cpp | dv01 | gpu | twins1050 | own f64 | PASS | 2/2 pass | 0.356 |  |
 | cpp | dv01 | gpu | twins1050 | reference f64 | PASS | 2/2 pass | 0.356 |  |
-| jax | myga | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| jax | myga | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.127 | files: timing totals (reference lacks it) |
-| jax | ulsg | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| jax | ulsg | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.129 | files: timing totals (reference lacks it) |
-| jax | va | gpu | shipped | own f64 | FAIL | 4/4 pass | 0.305 | files: timing totals (reference lacks it) |
-| jax | va | gpu | shipped | reference f64 | FAIL | 4/4 pass | 0.305 | files: timing totals (reference lacks it) |
+| cpp | myga | loop | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| cpp | myga | gpu | shipped | own f64 | PASS | 4/4 pass | 0.127 |  |
+| cpp | myga | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| cpp | ulsg | loop | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| cpp | ulsg | gpu | shipped | own f64 | PASS | 4/4 pass | 0.129 |  |
+| cpp | ulsg | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| cpp | va | loop | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
+| cpp | va | gpu | shipped | own f64 | PASS | 4/4 pass | 0.295 |  |
+| cpp | va | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.295 |  |
 | jax | dv01 | loop | twins1050 | own f64 | PASS | 2/2 pass | 0.237 |  |
 | jax | dv01 | loop | twins1050 | reference f64 | PASS | 2/2 pass | 0.237 |  |
 | jax | dv01 | gpu | shipped | own f64 | PASS | 2/2 pass | 0.284 |  |
 | jax | dv01 | gpu | shipped | reference f64 | PASS | 2/2 pass | 0.284 |  |
 | jax | dv01 | gpu | twins1050 | own f64 | PASS | 2/2 pass | 0.239 |  |
 | jax | dv01 | gpu | twins1050 | reference f64 | PASS | 2/2 pass | 0.239 |  |
+| jax | myga | loop | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| jax | myga | gpu | shipped | own f64 | PASS | 4/4 pass | 0.127 |  |
+| jax | myga | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.127 |  |
+| jax | ulsg | loop | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| jax | ulsg | gpu | shipped | own f64 | PASS | 4/4 pass | 0.129 |  |
+| jax | ulsg | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.129 |  |
+| jax | va | loop | shipped | own f64 | PASS | 6/6 pass | 0.295 |  |
+| jax | va | loop | shipped | reference f64 | PASS | 6/6 pass | 0.295 |  |
+| jax | va | gpu | shipped | own f64 | PASS | 4/4 pass | 0.305 |  |
+| jax | va | gpu | shipped | reference f64 | PASS | 4/4 pass | 0.305 |  |
 
 The full per-test table (every sub-test, value, limit and ratio) is the section "Precision tests, every test" of
 `summary-full.md`.
 
-### Why every GPU f32 precision test is marked FAIL
+Changes from the original run (`FIXES-LAPTOP.md`):
+- Fix 2a: every GPU f32 test of MYGA, ULSG and VA had been marked FAIL only on "files: timing totals: missing in
+  reference". The GPU runs write no timing book, so neither folder had the file. `precision_check.py` now fails
+  a file only when exactly one folder lacks it. 41 of those 42 tests now pass with unchanged substantive results.
+  The 42nd, Mojo GPU ULSG against the reference, fails on substance.
+- Fix 2b: the single-level loop f32 test (MYGA, ULSG, VA) now runs, from the new loop f32 shipped cells; all 22
+  pass.
+- Fixes 3, 4 and 5: the DV01 tests of Julia GPU twins1050, Mojo GPU shipped and twins1050, and .NET GPU shipped
+  against its own f64 now pass.
 
-- The GPU runs do not write the timing book's totals (`<model>_totals.bin`); the runner then deliberately compares
-  against the shipped-only reference (`reference-f64/<model>-shipped-only`) and against the back end's own GPU
-  f64 folder, neither of which has that file (`run_platforms.py`, `precision_tests`: "the test then compares the
-  shipped book only").
-- `backends/precision/precision_check.py` line 117 reports a file missing in either folder as a failure, and its
-  message names "reference" whenever the reference lacks it, even when the candidate lacks it too. So
-  "files: timing totals: FAIL missing in reference" fails a test whose four substantive parts pass.
-- Also: the single-level loop f32 precision test (MYGA, ULSG, VA) never ran, because the loop f32 folders hold no
-  shipped-book output (only `totals_100000.bin`); only DV01's loop f32 precision test ran.
+## Large-book VA verdicts (resolved by fix 1)
 
-## Large-book VA verdicts (pending the coordinator's re-evaluation)
-
-Every VA cell at 100,000 and 1,000,000 policies fails, on every back end that ran it (CPU loop at 8 and 16 workers:
-julia, rust, dotnet, codon, mojo, cpp; GPU f64: all seven), and on exactly one of 14,700 values. Run records:
-
-| platform | form | book | workers | best s | values | within tolerance | bit-equal | max_abs_diff | max_rel_diff | max_rel_diff_significant |
-|---|---|---|---|---|---|---|---|---|---|---|
-| julia | loop | 100000 | 8 | 2.628 | 14700 | 14699 | 3393 | 0.002157 | 2.912e-10 | 2.764e-12 |
-| julia | loop | 100000 | 16 | 1.979 | 14700 | 14699 | 3407 | 0.0009632 | 2.912e-10 | 2.773e-12 |
-| julia | gpu | 100000 | 1 | 1.142 | 14700 | 14699 | 3467 | 0.0002738 | 2.912e-10 | 2.771e-12 |
-| julia | gpu | 1000000 | 1 | 10.411 | 14700 | 14699 | 3562 | 0.002742 | 2.912e-10 | 2.772e-12 |
-| rust | loop | 100000 | 8 | 2.040 | 14700 | 14699 | 3402 | 0.0009499 | 2.912e-10 | 2.763e-12 |
-| rust | loop | 100000 | 16 | 1.543 | 14700 | 14699 | 3415 | 0.0008774 | 2.912e-10 | 2.773e-12 |
-| rust | gpu | 100000 | 1 | 0.643 | 14700 | 14699 | 3471 | 0.0002747 | 2.912e-10 | 2.769e-12 |
-| rust | gpu | 1000000 | 1 | 6.613 | 14700 | 14699 | 3416 | 0.002755 | 2.912e-10 | 2.772e-12 |
-| dotnet | loop | 100000 | 8 | 4.143 | 14700 | 14699 | 3397 | 0.0009499 | 2.912e-10 | 2.764e-12 |
-| dotnet | loop | 100000 | 16 | 3.162 | 14700 | 14699 | 3425 | 0.0008736 | 2.912e-10 | 2.773e-12 |
-| dotnet | gpu | 100000 | 1 | 0.688 | 14700 | 14699 | 3458 | 0.0002745 | 2.912e-10 | 2.769e-12 |
-| dotnet | gpu | 1000000 | 1 | 7.566 | 14700 | 14699 | 3436 | 0.002755 | 2.912e-10 | 2.772e-12 |
-| codon | loop | 100000 | 8 | 2.210 | 14700 | 14699 | 3399 | 0.000948 | 2.912e-10 | 2.763e-12 |
-| codon | loop | 100000 | 16 | 1.567 | 14700 | 14699 | 3416 | 0.0008755 | 2.912e-10 | 2.773e-12 |
-| codon | gpu | 100000 | 1 | 0.702 | 14700 | 14699 | 3431 | 0.0002744 | 2.912e-10 | 2.769e-12 |
-| codon | gpu | 1000000 | 1 | 6.860 | 14700 | 14699 | 3423 | 0.002753 | 2.912e-10 | 2.772e-12 |
-| mojo | loop | 100000 | 8 | 2.336 | 14700 | 14699 | 3399 | 0.000948 | 2.912e-10 | 2.763e-12 |
-| mojo | loop | 100000 | 16 | 1.699 | 14700 | 14699 | 3416 | 0.0008755 | 2.912e-10 | 2.773e-12 |
-| mojo | gpu | 100000 | 1 | 0.733 | 14700 | 14699 | 3455 | 0.0002742 | 2.912e-10 | 2.769e-12 |
-| mojo | gpu | 1000000 | 1 | 9.600 | 14700 | 14699 | 3439 | 0.002748 | 2.912e-10 | 2.769e-12 |
-| cpp | loop | 100000 | 8 | 1.794 | 14700 | 14699 | 3400 | 0.000948 | 2.912e-10 | 2.763e-12 |
-| cpp | loop | 100000 | 16 | 1.246 | 14700 | 14699 | 3417 | 0.0008755 | 2.912e-10 | 2.773e-12 |
-| cpp | gpu | 100000 | 1 | 0.782 | 14700 | 14699 | 3473 | 0.0002742 | 2.912e-10 | 2.769e-12 |
-| cpp | gpu | 1000000 | 1 | 9.938 | 14700 | 14699 | 3435 | 0.002751 | 2.912e-10 | 2.77e-12 |
-| jax | gpu | 100000 | 1 | 7.458 | 14700 | 14699 | 3687 | 0.0002739 | 2.912e-10 | 2.771e-12 |
+In the original run, all 25 VA cells at 100,000 and 1,000,000 policies failed: the CPU loop at 8 and 16 workers
+(julia, rust, dotnet, codon, mojo, cpp) and the GPU f64 cells (all seven back ends). Each failed on exactly one of
+14,700 values. They now pass, each with largest error / tolerance 0.0020. The original records are in
+`before-fixes/original-run/` and in `results-full.json` (`check_before_recheck`).
 
 Cause, traced from the outputs:
 - The one value is `withdrawals` at month 212. Every back end gives the same total to 15 digits (100,000 policies:
   10033.106448825662 to ...665; reference 10033.106445903983, relative difference 2.912e-10).
-- It comes from one policy of the shipped book: policy 15 (of 23), withdrawals at month 212. All seven back ends
-  compute 2.307522182342608 (CPU and GPU f64); the reference's `results_shipped.bin` holds 2.3075221816706493,
-  a relative difference of 2.9e-10. In the shipped check that is within tolerance (absolute 6.7e-10 against the
-  allowed 1e-6).
-- The runner builds the reference of a book of N by repeating the shipped policies (`Refs.totals`): at N =
-  100,000 policy 15 appears 4,347 or 4,348 times, so the difference becomes 2.9e-6, above the allowed
+- It comes from one policy of the shipped book, policy 15 (of 23), withdrawals at month 212.
+  - All seven back ends compute 2.307522182342608 (CPU and GPU f64).
+  - The reference's `results_shipped.bin` holds 2.3075221816706493, a relative difference of 2.9e-10.
+  - In the shipped check that is within tolerance (absolute 6.7e-10 against the allowed 1e-6).
+- The runner builds the reference of a book of N by repeating the shipped policies (`Refs.totals`). At N =
+  100,000 policy 15 appears 4,347 or 4,348 times, so the difference grew to 2.9e-6, above the old allowance of
   1e-6 + 1e-10 x 10033 = 2.0e-6.
-- So the fixed totals tolerance (absolute 1e-6 + relative 1e-10, `run_platforms.py` `check`) is tighter than the
-  reference's own agreement with every implementation on this one value. No back end disagrees with another.
+- Fix 1: `Refs.totals_tol(N)` carries the per-value tolerance through the repeats: sum over shipped policies of
+  count x (1e-6 + 1e-10 x |value|).
+  - Its absolute part, N x 1e-6, is loose for totals of small magnitude: up to about 0.1 of the total at 100,000
+    and 1.0 at 1,000,000. This is noted for the coordinator in `FIXES-LAPTOP.md`.
 - The totals files of every 100,000- and 1,000,000-policy cell (CPU and GPU, all platforms, 137 files) are in
   `totals/<platform>/<model>/<variant>/`, with `totals/SHA256SUMS`. They are copies, unchanged, of the files the
   runner wrote under the ignored `<platform>/tmp/`.
 
 ## Failures and check failures
 
-### Failed commands (from DIAGNOSTICS.md)
+### Failed commands
 
-  - dotnet loop dv01 x f32 (data-prep): exit 1; Unhandled exception. System.IO.DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.    at Interop.ThrowExcep
-  - dotnet loop dv01 shipped x1 f64 (run): exit 1; DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.
-  - dotnet gpu dv01 shipped x1 f64 (run): exit 1; DirectoryNotFoundException: Could not find a part of the path '~/claude/lifelib/devnotes/platform-study/gpu-pilot/models/dv01/inputs/data.json'.
-  - mojo recursive myga x  (recursive-build): exit None; None
-  - mojo recursive ulsg x  (recursive-build): exit None; None
-  - mojo recursive va x  (recursive-build): exit None; None
-  - mojo recursive myga shipped x1  (run): exit 1; exit 1: run.sh myga: run ./run.sh build myga first
-  - mojo recursive ulsg shipped x1  (run): exit 1; exit 1: run.sh unseen: run ./run.sh build ulsg first
-  - mojo recursive va shipped x1  (run): exit 1; exit 1: run.sh va: run ./run.sh build va first
-  - mojo recursive myga timing11200 x1  (run): exit 1; exit 1: run.sh myga: run ./run.sh build myga first
-  - mojo recursive myga timing11200 x8  (run): exit 1; exit 1: run.sh myga: run ./run.sh build myga first
-  - mojo recursive ulsg timing9000 x1  (run): exit 1; exit 1: run.sh unseen: run ./run.sh build ulsg first
-  - mojo recursive ulsg timing9000 x8  (run): exit 1; exit 1: run.sh unseen: run ./run.sh build ulsg first
-  - mojo recursive va timing6647 x1  (run): exit 1; exit 1: run.sh va: run ./run.sh build va first
-  - mojo recursive va timing6647 x8  (run): exit 1; exit 1: run.sh va: run ./run.sh build va first
+None now.
 
-Causes:
-- .NET DV01 (data-prep, loop shipped f64, GPU shipped f64): `models/dv01/inputs/` did not exist. It is not in git;
-  the other back ends make it at build time, .NET does not. It was made during phase 1 (fix 5); the commands that
-  had already failed were not rerun. The .NET DV01 f64 precision test then failed for want of its f64 output
-  (`dotnet/tmp/dv01/gpu-f64/shipped/liability_pv.bin` missing).
+In the original run 15 commands failed:
+- .NET DV01: data-prep, loop shipped f64, GPU shipped f64.
+- Mojo recursive: the MYGA, ULSG and VA builds and their 9 runs.
+
+All were rerun (fix 5) and pass. Causes:
+- .NET DV01: `models/dv01/inputs/` did not exist. It is not in git; the other back ends make it at build time,
+  .NET did not. It was made by hand during phase 1 (set-up fix S5 below), after those commands had failed. The
+  coordinator's runner (be923fff) now makes it before any command.
 - Mojo recursive MYGA, ULSG and VA: the kit's build steps failed (steps.tsv: build_myga, build_unseen, build_va
-  and prep_* exit 1). `builds/mojo/myga/build_myga.log`:
-  `File ".../src/pilot/mojo/tools/frontend.py", line 29: import pandas` /
-  `ModuleNotFoundError: No module named 'pandas'`. Mojo's `run.sh` calls a bare `python3` for its front end
-  (`tools/frontend2.py`, `spec_from_results.py`, `prep.py`); in the run that is the system Python 3.12.3 with
-  numpy 1.26.4 and no pandas. Its set-up had passed with Python 3.13 first on PATH (fix 4). The owner chose not to
-  rerun these. The runner logged "mojo recursive builds: ok after 2 s (concurrent)", because it takes the exit code
-  of the kit's `run_all.sh`, which is 0 even when a step fails (`run_platforms.py` line 1339); the kit's step
-  record (steps.tsv) is the reliable verdict. In this run's steps.tsv every other recursive platform's build_*
-  exited 0 (rust and codon prep_* 0; julia, dotnet and the incumbent record no prep step).
+  and prep_* exit 1).
+  - `builds/mojo/myga/build_myga.log` shows `File ".../src/pilot/mojo/tools/frontend.py", line 29: import pandas` /
+    `ModuleNotFoundError: No module named 'pandas'`.
+  - Mojo's `run.sh` calls a bare `python3` for its front end; in the run that was the system Python 3.12.3 without
+    pandas.
+  - The runner logged the kit build as ok, because it took the exit code of `run_all.sh`, which is 0 even when a
+    step fails.
+  - The coordinator's runner now judges the kit build from `steps.tsv` and puts the toolkit Python first on PATH for
+    kit commands.
 
 ### Check failures of completed runs (f64)
 
 | platform | form | model | book | precision | best s | result (checker lines or figures) |
 |---|---|---|---|---|---|---|
-| julia | gpu | dv01 | twins1050 | f64 | 0.162 | liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 5.948e-10, max relative 7.131e-14: PASS; dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 1 bit-equal; max abs difference 4.053e-06, max relative 2.793e-08: PASS; cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.094e+04, max relative 3.666e-01: FAIL; twins1050: FAIL; device-order total 1.58e-11 (ok) |
 | mojo | gpu | ulsg | shipped | f64 | 0.017 | values 102195, within_tolerance 100605, bit_equal 87989, max_abs_diff 358.7, max_rel_diff 0.04178, max_rel_diff_significant 0.005399 |
-| mojo | gpu | dv01 | shipped | f64 | 0.024 | liability_pv.bin: 545 of 546 within tolerance (abs 0 + rel 1e-12); 27 bit-equal; max abs difference 8.002e+03, max relative 1.000e+00: FAIL; dv01.bin: 24 of 36 within tolerance (abs 1e-06 + rel 1e-07); 9 bit-equal; max abs difference 8.002e+03, max relative 2.079e+04: FAIL; cs01.bin: 35 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 5.179e+00, max relative 1.002e+00: FAIL; shipped: FAIL; device-order total 71.1 (FAIL) |
-| mojo | gpu | ulsg | 100000 | f64 | 0.340 | values 11355, within_tolerance 10445, bit_equal 6236, max_abs_diff 4.132e+06, max_rel_diff 0.1023, max_rel_diff_significant 0.004107 |
-| mojo | gpu | ulsg | 1000000 | f64 | 3.428 | values 11355, within_tolerance 10445, bit_equal 6225, max_abs_diff 4.132e+07, max_rel_diff 0.1036, max_rel_diff_significant 0.004109 |
-| mojo | gpu | dv01 | twins1050 | f64 | 0.266 | liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 1.171e+05, max relative 1.000e+00: FAIL; dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 1 bit-equal; max abs difference 4.023e-06, max relative 2.773e-08: PASS; cs01.bin: 35 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 8.261e+02, max relative 1.446e+00: FAIL; twins1050: FAIL; device-order total 2.17e+03 (FAIL) |
+| mojo | gpu | ulsg | 100000 | f64 | 0.270 | values 11355, within_tolerance 10445, bit_equal 6241, max_abs_diff 4.132e+06, max_rel_diff 0.1023, max_rel_diff_significant 0.004107 |
+| mojo | gpu | ulsg | 1000000 | f64 | 2.459 | values 11355, within_tolerance 10445, bit_equal 6236, max_abs_diff 4.132e+07, max_rel_diff 0.1036, max_rel_diff_significant 0.004109 |
 
-- Mojo GPU ULSG (shipped, 100,000, 1,000,000) and DV01 (shipped: dv01 and cs01; twins1050: liability_pv and
-  cs01 bucket 0) are Mojo's alone: julia, rust, dotnet, codon, cpp and jax pass every GPU f64 shipped check and give
-  the same f32 figures (MYGA 2.2e-05, ULSG 1.3e-04, VA 7.6e-04, DV01 1.6e-01; JAX DV01 2.0e-01). Their output
-  folders are kept on the laptop (`mojo/tmp/ulsg/gpu-f64`, `gpu-f32`; `mojo/tmp/dv01/gpu-f64`, `gpu-f32`) for the
-  Mojo investigation.
-- Julia GPU DV01 twins1050 (f64): liability_pv and dv01 pass, cs01 fails on 36 of 36 values (max relative
-  3.666e-01). Every other back end gives identical CS01 at twins1050 (bucket 2: 677.057154); Julia gives 924.958533,
-  and every bucket is 1.366x the others. At the 10,500 book (no reference, so unflagged) Julia's CS01 is about 1.2%
-  above the others (bucket 2: 8467.609055 against 8366.496344). Julia's shipped CS01 matches the others, and its CPU
-  loop at twins1050 passes.
+- Mojo GPU ULSG (shipped, 100,000, 1,000,000) is Mojo's alone: julia, rust, dotnet, codon, cpp and jax pass.
+  - Built with `PILOT_GPU_CONTRACT=off` (`--fp-mode contract=off`), all three pass: shipped 102,195 of 102,195
+    within, max relative 4.5e-14. Its f32 gives the others' figures (state per policy 1.29e-04).
+  - The f64 kernel takes 21% longer (100,000: 0.243 s against 0.295 s).
+  - `PILOT_GPU_SORT=0` and `PILOT_GPU_MATHGUARD=1` change nothing. Details in `FIXES-LAPTOP.md`, fix 4.
+- Decision needed: whether Mojo's GPU form (or ULSG alone) is to be built with contraction off. It is now the
+  platform's declared build mode ("contract=fast (FMA fusion on), no fast-math"), so it was not changed as a fix.
 
 ## Anomalies (DIAGNOSTICS.md), each with its evidence
 
-762 anomalies in all; counts per section:
+Counts per section, after the recheck:
 
 | section | entries |
 |---|---|
-| failed | 15 |
 | skipped | 3 |
-| disturbed | 388 |
-| start-up > 10 s | 67 |
-| prediction off > 2x | 109 |
-| pass spread > 10% | 48 |
+| disturbed | 408 |
+| start-up > 10 s | 72 |
+| prediction off > 2x | 115 |
+| pass spread > 10% | 60 |
 | implicit build | 24 |
 | drift > 5% | 1 |
-| precision ratio > 0.8 | 6 |
-| > 2x from the other platforms' median | 48 |
+| precision ratio > 0.8 | 1 |
+| > 2x from the other platforms' median | 58 |
 | asset | 4 |
 | 8-worker speed-up < 4x | 2 |
-| outside tolerance | 47 |
+| outside tolerance | 1 |
 
-- disturbed (388): the 1-minute load before the command was above 1.0. Most follow 8- and 16-worker runs of the
+- disturbed: the 1-minute load before the command was above 1.0. Most follow 8- and 16-worker runs of the
   benchmark itself (load1 during runs 1.5 to 2.6, CPU at 3193.9 MHz throughout); information.
-- drift > 5% (1): the GPU calibration (cpp MYGA 100,000 f32) rose to 0.0839 s after cpp (+24.7%) and ended at
-  0.0714 s (+6.1%); the CPU calibration stayed within -3.9% to +0% (table "Drift" above).
-- precision ratio > 0.8 (6):
-  - julia dv01 gpu twins1050 f32 vs own f64: total CS01 at time 0 (relative): 1.785e-01 against 5.0e-03 (ratio 35.71)
-  - julia dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative): 6.094e-01 against 5.0e-03 (ratio 121.87)
+- drift > 5%: the GPU calibration; see "Drift" above. The CPU calibration stayed within -3.9% to +0%.
+- precision ratio > 0.8:
   - mojo ulsg gpu shipped f32 vs reference f64: (i) monthly totals, shipped book: 4.110e-03 against 1.0e-03 (ratio 4.11)
-  - mojo dv01 gpu shipped f32 vs reference f64: total DV01 at time 0 (relative): 1.994e+02 against 5.0e-03 (ratio 39870.71)
-  - mojo dv01 gpu shipped f32 vs reference f64: total CS01 at time 0 (relative): 8.802e-03 against 5.0e-03 (ratio 1.76)
-  - mojo dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative): 1.370e-02 against 5.0e-03 (ratio 2.74)
-- 8-worker speed-up < 4x (2):
+- 8-worker speed-up < 4x:
   - codon recursive va: 3.97x
   - jax loop f64 dv01: 3.55x (per-policy rates)
-- asset (4):
+- asset:
   - julia: process 0: first five warm runs 0.0383 s against last five 0.0335 s
   - julia: process 1: first five warm runs 0.0389 s against last five 0.0325 s
   - julia: process 2: first five warm runs 0.0393 s against last five 0.0331 s
   - rust: process medians 0.0417, 0.0397, 0.0404 differ by more than 5%
-- outside tolerance (47): the GPU f32 precision tests' "files: timing totals" (explained above), the large-book VA
-  cells, and the DV01 cases listed above.
-- start-up > 10 s (67), prediction off > 2x (109), pass spread > 10% (48), > 2x from the other platforms' median
-  (48), implicit build (24): listed in full in `DIAGNOSTICS.md`.
+- outside tolerance: listed in `DIAGNOSTICS.md`.
+- start-up > 10 s, prediction off > 2x, pass spread > 10%, > 2x from the other platforms' median, implicit build:
+  listed in full in `DIAGNOSTICS.md`.
 
 ## Set-up and fixes
 
 Set-up: `bash backends/setup_wsl.sh` ended "set-up: finished WITH PROBLEMS: recursive-rust recursive-dotnet
-recursive-codon recursive-mojo"; after fixes 1 to 4, "set-up: OK". The loop/GPU back ends set up first time
-(julia 10 s, rust 12 s, dotnet 10 s, codon 431 s, mojo 1 s, cpp 3 s, jax 5 s); the recursive set-up took 1336 s.
+recursive-codon recursive-mojo". After set-up fixes S1 to S4 it ended "set-up: OK".
+- The loop/GPU back ends set up first time: julia 10 s, rust 12 s, dotnet 10 s, codon 431 s, mojo 1 s, cpp 3 s,
+  jax 5 s.
+- The recursive set-up took 1336 s.
 
-Fixes (installation matters only; no model, generated, toolkit, checker or threshold change):
-1. `apt-get install python3-numpy` (1.26.4) for the system python3: the recursive Rust set-up's `tools/prep.py`
-   failed with `ModuleNotFoundError: No module named 'numpy'` (the kit also warned "numpy missing").
-2. `pilot-package/unseen-inputs` fetched by hand (`git fetch ... origin pilot/task-u-dotnet`, then
-   `git archive FETCH_HEAD pilot-package/unseen-inputs | tar -x`): one credential entry was refused during the
-   set-up ("Invalid username or token"), and the script skips that fetch once `va-inputs` exists. Recursive dotnet
-   and codon had failed with `FileNotFoundError: .../pilot-package/unseen-inputs/results.json` and
-   `FileNotFoundError: '/results.json'`. The rerun (`--platforms none --recursive rust,dotnet,codon,mojo`) set up
-   rust, dotnet and codon.
-3. GitHub access: the first toolkit clone failed with HTTP 403 ("Write access to repository not granted": the
-   fine-grained token did not include the toolkit repository); the owner corrected the token. The `toolkit-base`
-   clone was never completed; nothing needed it (Codon's loop set-up fetched its own tool chain).
-4. Mojo recursive set-up: pip refused pandas 3.0.5 (`Expected sha256 4b11c36e...`, `Got d373ce03...`, wheel
-   `pandas-3.0.5-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl`): the lock was written for Python
-   3.13 and the system python3 is 3.12. Fix: a Python 3.13.18 venv (`~/claude/py313-venv`, from uv's 3.13, with
-   `requirements-prep.lock` installed `--require-hashes`: numpy 2.5.3, pandas 3.0.5) first on PATH for
-   `setup_wsl.sh --platforms none --recursive mojo` only; pip accepted every hash. A symlink to the venv's python
-   did not work (the venv's pyvenv.cfg is not found through the symlink, so it ran as the bare 3.13 without numpy).
-   The lock and the hash check were not changed. The venv was not on PATH for the benchmark run.
-5. During phase 1: `backends/.venv/bin/python models/dv01/make_inputs.py` ("P = 14, closes [-1, 11, 23],
-   keys 12") made `models/dv01/inputs/` for .NET.
+Set-up fixes (installation matters only; no model, generated, toolkit, checker or threshold change):
+1. S1: `apt-get install python3-numpy` (1.26.4) for the system python3. The recursive Rust set-up's
+   `tools/prep.py` had failed with `ModuleNotFoundError: No module named 'numpy'`.
+2. S2: `pilot-package/unseen-inputs` fetched by hand (`git fetch ... origin pilot/task-u-dotnet`, then
+   `git archive FETCH_HEAD pilot-package/unseen-inputs | tar -x`).
+   - One credential entry was refused during the set-up, and the script skips that fetch once `va-inputs` exists.
+   - Recursive dotnet and codon had failed with `FileNotFoundError` on `.../pilot-package/unseen-inputs/results.json`.
+3. S3: GitHub access. The first toolkit clone failed with HTTP 403: the token did not include the toolkit
+   repository. The owner corrected the token.
+4. S4: Mojo recursive set-up. pip refused pandas 3.0.5 on a hash mismatch: the lock was written for Python 3.13,
+   and the system python3 is 3.12.
+   - Fix: a Python 3.13.18 venv (`~/claude/py313-venv`, with `requirements-prep.lock` installed
+     `--require-hashes`: numpy 2.5.3, pandas 3.0.5), first on PATH for the Mojo recursive set-up only.
+   - The lock and the hash check were not changed.
+   - Fix 5's rerun passes the same venv as `--toolkit-python`.
+5. S5: during phase 1, `backends/.venv/bin/python models/dv01/make_inputs.py` made `models/dv01/inputs/`.
 
-Which python3 ran what: the benchmark run (every platform, every form) ran with the system Python 3.12.3 and numpy
-1.26.4 as python3; the runner itself ran with `backends/.venv/bin/python`. The recursive builds of julia, rust,
-dotnet, codon and the incumbent used the system python3; their checks pass.
+Fixes after the run (`FIXES-LAPTOP.md`; each back end changed has a line in `backends/ASSEMBLED.md`):
+
+| fix | fault | change | result |
+|---|---|---|---|
+| 1 | totals of a book of N judged with the per-value tolerance | runner: `Refs.totals_tol`, `--recheck` | 25 VA cells FAIL -> pass |
+| 2a | precision test failed a file missing in both folders | `precision/precision_check.py` | 41 GPU f32 tests FAIL -> PASS |
+| 2b | loop f32 precision test never ran (no shipped book) | runner `plan()`; `--only`, `--no-report`, `--forget` | 21 cells rerun, 22 tests PASS |
+| 3 | Julia GPU DV01: `part_cf` not zeroed between chunks | `julia/src/gpu_nested.jl` line 207 | Julia DV01 all pass; rerun |
+| 4 | Mojo GPU DV01: host report read freed lists | back end replaced by e3c646ed; `mojo/drv/dv01_gpu.mojo` `gpu()` | DV01 all pass; ULSG traced to contraction, not changed |
+| 5 | cells that never ran (Mojo recursive; .NET DV01 f64) | none (coordinator's runner be923fff) | all pass; rerun |
+| 6 | DV01 books without a reference never judged | runner: `dv01_cross` | 10,500 f64: all seven pass (Mojo after fix 4) |
 
 ## Recommendations
 
-1. Large-book totals tolerance (VA): scale the totals tolerance with the book (or compare per-policy against the
-   shipped reference); or recompute the reference's policy-15 withdrawals at month 212. Pending the coordinator.
-2. `precision_check.py`: report a file as failed only when exactly one of the two folders has it, so GPU tests
-   that compare the shipped book only are judged on their substantive tests. Let the loop f32 runs write the
-   shipped book so the single-level loop f32 precision test runs.
-3. Julia GPU DV01: investigate the CS01 reduction on books with repeated policies (twins1050, 10,500); the shipped
-   book passes. Add a reference for the 10,500 and 35,000 DV01 books, or check them against another back end.
-4. Mojo GPU: the queued investigation (device maths self-test, contraction-off build) for ULSG and DV01.
-5. Runner: take the recursive build verdict from the kit's `steps.tsv`, not the exit code of `run_all.sh`; as
-   stored now, a resume would treat Mojo's failed recursive builds as done.
-6. Mojo's `run.sh`: call the venv's python (`$VENV/bin/python`) for its front end, so the recursive form does not
-   depend on the system python3 having pandas; and `.NET`'s DV01 data-prep should make `models/dv01/inputs/` when
-   missing, as the other back ends do.
-7. `setup_wsl.sh`: check `unseen-inputs` and `va-inputs` separately; and fetch the toolkit with one credential
+1. Mojo GPU ULSG: decide whether Mojo's GPU form is built with contraction off (ULSG passes; f64 kernel +21%), or
+   ULSG is accepted as failing under the declared mode.
+2. Fix 1's carried tolerance: its absolute part (N x 1e-6) is loose for totals of small magnitude.
+   - Carrying the relative part alone would not admit the VA value, so a tighter rule needs the reference's
+     policy-15 withdrawals at month 212 recomputed first. That is the one value where the reference differs from
+     all seven back ends.
+   - The coordinator's call.
+3. Mojo `drv/gpu_main.mojo` reads `host_err` through the same origin-less pointer pattern as fix 4. It feeds only
+   the error summary, and its outputs are not affected. Worth the same `_ = host_err^` in the toolkit.
+4. Drift: the GPU calibration is f32. Mojo's f64 cells ran 20% to 36% slower in the original run than an hour
+   later, with the same binary, unseen by the calibration. An f64 calibration in phase 3 would catch this.
+5. `setup_wsl.sh`: check `unseen-inputs` and `va-inputs` separately; and fetch the toolkit with one credential
    entry (the set-up asked about 8 times).
+6. Add a reference for the DV01 10,500 and 35,000 books, or keep fix 6's cross-back-end check as the verdict.

@@ -370,4 +370,5 @@ would have failed this check by about 1e5 times the tolerance. At 35,000 f32 (in
 rounding: the largest err / tol for cs01 is 176 to 352 on julia, rust, dotnet, codon and cpp, 1.1e3 on jax, and 9.6e6
 on mojo.
 
-The Mojo GPU DV01 10,500 cell is now counted as a failing check (Mojo: 41/47).
+The Mojo GPU DV01 10,500 cell is now counted as a failing check (Mojo: 41/47). After fix 4 it passes: dv01, cs01
+36/36 and liability_pv 409,500/409,500.
