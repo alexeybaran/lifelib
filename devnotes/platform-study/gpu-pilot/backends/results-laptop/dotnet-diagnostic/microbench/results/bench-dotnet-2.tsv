@@ -1,0 +1,17 @@
+# .NET 10.0.16; 100,000,000 calls per form; ns/call includes the loop (load, add)
+form	best_s	ns_per_call	sum
+loop only (no call)		0.0756	0.76	-1147844.9537771377
+pow	Math.Pow (current)	1.0556	10.56	89087510.41024217
+pow	DllImport pow +SuppressGCTransition	1.0737	10.74	89087510.41024217
+pow	function pointer pow +SuppressGCTransition	1.0815	10.82	89087510.41024217
+pow	function pointer __pow_finite@GLIBC_2.15 +SuppressGCTransition	0.8024	8.02	89087510.41024217
+pow	DllImport pow, GC transition	1.1617	11.62	89087510.41024217
+pow	function pointer pow, GC transition	1.1499	11.50	89087510.41024217
+expm1	DllImport +SuppressGCTransition (current)	0.3780	3.78	-1054543.5892524926
+expm1	function pointer +SuppressGCTransition	0.3862	3.86	-1054543.5892524926
+expm1	DllImport, GC transition	0.4548	4.55	-1054543.5892524926
+expm1	function pointer, GC transition	0.4294	4.29	-1054543.5892524926
+log1p	DllImport +SuppressGCTransition (current)	0.4936	4.94	-13774139.443941519
+log1p	function pointer +SuppressGCTransition	0.4913	4.91	-13774139.443941519
+log1p	DllImport, GC transition	0.5631	5.63	-13774139.443941519
+log1p	function pointer, GC transition	0.5524	5.52	-13774139.443941519

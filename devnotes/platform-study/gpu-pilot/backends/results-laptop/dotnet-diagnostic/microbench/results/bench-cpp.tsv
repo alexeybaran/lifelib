@@ -1,0 +1,7 @@
+# g++ 13.3.0; flags: -std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp
+form	best_s	ns_per_call	sum
+loop only (no call)		0.0759	0.76	-1147844.9537771377
+pow	C++ __pow_finite@GLIBC_2.15 pointer (the back end's route)	0.7338	7.34	89087510.41024217
+pow	C++ pow (pow@@GLIBC_2.29)	1.0132	10.13	89087510.41024217
+expm1	C++ expm1	0.3963	3.96	-1054543.5892524926
+log1p	C++ log1p	0.4478	4.48	-13774139.443941519

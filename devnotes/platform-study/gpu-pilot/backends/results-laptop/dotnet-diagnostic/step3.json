@@ -1,0 +1,624 @@
+{
+ "shipped": {
+  "base myga shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 55375,
+    "values": 110880,
+    "max_err_over_tolerance": 0.0004749104299470671
+   }
+  },
+  "powdirect myga shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 55375,
+    "values": 110880,
+    "max_err_over_tolerance": 0.0004749104299470671
+   }
+  },
+  "fnptr myga shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 55375,
+    "values": 110880,
+    "max_err_over_tolerance": 0.0004749104299470671
+   }
+  },
+  "powfinite myga shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 55375,
+    "values": 110880,
+    "max_err_over_tolerance": 0.0004749104299470671
+   }
+  },
+  "base myga timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 3350,
+    "values": 7920,
+    "max_err_over_tolerance": 0.0029651770769897295
+   }
+  },
+  "powdirect myga timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 3350,
+    "values": 7920,
+    "max_err_over_tolerance": 0.0029651770769897295
+   }
+  },
+  "fnptr myga timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 3350,
+    "values": 7920,
+    "max_err_over_tolerance": 0.0029651770769897295
+   }
+  },
+  "powfinite myga timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 3350,
+    "values": 7920,
+    "max_err_over_tolerance": 0.0029651770769897295
+   }
+  },
+  "base ulsg shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 90570,
+    "values": 102195,
+    "max_err_over_tolerance": 0.0005729811985410193
+   }
+  },
+  "powdirect ulsg shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 90570,
+    "values": 102195,
+    "max_err_over_tolerance": 0.0005729811985410193
+   }
+  },
+  "fnptr ulsg shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 90570,
+    "values": 102195,
+    "max_err_over_tolerance": 0.0005729811985410193
+   }
+  },
+  "powfinite ulsg shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 90570,
+    "values": 102195,
+    "max_err_over_tolerance": 0.0005729811985410193
+   }
+  },
+  "base ulsg timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 8259,
+    "values": 11355,
+    "max_err_over_tolerance": 0.0010342133723275743
+   }
+  },
+  "powdirect ulsg timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 8259,
+    "values": 11355,
+    "max_err_over_tolerance": 0.0010342133723275743
+   }
+  },
+  "fnptr ulsg timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 8259,
+    "values": 11355,
+    "max_err_over_tolerance": 0.0010342133723275743
+   }
+  },
+  "powfinite ulsg timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 8259,
+    "values": 11355,
+    "max_err_over_tolerance": 0.0010342133723275743
+   }
+  },
+  "base va shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 236288,
+    "values": 338100,
+    "max_err_over_tolerance": 0.015899574002895087
+   }
+  },
+  "powdirect va shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 236288,
+    "values": 338100,
+    "max_err_over_tolerance": 0.015899574002895087
+   }
+  },
+  "fnptr va shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 236288,
+    "values": 338100,
+    "max_err_over_tolerance": 0.015899574002895087
+   }
+  },
+  "powfinite va shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 236288,
+    "values": 338100,
+    "max_err_over_tolerance": 0.015899574002895087
+   }
+  },
+  "base va timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 4652,
+    "values": 14700,
+    "max_err_over_tolerance": 0.18205605688005144
+   }
+  },
+  "powdirect va timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 4652,
+    "values": 14700,
+    "max_err_over_tolerance": 0.18205605688005144
+   }
+  },
+  "fnptr va timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 4652,
+    "values": 14700,
+    "max_err_over_tolerance": 0.18205605688005144
+   }
+  },
+  "powfinite va timing": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {
+    "bit_equal": 4652,
+    "values": 14700,
+    "max_err_over_tolerance": 0.18205605688005144
+   }
+  },
+  "base dv01 shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {}
+  },
+  "powdirect dv01 shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {}
+  },
+  "fnptr dv01 shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {}
+  },
+  "powfinite dv01 shipped": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {}
+  },
+  "base dv01 twins1050": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {}
+  },
+  "powdirect dv01 twins1050": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {}
+  },
+  "fnptr dv01 twins1050": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {}
+  },
+  "powfinite dv01 twins1050": {
+   "ok": true,
+   "pass": true,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "detail": {}
+  }
+ },
+ "timing": {
+  "myga timing": {
+   "base": [
+    1.1392011,
+    1.1227467,
+    1.1269712,
+    1.1499275,
+    1.1128533
+   ],
+   "powdirect": [
+    1.1479055,
+    1.1422184,
+    1.1362008,
+    1.1470907,
+    1.1197166
+   ],
+   "fnptr": [
+    1.1357335,
+    1.1424331,
+    1.1510729,
+    1.1260695,
+    1.1503787
+   ],
+   "powfinite": [
+    1.1133979,
+    1.0957452,
+    1.1141649,
+    1.0970578,
+    1.0888179
+   ]
+  },
+  "ulsg timing": {
+   "base": [
+    1.0163486,
+    1.0518329,
+    0.948757,
+    1.0219147,
+    0.9157825
+   ],
+   "powdirect": [
+    0.9142789,
+    0.9509458,
+    0.9595987,
+    1.0362979,
+    0.9232661
+   ],
+   "fnptr": [
+    0.9713344,
+    0.9434265,
+    0.9177916,
+    1.0368736,
+    0.9415955
+   ],
+   "powfinite": [
+    1.0617027,
+    0.9986905,
+    0.9109991,
+    1.0292303,
+    0.9907521
+   ]
+  },
+  "va timing": {
+   "base": [
+    1.6275171,
+    1.669818,
+    1.6448392,
+    1.6570849,
+    1.663746
+   ],
+   "powdirect": [
+    1.6509358,
+    1.6689644,
+    1.674718,
+    1.6874189,
+    1.6273102
+   ],
+   "fnptr": [
+    1.6637408,
+    1.665612,
+    1.658882,
+    1.6573071,
+    1.6015923
+   ],
+   "powfinite": [
+    1.6523816,
+    1.6410671,
+    1.6314397,
+    1.6477264,
+    1.612688
+   ]
+  },
+  "dv01 twins1050": {
+   "base": [
+    4.8025719,
+    4.7830758,
+    4.8524343,
+    4.6515233,
+    4.6066604
+   ],
+   "powdirect": [
+    4.9268969,
+    4.909643,
+    4.9635236,
+    4.8125534,
+    4.9119817
+   ],
+   "fnptr": [
+    4.9165076,
+    4.9194406,
+    5.0457654,
+    5.1081991,
+    5.0898793
+   ],
+   "powfinite": [
+    4.7616074,
+    4.9062879,
+    4.9174564,
+    4.7822967,
+    4.7162946
+   ]
+  }
+ },
+ "identical": {
+  "myga shipped": {
+   "base": true,
+   "powdirect": true,
+   "fnptr": true,
+   "powfinite": true
+  },
+  "myga timing": {
+   "base": true,
+   "powdirect": true,
+   "fnptr": true,
+   "powfinite": true
+  },
+  "ulsg shipped": {
+   "base": true,
+   "powdirect": true,
+   "fnptr": true,
+   "powfinite": true
+  },
+  "ulsg timing": {
+   "base": true,
+   "powdirect": true,
+   "fnptr": true,
+   "powfinite": true
+  },
+  "va shipped": {
+   "base": true,
+   "powdirect": true,
+   "fnptr": true,
+   "powfinite": true
+  },
+  "va timing": {
+   "base": true,
+   "powdirect": true,
+   "fnptr": true,
+   "powfinite": true
+  },
+  "dv01 shipped": {
+   "base": true,
+   "powdirect": true,
+   "fnptr": true,
+   "powfinite": true
+  },
+  "dv01 twins1050": {
+   "base": true,
+   "powdirect": true,
+   "fnptr": true,
+   "powfinite": true
+  }
+ }
+}

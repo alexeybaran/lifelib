@@ -1,0 +1,163 @@
+{
+ "prof-base-myga": {
+  "split": {
+   "generated model code (inlined helpers included)": 56.09948331727822,
+   "maths: glibc core": 35.940099833610645,
+   "driver (policy and month loop)": 2.8373763026534724,
+   "maths: glibc entry wrapper (errno/SVID)": 3.2489710132235747,
+   "transition: Math.Pow FCall thunk (libcoreclr)": 0.3240213678956126,
+   "other: kcore": 0.41159471057010244,
+   "JIT compiler": 0.26272002802346966,
+   "runtime (libcoreclr, other)": 0.744373412733164,
+   "other: System.Private.CoreLib.dll": 0.035029337069795954,
+   "other: System.Text.Encodings.Web.dll": 0.008757334267448989,
+   "other: libc.so.6": 0.06130133987214292,
+   "other managed": 0.008757334267448989,
+   "other: System.Text.Json.dll": 0.008757334267448989,
+   "other: [vdso]": 0.008757334267448989
+  },
+  "detail": {
+   "maths: glibc core | __ieee754_pow_fma": 7.548822138541028,
+   "maths: glibc core | __expm1_fma": 15.526753656187056,
+   "maths: glibc core | __log1p_fma": 12.864524038882564,
+   "maths: glibc entry wrapper (errno/SVID) | pow@GLIBC_2.2.5": 2.049216218583063,
+   "maths: glibc entry wrapper (errno/SVID) | __log1p_ifunc@plt": 0.035029337069795954,
+   "maths: glibc entry wrapper (errno/SVID) | __w_log1p": 1.0158507750240826,
+   "maths: glibc entry wrapper (errno/SVID) | __pow_finite@GLIBC_2.15@plt": 0.1488746825466328
+  },
+  "runs_s": [
+   1.129786,
+   1.1314096,
+   1.2494849,
+   1.1283688,
+   1.1323588
+  ],
+  "samples": 11419
+ },
+ "prof-noinl-myga": {
+  "split": {
+   "generated model code (inlined helpers included)": 38.47380410022779,
+   "maths: glibc core": 27.067198177676538,
+   "helpers (out of line)": 27.972665148063783,
+   "maths: glibc entry wrapper (errno/SVID)": 2.6993166287015944,
+   "driver (policy and month loop)": 2.6708428246013667,
+   "other: kcore": 0.23917995444191345,
+   "transition: Math.Pow FCall thunk (libcoreclr)": 0.11389521640091116,
+   "runtime (libcoreclr, other)": 0.5239179954441914,
+   "JIT compiler": 0.15375854214123008,
+   "other: libc.so.6": 0.03986332574031891,
+   "other: System.Text.Encodings.Web.dll": 0.0056947608200455585,
+   "other managed": 0.017084282460136675,
+   "other: System.Private.CoreLib.dll": 0.0056947608200455585,
+   "other: ld-linux-x86-64.so.2": 0.0056947608200455585,
+   "managed, unresolved": 0.0056947608200455585,
+   "other: System.Text.Json.dll": 0.0056947608200455585
+  },
+  "detail": {
+   "maths: glibc core | __ieee754_pow_fma": 6.617312072892939,
+   "helpers (out of line) | U": 9.74373576309795,
+   "maths: glibc core | __expm1_fma": 10.92255125284738,
+   "maths: glibc entry wrapper (errno/SVID) | pow@GLIBC_2.2.5": 1.7710706150341686,
+   "helpers (out of line) | FloorDivI": 5.76879271070615,
+   "maths: glibc core | __log1p_fma": 9.527334851936219,
+   "helpers (out of line) | Ix": 4.265375854214123,
+   "helpers (out of line) | Hist": 6.839407744874715,
+   "helpers (out of line) | ModI": 1.0876993166287017,
+   "helpers (out of line) | DivF": 0.26765375854214124,
+   "maths: glibc entry wrapper (errno/SVID) | __w_log1p": 0.8712984054669703,
+   "maths: glibc entry wrapper (errno/SVID) | __pow_finite@GLIBC_2.15@plt": 0.05125284738041002,
+   "maths: glibc entry wrapper (errno/SVID) | __log1p_ifunc@plt": 0.0056947608200455585
+  },
+  "runs_s": [
+   1.7330683,
+   1.7497611,
+   1.7525906,
+   1.7494094,
+   1.7510612
+  ],
+  "samples": 17560
+ },
+ "prof-base-va": {
+  "split": {
+   "generated model code (inlined helpers included)": 75.2128776390995,
+   "runtime (libcoreclr, other)": 0.5424005598973521,
+   "other: kcore": 0.2507873556514639,
+   "maths: glibc core": 14.03825965239706,
+   "driver (policy and month loop)": 7.167852560363933,
+   "helpers (out of line)": 1.5222209261635367,
+   "maths: glibc entry wrapper (errno/SVID)": 0.9448267817566779,
+   "transition: Math.Pow FCall thunk (libcoreclr)": 0.02332905633967106,
+   "JIT compiler": 0.16330339437769742,
+   "other: libc.so.6": 0.06415490493409541,
+   "other: ld-linux-x86-64.so.2": 0.005832264084917765,
+   "other: System.Private.CoreLib.dll": 0.029161320424588827,
+   "other managed": 0.01166452816983553,
+   "other: System.Text.Json.dll": 0.005832264084917765,
+   "managed, unresolved": 0.017496792254753295
+  },
+  "detail": {
+   "maths: glibc core | __log1p_fma": 4.205062405225709,
+   "maths: glibc core | __expm1_fma": 4.450017496792254,
+   "helpers (out of line) | U": 1.5222209261635367,
+   "maths: glibc core | __ieee754_pow_fma": 5.243205412341071,
+   "maths: glibc entry wrapper (errno/SVID) | __w_log1p": 0.4024262218593258,
+   "maths: glibc entry wrapper (errno/SVID) | pow@GLIBC_2.2.5": 0.4782456549632567,
+   "maths: glibc entry wrapper (errno/SVID) | __log1p_ifunc@plt": 0.058322640849177654,
+   "maths: glibc entry wrapper (errno/SVID) | fmod@GLIBC_2.2.5": 0.005832264084917765,
+   "maths: glibc core | fmod@@GLIBC_2.38": 0.13997433803802636
+  },
+  "runs_s": [
+   1.6882291,
+   1.6960006,
+   1.708299,
+   1.6984657,
+   1.7050087
+  ],
+  "samples": 17146
+ },
+ "prof-noinl-va": {
+  "split": {
+   "generated model code (inlined helpers included)": 41.69220347730718,
+   "driver (policy and month loop)": 5.048224250830619,
+   "helpers (out of line)": 43.35989161639947,
+   "maths: glibc core": 8.606173994387278,
+   "maths: glibc entry wrapper (errno/SVID)": 0.6709460985129512,
+   "other: kcore": 0.1516080126447534,
+   "runtime (libcoreclr, other)": 0.270959001322538,
+   "transition: Math.Pow FCall thunk (libcoreclr)": 0.012902809586787523,
+   "JIT compiler": 0.0999967742976033,
+   "other: libc.so.6": 0.03870842876036257,
+   "other: ld-linux-x86-64.so.2": 0.0032257023966968806,
+   "other managed": 0.012902809586787523,
+   "other: System.Private.CoreLib.dll": 0.019354214380181284,
+   "other: System.Text.Json.dll": 0.009677107190090642,
+   "other: libhostpolicy.so": 0.0032257023966968806
+  },
+  "detail": {
+   "helpers (out of line) | U": 16.522047675881424,
+   "helpers (out of line) | Hist": 12.496371084803716,
+   "maths: glibc core | __expm1_fma": 2.567659107770717,
+   "helpers (out of line) | Ix": 10.09322279926454,
+   "helpers (out of line) | ModI": 0.9806135285958517,
+   "maths: glibc core | __log1p_fma": 2.8547466210767394,
+   "helpers (out of line) | DivF": 1.0225476597529113,
+   "maths: glibc core | __ieee754_pow_fma": 3.16441405115964,
+   "maths: glibc entry wrapper (errno/SVID) | pow@GLIBC_2.2.5": 0.32579594206638496,
+   "helpers (out of line) | FloorDivI": 2.135414986613335,
+   "maths: glibc entry wrapper (errno/SVID) | __w_log1p": 0.31611883487629433,
+   "helpers (out of line) | FloorDivF": 0.10967388148769394,
+   "maths: glibc entry wrapper (errno/SVID) | __log1p_ifunc@plt": 0.016128511983484403,
+   "maths: glibc entry wrapper (errno/SVID) | __pow_finite@GLIBC_2.15@plt": 0.006451404793393761,
+   "maths: glibc core | fmod@@GLIBC_2.38": 0.019354214380181284,
+   "maths: glibc entry wrapper (errno/SVID) | fmod@GLIBC_2.2.5": 0.006451404793393761
+  },
+  "runs_s": [
+   3.0894183,
+   3.1006836,
+   3.0918136,
+   3.1142614,
+   3.1223779
+  ],
+  "samples": 31001
+ }
+}
