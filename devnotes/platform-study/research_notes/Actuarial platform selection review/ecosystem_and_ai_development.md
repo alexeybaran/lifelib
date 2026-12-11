@@ -1,6 +1,13 @@
 # Ecosystem and AI-assisted development for candidate actuarial/ALM platform languages (C/C++, Rust, Julia, .NET/C#, Codon; Python control plane) — status at 11 December 2026
 
-How these notes were made: version numbers and release dates come from direct queries to the package registries on 11 Dec 2026: PyPI JSON API, crates.io API, NuGet v3 API, and the Julia General registry `Versions.toml` files. The Julia registry does not record dates, so Julia entries give the version only. README, licence and changelog text was read from raw.githubusercontent.com. The GitHub API, arxiv.org, swebench.com and aider.chat could not be reached from this session (blocked by its network). Paper results therefore come from search-engine extracts of those papers and are marked as such. If a statement is labelled "background knowledge", it was not re-verified in this session and should be checked before it is relied on.
+How these notes were made: version numbers and release dates come from direct queries to the package registries on 11 Dec 2026: PyPI JSON API, crates.io API, NuGet v3 API, and the Julia General registry `Versions.toml` files. The Julia registry does not record dates, so Julia entries give the version only. README, licence and changelog text was read from raw.githubusercontent.com. In a second pass, the primary documents were downloaded with curl and read as text: arXiv abstract and full-text pages, swebench.com, the Rust project goals page, the rustc dev guide, Conning, Modular docs, the Exaloop blog and benchmarkregistry.org.
+
+**Verification tags:**
+- **[V]** = verified in the primary source (the registry API, the project's own README/LICENSE/changelog, or the paper or page itself), read in this session.
+- **[S]** = secondary only (search-engine extract or aggregator; primary not opened).
+- **[U]** = unverified background knowledge, which should be checked before reliance.
+
+Registry-derived versions and dates are all [V], and the tag is omitted on them. Statements labelled "background knowledge" are [U].
 
 ## A1. Asset and derivative pricing libraries; reusability for multi-period ALM projection
 
@@ -68,8 +75,8 @@ Open-source actuarial modelling sits almost entirely in Python (lifelib/modelx, 
 - pymort 2.0.1 dates from 2024-03-23, so it has had no release for about 2.7 years — [PyPI pymort](https://pypi.org/project/pymort/)
 - JuliaActuary versions: MortalityTables.jl 3.0.0, LifeContingencies.jl 3.0.0, ActuaryUtilities.jl 6.1.0, EconomicScenarioGenerators.jl 0.7.0 — [General registry MortalityTables](https://raw.githubusercontent.com/JuliaRegistries/General/master/M/MortalityTables/Versions.toml), [LifeContingencies](https://raw.githubusercontent.com/JuliaRegistries/General/master/L/LifeContingencies/Versions.toml), [ActuaryUtilities](https://raw.githubusercontent.com/JuliaRegistries/General/master/A/ActuaryUtilities/Versions.toml), [EconomicScenarioGenerators](https://raw.githubusercontent.com/JuliaRegistries/General/master/E/EconomicScenarioGenerators/Versions.toml)
 - EconomicScenarioGenerators.jl is in "Maintenance mode": "prefer FinanceModels.ShortRate.{Vasicek, CoxIngersollRoss, HullWhite} together with FinanceModels.simulate/pv_mc (FinanceModels ≥ 6) … EconomicScenarioGenerators.jl remains the home of Correlated — copula-correlated simulation across multiple models" — [ESG.jl README](https://raw.githubusercontent.com/JuliaActuary/EconomicScenarioGenerators.jl/master/README.md)
-- NAIC GOES: Conning says the NAIC's reserve and capital calculations move from the Academy Interest Rate Generator to a custom calibration of Conning's GEMS software (GOES) under the 2026 Valuation Manual. Conning supplies the scenario files and offers desktop, browser and API versions of GEMS — [Conning NAIC GOES](https://www.conning.com/software-and-services/naic-goes); [naic.conning.com documentation](https://naic.conning.com/documentation)
-- An exposed amendment allows companies to phase in the VM-20 Appendix 1 ESG requirements over 36 months from 1 Jan 2026 — [NAIC APF 2025-04](https://content.naic.org/sites/default/files/inline-files/APF%202025-04%20Economic%20Scenario%20Generator%2004072025.docx). NAIC GOES subgroup materials describe a SharePoint fallback for distributing the scenario files — [NAIC GOES Subgroup](https://content.naic.org/committees/a-e/generator-economic-scenarios-sg)
+- [V] NAIC GOES: "As part of the 2026 Valuation Manual, the NAIC has switched the models it uses for reserve and capital calculations from the Academy Interest Rate Generator (AIRG) to a custom calibration of Conning's GEMS® Economic Scenario Generator". Conning makes "these calibrations available to insurance companies who wish to calculate the reserves and capital for their economically sensitive products" — [Conning NAIC GOES](https://www.conning.com/software-and-services/naic-goes). [S] Conning offers desktop, browser and API versions of GEMS, and the scenario files are posted at [naic.conning.com documentation](https://naic.conning.com/documentation)
+- [S] An exposed amendment allows companies to phase in the VM-20 Appendix 1 ESG requirements over 36 months from 1 Jan 2026 — [NAIC APF 2025-04](https://content.naic.org/sites/default/files/inline-files/APF%202025-04%20Economic%20Scenario%20Generator%2004072025.docx). [S] NAIC GOES subgroup materials describe a SharePoint fallback for distributing the scenario files — [NAIC GOES Subgroup](https://content.naic.org/committees/a-e/generator-economic-scenarios-sg)
 
 ### Inferences
 - Python and Julia are the only candidates that can reuse open-source actuarial building blocks. A C++, Rust, C# or Codon engine would re-implement commutation, decrement and mortality-table logic, which is not hard for generated code, and would load SOA tables (mort.soa.org XTbML) through Python/Julia or through its own parser.
@@ -118,7 +125,8 @@ Enzyme, which works on LLVM IR, gives AD to C/C++, Julia (Enzyme.jl 0.13.221), R
 ### Cited Findings
 - Enzyme has "Julia bindings, Rust bindings, and Fortran bindings". Its cited papers include "Reverse-Mode Automatic Differentiation and Optimization of GPU Kernels via Enzyme" (keywords CUDA, ROCm) and work on AD of OpenMP, MPI and Julia tasks — [Enzyme README](https://raw.githubusercontent.com/EnzymeAD/Enzyme/main/Readme.md)
 - Enzyme.jl is at registry version 0.13.221. The still-0.x version with a very high patch count shows rapid iteration — [General registry Enzyme](https://raw.githubusercontent.com/JuliaRegistries/General/master/E/Enzyme/Versions.toml)
-- Rust: the Rust project goals page says "std::autodiff just got enabled in nightly". Continued maintenance of std::autodiff is a 2026 goal — [Rust project goals 2026 high-level ML](https://goals.rust-lang.org/2026/high-level-ml.html). The rustc dev guide says to install with `rustup +nightly component add enzyme`, and that "autodiff is still experimental", needing `lto="fat"` and `-Zautodiff=Enable` — [rustc-dev-guide autodiff installation](https://rustc-dev-guide.rust-lang.org/autodiff/installation.html); [core::autodiff nightly docs](https://doc.rust-lang.org/nightly/core/autodiff/index.html)
+- [V] Rust project goals 2026: "std::autodiff just got enabled in nightly, and std::offload wil soon follow once we update rustc to LLVM 22". It also plans to demonstrate std::autodiff combined with std::offload and a new MLIR backend — [Rust project goals 2026 high-level ML](https://goals.rust-lang.org/2026/high-level-ml.html)
+- [V] rustc dev guide: install with `rustup +nightly component add enzyme`. "Autodiff is still experimental, so if you want to use it in your own projects, you will need to add lto="fat" to your Cargo.toml and use RUSTFLAGS="-Zautodiff=Enable" cargo +enzyme" — [rustc-dev-guide autodiff installation](https://rustc-dev-guide.rust-lang.org/autodiff/installation.html); [core::autodiff nightly docs](https://doc.rust-lang.org/nightly/core/autodiff/index.html)
 - The older Rust crates are stale: `enzyme` 0.4.0 dates from 2021-12-26 — [crates.io enzyme](https://crates.io/crates/enzyme) — and `autodiff` 0.7.0 from 2023-03-29 — [crates.io autodiff](https://crates.io/crates/autodiff). RustQuant includes its own AAD module — [RustQuant README](https://raw.githubusercontent.com/avhz/RustQuant/main/README.md)
 - Julia AD versions: ForwardDiff 1.5.1, Mooncake 0.5.74, Zygote 0.7.22, DifferentiationInterface 0.7.22 — [ForwardDiff](https://raw.githubusercontent.com/JuliaRegistries/General/master/F/ForwardDiff/Versions.toml), [Mooncake](https://raw.githubusercontent.com/JuliaRegistries/General/master/M/Mooncake/Versions.toml), [Zygote](https://raw.githubusercontent.com/JuliaRegistries/General/master/Z/Zygote/Versions.toml), [DifferentiationInterface](https://raw.githubusercontent.com/JuliaRegistries/General/master/D/DifferentiationInterface/Versions.toml)
 - JAX 0.12.1 was uploaded on 2026-11-18 under Apache-2.0 — [PyPI jax](https://pypi.org/project/jax/)
@@ -186,7 +194,7 @@ C++ and Rust give the lightest deployment (a single wheel with no extra runtime)
   - maturin 1.16.0 (2026-10-29, MIT OR Apache-2.0) — [PyPI maturin](https://pypi.org/project/maturin/)
   - juliacall 0.9.37 (2026-10-19), with matching PythonCall.jl 0.9.37 — [PyPI juliacall](https://pypi.org/project/juliacall/); [registry PythonCall](https://raw.githubusercontent.com/JuliaRegistries/General/master/P/PythonCall/Versions.toml)
   - pythonnet 3.2.1 (2026-10-08, MIT; also on NuGet) — [PyPI pythonnet](https://pypi.org/project/pythonnet/); [NuGet pythonnet](https://www.nuget.org/packages/pythonnet)
-- Codon: the repository LICENSE is Apache 2.0 — [Codon LICENSE](https://raw.githubusercontent.com/exaloop/codon/develop/LICENSE). Exaloop's blog says Codon moved from the Business Source License to Apache-2.0 in 2025 — [Exaloop "Codon 2025"](https://www.exaloop.io/blog/codon-2025). The README claims "Typical speedups over vanilla Python are on the order of 10-100x", "native multithreading … (no GIL!), GPU" and "Full interoperability with Python's ecosystem" — [Codon README](https://raw.githubusercontent.com/exaloop/codon/develop/README.md). `codon-jit` 0.5.8 was uploaded on 2026-11-23 — [PyPI codon-jit](https://pypi.org/project/codon-jit/). Note that the PyPI name `codon` is an unrelated 2016 package — [PyPI codon](https://pypi.org/project/codon/)
+- Codon: the repository LICENSE is Apache 2.0 — [Codon LICENSE](https://raw.githubusercontent.com/exaloop/codon/develop/LICENSE). [V] Exaloop's blog says "Codon is now fully open source under the Apache-2.0 license". It adds that Codon "now ships with a new, native NumPy implementation that … works with Codon's multithreading and GPU backends … attains 2.4x average (geo mean) and up to 900x speedups" — [Exaloop "Codon 2025"](https://www.exaloop.io/blog/codon-2025). [S] The previous licence was the Business Source License (secondary coverage). The README claims "Typical speedups over vanilla Python are on the order of 10-100x", "native multithreading … (no GIL!), GPU" and "Full interoperability with Python's ecosystem" — [Codon README](https://raw.githubusercontent.com/exaloop/codon/develop/README.md). `codon-jit` 0.5.8 was uploaded on 2026-11-23 — [PyPI codon-jit](https://pypi.org/project/codon-jit/). Note that the PyPI name `codon` is an unrelated 2016 package — [PyPI codon](https://pypi.org/project/codon/)
 - Excel:
   - xlwings 0.37.17 (2026-12-09, BSD 3-clause) — [PyPI xlwings](https://pypi.org/project/xlwings/)
   - PyXLL 5.13.3 (2026-11-30, proprietary) — [PyPI pyxll](https://pypi.org/project/pyxll/)
@@ -212,78 +220,143 @@ C++ and Rust give the lightest deployment (a single wheel with no extra runtime)
 ## B1. Published benchmarks of LLM coding performance by language
 
 ### Takeaway
-Per-language evidence consistently shows a resource-driven hierarchy. Python, Java and JS/TS score best. C++, C# and Rust are close behind on function-level tasks. Julia trails Python by about 21 percentage points on average (MultiPL-E, 2025 study of six LLMs). On repository-level agentic tasks (SWE-bench Multilingual), Rust had the highest resolution rate and C/C++ the lowest in the original release. Frontier 2026 model cards report only aggregate SWE-bench Multilingual scores, with no per-language split found. No published benchmark covers Codon, and I found none reporting per-language agentic results for Julia.
+On function-level benchmarks with 2023–2024 models, the gap is driven by training-data volume. Julia trailed Java and Python by 10.9 and 20.8 points on average on MultiPL-E across six models (2025 study).
+
+On repository-level agentic tasks, the original SWE-bench Multilingual baseline (Claude 3.7 Sonnet + SWE-agent) resolved Rust best at 58.1% and C/C++ worst at 28.6%. That suite has no C# and no Julia.
+
+The strongest 2026 evidence for Julia is Longtail-SWE (Nov 2026). On 27 Julia repository tasks, frontier agents score 86.4% (Opus 5.5), 93.8% (GPT 6.1 Sol) and 85.2% (GPT 5.6 Sol). That is at or above their overall averages across 13 underrepresented languages. With 2026 frontier models, Julia is therefore not a material handicap for agentic issue resolution. Weaker or open models still show large drops.
+
+Frontier vendors report only aggregate SWE-bench Multilingual scores, now about 90–94% for Anthropic's Claude 5.5-generation models. No per-language split was found. No benchmark covers Codon.
 
 ### Cited Findings
-- Aider polyglot benchmark: 225 of the "most difficult" Exercism exercises (out of 697) in C++, Go, Java, JavaScript, Python and Rust — [Aider polyglot announcement](https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_posts/2024-12-21-polyglot.md). The leaderboard data file has 69 entries. The latest date is 2025-10-03 (DeepSeek-V3.2-Exp Reasoner, 74.2%), and the top score is gpt-5 (high) at 88.0% (2025-08-23), followed by gpt-5 (medium) 86.7% and o3-pro (high) 84.9%. The data has no per-language fields — [Aider polyglot_leaderboard.yml](https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml). Interpretation: the leaderboard is saturated and has not been updated for 2026 models. It contains no Julia, C# or C.
-- SWE-bench Multilingual has "9 programming languages, 42 repositories, 300 instances" — [SWE-bench datasets guide](https://raw.githubusercontent.com/SWE-bench/SWE-bench/main/docs/guides/datasets.md). The Mercor leaderboard describes 298 issues in 42 repositories (minor discrepancy) — [Mercor SWE-bench Multilingual leaderboard](https://www.mercor.com/apex/oss-benchmarks/oss-swe-bench-multilingual-leaderboard/). The official page (via search extract) says "Resolution rate varies by language … with Rust having the highest resolution rate and C/C++ the lowest" for its reference agent at 43% overall — [swebench.com Multilingual](https://www.swebench.com/multilingual.html)
-- The 2026 aggregate self-reported SWE-bench Multilingual scores include Grok 4.5 (high) 78.0%, Kimi K2.6 (thinking) 76.7% and DeepSeek-V4-Pro (max) 76.2%. No per-language split is given — [Benchmark Registry SWE-bench Multilingual](https://benchmarkregistry.org/benchmarks/swe-bench/multilingual)
-- Multi-SWE-bench (ByteDance, NeurIPS 2025 D&B) covers Java, TS, JS, Go, Rust, C and C++. It reports that "high-level general-purpose languages outperform systems programming and low-level/high-performance computing languages", using older models (GPT-4o, o1, Claude 3.5/3.7) — [Multi-SWE-bench arXiv 2504.02605](https://arxiv.org/abs/2504.02605); [NeurIPS paper](https://proceedings.neurips.cc/paper_files/paper/2025/file/5afa9cb1e917b898ad418216dc726fbd-Paper-Datasets_and_Benchmarks_Track.pdf)
-- MultiPL-E low-resource study ("No Silver Bullet", Jan 2025; six LLMs, pass@1 averaged over 50 runs): the average gap between Java/Python and Julia is 10.9/20.8 points. Julia pass@1 ranges from 19.2% to 61.4%, against 30.6% to 74.9% for Java/Python. Fine-tuning and in-context techniques gave inconsistent gains ("no silver bullet") — [arXiv 2501.19085](https://arxiv.org/abs/2501.19085) (via search extract)
-- The original MultiPL-E found statistically reliable pass@1 differences between every language and Python, Julia included (Codex-era models) — [arXiv 2208.08227](https://arxiv.org/abs/2208.08227). MultiPL-T fine-tuning gave Julia a 67% relative gain for a 15B model — [arXiv 2308.09895](https://arxiv.org/abs/2308.09895)
-- McEval (ICLR 2025): 40 languages and about 16K samples covering generation, completion and explanation, including C#, Julia and Rust. The authors report gaps between open and closed models across many languages and weak low-resource-language results for unaligned models — [arXiv 2406.07436](https://arxiv.org/abs/2406.07436); [McEval site](https://mceval.github.io)
-- Longtail-SWE (Nov 2026) targets "SWE tasks for underrepresented languages". Only the title was retrieved — [arXiv 2611.10304](https://arxiv.org/pdf/2611.10304)
-- HPC kernels (Godoy et al., ORNL): Copilot/Codex generating AXPY, GEMV, GEMM, SpMV, Jacobi and CG kernels across C++ (OpenMP, Kokkos, CUDA, HIP…), Fortran, Python and Julia. "OpenMP, CUDA score really high, while HIP is still lacking", and Julia prompts did well for its mature packages — [arXiv 2306.15121](https://arxiv.org/abs/2306.15121); [ORNL](https://www.ornl.gov/publication/evaluation-openai-codex-hpc-parallel-programming-models-kernel-generation). A Llama-2 follow-up evaluated 144 kernels across C++, Fortran, Python and Julia — [OSTI 2474767](https://www.osti.gov/biblio/2474767)
+- [V] SWE-bench Multilingual: "300 tasks across 42 repositories and 9 popular programming languages: C, C++, Go, Java, JavaScript, TypeScript, PHP, Ruby and Rust". C# and Julia are not included. The baseline was SWE-agent + Claude 3.7 Sonnet with a $2.50 cost limit, which resolved 42.67% (128/300). Resolution rate by language — [swebench.com Multilingual](https://www.swebench.com/multilingual.html):
+
+  | Language | Resolution rate | Resolved |
+  |---|---|---|
+  | Rust | 58.14% | 25/43 |
+  | Java | 53.49% | 23/43 |
+  | PHP | 48.84% | — |
+  | Ruby | 43.18% | — |
+  | JS/TS | 34.88% | — |
+  | Go | 30.95% | — |
+  | C/C++ | 28.57% | 12/42 |
+
+  The author notes that Rust tasks modify more lines on average yet had the highest rate, and "it's hard to say what factors are most important … language and difficulty are both relevant".
+- [V] (aggregator of self-reported results) 2026 aggregate SWE-bench Multilingual scores, from [Benchmark Registry SWE-bench Multilingual](https://benchmarkregistry.org/benchmarks/swe-bench/multilingual):
+  - Claude Opus 5.5 (max): 93.9%, from its system card, reported 22 Sep 2026
+  - Claude Sonnet 5.5 (max): 90.3%
+  - Claude Opus 5 (max): 89.5%, system card, 24 Jul 2026
+  - Claude Fable 5.1 (max): 89.1%
+  - Claude Haiku 5.5 (max): 83.7%
+  - Grok 4.5 (high): 78.0%
+  
+  None of these is broken down by language. Treat them as vendor self-reports. No OpenAI or Google entries were extracted.
+- [S] The Mercor leaderboard describes 298 issues, a minor discrepancy with 300 — [Mercor SWE-bench Multilingual leaderboard](https://www.mercor.com/apex/oss-benchmarks/oss-swe-bench-multilingual-leaderboard/)
+- [V] Longtail-SWE (arXiv 2611.10304, submitted 6 Nov 2026) has 202 issue-resolution tasks across 13 underrepresented languages, Julia included (27 tasks from 22 repositories; 21 hard, 6 medium). Results are pass@1 averaged over three attempts — [arXiv 2611.10304](https://arxiv.org/abs/2611.10304):
+
+  | Configuration | Julia | Overall |
+  |---|---|---|
+  | Opus 5.5 (high) | 86.4 | 81.5 |
+  | GPT 6.1 Sol (high) | 93.8 | 78.4 |
+  | GPT 5.6 Sol (high) | 85.2 | 75.7 |
+  | GPT 5.6 Luna (xhigh) | 77.8 | 71.5 |
+  | Kimi K3 (max) | 76.5 | 63.7 |
+  | DeepSeek V4 Flash (high) | 58.0 | 56.1 |
+  | GLM-5.3-Flash (max) | 59.3 | 48.2 |
+  | Qwen 3.8 27B (xhigh) | 38.3 | 42.7 |
+  | Qwen 3.6 27B (thinking) | 16.0 | 16.7 |
+
+  "GPT 6.1 Sol leads on … Julia". F# (the .NET functional language) scores 66.7 for Opus 5.5 and 81.3 for GPT 5.6 Sol.
+- [V] Aider polyglot: 225 of the "most difficult" Exercism exercises (from 697) in C++, Go, Java, JavaScript, Python and Rust — [Aider polyglot announcement](https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_posts/2024-12-21-polyglot.md). [V] The leaderboard data has 69 entries. The latest is dated 2025-10-03, and the top is gpt-5 (high) at 88.0% (2025-08-23). There are no per-language fields — [Aider polyglot_leaderboard.yml](https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml). This benchmark is saturated, has not been updated for 2026, and has no C#, C or Julia.
+- [V] Multi-SWE-bench (ByteDance) covers Java, TypeScript, JavaScript, Go, Rust, C and C++, with 1,632 instances annotated by 68 experts — [arXiv 2504.02605](https://arxiv.org/abs/2504.02605). [S] It reports that high-level general-purpose languages outperform systems and low-level languages, using older models (GPT-4o, o1, Claude 3.5/3.7) — [NeurIPS paper](https://proceedings.neurips.cc/paper_files/paper/2025/file/5afa9cb1e917b898ad418216dc726fbd-Paper-Datasets_and_Benchmarks_Track.pdf)
+- [V] "Enhancing Code Generation for Low-Resource Languages: No Silver Bullet" (Giagnorio, Martin-Lopez and Bavota, 31 Jan 2025) is the source of the following figures. It used six LLMs (DeepSeek Coder 1B/7B/33B, Code Llama 7B/13B, Copilot) on 157 MultiPL-E problems — [arXiv 2501.19085](https://arxiv.org/abs/2501.19085):
+  - "pass@1 for Java and Python ranges between 30.6% and 74.9%".
+  - "the average performance gap between Java/Python and each of the low-resource languages is 10.9%/20.8% for Julia, 3.6%/13.5% for Lua, 24.3%/34.2% for R and 28.7%/38.6% for Racket".
+  - The Python-vs-Julia odds ratio falls from 19.34 (DeepSeek 1B) to 1.70 (Copilot). So the gap shrinks sharply with model capability.
+  
+  The improvement experiments used R and Racket only, not Julia. Fine-tuning was best for small models, in-context learning was increasingly effective for larger ones, and fine-tuning very large models can hurt. My earlier wording on this paper (the Julia range of 19.2–61.4% and "inconsistent gains") came from a search extract. The 19.2–61.4% Julia range was not re-located in the full text, so treat it as [S].
+- [S] The original MultiPL-E found reliable pass@1 differences between every language and Python, Julia included (Codex-era) — [arXiv 2208.08227](https://arxiv.org/abs/2208.08227). [S] MultiPL-T fine-tuning gave Julia a 67% relative gain for a 15B model — [arXiv 2308.09895](https://arxiv.org/abs/2308.09895)
+- [V] McEval (ICLR 2025): "40 programming languages … 16K test samples" covering completion, understanding and generation. It notes "a difficult journey between open-source models and closed-source LLMs … in numerous languages" — [arXiv 2406.07436](https://arxiv.org/abs/2406.07436). [S] Its languages include C#, Julia and Rust. Per-language numbers were not extracted.
+- [V] HPC kernels (Godoy et al., ORNL, P2S2 2023) used Copilot/Codex (April 2023) on AXPY, GEMV, GEMM, SpMV, Jacobi and CG, across C++ (OpenMP, OpenACC, Kokkos, SYCL, CUDA, HIP), Fortran, Python (numba, cuPy, pyCUDA) and Julia. Findings: "OpenMP and CUDA score really high, whereas HIP is still lacking", and "Julia prompts perform acceptably well for its mature programming models" — [arXiv 2306.15121](https://arxiv.org/abs/2306.15121). [S] A Llama-2 follow-up covered 144 kernels across C++, Fortran, Python and Julia — [OSTI 2474767](https://www.osti.gov/biblio/2474767)
 
 ### Inferences
-- Rough ordering of expected AI-agent proficiency for this platform: Python ≈ C++ ≈ C# ≈ Rust (high-resource; on agentic tasks Rust may beat C/C++ thanks to compiler feedback and Cargo's uniform tooling) > Julia (mid/low-resource, about a 10–20 point function-level gap in 2025 studies; likely smaller with 2026 frontier models, but unmeasured) > Codon and Mojo (no benchmarks; syntax close to Python helps, but semantic differences such as static typing and missing CPython features are not represented in training data).
-- The benchmark gaps came from 2024–2025 models. Frontier 2026 models are near ceiling on function-level suites, so the practical differences show up mainly at repository and agentic level, where per-language 2026 data is not published.
+- The evidence shows a resource gap that closes with model capability. With 2023–2024 models, Julia trailed Python by about 21 points at function level. With 2026 frontier models on hard repository tasks, Julia (Longtail-SWE) scores at or above those models' averages. SWE-bench Multilingual scores now near 90–94% suggest high-resource languages (C, C++, Rust, Java and others) are near ceiling for frontier models.
+- The language penalty is now concentrated in weaker or cheaper models: Qwen 27B-class models get 16–38% on Julia. This matters if the platform plans to use small or local models for agents.
+- Among the candidates, published repository-level per-language data exists for Rust and C/C++ (SWE-bench Multilingual; old model) and for Julia (Longtail-SWE; 2026 models). None was found for C# (F# appears in Longtail-SWE as a related .NET data point), and none exists for Codon or Mojo. In the 2025 SWE-bench baseline, C/C++ was the weakest language.
+- Rough expected proficiency for AI agents on this platform in 2026, with frontier models: Python ≈ Rust ≈ C# ≈ C++ ≈ Julia, all high, with C/C++ showing the most failures on repository tasks in the older baseline. Codon is uncertain: its Python-like syntax helps, but its semantic differences from CPython are not in benchmarks or, likely, in much training data. This is an inference, partly from older-model data.
 
 ### Gaps
-- Exact per-language SWE-bench Multilingual percentages (the official figure 2) could not be retrieved because swebench.com was blocked.
-- I found no 2025–2026 frontier-vendor model card with a per-language breakdown (C, C++, Rust, C#, Julia).
-- I found no HumanEval-X, CRUXEval-X or Julia-specific/CUDA-specific benchmark numbers in this session.
-- No benchmark covering Codon was found.
+- No frontier-vendor model card with per-language SWE-bench Multilingual results was found. SWE-bench Multilingual per-language rates exist only for the 2025 Claude 3.7 Sonnet baseline.
+- No repository-level C# benchmark results were found. Multi-SWE-bench, SWE-bench Multilingual and Aider polyglot all exclude C#.
+- No HumanEval-X, CRUXEval-X or CUDA-specific 2026 results were collected. No benchmark covers Codon.
+- Longtail-SWE's Julia subset is small (27 tasks), so the standard error per language is large.
 
 ## B2. Agent effectiveness factors (typing and compiler feedback, memory safety, API drift, HPC/GPU)
 
 ### Takeaway
-Compiler and test feedback loops are the single largest lever. In Rust studies they matter more than model choice, and they narrow the gaps between models. Rust's strictness makes first attempts harder but catches errors. One study found agents escape the borrow checker by using `unsafe`, which needs policy guards. LLM-written C/C++ shows substantial memory-safety defects in formal-verification studies, though one 2026 study finds it no worse than human C. Deprecated or evolving APIs are a measured failure mode even in Python, and providing documentation does not fully fix it. That matters most for fast-moving ecosystems such as Julia packages, Mojo and Codon.
+Compiler and test feedback loops are the largest lever. In C-to-Rust translation, feedback loops outweigh model choice and shrink the differences between models. On repository-level Rust, post-generation compiler feedback cuts compile-error rates from 65.9% to 20.7%, and on-the-fly feedback cuts them to 13.1%. Rust's strictness makes generation harder, and models do reach for `unsafe` or `Box::leak` to silence the borrow checker, so policy checks are needed. Formal verification finds at least 62% of LLM-written C programs vulnerable, although a 2026 large-scale comparison finds LLM C has fewer high-severity memory-safety findings than human C. Fast-evolving APIs remain a measured failure mode even when updated documentation is supplied.
 
 ### Cited Findings
-- C-to-Rust translation (arXiv 2512.02567): model choice causes up to 9 points of difference, "but feedback loops have an even bigger effect … the first feedback loop has a high impact", and with feedback "the differences across models diminish" — [arXiv 2512.02567](https://arxiv.org/abs/2512.02567)
-- Generative Compilation (arXiv 2607.13921; seven models, repository-level Rust): on-the-fly compiler feedback cut non-compiling outputs from 20.7% (post-generation feedback) to 13.1% and improved functional correctness. The authors write that Rust's rich static semantics give stronger guarantees, but its strictness makes generation harder — [arXiv 2607.13921](https://arxiv.org/abs/2607.13921); [ICML 2026 listing](https://icml.cc/virtual/2026/82791)
-- AdaTrans (arXiv 2606.31706): when the borrow checker rejects code, models "frequently resort to unsafe blocks or raw pointers to suppress compiler errors" — [arXiv 2606.31706](https://arxiv.org/pdf/2606.31706)
-- FormAI (Tihanyi et al.): at least 51.24%, later revised to at least 62.07%, of GPT-generated C programs were vulnerable under bounded model checking, with buffer overflows prominent — [arXiv 2404.18353](https://arxiv.org/abs/2404.18353). WildCode: 14.85% of C/C++ programs had at least one violation counting only six risky functions, described as an undercount — [arXiv 2512.04259](https://arxiv.org/pdf/2512.04259). A 2026 human-vs-LLM comparison found human C had the most issues (CWE-120 was 50.2% of human issues) and LLMs produced fewer high-severity memory-safety findings, but "the memory-safety reduction does not translate into safer C code overall" — [arXiv 2609.12708](https://arxiv.org/pdf/2609.12708). Also [LLM-CSEC arXiv 2511.18966](https://arxiv.org/html/2511.18966v1). (All via search extracts.)
-- Deprecated APIs: seven LLMs tested on 145 deprecated-to-replacement mappings in eight Python libraries often produced deprecated calls, attributed to training data and the lack of deprecation knowledge at inference — [arXiv 2406.09834](https://arxiv.org/abs/2406.09834). An April 2026 study of 270 real API updates found that retrieved documentation can conflict with the model's internal knowledge and correct documentation "does not guarantee the model follows it". The version-conditioned benchmark GitChameleon 2.0 reports 48–51% success — [arXiv 2604.09515](https://arxiv.org/abs/2604.09515)
-- Package hallucination: one-character misspellings in library names triggered hallucinations in up to 26% of tasks — [arXiv 2509.22202](https://arxiv.org/pdf/2509.22202v1)
-- HPC: in Godoy et al., OpenMP and CUDA kernel generation scored high and HIP lagged — [arXiv 2306.15121](https://arxiv.org/abs/2306.15121)
+- [V] C-to-Rust translation (Weiss et al., Bosch, Dec 2025): "LLM selection has an influence on performance (up to 9% points difference), but feedback loops have an even bigger effect. Especially the first feedback loop has a high impact". "Without feedback loops LLM selection has a large effect … when the translation system uses feedback loops the differences across models diminish" — [arXiv 2512.02567](https://arxiv.org/abs/2512.02567)
+- [V] Generative Compilation (Mündler-Sasahara, Venev, Song, Vechev and He; 15 Jul 2026), on repository-level Rust tasks:
+  - "LLM produces non-compilable outputs in up to 90.0% of cases".
+  - "Post-generation compiler feedback (PC) reduces the average compiler error rate from 65.9% to 20.7% … adding on-the-fly feedback with GC reduces the error rate further to 13.1%".
+  - GC was better than PC in 13 of 14 model-dataset configurations (one tie), significantly so in 9.
+  - The abstract: "Languages with rich static semantics, such as Rust, provide stronger guarantees for AI-generated code, but their strictness makes generation more difficult."
+  
+  Sources: [arXiv 2607.13921](https://arxiv.org/abs/2607.13921); [ICML 2026 listing](https://icml.cc/virtual/2026/82791)
+- [V] AdaTrans (30 Jun 2026): "When the borrow checker rejects generated code, LLMs frequently resort to unsafe blocks or raw pointers to suppress compiler errors", and "models resort to wrapping code in unsafe blocks or calling Box::leak … introduce latent memory leaks". With error-adaptive repair, AdaTrans reached a 95.51% compile pass rate, an 81.09% solve rate and a 1.19% unsafe-file rate on 104 problems — [arXiv 2606.31706](https://arxiv.org/abs/2606.31706)
+- [V] FormAI-v2 (Tihanyi et al., EMSE): the original FormAI had 112,000 GPT-3.5 C programs, "over 51.24% identified as vulnerable". FormAI-v2 has 331,000 compilable C programs from nine LLMs, checked with the ESBMC bounded model checker: "at least 62.07% of the generated programs are vulnerable … differences between the models are minor" — [arXiv 2404.18353](https://arxiv.org/abs/2404.18353)
+- [V] Human vs AI code (Improta, Liguori and Cotroneo; Sep 2026) compared 787,562 function pairs in Python, Java and C. "Security is language-dependent, with LLMs producing more, and more severe, findings in Python and Java but fewer high-severity memory-safety findings than humans in C". Human C: "CWE-120 (Classic Buffer Overflow) accounts for 29,164 of the 58,061 human issues (50.2%)" — [arXiv 2609.12708](https://arxiv.org/abs/2609.12708). [S] The authors also state that the memory-safety reduction does not make C code safer overall.
+- [V] WildCode Revisited, on real ChatGPT-generated code: "LLM-generated code is frequently insufficient in terms of security" — [arXiv 2512.04259](https://arxiv.org/abs/2512.04259). [S] 14.85% of C/C++ programs contain at least one violation when counting six risky functions (figure not located in the abstract). [S] Also [LLM-CSEC arXiv 2511.18966](https://arxiv.org/html/2511.18966v1)
+- [V] Deprecated APIs (Wang et al., ICSE'25): seven LLMs, 145 API mappings from eight Python libraries, 28,125 completion prompts. Root causes are analysed, and two fixes are proposed (REPLACEAPI, INSERTPROMPT) — [arXiv 2406.09834](https://arxiv.org/abs/2406.09834)
+- [V] Evolving APIs (Ashik et al., Apr 2026): 270 real updates from eight Python libraries, 11 models. "Without comprehensive documentation … averaging only 42.55% of generated code examples are executable in the target environment". Structured documentation and larger models "do not fully resolve executability issues with a low 66.36% executable rate", and self-reflection adds about 11% — [arXiv 2604.09515](https://arxiv.org/abs/2604.09515). [S] GitChameleon 2.0 reports 48–51% on version-conditioned generation (cited within that paper).
+- [V] Library hallucinations (Twist et al., EMNLP 2026): "one-character misspellings trigger hallucinations in up to 26% of tasks; fabricated library names are accepted in up to 99%; and time-based prompts induce hallucinations in up to 85%" — [arXiv 2509.22202](https://arxiv.org/abs/2509.22202)
+- [V] HPC: OpenMP and CUDA were generated well and HIP lagged, consistent with the maturity of each programming model (Codex, 2023) — [arXiv 2306.15121](https://arxiv.org/abs/2306.15121)
 
 ### Inferences
 - For an AI-written engine, these properties matter most, in order:
-  1. A fast, deterministic compile/test/feedback loop with precise diagnostics (Rust, C#, and C++ with sanitizers).
-  2. Memory safety by default, or automated detection (Rust and C# by construction; C/C++ only with ASan/UBSan/Valgrind in CI).
-  3. Training-data volume and API stability (C++, C#, Python, Rust high; Julia moderate, with fast package churn such as Enzyme.jl 0.13.x at patch 221; Codon and Mojo low).
-  4. Uniform tooling and lockfiles (Cargo, dotnet/NuGet, Julia Pkg Manifest.toml, uv for Python; C++ fragmented across CMake, Conan and vcpkg).
-- Using QuantLib from any language exposes agents to its five-release deprecation cycle, so pinning versions and giving the agent the changelog in context is advisable.
-- Julia's dynamic typing and multiple dispatch move many errors to run time (method errors, type instability that shows up only as slowness). Agents therefore depend more on tests and on tools such as JET.jl (background knowledge) than they do in Rust or C#.
+  1. A fast, deterministic compile/test loop with actionable diagnostics. Rust, C# and C++ provide this; for C++, sanitizers must be wired into the tests.
+  2. Memory safety by default, or mandatory automated detection. Rust and C# have it by construction, with a lint or CI ban on `unsafe` or `Box::leak` in Rust. C/C++ needs ASan, UBSan and static analysis in CI.
+  3. API stability, or pinned versions plus documentation in context. Julia packages churn (for example Enzyme.jl 0.13.x at patch 221), QuantLib deprecations cycle every five releases, and Mojo is pre-1.0 or just reaching 1.0. Supplying documentation only partly fixes stale-API use.
+  4. Reproducible builds with lockfiles: Cargo.lock, NuGet lock, Julia Manifest.toml, uv.lock. C++ dependency management is fragmented (CMake, Conan, vcpkg) [U].
+- Julia's dynamic typing moves many errors to run time (method errors, type instabilities). Agents therefore need strong tests and static checks such as JET.jl [U]. Even so, 2026 frontier agents resolve Julia repository tasks at high rates (B1).
+- Making Rust stricter does not hurt frontier agents. Rust had the highest SWE-bench Multilingual resolution in the 2025 baseline, and feedback loops convert strictness into correctness.
 
 ### Gaps
-- I found no controlled study comparing static and dynamic typing for agent success that holds training-data volume constant.
-- I found no study measuring deprecated-API hallucination specifically in Julia, Mojo or Codon; that evidence is anecdotal only.
-- I found no 2025–2026 study comparing LLM-generated Julia and C++ HPC code correctness with frontier models (the Godoy et al. results are from the Codex and Llama-2 era).
+- No controlled study isolating static versus dynamic typing for agent success (holding training-data volume constant) was found.
+- No study measuring deprecated-API hallucination in Julia, Mojo or Codon specifically was found.
+- No 2025–2026 frontier-model study of LLM-generated HPC/GPU kernel correctness comparing Julia and C++ was found. The Godoy et al. results are from the Codex and Llama-2 era.
 
 ## B3. Tooling support for agents per language, and the practical implication
 
 ### Takeaway
-Agent-facing tooling is maturing unevenly. Modular publishes official agent skills and a docs MCP server for Mojo. Julia has several community MCP servers that give agents a persistent REPL, which matters because of JIT latency. Rust, C#, C++ and Python rely on standard language servers, formatters, linters and lockfile package managers that general coding agents already use well. For a platform where a generator emits model code and agents write the runtime, the deciding properties are: strict compile-time checking, fast iteration, a reproducible build with lockfiles, large training corpora, stable APIs, and cheap Python interop.
+Modular is the only language vendor found publishing official agent skills plus a documentation MCP server, in this case for Mojo. Julia has several community MCP servers that give agents a persistent REPL, which matters because of JIT latency. Rust, C#, C++ and Python rely on standard language servers, formatters, linters and lockfile package managers that general agents already handle. Rust's Enzyme-based AD is distributed as a rustup component. For a platform where a generator emits model code and agents write the runtime, the deciding properties are:
+- strict compile-time checking with feedback loops
+- memory safety
+- pinned, reproducible dependencies
+- stable APIs or documentation in context
+- cheap Python interop
 
 ### Cited Findings
-- Modular publishes official agent skills (Agent Skills standard; `npx skills add modular/skills`) covering Mojo syntax, patterns and workflows, plus a Mojo docs MCP server indexing stable and nightly docs. It acknowledges a lag between language changes and skill updates, and positions the skills as a way to update older Mojo projects for 1.0 — [Modular AI skills docs](https://docs.modular.com/mojo/tools/skills); [Modular coding assistants](https://docs.modular.com/coding-assistants/); [Modular forum: AI Skills Repo preview](https://forum.modular.com/t/introducing-the-modular-ai-skills-repo-private-preview/2800). A Modular site banner read "Qualcomm to Acquire Modular" (seen only as a banner title; details not verified) — [Modular blog](https://www.modular.com/blog/how-i-built-a-pure-mojo-app-and-10-libraries-with-ai-agents)
-- Julia (all community projects): julia-mcp keeps Julia sessions alive across agent calls — [Julia Discourse: julia-mcp](https://discourse.julialang.org/t/ann-julia-mcp-persistent-julia-sessions-for-ai-assistants/135386). Kaimon.jl is an MCP server giving agents execution, debugging, profiling and testing — [Julia Discourse: Kaimon.jl](https://discourse.julialang.org/t/ann-kaimon-jl-opening-the-gate-between-ai-agents-and-julia/135880). MCPRepl.jl shares a REPL with the agent — [Julia Discourse: MCPRepl.jl](https://discourse.julialang.org/t/ann-mcprepl-jl-share-your-repl-with-your-ai-agent/130536). There is also a community thread on "Best Practices for Using Coding Agents with Julia" — [Julia Discourse](https://discourse.julialang.org/t/best-practices-for-using-coding-agents-with-julia/136829)
-- Rust: autodiff and CI tooling is integrated into rustup (`rustup +nightly component add enzyme`) — [rustc-dev-guide](https://rustc-dev-guide.rust-lang.org/autodiff/installation.html). Python and Rust share packaging through maturin 1.16.0 — [PyPI maturin](https://pypi.org/project/maturin/)
+- [V] Modular's official agent skills install with `npx skills add modular/skills`, or a specific skill such as `--skill mojo-syntax`. A Mojo docs MCP server at `https://mojo-mcp.modular.com/mcp/` "indexes both the stable and nightly documentation". The FAQ addresses whether skills are always up to date with the latest Mojo — [Modular AI skills docs](https://docs.modular.com/mojo/tools/skills); [Modular coding assistants](https://docs.modular.com/coding-assistants/). [S] There is a skills repo announcement, and Modular says skills lag language changes — [Modular forum](https://forum.modular.com/t/introducing-the-modular-ai-skills-repo-private-preview/2800). [S] A Modular site banner read "Qualcomm to Acquire Modular"; details are not verified — [Modular blog](https://www.modular.com/blog/how-i-built-a-pure-mojo-app-and-10-libraries-with-ai-agents)
+- [S] Julia community MCP servers:
+  - julia-mcp (persistent Julia sessions; written in Python) — [Julia Discourse: julia-mcp](https://discourse.julialang.org/t/ann-julia-mcp-persistent-julia-sessions-for-ai-assistants/135386)
+  - Kaimon.jl (execution, debugging, profiling, testing for agents) — [Julia Discourse: Kaimon.jl](https://discourse.julialang.org/t/ann-kaimon-jl-opening-the-gate-between-ai-agents-and-julia/135880)
+  - MCPRepl.jl — [Julia Discourse: MCPRepl.jl](https://discourse.julialang.org/t/ann-mcprepl-jl-share-your-repl-with-your-ai-agent/130536)
+  
+  A best-practices thread also exists — [Julia Discourse](https://discourse.julialang.org/t/best-practices-for-using-coding-agents-with-julia/136829)
+- [V] Rust: `rustup +nightly component add enzyme` — [rustc-dev-guide](https://rustc-dev-guide.rust-lang.org/autodiff/installation.html). Python/Rust packaging uses maturin 1.16.0 — [PyPI maturin](https://pypi.org/project/maturin/)
 
 ### Inferences
-- Agent-tooling score (high to low):
-  - **Rust** (cargo build/test/clippy/fmt, rust-analyzer, Cargo.lock, Miri; strict compiler as oracle) ≈ **C#/.NET** (dotnet CLI, Roslyn analyzers, NuGet lock files, nullable reference types).
-  - Then **Python control plane** (uv lockfiles, ruff, pyright/mypy, pytest).
-  - Then **C++** (clangd, clang-tidy, sanitizers, but fragmented builds and package managers, and undefined behaviour not caught by the compiler).
-  - Then **Julia** (LanguageServer.jl, JET.jl, Manifest.toml and Pkg are good, but runtime-only type errors and JIT latency slow the agent loop; community MCP servers mitigate this).
-  - Then **Codon** (small user base, partial CPython compatibility, sparse docs, no agent guidance found).
-  
-  This ordering is background knowledge on standard tools combined with the cited evidence on compiler feedback; it was not directly measured.
-- Implication for this platform: generated model code needs a target whose compiler rejects most generator mistakes and whose error messages an agent can act on. Rust and C# score best. C++ is acceptable with mandatory sanitizers and tests, and Julia only with strong test, JET and type-stability checks. Library reach (QuantLib, solvers, AD) can be borrowed through Python or C ABIs, so the binding layer quality (PyO3, nanobind, pythonnet, juliacall) matters as much as native libraries.
+- Agent-tooling ranking [U] (standard tools combined with the cited compiler-feedback evidence; not directly measured):
+  - **Rust** (cargo, clippy, rustfmt, rust-analyzer, Cargo.lock, Miri; compiler as oracle) ≈ **C#/.NET** (dotnet CLI, Roslyn analyzers, nullable reference types, NuGet lock).
+  - Then **Python** (uv, ruff, pyright/mypy, pytest).
+  - Then **C++** (clangd, clang-tidy, sanitizers; fragmented builds; undefined behaviour not caught at compile time).
+  - Then **Julia** (LanguageServer.jl, JET.jl, Pkg/Manifest; runtime type errors and JIT latency, mitigated by community MCP REPL servers).
+  - Then **Codon** (small ecosystem, partial CPython compatibility, no agent guidance or benchmark found).
+- Implication: the language whose compiler rejects most generator or agent mistakes gives the most reliable AI-maintained runtime. Rust and C# lead on that axis, C++ is acceptable with mandatory sanitizers, and Julia needs strong test and type-stability gates. Library reach (QuantLib, solvers, AD) can be borrowed through Python or C ABIs, so the quality of the binding layer matters as much as native libraries.
 
 ### Gaps
-- I did not verify official MCP servers or agent guidance from the Rust project, Microsoft/.NET, the Julia language team or Exaloop/Codon in this session. Searches surfaced only Modular (official) and Julia (community).
+- I found no official MCP servers or agent guidance from the Rust project, Microsoft/.NET, the Julia language organisation or Exaloop/Codon.
 - No quantitative study of agent productivity per language with tooling held constant was found.
