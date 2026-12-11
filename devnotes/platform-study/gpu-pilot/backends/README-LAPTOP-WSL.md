@@ -54,7 +54,16 @@ What the script does (details in its header). It is idempotent: a rerun skips wh
 - the incumbent's three clones (modelx, modelx-cython, lifelib) placed at their pinned commits: its own set-up
   fetches only 50 commits of a lifelib branch that has since moved 59 commits past the pin, so it fails without
   this (found in the cloud gate; the toolkit's code is not changed);
-- Python 3.13 for the incumbent's tool chain, if missing (Ubuntu 24.04 has 3.12): `uv`, in user space, installs it;
+- Python 3.13, if missing (Ubuntu 24.04 has 3.12): `uv`, in user space, installs it; and `toolkit-python` beside
+  `lifelib`: Python 3.13 with numpy 2.5.3 and pandas 3.0.5, as the cloud machine's `python3` on which the recursive
+  set-ups were proven. It goes first on PATH for the recursive set-ups and for the run: Mojo's set-up makes its venv
+  with `python3 -m venv` and installs hash-pinned locks whose wheels are the Python 3.13 ones (on 3.12 pip refuses
+  them), and the kit's prep tools and checkers import numpy and pandas from `python3`. The toolkit's locks and hash
+  checks are not changed;
+- git asks for the private repository's credentials once: an in-memory credential cache (2 hours) for the set-up,
+  set through the environment only. Every fetch from the private repository happens at the start;
+- the ULSG and VA input folders are checked one by one: a missing or empty one is fetched again on a rerun, and a
+  fetch that brings nothing stops with an error;
 - the recursive tool chains as the kit does it: kit phases `machine setup` (`./run.sh setup` of each platform in
   `toolkit-recursive/src/pilot/<platform>`). In the kit's cloud proving run the six took about 26 minutes, the
   incumbent 13.5 of them;
@@ -93,6 +102,7 @@ none:**
 
 ```bash
 P=backends/.venv/bin/python
+export PATH="$HOME/claude/toolkit-python/bin:$PATH"   # python3 = 3.13 with numpy, pandas (made by the set-up)
 $P backends/runner/run_platforms.py --predict          # predicted minutes; runs nothing
 $P backends/runner/run_platforms.py --stage full
 ```

@@ -31,7 +31,9 @@ run as root: do not assume a user name or `/home/<user>`.
      report. Otherwise go on: the runner records that platform's errors.
 3. **Make sure the laptop is on mains** and in the "Best performance" power mode. Ask the person if you cannot tell.
    It should not be used for anything else during the runs.
-4. **Predict, then run:** `backends/.venv/bin/python backends/runner/run_platforms.py --predict` prints the
+4. **Predict, then run.** First `export PATH="$HOME/claude/toolkit-python/bin:$PATH"` (the set-up made it: Python
+   3.13 with numpy and pandas, which the recursive builds' prep tools need as `python3`). Then
+   `backends/.venv/bin/python backends/runner/run_platforms.py --predict` prints the
    predicted minutes (about 98). Then `backends/.venv/bin/python backends/runner/run_platforms.py --stage full`.
    - One stage, in three phases: builds and shipped-book checks (minutes in, a failure shows); timed CPU runs; GPU
      runs. It prints elapsed against predicted after each platform and phase.

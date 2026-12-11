@@ -87,7 +87,7 @@ PILOT_MODELS_DIR, PILOT_MODEL_DIR, PILOT_JAX_TOOLKIT; after data-prep PILOT_DATA
 Machine record (OUT/machine.json): OS, kernel, CPU model and count, memory, GPU name, driver and CUDA version; each
 tool chain's version line is in its build results. No host name, user name or e-mail.
 """
-import argparse, datetime, glob, json, math, os, shutil, statistics, subprocess, sys, threading, time
+import argparse, calendar, datetime, glob, json, math, os, re, shutil, statistics, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BACK = os.path.dirname(HERE)
@@ -901,10 +901,90 @@ def machine_record(out):
 
 
 # ----------------------------------------------------------------------------------------------- recursive (kit)
+KIT_FAST_BUILD_S = 5.0    # a recursive clean build this short is flagged (the cloud's took 24-150 s; a failed
+                          # import exits in 1-2 s)
+KIT_LOG_TAIL = 25         # lines of a failed kit step's log in the record and the log
+
+
 class Kit:
     def __init__(self, a):
         self.kit, self.out = a.kit, a.kit_out
         self.src = os.path.join(self.out, "src")
+        self.pybin = os.path.join(a.toolkit_python, "bin")
+
+    def env(self, **kw):
+        """The environment of every kit command: the toolkit Python environment's bin folder first on PATH, so the
+        bare python3 of the kit and of the platforms' run.sh (Mojo: tools/frontend2.py, spec_from_results.py,
+        prep.py) is Python 3.13 with numpy and pandas, as the cloud's python3. The bin folder of the environment,
+        not a link to its python (a link has no pyvenv.cfg beside it and loses the environment's packages)."""
+        e = dict(os.environ, **kw)
+        if os.path.isfile(os.path.join(self.pybin, "python3")):
+            e["PATH"] = self.pybin + os.pathsep + e.get("PATH", "")
+            e["VIRTUAL_ENV"] = os.path.dirname(self.pybin)
+        return e
+
+    def python_info(self, plat):
+        """python3 as a platform's run.sh finds it under the kit's environment (in its folder): path, version,
+        numpy and pandas versions; and whether run.sh changes PATH itself."""
+        pd = os.path.join(self.src, "pilot", plat)
+        code = ("import sys, json\nr = {'python3': sys.executable, 'version': sys.version.split()[0]}\n"
+                "for m in ('numpy', 'pandas'):\n    try:\n        r[m] = __import__(m).__version__\n"
+                "    except Exception as x:\n        r[m] = 'missing: ' + type(x).__name__\nprint(json.dumps(r))")
+        try:
+            p = subprocess.run(["bash", "-c", 'printf "%s\\n" "$(command -v python3)"; python3 -c "$1"', "_", code],
+                               capture_output=True, text=True, env=self.env(), timeout=60,
+                               cwd=pd if os.path.isdir(pd) else None)
+            ln = p.stdout.strip().splitlines()
+            r = json.loads(ln[-1]) if p.returncode == 0 and ln else {"error": (p.stdout + p.stderr)[-300:]}
+            r["resolved"] = ln[0] if ln else None
+        except Exception as x:
+            r = {"error": f"{type(x).__name__}: {x}"}
+        rs = os.path.join(pd, "run.sh")
+        r["run_sh_sets_path"] = os.path.isfile(rs) and any(
+            re.search(r"(^|[\s;])(export\s+)?PATH=", ln) and not ln.lstrip().startswith("#")
+            for ln in open(rs, errors="replace"))
+        r["toolkit_python_first"] = os.path.isfile(os.path.join(self.pybin, "python3"))
+        return r
+
+    def status(self, plat, since=None):
+        """A platform's recursive set-up, builds and native preps from the kit's per-step exit codes (steps.tsv,
+        the last row of each step): run_all.sh itself exits 0 whatever fails ("never stops"), so its exit code says
+        nothing. A failed step carries the last lines of its log; a clean build under KIT_FAST_BUILD_S is flagged;
+        a row older than `since` (epoch seconds) was made by an earlier run in the same kit folder (the kit skips a
+        step that succeeded before)."""
+        rows, f = {}, os.path.join(self.out, "steps.tsv")
+        if os.path.isfile(f):
+            for ln in open(f).read().splitlines()[1:]:
+                x = ln.split("\t")
+                if len(x) >= 6 and x[1] == plat and (x[2] == "setup_main" or x[2].startswith(("build_", "prep_"))):
+                    rows[x[2]] = x
+        steps, failed, fast = [], [], []
+        need = ["setup_main"] + [f"build_{m}" for m in ("myga", "unseen", "va")]
+        for nm in need + sorted(k for k in rows if k.startswith("prep_")):
+            x = rows.get(nm)
+            if x is None:
+                st = {"step": nm, "ok": False, "exit": None, "error": "no row in the kit's steps.tsv (not run)"}
+            else:
+                try:
+                    t = calendar.timegm(time.strptime(x[0], "%Y-%m-%dT%H:%M:%SZ"))
+                except ValueError:
+                    t = None
+                st = {"step": nm, "ok": x[3] == "0", "exit": int(x[3]), "seconds": float(x[4]), "log": x[5],
+                      "time": x[0], "earlier_run": bool(since and t and t < since - 5)}
+                if not st["ok"]:
+                    try:
+                        st["log_tail"] = open(os.path.join(self.out, x[5]), errors="replace").read().splitlines()[
+                            -KIT_LOG_TAIL:]
+                    except OSError as e:
+                        st["log_tail"] = [f"log not readable: {e}"]
+                if nm.startswith("build_") and st["ok"] and st["seconds"] < KIT_FAST_BUILD_S:
+                    st["fast"] = True
+                    fast.append(f"{nm} {st['seconds']:.1f} s")
+            steps.append(st)
+            if not st["ok"]:
+                failed.append(st)
+        return {"ok": not failed, "steps": steps, "failed": [x["step"] for x in failed],
+                "fast_builds": fast, "failed_detail": failed}
 
     def ready(self):
         if not os.path.isfile(os.path.join(self.kit, "run_all.sh")):
@@ -966,7 +1046,7 @@ class Kit:
         return {"text": "recursive: the kit's main entry"}
 
     def phases(self, plat, phases, timeout, concurrent=False):
-        env = dict(os.environ, ONLY=plat, PHASES=phases, ROUNDS="1")
+        env = self.env(ONLY=plat, PHASES=phases, ROUNDS="1")
         if concurrent:
             env["WAIT_MAX"] = "0"
         t0 = time.perf_counter()
@@ -1029,8 +1109,8 @@ class Kit:
         mj = os.path.join(d, "run.measure.json")
         t0 = time.perf_counter()
         p = run_group([sys.executable, os.path.join(self.kit, "lib", "measure.py"), "--interval", "0.02", "--json",
-                       mj, "--log", os.path.join(d, "run.log"), "--cwd", pd, "--", "bash", "-c", cmd], None, None,
-                      timeout)
+                       mj, "--log", os.path.join(d, "run.log"), "--cwd", pd, "--", "bash", "-c", cmd], self.env(),
+                      None, timeout)
         if isinstance(p, dict):
             return p
         rc = p.returncode
@@ -1055,7 +1135,7 @@ class Kit:
                                             "peak_rss_mb", "variant", "workers_kind", "warm_median_s", "warm_runs_s")})
         ck = subprocess.run(["bash", "-c", 'source "$1"; shift; check_run "$@"', "_",
                              os.path.join(self.kit, "lib", "platforms.sh"), kmodel, book if book else "-", o],
-                            capture_output=True, text=True, env=dict(os.environ, SRC=self.src))
+                            capture_output=True, text=True, env=self.env(SRC=self.src))
         r["check"] = {"pass": ck.returncode == 0, "lines": (ck.stdout + ck.stderr).strip().splitlines()[-8:]}
         r["ok"] = r["exit"] == 0
         if not r["ok"]:
@@ -1327,17 +1407,53 @@ class Runner:
         if not todo or self.kit.ready():
             return
         log(f"recursive builds, all at once: {', '.join(todo)}")
-        t0 = time.perf_counter()
+        t0, since = time.perf_counter(), time.time()
         with cf.ThreadPoolExecutor(len(todo)) as ex:
             futs = {ex.submit(self.kit.phases, sp.split(":")[0], "setup build prep", 3600, True): sp for sp in todo}
             for f in cf.as_completed(futs):
                 sp = futs[f]
                 rc, sec, err = f.result()
-                r = {"kind": "kit-build", "ok": rc == 0, "wall_s": sec, "concurrent": True,
-                     "error": None if rc == 0 else err}
+                r = self.kit_result("kit-build", sp.split(":")[0], rc, sec, err, since)
+                r["concurrent"] = True
                 self.context(sp)[1]["JR"].put(json.dumps(["kit-build"]), r)
-                log(f"{sp} recursive builds: {'ok' if rc == 0 else 'ERROR'} after {sec:.0f} s (concurrent)")
+                self.log_kit(sp, r, "recursive builds", "(concurrent)")
         log(f"recursive builds, all at once: {(time.perf_counter() - t0) / 60:.1f} min wall")
+
+    def kit_result(self, kind, plat, rc, sec, err, since):
+        """The record of a kit call: ok only if run_all.sh finished in time AND every step it owns exited 0 in the
+        kit's steps.tsv (kit-build: setup_main, build_*, prep_*; kit-rebuild: incremental, verify)."""
+        r = {"kind": kind, "wall_s": sec, "kit_exit": rc, "kit_output_tail": err[-600:] if err else None}
+        if kind == "kit-build":
+            st = self.kit.status(plat, since)
+            r.update(steps=st["steps"], failed_steps=st["failed"], fast_builds=st["fast_builds"])
+            ok = st["ok"]
+            errs = [f"{x['step']} exit {x['exit']}" + (f" ({x['error']})" if x.get("error") else "") +
+                    (": " + " | ".join(x.get("log_tail", [])[-6:]) if x.get("log_tail") else "")
+                    for x in st["failed_detail"]]
+        else:
+            rows = [(k, v) for k, v in self.kit.steps(plat).items() if k[0] in ("incremental", "verify")]
+            bad = [f"{k[0]} {v[2]} exit {v[0]}" for k, v in rows if v[0] != 0]
+            ok, errs = bool(rows) and not bad, bad or ([] if rows else ["no incremental/verify row in steps.tsv"])
+        if rc is None:
+            ok, errs = False, [f"kit run_all.sh: {err}"] + errs
+        r["ok"], r["error"] = ok, None if ok else "; ".join(errs)
+        return r
+
+    def log_kit(self, sp, r, what, note=""):
+        log(f"{sp} {what}: {'ok' if r['ok'] else 'FAILED'} after {r['wall_s']:.0f} s {note}".rstrip()
+            + (f"; failed steps: {', '.join(r.get('failed_steps') or [])}" if r.get("failed_steps") else ""))
+        for x in r.get("steps") or []:
+            if not x["ok"]:
+                log(f"  {sp} {x['step']}: exit {x.get('exit')}" + (f", {x['seconds']:.1f} s, log {x['log']}"
+                                                                    if x.get("log") else f": {x.get('error')}"))
+                for ln in x.get("log_tail") or []:
+                    log(f"  | {D.scrub(ln)}")
+        if r.get("fast_builds"):
+            log(f"  {sp} WARNING: clean build(s) finished in under {KIT_FAST_BUILD_S:.0f} s (exit 0, but check they "
+                f"built anything): {', '.join(r['fast_builds'])}")
+        if any(x.get("earlier_run") for x in r.get("steps") or []):
+            log(f"  {sp} note: steps from an earlier run in the kit folder (the kit skips a step that succeeded): " +
+                ", ".join(x["step"] for x in r["steps"] if x.get("earlier_run")))
 
     # ------------------------------------------------------------------ bookkeeping
     def ctx_of(self, spec, t, **kw):
@@ -1455,9 +1571,13 @@ class Runner:
                     key = json.dumps([k])
                     r = JR.get(key)
                     if r is None:
+                        since = time.time()
                         rc, sec, err = self.kit.phases(plat, ph, timeout=int(max(1800, 4 * t["pred_s"])))
-                        r = {"kind": k, "ok": rc == 0, "wall_s": sec, "error": None if rc == 0 else err}
+                        r = self.kit_result(k, plat, rc, sec, err, since)
                         JR.put(key, r)
+                        self.log_kit(name, r, f"recursive {k}")
+                    if not r.get("ok"):
+                        res["recursive_error"] = r.get("error")
                     if k == "kit-build":
                         res["pgo"] = self.kit.pgo(plat)
                         log(f"{name} {res['pgo']['text']}")
@@ -1469,10 +1589,20 @@ class Runner:
                         b = self.kit.builds(plat, mm)
                         b.update({"model": mm, "concurrent": bool(r.get("concurrent"))})
                         res["recursive_builds"] = [x for x in res["recursive_builds"] if x["model"] != mm] + [b]
+                        km = KIT_MODEL[mm]
+                        own = [x for x in r.get("steps") or [] if x["step"] in (f"build_{km}", f"prep_{km}",
+                                                                                 "setup_main")]
+                        bad = [x for x in own if not x["ok"]]
+                        b["ok"] = bool(b.get("clean_build_ok")) and not bad
+                        b["fast_build"] = any(x.get("fast") for x in own)
+                        if bad:
+                            b["error"] = "; ".join(f"{x['step']} exit {x.get('exit')}" for x in bad)
+                            b["log_tail"] = next((x["log_tail"] for x in bad if x.get("log_tail")), None)
                         if new_builds and not r.get("resumed"):
                             self.runlog.write(dict(self.ctx_of(spec, t, form="recursive", model=mm,
-                                                               kind="recursive-build"), status="ok" if b.get(
-                                "clean_build_ok") else "failed", wall_s=b.get("clean_build_s"),
+                                                               kind="recursive-build"), status="ok" if b[
+                                "ok"] else "failed", error=b.get("error"), log_tail=b.get("log_tail"),
+                                fast_build=b["fast_build"], wall_s=b.get("clean_build_s"),
                                 peak_rss_mb=b.get("clean_build_peak_mb"), prep_s=b.get("prep_s"),
                                 user_s=b.get("clean_build_user_s"), sys_s=b.get("clean_build_sys_s"),
                                 note="built by the kit, all six platforms at once (wall time: information only)",
@@ -1728,6 +1858,34 @@ def clean_start(a, P, specs):
 # No usage telemetry from any tool chain (owner); set for every command the runner starts (see setup_wsl.sh).
 TELEMETRY_OPTOUTS = {"MODULAR_TELEMETRY_ENABLED": "0", "MODULAR_CRASH_REPORTING_ENABLED": "0",
                      "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
+
+def make_dv01_inputs(a):
+    """models/dv01/inputs/ is made, not kept in git (.gitignore): every back end's data-prep reads it (schedule
+    dv01.json inputs.dir), and only some made it at build time (Codon); .NET's data-prep fails without it. So the
+    runner makes it once, before any back end, with models/dv01/make_inputs.py (standard library only; copies
+    round2/pilot-inputs/dv01 and adds the run-time items; deterministic), and records what it made."""
+    import hashlib
+    mk = os.path.join(ROOT, "models", "dv01", "make_inputs.py")
+    d = os.path.join(ROOT, "models", "dv01", "inputs")
+    existed = os.path.isfile(os.path.join(d, "data.json"))
+    t0 = time.perf_counter()
+    p = subprocess.run([sys.executable, mk], capture_output=True, text=True, timeout=300)
+    files = sorted(os.path.relpath(os.path.join(r, x), d) for r, _, fs in os.walk(d) for x in fs) if \
+        os.path.isdir(d) else []
+    h = hashlib.sha256()
+    for x in files:
+        h.update(x.encode())
+        h.update(open(os.path.join(d, x), "rb").read())
+    r = {"command": "python3 models/dv01/make_inputs.py", "exit": p.returncode, "ok": p.returncode == 0 and
+         os.path.isfile(os.path.join(d, "data.json")), "seconds": round(time.perf_counter() - t0, 3),
+         "existed_before": existed, "files": len(files), "sha256_of_files": h.hexdigest(),
+         "output": D.scrub((p.stdout + p.stderr).strip()[-600:])}
+    log("DV01 inputs (models/dv01/inputs, not in git): " + (
+        f"made, {len(files)} files, sha256 {r['sha256_of_files'][:12]}" + (" (the folder existed before: remade)"
+                                                                           if existed else "")
+        if r["ok"] else f"FAILED, exit {p.returncode}: {r['output']}"))
+    return r
+
 
 REBUILD_SAMPLE = {("myga", "loop-build", "f64"), ("myga", "gpu-build", "f32")}   # the no-change rebuild (owner)
 
@@ -2084,7 +2242,6 @@ def asset_table(results):
         if "status" in a:
             L.append(f"| {nm_} | {a['status']} |" + " |" * 14 + " not applicable | |")
             continue
-        import re
         cl = []
         for x in a.get("check_lines", []):
             mm = re.match(r"(\S+?)(?:\.bin)?: (\d+) of (\d+) within tolerance.*?; (\d+) bit-equal", x)
@@ -2233,7 +2390,7 @@ def pass_fail(results):
 def platform_md(nm, r):
     L = [f"# {nm}", ""]
     if r.get("recursive_error"):
-        L += [f"Recursive part not run: {r['recursive_error']}", ""]
+        L += [f"Recursive part: {r['recursive_error']}", ""]
     L += ["## Loop and GPU runs", "", "| model | form | book | policies | workers | precision | best s | reps | "
           "predicted pass s | check |", "|---|---|---|---|---|---|---|---|---|---|"]
     for c in r.get("cases", []):
@@ -2288,6 +2445,9 @@ def main():
     ap.add_argument("--models-dir", default=os.path.join(REPO, "lifelib", "libraries", "uslib", "products"))
     ap.add_argument("--kit", default=os.path.join(os.path.dirname(REPO), "toolkit-kit", "benchmark", "kit"))
     ap.add_argument("--kit-out", default=os.path.join(os.path.dirname(REPO), "toolkit-recursive"))
+    ap.add_argument("--toolkit-python", default=os.path.join(os.path.dirname(REPO), "toolkit-python"),
+                    help="the Python environment (setup_wsl.sh makes it) whose bin folder the runner puts first on "
+                         "PATH for every kit command")
     ap.add_argument("--out", default=os.path.join(BACK, "results-laptop"))
     ap.add_argument("--fresh", action="store_true", help="ignore the journals of an earlier run in --out")
     a = ap.parse_args()
@@ -2299,6 +2459,7 @@ def main():
     os.environ.update(TELEMETRY_OPTOUTS)          # inherited by every back end, the kit and its commands
     a.models_dir, a.out = os.path.abspath(a.models_dir), os.path.abspath(a.out)
     a.kit, a.kit_out = os.path.abspath(a.kit), os.path.abspath(a.kit_out)
+    a.toolkit_python = os.path.abspath(a.toolkit_python)
     rates = Rates(a.rates)
     if not a.fresh and os.path.isdir(a.out):
         load_measured(rates, a.out)
@@ -2324,6 +2485,20 @@ def main():
                                   "them. No telemetry switch exists for Julia's Pkg (it sends its version, platform, "
                                   "CI flags and interactive flag as headers to the package server, at set-up only), "
                                   "for pip or uv (their user agent to PyPI) or for cargo/rustup, JAX, Codon, gcc.")
+    kit = Kit(a)
+    rec_plats = sorted({sp.split(":")[0] for sp, T in P.items() if any(t["kind"] == "kit-build" for t in T)})
+    env_rec["recursive_python3"] = D.scrub_obj({
+        "note": "python3 as each platform's run.sh finds it with the kit's environment (the runner puts the toolkit "
+                "Python environment's bin folder first on PATH for every kit command)",
+        "toolkit_python": a.toolkit_python if os.path.isdir(a.toolkit_python) else D.nm(
+            f"not found: {a.toolkit_python} (the kit's commands use python3 from PATH)"),
+        "platforms": {p: kit.python_info(p) for p in rec_plats}})
+    for p, x in env_rec["recursive_python3"]["platforms"].items():
+        miss = [m for m in ("numpy", "pandas") if str(x.get(m, "missing")).startswith("missing")]
+        if x.get("error") or miss:
+            log(f"WARNING {p}: recursive python3 {x.get('python3')} {x.get('version')}: "
+                + (x.get("error") or f"{', '.join(miss)} missing"))
+    env_rec["dv01_inputs"] = make_dv01_inputs(a) if "dv01" in a.models.split(",") else None
     json.dump(env_rec, open(os.path.join(a.out, "environment.json"), "w"), indent=1)
     json.dump(D.scrub_obj({"stage": a.stage, "cuts": cuts, "tasks": P}), open(
         os.path.join(a.out, f"plan-{a.stage}.json"), "w"), indent=1, default=str)
