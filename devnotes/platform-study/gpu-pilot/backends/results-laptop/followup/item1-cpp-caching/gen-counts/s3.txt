@@ -1,0 +1,13 @@
+# s3 myga
+PILOT_SPEED=cache,hist
+gen speed M: sites b=1 c=1 memo=9 const=2; rings depth<=2 11 of 12 (scalars emitted for 11); hist reads scalar 29 of 33
+# s3 ulsg
+PILOT_SPEED=cache,hist
+gen speed M: sites b=0 c=2 memo=4 const=0; rings depth<=2 22 of 24 (scalars emitted for 22); hist reads scalar 25 of 30
+# s3 va
+PILOT_SPEED=cache,hist
+gen speed M: sites b=0 c=1 memo=4 const=0; rings depth<=2 37 of 57 (scalars emitted for 37); hist reads scalar 77 of 139
+# s3 dv01
+PILOT_SPEED=cache,hist
+gen speed M: sites b=0 c=0 memo=13 const=0; rings depth<=2 7 of 7 (scalars emitted for 7); hist reads scalar 26 of 26
+gen speed v_: sites b=0 c=1 memo=13 const=0; rings depth<=2 7 of 7 (scalars emitted for 7); hist reads scalar 26 of 26

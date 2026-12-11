@@ -1,0 +1,34 @@
+{
+ "myga 100000 8w": {
+  "pass": true,
+  "identical_to_main": false
+ },
+ "myga 100000 16w": {
+  "pass": true,
+  "identical_to_main": false
+ },
+ "ulsg 100000 8w": {
+  "pass": true,
+  "identical_to_main": false
+ },
+ "ulsg 100000 16w": {
+  "pass": true,
+  "identical_to_main": false
+ },
+ "va 100000 8w": {
+  "pass": true,
+  "identical_to_main": false
+ },
+ "va 100000 16w": {
+  "pass": true,
+  "identical_to_main": false
+ },
+ "dv01 twins1050 8w": {
+  "pass": true,
+  "identical_to_main": false
+ },
+ "dv01 twins1050 16w": {
+  "pass": true,
+  "identical_to_main": false
+ }
+}
