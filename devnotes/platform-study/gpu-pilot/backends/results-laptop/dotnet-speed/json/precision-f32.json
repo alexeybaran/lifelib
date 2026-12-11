@@ -1,0 +1,162 @@
+[
+ {
+  "state": "b3-hist",
+  "model": "myga",
+  "book": "shipped",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b3-hist",
+  "model": "myga",
+  "book": "shipped",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b3-hist",
+  "model": "ulsg",
+  "book": "shipped",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b3-hist",
+  "model": "ulsg",
+  "book": "shipped",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b3-hist",
+  "model": "va",
+  "book": "shipped",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b3-hist",
+  "model": "va",
+  "book": "shipped",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b3-hist",
+  "model": "dv01",
+  "book": "shipped",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": 0.37357788402216097
+ },
+ {
+  "state": "b3-hist",
+  "model": "dv01",
+  "book": "shipped",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": 0.37357788402216097
+ },
+ {
+  "state": "b3-hist",
+  "model": "dv01",
+  "book": "twins1050",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": 0.40572171743905733
+ },
+ {
+  "state": "b3-hist",
+  "model": "dv01",
+  "book": "twins1050",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": 0.40572171743905733
+ },
+ {
+  "state": "b0-main",
+  "model": "myga",
+  "book": "shipped",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b0-main",
+  "model": "myga",
+  "book": "shipped",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b0-main",
+  "model": "ulsg",
+  "book": "shipped",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b0-main",
+  "model": "ulsg",
+  "book": "shipped",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b0-main",
+  "model": "va",
+  "book": "shipped",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b0-main",
+  "model": "va",
+  "book": "shipped",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": NaN
+ },
+ {
+  "state": "b0-main",
+  "model": "dv01",
+  "book": "shipped",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": 0.37357788402216097
+ },
+ {
+  "state": "b0-main",
+  "model": "dv01",
+  "book": "shipped",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": 0.37357788402216097
+ },
+ {
+  "state": "b0-main",
+  "model": "dv01",
+  "book": "twins1050",
+  "against": "own",
+  "pass": true,
+  "worst_over_limit": 0.40572171743905733
+ },
+ {
+  "state": "b0-main",
+  "model": "dv01",
+  "book": "twins1050",
+  "against": "reference",
+  "pass": true,
+  "worst_over_limit": 0.40572171743905733
+ }
+]

@@ -1,0 +1,12 @@
+b2-cache myga: Gen speed M: sites a=0 b=1 c=1 memo=9 const=2; rings depth<=2 11 of 12; hist reads scalar 0 of 33 
+b2-cache ulsg: Gen speed M: sites a=0 b=0 c=3 memo=4 const=0; rings depth<=2 22 of 24; hist reads scalar 0 of 30 
+b2-cache va: Gen speed M: sites a=0 b=0 c=1 memo=4 const=0; rings depth<=2 37 of 57; hist reads scalar 0 of 139 
+b2-cache dv01: Gen speed M: sites a=0 b=0 c=0 memo=13 const=0; rings depth<=2 7 of 7; hist reads scalar 0 of 26 Gen speed V: sites a=0 b=0 c=1 memo=13 const=0; rings depth<=2 7 of 7; hist reads scalar 0 of 26 
+b3-hist myga: Gen speed M: sites a=0 b=1 c=1 memo=9 const=2; rings depth<=2 11 of 12; hist reads scalar 29 of 33; locals: 0 cells in parts, 0 loads at part starts 
+b3-hist ulsg: Gen speed M: sites a=0 b=0 c=3 memo=4 const=0; rings depth<=2 22 of 24; hist reads scalar 25 of 30; locals: 0 cells in parts, 0 loads at part starts 
+b3-hist va: Gen speed M: sites a=0 b=0 c=1 memo=4 const=0; rings depth<=2 37 of 57; hist reads scalar 77 of 139; locals: 0 cells in parts, 0 loads at part starts 
+b3-hist dv01: Gen speed M: sites a=0 b=0 c=0 memo=13 const=0; rings depth<=2 7 of 7; hist reads scalar 26 of 26; locals: 0 cells in parts, 0 loads at part starts Gen speed V: sites a=0 b=0 c=1 memo=13 const=0; rings depth<=2 7 of 7; hist reads scalar 26 of 26; locals: 0 cells in parts, 0 loads at part starts 
+b4-locals myga: Gen speed M: sites a=0 b=1 c=1 memo=9 const=2; rings depth<=2 11 of 12; hist reads scalar 29 of 33; locals: 0 cells in parts, 0 loads at part starts 
+b4-locals ulsg: Gen speed M: sites a=0 b=0 c=3 memo=4 const=0; rings depth<=2 22 of 24; hist reads scalar 25 of 30; locals: 0 cells in parts, 0 loads at part starts 
+b4-locals va: Gen speed M: sites a=0 b=0 c=1 memo=4 const=0; rings depth<=2 37 of 57; hist reads scalar 77 of 139; locals: 175 cells in parts, 109 loads at part starts 
+b4-locals dv01: Gen speed M: sites a=0 b=0 c=0 memo=13 const=0; rings depth<=2 7 of 7; hist reads scalar 26 of 26; locals: 0 cells in parts, 0 loads at part starts Gen speed V: sites a=0 b=0 c=1 memo=13 const=0; rings depth<=2 7 of 7; hist reads scalar 26 of 26; locals: 0 cells in parts, 0 loads at part starts 

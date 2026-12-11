@@ -1,0 +1,16 @@
+b0-main myga: 2434 lines, 94971 bytes
+b1-hoist myga: 2456 lines, 96190 bytes
+b3-hist myga: 2468 lines, 100055 bytes
+b5-aot myga: binary 2778064 bytes
+b0-main ulsg: 2092 lines, 83709 bytes
+b1-hoist ulsg: 2106 lines, 84431 bytes
+b3-hist ulsg: 2131 lines, 90855 bytes
+b5-aot ulsg: binary 2769872 bytes
+b0-main va: 5306 lines, 227504 bytes
+b1-hoist va: 5316 lines, 228026 bytes
+b3-hist va: 5354 lines, 238648 bytes
+b5-aot va: binary 2905040 bytes
+b0-main dv01: 2722 lines, 113628 bytes
+b1-hoist dv01: 2776 lines, 116721 bytes
+b3-hist dv01: 2791 lines, 122534 bytes
+b5-aot dv01: binary 2611008 bytes

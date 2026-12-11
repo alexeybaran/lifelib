@@ -1,0 +1,66 @@
+{
+ "myga shipped": {
+  "ok": true,
+  "pass": true,
+  "errors": 0,
+  "identical_to_ref": true,
+  "max_err_over_tolerance": 0.0004749104299470671,
+  "max_rel_diff_significant": null
+ },
+ "myga timing": {
+  "ok": true,
+  "pass": true,
+  "errors": 0,
+  "identical_to_ref": true,
+  "max_err_over_tolerance": 0.0029651770769897295,
+  "max_rel_diff_significant": null
+ },
+ "ulsg shipped": {
+  "ok": true,
+  "pass": true,
+  "errors": 0,
+  "identical_to_ref": true,
+  "max_err_over_tolerance": 0.0005729811985410193,
+  "max_rel_diff_significant": null
+ },
+ "ulsg timing": {
+  "ok": true,
+  "pass": true,
+  "errors": 0,
+  "identical_to_ref": true,
+  "max_err_over_tolerance": 0.0010342133723275743,
+  "max_rel_diff_significant": null
+ },
+ "va shipped": {
+  "ok": true,
+  "pass": true,
+  "errors": 0,
+  "identical_to_ref": true,
+  "max_err_over_tolerance": 0.015899574002895087,
+  "max_rel_diff_significant": null
+ },
+ "va timing": {
+  "ok": true,
+  "pass": true,
+  "errors": 0,
+  "identical_to_ref": true,
+  "max_err_over_tolerance": 0.18205605688005144,
+  "max_rel_diff_significant": null
+ },
+ "dv01 shipped": {
+  "ok": true,
+  "pass": true,
+  "errors": 0,
+  "identical_to_ref": true,
+  "max_err_over_tolerance": null,
+  "max_rel_diff_significant": null
+ },
+ "dv01 twins1050": {
+  "ok": true,
+  "pass": true,
+  "errors": 0,
+  "identical_to_ref": true,
+  "max_err_over_tolerance": null,
+  "max_rel_diff_significant": null
+ }
+}

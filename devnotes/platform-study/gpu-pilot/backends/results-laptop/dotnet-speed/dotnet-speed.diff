@@ -1,0 +1,437 @@
+--- dotnet/gen/Gen/Gen.cs	2026-12-10 18:45:31.036184904 -0400
++++ dotnet-speed/gen/Gen/Gen.cs	2026-12-11 06:44:24.070251447 -0400
+@@ -248,8 +248,26 @@
+                     var c = rings[Str(n, "name")];
+                     string hm = E(n.GetProperty("t")).c, hl = $"t + ({Int(n, "shift")}L)";
+                     if (Start) { hm = $"({hm}) - s.T0"; hl = $"{hl} - s.T0"; }
+-                    return R(At($"s.r_{Str(n, "name")}", $"R.Hist({hm}, {hl}, {Int(c, "ring_depth")}L, {Int(c, "ring_size") - 1}L, ref s.err)"),
+-                             BType(c), Str(c, "type") == "f64" ? VarFp(Str(c, "name"), c) : null);
++                    string ring = At($"s.r_{Str(n, "name")}", $"R.Hist({hm}, {hl}, {Int(c, "ring_depth")}L, {Int(c, "ring_size") - 1}L, ref s.err)");
++                    string hfp = Str(c, "type") == "f64" ? VarFp(Str(c, "name"), c) : null;
++                    if (!inSite) HistReadsAll++;
++                    if (SpHist && ScalarRing(c) && curDelay != null && Int(c, "delay") == curDelay && !inSite)
++                    {
++                        var tn = n.GetProperty("t"); long? k = null;
++                        if (Str(tn, "op") == "month") k = 0;
++                        else if (Str(tn, "op") == "sub" && Str(tn.GetProperty("a"), "op") == "month" && Str(tn.GetProperty("b"), "op") == "const" && tn.GetProperty("b").GetProperty("value").ValueKind == JsonValueKind.Number) k = JInt(tn.GetProperty("b").GetProperty("value"));
++                        // the ring's latest written month at the read: t if the cell comes earlier in the month, else t - 1
++                        string rn = Str(n, "name"), me = Str(curBody, "name");
++                        bool later = cellOrder[rn] >= cellOrder[me];
++                        long age = (k ?? -1000) - (later ? 1 : 0), sh = Int(n, "shift"), dp = Int(c, "ring_depth");
++                        // R.Hist cannot fire on this path except through m < 0, which the test keeps: m <= lat, lat - m <= depth
++                        if (k != null && age >= 0 && age <= dp && sh + k >= 0 && sh + k <= dp)
++                        {
++                            HistReads++;
++                            return R($"(({hm}) >= 0L ? s.h{age}_{Str(n, "name")} : {ring})", BType(c), hfp);
++                        }
++                    }
++                    return R(ring, BType(c), hfp);
+                 }
+             case "call_pure":
+                 {
+@@ -276,6 +294,169 @@
+     // OFF by default (alignment rule R3: no memoising of maths calls beyond the schedule); PILOT_HOIST=1 turns it
+     // on, as a labelled extra.
+     readonly List<string> hoists = new();
++    // ---- speed copy: switches and site classes
++    static readonly string[] SPEED = (Environment.GetEnvironmentVariable("PILOT_SPEED") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
++    bool SpCache => form == "loop" && SPEED.Contains("cache");
++    bool SpHist => form == "loop" && SPEED.Contains("hist");
++    bool SpLocals => form == "loop" && SPEED.Contains("locals");
++    readonly Dictionary<string, List<string>> cellLines = new();   // each cell's method text (for the locals form)
++    // the cell's body as statements of a part: its locals in a block, `return X;` -> local assignment and a jump
++    List<string> InlineCell(string nm)
++    {
++        var L = cellLines[nm]; int a = L.FindIndex(x => x.Trim() == "{"), b = L.FindLastIndex(x => x.Trim() == "}");
++        var o = new List<string> { "        {" };
++        foreach (var x in L.Skip(a + 1).Take(b - a - 1))
++            o.Add("    " + System.Text.RegularExpressions.Regex.Replace(x, @"\breturn ([^;]+);", m => $"{{ lc_{nm} = {m.Groups[1].Value}; goto E_{nm}; }}"));
++        o.Add("        }"); o.Add($"        E_{nm}: ;");
++        return o;
++    }
++    public readonly Dictionary<string, int> SiteClasses = new() { ["a"] = 0, ["b"] = 0, ["c"] = 0, ["memo"] = 0, ["const"] = 0 };
++    public int HistRings, HistReads, HistReadsAll, LocalsCells, LocalsLoads;
++    readonly List<(string ct, string code)> polSites = new();          // (b): computed in Init
++    readonly List<(string ct, string key, string code)> yearSites = new(); // (c): recomputed when key changes
++    readonly List<string> yearMethods = new();
++    Dictionary<string, JsonElement> curLocals = new();   // the current body's locals with one top-level let (their expression)
++    long? curDelay;                                      // the current cell's delay; null in a function
++    readonly Dictionary<string, (int k, string key)> cellCls = new();
++    // the class of an expression: 0 policy constant, 1 one year step (key: code of the floordiv), 2 anything else
++    (int k, string key) Klass(JsonElement n, int depth = 0)
++    {
++        if (depth > 60) return (2, null);
++        if (n.ValueKind == JsonValueKind.Array) return Join(n.EnumerateArray().Select(x => Klass(x, depth + 1)));
++        if (n.ValueKind != JsonValueKind.Object) return (0, null);
++        string op = Str(n, "op");
++        switch (op)
++        {
++            case "const": case "data_scalar": case "data_policy": case "const_ref": return (0, null);
++            case "month": case "param": case "hist": case "call_pure": case "call_keyed": return (2, null);
++            case "local":
++                return curLocals.TryGetValue(Str(n, "name"), out var le) ? Klass(le, depth + 1) : (2, null);
++            case "cur":
++                {
++                    string nm = Str(n, "name"); var c = cells[nm];
++                    if (curDelay == null || Int(c, "delay") != curDelay) return (2, null);
++                    return CellKlass(nm);
++                }
++            case "floordiv":
++                {
++                    var b = n.GetProperty("b");
++                    if (Str(b, "op") == "const" && b.GetProperty("value").ValueKind == JsonValueKind.Number && b.GetProperty("value").GetDouble() == 12 && TimeAffine(n.GetProperty("a")))
++                        return (1, E(n).c);
++                    break;
++                }
++        }
++        var parts = new List<(int, string)>();
++        foreach (var pr in n.EnumerateObject()) if (pr.Name != "op") parts.Add(Klass(pr.Value, depth + 1));
++        return Join(parts);
++    }
++    static (int k, string key) Join(IEnumerable<(int k, string key)> xs)
++    {
++        int k = 0; string key = null;
++        foreach (var (a, b) in xs)
++        {
++            if (a == 2) return (2, null);
++            if (a == 1) { if (key != null && key != b) return (2, null); key = b; k = 1; }
++        }
++        return (k, key);
++    }
++    // t, t + policy constant, or a same-delay cell whose body is `return t + policy constant` (duration_mth)
++    bool TimeAffine(JsonElement a)
++    {
++        string op = Str(a, "op");
++        if (op == "month") return true;
++        if (op == "add") return (Str(a.GetProperty("a"), "op") == "month" && Klass0(a.GetProperty("b"))) || (Str(a.GetProperty("b"), "op") == "month" && Klass0(a.GetProperty("a")));
++        if (op == "cur" && curDelay != null)
++        {
++            var c = cells[Str(a, "name")];
++            if (Int(c, "delay") != curDelay) return false;
++            var st = c.GetProperty("stmts");
++            return st.GetArrayLength() == 1 && Str(st[0], "s") == "return" && TimeAffine(st[0].GetProperty("x")) && Arr(c, "locals").Count() == 0;
++        }
++        return false;
++    }
++    bool Klass0(JsonElement x) { var (k, _) = Klass(x); return k == 0; }
++    (int k, string key) CellKlass(string nm)
++    {
++        if (cellCls.TryGetValue(nm, out var r)) return r;
++        cellCls[nm] = (2, null);                       // a cycle is "anything else"
++        var c = cells[nm];
++        var saved = curLocals; curLocals = TopLets(c);
++        // the value depends on every expression of the body: conditions, lets and returns
++        var res = Join(AllExprs(c.GetProperty("stmts")).Select(x => Klass(x)));
++        curLocals = saved;
++        return cellCls[nm] = res;
++    }
++    IEnumerable<JsonElement> AllExprs(JsonElement stmts)
++    {
++        foreach (var st in stmts.EnumerateArray())
++        {
++            switch (Str(st, "s"))
++            {
++                case "let": case "return": yield return st.GetProperty("x"); break;
++                case "if":
++                    yield return st.GetProperty("c");
++                    foreach (var x in AllExprs(st.GetProperty("then"))) yield return x;
++                    foreach (var x in AllExprs(st.GetProperty("else"))) yield return x;
++                    break;
++                case "raise": yield return JsonDocument.Parse("{\"op\": \"month\"}").RootElement; break;   // anything else
++            }
++        }
++    }
++    // locals assigned exactly once, by a top-level let (others: "anything else")
++    Dictionary<string, JsonElement> TopLets(JsonElement body)
++    {
++        var count = new Dictionary<string, int>(); var top = new Dictionary<string, JsonElement>();
++        void Walk(JsonElement L, bool atTop)
++        {
++            foreach (var st in L.EnumerateArray())
++            {
++                string s = Str(st, "s");
++                if (s == "let") { string nm = Str(st, "name"); count[nm] = count.GetValueOrDefault(nm) + 1; if (atTop) top[nm] = st.GetProperty("x"); }
++                if (s == "if") { Walk(st.GetProperty("then"), false); Walk(st.GetProperty("else"), false); }
++            }
++        }
++        Walk(body.GetProperty("stmts"), true);
++        return top.Where(kv => count[kv.Key] == 1).ToDictionary(kv => kv.Key, kv => kv.Value);
++    }
++    // the site's code with its locals replaced by their expressions (classes 0 and 1 only use such locals)
++    string Inlined(JsonElement n)
++    {
++        var json = n.GetRawText();
++        var doc = JsonDocument.Parse(Subst(JsonDocument.Parse(json).RootElement));
++        return E(doc.RootElement).c;
++    }
++    string Subst(JsonElement n)
++    {
++        if (n.ValueKind == JsonValueKind.Object)
++        {
++            if (Str(n, "op") == "local" && curLocals.TryGetValue(Str(n, "name"), out var le)) return Subst(le);
++            return "{" + string.Join(",", n.EnumerateObject().Select(pr => JsonSerializer.Serialize(pr.Name) + ":" + Subst(pr.Value))) + "}";
++        }
++        if (n.ValueKind == JsonValueKind.Array) return "[" + string.Join(",", n.EnumerateArray().Select(Subst)) + "]";
++        return n.GetRawText();
++    }
++    bool inSite;
++    // a site of class (b) or (c): the cached form; null for the run-time memo
++    string Cached(JsonElement n)
++    {
++        if (!SpCache || inConst || inSite) return null;
++        var args = n.EnumerateObject().Where(pr => pr.Name is "a" or "b" or "x").Select(pr => Klass(pr.Value)).ToList();
++        var (k, key) = Join(args);
++        if (k == 2) return null;
++        if (k == 1 && curDelay == null && !(Str(curBody, "name") is string)) return null;
++        string ct = CType("f64", Fpn(n));
++        inSite = true; string code = Inlined(n); inSite = false;
++        if (k == 0 && code.Contains("s.c_")) { k = 1; key = "0L"; }   // a current cell: not known in Init, cached at the site
++        if (k == 0)
++        {
++            int i = polSites.Count; polSites.Add((ct, code)); SiteClasses["b"]++;
++            return $"R.Use(s.cb{i}, s.ce{i}, ref s.err)";
++        }
++        int j = yearSites.Count; yearSites.Add((ct, key, code)); SiteClasses["c"]++;
++        yearMethods.Add($"    [MethodImpl(MethodImplOptions.NoInlining)] static {ct} Y{j}(Book B, ref {St} s, long t{CurPars}) {{ long k = {key}; int e = s.err; s.err = 0; s.yr{j} = {code}; s.ye{j} = s.err; s.err = e | s.ye{j}; s.yk{j} = k; return s.yr{j}; }}");
++        return $"(s.yk{j} == ({key}) ? R.Use(s.yr{j}, s.ye{j}, ref s.err) : Y{j}(B, ref s, t{CurArgs}))";
++    }
++    JsonElement curBody; string CurPars = "", CurArgs = "";
+     bool inConst;
+     public bool Hoist = false;
+     public static readonly bool Round64 = Environment.GetEnvironmentVariable("PILOT_ROUND64") == "1";
+@@ -284,7 +465,10 @@
+     bool Red32 => prec == "f32" && Environment.GetEnvironmentVariable("PILOT_RED64") != "1";
+     string PowF(JsonElement n, string a, string b)
+     {
+-        if (!Hoist || inConst) return $"R.Pow({a}, {b}, ref s.err)";
++        if (inConst) SiteClasses["const"]++;
++        if (Cached(n) is string cp) return cp;
++        if (!Hoist || inConst || inSite) return $"R.Pow({a}, {b}, ref s.err)";
++        if (!inSite) SiteClasses["memo"]++;
+         int i = hoists.Count; hoists.Add(CType("f64", Fpn(n)));
+         return $"R.PowM({a}, {b}, ref s.pa{i}, ref s.pb{i}, ref s.pr{i}, ref s.pe{i}, ref s.err)";
+     }
+@@ -293,7 +477,10 @@
+     // is always recomputed, so -0 and +0 keep their own results). Slot fields pa (argument) and pr (result).
+     string Memo1(JsonElement n, string f, string x)
+     {
+-        if (!Hoist || inConst) return $"R.{f}({x})";
++        if (inConst) SiteClasses["const"]++;
++        if (Cached(n) is string cp) return cp;
++        if (!Hoist || inConst || inSite) return $"R.{f}({x})";
++        if (!inSite) SiteClasses["memo"]++;
+         int i = hoists.Count; hoists.Add(CType("f64", Fpn(n)));
+         return $"R.{f}M({x}, ref s.pa{i}, ref s.pr{i})";
+     }
+@@ -333,6 +520,9 @@
+     // method with its own inlining budget, and the cell functions force-inlined into the parts. Measured (1 worker,
+     // best of 5): VA +20%; on the smaller months (MYGA 79, ULSG 95, DV01 38 cells) it gained nothing or lost, so they
+     // stay one method with the JIT's own inlining. PILOT_MONTH_SPLIT=K and PILOT_CPU_INLINE=0/1 override.
++    bool ScalarRing(JsonElement c) => Int(c, "ring_depth") <= 2;
++    Dictionary<string, int> _order;
++    Dictionary<string, int> cellOrder => _order ??= Arr(S.GetProperty("month"), "cells").Select((c, i) => (Str(c, "name"), i)).ToDictionary(x => x.Item1, x => x.Item2);
+     bool BigMonth => form != "gpu" && Arr(S.GetProperty("month"), "cells").Count() > 120;
+     int MonthSplit => int.TryParse(Environment.GetEnvironmentVariable("PILOT_MONTH_SPLIT"), out int ms) ? ms : BigMonth ? 24 : 0;
+     bool CpuInline => Environment.GetEnvironmentVariable("PILOT_CPU_INLINE") is string ci && ci.Length > 0 ? ci == "1" : BigMonth;
+@@ -342,6 +532,9 @@
+     {
+         string bct = BType(body), lfp = VarFp(Str(body, "name"), body);
+         var w = new List<string>();
++        curBody = body; curLocals = TopLets(body);
++        curDelay = name.StartsWith("C_") && body.TryGetProperty("delay", out var dl) ? dl.GetInt64() : null;
++        CurPars = pars.StartsWith(", long t") ? pars[", long t".Length..] : ""; CurArgs = string.Concat(System.Text.RegularExpressions.Regex.Matches(CurPars, @"long (p_\w+)").Select(m => ", " + m.Groups[1].Value));
+         string formula = Str(body, "formula") ?? "";
+         if (formula.Length > 0) w.Add($"    // {formula.Split('\n')[0]}");
+         w.Add($"    {Inl}internal static {bct} {name}(Book B, ref {St} s{pars})");
+@@ -430,7 +623,7 @@
+         inConst = true;
+         foreach (var c in Arr(S, "constants")) bodies.AddRange(Method($"K0_{Str(c, "name")}", c, ""));
+         inConst = false;
+-        foreach (var c in Arr(S.GetProperty("month"), "cells")) bodies.AddRange(Method($"C_{Str(c, "name")}", c, ", long t"));
++        foreach (var c in Arr(S.GetProperty("month"), "cells")) { var ml = Method($"C_{Str(c, "name")}", c, ", long t"); cellLines[Str(c, "name")] = ml; bodies.AddRange(ml); }
+         foreach (var f in Arr(S, "pure_functions"))
+         {
+             var ps = Arr(f, "params").Skip(1).Select(p => p.GetString()).ToList();
+@@ -469,6 +662,9 @@
+         foreach (var f in Arr(S, "pure_functions"))
+             if (f.TryGetProperty("month_cached", out var mc) && mc.GetBoolean()) w.Add($"    public long lt_{Str(f, "name")}; public {BType(f)} lv_{Str(f, "name")};");
+         for (int i = 0; i < hoists.Count; i++) w.Add($"    public {hoists[i]} pa{i}, pb{i}, pr{i}; public int pe{i};");
++        for (int i = 0; i < polSites.Count; i++) w.Add($"    public {polSites[i].ct} cb{i}; public int ce{i};");
++        for (int i = 0; i < yearSites.Count; i++) w.Add($"    public {yearSites[i].ct} yr{i}; public long yk{i}; public int ye{i};");
++        if (SpHist) foreach (var c in rings.Values) if (ScalarRing(c)) { HistRings++; w.Add($"    public {BType(c)} " + string.Join(", ", Enumerable.Range(0, (int)Int(c, "ring_depth") + 1).Select(a => $"h{a}_{Str(c, "name")}")) + ";"); }
+         w.Add("}"); w.Add("");
+         w.Add($"public static partial class {Cls}"); w.Add("{");
+         w.Add($"    public const int NQ = {Q.Count}, T = {T}, DMAX = {dmax}, P = {Int(inputs, "points")}, NDISC = {discrete.Count}, TIMING = {Int(inputs, "timing_policies")};");
+@@ -501,6 +697,8 @@
+             if (f.TryGetProperty("month_cached", out var mc) && mc.GetBoolean()) w.Add($"        s.lt_{Str(f, "name")} = -1;");
+         foreach (var c in Arr(S, "constants")) w.Add($"        s.k_{Str(c, "name")} = K0_{Str(c, "name")}(B, ref s);");
+         for (int i = 0; i < hoists.Count; i++) w.Add($"        s.pa{i} = {hoists[i]}.NaN;");
++        for (int i = 0; i < yearSites.Count; i++) w.Add($"        s.yk{i} = long.MinValue;");
++        for (int i = 0; i < polSites.Count; i++) w.Add($"        {{ int e = s.err; s.err = 0; s.cb{i} = {polSites[i].code}; s.ce{i} = s.err; s.err = e; }}");
+         string hzc = $"s.k_{Str(hz, "constant")}";
+         w.Add($"        long L = s.err != 0 ? 0L : {(Str(hz, "type") == "f64" ? "R.F2I((double)" + hzc + ")" : hzc)};");
+         w.Add($"        if (L > T) {{ s.err |= {ERR["HORIZON"]}; L = T; }}");
+@@ -510,12 +708,14 @@
+         var dpos = discrete.Select((nm, j) => (nm, j)).ToDictionary(x => x.nm, x => x.j);
+         // each cell as a guarded statement (Month) and, for the loop form, unguarded (MonthFast): the same cells in the
+         // same order without the month-range tests, called only for months where every cell and output is in range
+-        var gl = new List<string>(); var fl = new List<string>(); long fmax = 0;
++        var gl = new List<string>(); var fl = new List<string>(); var fn = new List<string>(); var fb = new List<string>(); long fmax = 0;
+         foreach (var c in Arr(S.GetProperty("month"), "cells"))
+         {
+             string nm = Str(c, "name"), ct = BType(c); long delay = Int(c, "delay"); fmax = Math.Max(fmax, delay);
+             string body = $"s.c_{nm} = C_{nm}(B, ref s, t);";
+             if (Has(c, "ring_size")) body += " " + At($"s.r_{nm}", Start ? $"(t - s.T0) & {Int(c, "ring_size") - 1}L" : $"t & {Int(c, "ring_size") - 1}L") + $" = s.c_{nm};";
++            if (Has(c, "ring_size") && SpHist && ScalarRing(c))
++                for (long a = Int(c, "ring_depth"); a >= 0; a--) body += a > 0 ? $" s.h{a}_{nm} = s.h{a - 1}_{nm};" : $" s.h0_{nm} = s.c_{nm};";
+             if (dpos.TryGetValue(nm, out int jj))
+             {
+                 string v = ct == "bool" ? $"(s.c_{nm} ? 1L : 0L)" : $"s.c_{nm}";
+@@ -523,7 +723,7 @@
+             }
+             string cond = Start ? "t >= s.T0 && t < L" : delay == 0 ? "t < L" : "t >= 0 && t < L";
+             gl.Add($"        t = t0 - {delay}L; if ({cond}) {{ {body} }} else s.c_{nm} = {Zero(ct)};");
+-            fl.Add($"        t = t0 - {delay}L; {body}");
++            fl.Add($"        t = t0 - {delay}L; {body}"); fn.Add(nm); fb.Add(body);
+         }
+         var go = new List<string>(); var fo = new List<string>();
+         foreach (var q in Q)
+@@ -536,6 +736,28 @@
+             go.Add($"        o[{Int(q, "index")}] = ({cond}) ? {v} : {z};");
+             fo.Add($"        o[{Int(q, "index")}] = {v};");
+         }
++        // a part of MonthFast with its cells as locals
++        List<string> LocalsPart(int i0, int n)
++        {
++            var body = new List<string>(); var mine = fn.Skip(i0).Take(n).ToList();
++            for (int j = i0; j < i0 + n; j++)
++            {
++                string nm = fn[j]; long delay = Int(cells[nm], "delay");
++                body.Add($"        t = t0 - {delay}L;");
++                body.AddRange(InlineCell(nm));
++                string rest = fb[j].Replace($"s.c_{nm} = C_{nm}(B, ref s, t);", "").Trim();
++                if (rest.Length > 0) body.Add("        " + rest);
++            }
++            var text = string.Join("\n", body);
++            text = System.Text.RegularExpressions.Regex.Replace(text, @"\bs\.c_(\w+)\b", m => "lc_" + m.Groups[1].Value);
++            var used = System.Text.RegularExpressions.Regex.Matches(text, @"\blc_(\w+)\b").Select(m => m.Groups[1].Value).Distinct().ToList();
++            var o = new List<string>();
++            foreach (var u in used) o.Add($"        {BType(cells[u])} lc_{u} = " + (mine.Contains(u) ? "default;" : $"s.c_{u};"));
++            o.Add(text);
++            foreach (var u in mine) o.Add($"        s.c_{u} = lc_{u};");
++            LocalsCells += mine.Count; LocalsLoads += used.Count(u => !mine.Contains(u));
++            return o;
++        }
+         void EmitMonth(string name, List<string> cl, List<string> ol)
+         {
+             // loop form: the cells in parts of MonthSplit, each its own method (its own inlining budget), in order
+@@ -544,7 +766,12 @@
+             var parts = new List<List<string>>();
+             if (MonthSplit > 0 && form != "gpu")
+             {
+-                for (int i = 0; i < cl.Count; i += MonthSplit) { parts.Add(cl.Skip(i).Take(MonthSplit).ToList()); w.Add($"        {name}Part{parts.Count - 1}(B, ref s, t0, disc, dbase, wdisc);"); }
++                for (int i = 0; i < cl.Count; i += MonthSplit)
++                {
++                    var part = cl.Skip(i).Take(MonthSplit).ToList();
++                    if (SpLocals && name == "MonthFast") part = LocalsPart(i, Math.Min(MonthSplit, cl.Count - i));
++                    parts.Add(part); w.Add($"        {name}Part{parts.Count - 1}(B, ref s, t0, disc, dbase, wdisc);");
++                }
+             }
+             else w.AddRange(cl);
+             w.AddRange(ol);
+@@ -564,10 +791,12 @@
+             w.Add($"    [MethodImpl(MethodImplOptions.AggressiveInlining)] public static bool Full(ref {St} s, long t0) => t0 >= {(Start ? "s.T0 + " : "")}{fmax}L && t0 < s.L;");
+         }
+         w.AddRange(bodies);
++        w.AddRange(yearMethods);
+         w.Add("}");
+         return string.Join("\n", w) + "\n";
+     }
+ 
++    static Gen G2;
+     public static int Main(string[] a)
+     {
+         if (a[0] == "check-cpu") return CheckCpu.Run(a[1..]);
+@@ -582,7 +811,7 @@
+             // nested levels (spec 10): the policy level as M/State, the item level as V/VState, one Book for both
+             if (lv.GetArrayLength() != 1) { Console.Error.WriteLine("Gen: one item level is supported"); return 2; }
+             var lsch = lv[0].GetProperty("schedule");
+-            var g2 = new Gen(lsch, a[1], a[2]) { Hoist = hoist, Cls = "V", St = "VState", Header = false };
++            var g2 = new Gen(lsch, a[1], a[2]) { Hoist = hoist, Cls = "V", St = "VState", Header = false }; G2 = g2;
+             var names = g.BookFields.Select(f => Str(f, "name")).ToHashSet();
+             g.BookFields.AddRange(g2.BookFields.Where(f => !names.Contains(Str(f, "name"))));
+             g2.BookFields = g.BookFields;
+@@ -592,6 +821,8 @@
+         else { text = g.Emit(); memo = g.hoists.Count; }
+         File.WriteAllText(a[3], text);
+         Console.Error.WriteLine($"Gen: {memo} call sites memoised (pow, expm1, log1p)");
++        foreach (var gg in new[] { g }.Concat(S.TryGetProperty("levels", out var lv2) && lv2.ValueKind == JsonValueKind.Array && lv2.GetArrayLength() > 0 ? new[] { G2 } : new Gen[0]))
++            Console.Error.WriteLine($"Gen speed {gg.Cls}: sites " + string.Join(" ", gg.SiteClasses.Select(kv => $"{kv.Key}={kv.Value}")) + $"; rings depth<=2 {gg.rings.Values.Count(c => gg.ScalarRing(c))} of {gg.rings.Count}; hist reads scalar {gg.HistReads} of {gg.HistReadsAll}; locals: {gg.LocalsCells} cells in parts, {gg.LocalsLoads} loads at part starts");
+         // the inputs folder the schedule names, resolved once here (no Python on the run-time path)
+         if (a.Length > 4) File.WriteAllText(a[4], Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(a[0])), S.GetProperty("inputs").GetProperty("dir").GetString())) + "\n");
+         return 0;
+--- dotnet/src/R.cs	2026-12-10 18:45:31.054566997 -0400
++++ dotnet-speed/src/R.cs	2026-12-11 06:35:49.072644283 -0400
+@@ -44,6 +44,9 @@
+         if (a != pa || b != pb) { int e = 0; pr = Pow(a, b, ref e); pe = e; pa = a; pb = b; }
+         err |= pe; return pr;
+     }
++    // speed copy: a cached site's value, its flags merged at the use
++    [MethodImpl(AI)] public static double Use(double v, int e, ref int err) { err |= e; return v; }
++    [MethodImpl(AI)] public static float Use(float v, int e, ref int err) { err |= e; return v; }
+     // expm1 / log1p memoised on the last argument (Gen.Memo1)
+     [MethodImpl(AI)] public static double Expm1M(double x, ref double pa, ref double pr) { if (x != pa || x == 0.0) { pr = Expm1(x); pa = x; } return pr; }
+     [MethodImpl(AI)] public static float Expm1M(float x, ref float pa, ref float pr) { if (x != pa || x == 0.0f) { pr = Expm1(x); pa = x; } return pr; }
+--- dotnet/src/Data.cs	2026-12-10 07:44:04.078507917 -0400
++++ dotnet-speed/src/Data.cs	2026-12-11 06:49:14.338565923 -0400
+@@ -50,7 +50,11 @@
+     public static int Emit(Dictionary<string, object> o)
+     {
+         Console.Out.Flush();
++#if AOT
++        Console.WriteLine(JsonSerializer.Serialize(o, AotJson.Default.DictionaryStringObject));
++#else
+         Console.WriteLine(JsonSerializer.Serialize(o));
++#endif
+         return o.TryGetValue("ok", out var ok) && ok is bool b && b ? 0 : 1;
+     }
+ 
+@@ -64,3 +68,27 @@
+ 
+     public static double Reps() => double.TryParse(Environment.GetEnvironmentVariable("PILOT_REPS"), out var r) ? r : 3;
+ }
++
++#if AOT
++// the result line's value types, for the AOT build's source-generated serializer
++[System.Text.Json.Serialization.JsonSerializable(typeof(Dictionary<string, object>))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(List<double>))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(List<long>))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(List<string>))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(List<object>))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(List<Dictionary<string, object>>))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(Dictionary<string, double>))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(Dictionary<string, long>))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(double[]))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(long[]))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(int[]))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(string[]))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(object[]))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(string))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(bool))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(int))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(long))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(double))]
++[System.Text.Json.Serialization.JsonSerializable(typeof(float))]
++internal partial class AotJson : System.Text.Json.Serialization.JsonSerializerContext { }
++#endif
+--- dotnet/run.sh	2026-12-10 18:45:31.054566997 -0400
++++ dotnet-speed/run.sh	2026-12-11 06:29:31.089120578 -0400
+@@ -63,7 +63,7 @@
+ # is stale and is rebuilt (a build folder kept from an earlier schedule must never run)
+ stamp() {  # stamp FORM MODEL PREC
+   { cat "$SCHED/$2.json" "$HERE"/src/*.cs "$HERE/src/Backend.csproj.in" "$HERE"/gen/Gen/*.cs "$HERE"/data/*.cs
+-    echo "$1 $3 $RS hoist=${PILOT_HOIST:-} red64=${PILOT_RED64:-} round64=${PILOT_ROUND64:-}"; } | sha256sum | cut -c1-16; }
++    echo "$1 $3 $RS hoist=${PILOT_HOIST:-} red64=${PILOT_RED64:-} round64=${PILOT_ROUND64:-} speed=${PILOT_SPEED:-} aot=${PILOT_AOT:-}"; } | sha256sum | cut -c1-16; }
+ built() { local s=""; [ "$1" = gpu ] && s="$RS"; local d="$BUILD/$2/$1-$3$s"
+   [ -f "$d/bin/Release/net10.0/Backend.dll" ] && [ -f "$BUILD/$2/inputs_dir" ] && [ "$(cat "$d/stamp" 2>/dev/null)" = "$(stamp "$1" "$2" "$3")" ]; }
+ # the inputs a run reads: the folder `./run.sh data-prep MODEL OUT` prepared natively, else the schedule's shipped one
