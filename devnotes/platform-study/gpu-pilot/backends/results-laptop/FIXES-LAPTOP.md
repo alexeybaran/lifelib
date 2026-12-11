@@ -426,3 +426,31 @@ and the precision tests. Then `--recheck`.
 
 The timed cells of this rerun are superseded by the phase 3 rerun (decision C). The contraction cost is measured
 there as a labelled extra.
+
+## Fix 8. Runner: GPU calibration in f32 and f64, repeated when off; calibrated partial reruns (decision B)
+
+**Fault.** The phase 3 drift calibration ran in f32 only (cpp, MYGA, 100,000). Mojo's GPU f64 cells in the
+original run were 20% to 36% slower than the same binary an hour later, while the f32 calibration read +2.0% just
+after them (`REPORT.md`, "Which numbers come from reruns"). So an f64 slowdown was invisible. A calibration that read
+high (+24.7% after cpp) was recorded once, with nothing to show whether the GPU was still in that state for the next
+platform.
+
+**Change.** `backends/runner/run_platforms.py`:
+- `Runner.calibrate(label, gpu, prec)`: the GPU calibration in f32 (`calibration/gpu`, as before) or f64
+  (`calibration/gpu-f64`); drift keys `gpu cpp myga 100000 f32` and `... f64`. It returns the best seconds and the
+  first of its series.
+- `main`, `calibrate(ph, label)`: in phase 3 both precisions run at the start of the phase (before the first
+  platform), after every platform, and at the end. If one is more than 5% off the first of its series
+  (`CAL_REPEAT_OFF`), the runner waits 60 s (`CAL_REPEAT_WAIT_S`) and repeats it once before the next platform. Both
+  are recorded, the repeat labelled "..., repeated after 60 s". The CPU calibration of phase 2 follows the same rule.
+- `calibration_ready(a, gpu, prec)`: checks for cpp's MYGA GPU build in the precision asked.
+- `calibration_plan`: the phase 3 prediction allows for the two calibrations.
+- `--calibrate LABEL` (with `--no-report`): a partial rerun runs the calibration as a full run does and records it in
+  `drift-LABEL.json`, beside the run's own `drift.json`. `--recheck` shows each such series in the Drift table as
+  "LABEL: <calibration>".
+- `EXTRAS`: Mojo with `PILOT_GPU_CONTRACT=fast` (contraction on, the old behaviour) on ULSG 1,000,000, f64 and f32,
+  a labelled extra that measures the cost of fix 7's setting.
+- The docstring describes the calibration and the new extra.
+
+**Check.** The runner compiles, and `--predict` plans the phase 3 rerun with both calibrations. The calibrations
+themselves run in the phase 3 rerun (fix 9).

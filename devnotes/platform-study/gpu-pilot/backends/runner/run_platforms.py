@@ -40,7 +40,10 @@ The laptop runs one stage, `full`, in three phases (owner, 10 December); it reus
   MYGA's loop-build f64 and gpu-build f32 are run a second time at once, nothing changed ("rebuild, no change":
   one sample per platform and form).
   Drift: the calibration command (cpp, MYGA, timing book, 1 worker, f64) at the start of phase 2, after each
-  platform and at its end; in phase 3 its GPU twin (cpp, MYGA, 100,000, f32).
+  platform and at its end; in phase 3 its GPU twins (cpp, MYGA, 100,000, f32 and f64; f64 added on the laptop, fix
+  8). A calibration more than 5% off the first of its series is repeated once after 60 s; both are recorded.
+  Mojo's GPU form with contraction on (PILOT_GPU_CONTRACT=fast, ULSG 1,000,000 f64 and f32) is a labelled extra:
+  the cost of the contraction-off setting (laptop fix 7).
   Not on the laptop: gpu-check-cpu, the recursive rebuild after the one-formula change, dv01_25bp.
 
 Diagnostics (diagnostics.py): runs.jsonl, one record per command (also skipped and failed): what, how (command
@@ -1224,19 +1227,20 @@ class Runner:
         return (not diff), ("build stamp differs: " + "; ".join(diff)) if diff else ""
 
     # ------------------------------------------------------------------ drift calibration
-    def calibrate(self, label, gpu=False):
-        """The fixed calibration command (cpp, MYGA): loop f64 timing book on 1 worker, or GPU f32 at 100,000."""
+    def calibrate(self, label, gpu=False, prec="f32"):
+        """The fixed calibration command (cpp, MYGA): loop f64 timing book on 1 worker, or GPU at 100,000 in f32 or
+        (laptop fix 8) f64. Returns the best seconds, or None."""
         spec = "cpp"
         out = os.path.join(self.a.out, "calibration")
         env = self.env_of(spec, "myga")
-        args = (["gpu-run", "myga", "100000", "f32", os.path.join(out, "gpu")] if gpu else
+        args = (["gpu-run", "myga", "100000", prec, os.path.join(out, "gpu" if prec == "f32" else "gpu-f64")] if gpu else
                 ["loop-run", "myga", "timing", 1, "f64", os.path.join(out, "loop")])
         t = {"part": "gpu" if gpu else "loop", "form": "gpu" if gpu else "loop", "model": "myga",
              "book": args[2], "n": book_n(sched("myga"), args[2]), "workers": 1, "prec": args[-2], "kind": "calibration"}
         pre = self.pre(t["part"])
         r = call(spec, None, args, self.a.timeout, dict(env, PILOT_REPS="3"))
         self.post(self.ctx_of(spec, t, kind="calibration", calibration=label), r, dict(env, PILOT_REPS="3"), pre)
-        key = "gpu cpp myga 100000 f32" if gpu else "cpu cpp myga timing x1 f64"
+        key = f"gpu cpp myga 100000 {prec}" if gpu else "cpu cpp myga timing x1 f64"
         self.drift.setdefault(key, []).append({"when": label, "time": D.now_iso(), "ok": bool(r.get("ok")),
                                                "best_s": r.get("best_s"), "flags": r.get("flags")})
         json.dump(self.drift, open(self.drift_path, "w"), indent=1)
@@ -1244,6 +1248,7 @@ class Runner:
         log(f"calibration {key} ({label}): " + (f"{r['best_s']:.4f} s" if r.get("ok") else "ERROR " +
                                                 str(r.get("error"))[:200]) +
             (f"; series {min(S):.4f} to {max(S):.4f} s ({(max(S) - min(S)) / min(S) * 100:.1f}%)" if len(S) > 1 else ""))
+        return (r.get("best_s") if r.get("ok") else None), (S[0] if S else None)
 
     # ------------------------------------------------------------------ asset step
     def asset(self, spec, t, res):
@@ -1821,6 +1826,9 @@ GPU_ORDER_OFF = {"julia": {"PILOT_SORT": "0"}, "rust": {"RB_GPU_SORT": "0"}, "do
                  "codon": {"PILOT_GPU_SORT": "0"}, "mojo": {"PILOT_GPU_SORT": "0"},
                  "cpp": {"PILOT_GPU_UNSORTED": "1"}, "jax": {"PILOT_JAX_SORT": "0"}}
 EXTRAS += [(p, env, [("myga", "gpu", "f32", "1000000", 1)], p == "jax") for p, env in GPU_ORDER_OFF.items()]
+# Mojo's GPU form with contraction on, the old behaviour (laptop fix 7): the cost of its contraction-off setting
+EXTRAS += [("mojo", {"PILOT_GPU_CONTRACT": "fast"}, [("ulsg", "gpu", "f64", "1000000", 1),
+                                                      ("ulsg", "gpu", "f32", "1000000", 1)], False)]
 # Worker placement (one worker per physical core), the alternative to each back end's default, from its run.sh or
 # REPORT: Julia and Mojo pin by default (PILOT_PIN=0 turns it off), Codon does not (PILOT_BIND_CORES=1 turns it on),
 # JAX confines to W cores (PILOT_JAX_CPU_PIN=none removes it), C/C++: OMP_PLACES=cores, OMP_PROC_BIND=spread.
@@ -2510,6 +2518,9 @@ def main():
     ap.add_argument("--no-report", action="store_true", help="run the commands (resuming as usual) but write no "
                     "results-*.json, summary, DIAGNOSTICS, agreement or per-platform results.md: for partial reruns, "
                     "followed by --recheck")
+    ap.add_argument("--calibrate", default=None, metavar="LABEL", help="with --no-report: run the drift calibration "
+                    "as a full run does (start of the phase, after each platform, end) and record it in "
+                    "drift-LABEL.json, beside the run's own drift.json (laptop fix 8: the phase 3 rerun)")
     a = ap.parse_args()
     a.parts = (a.parts or ("recursive,loop,check-cpu,precision,asset,extras" if a.cpu_only else
                            "recursive,loop,gpu,precision,asset,extras")).split(",")
@@ -2539,7 +2550,8 @@ def main():
                       (t["kind"] == "data-prep" and t.get("model") in {x[0] for x in need}) or
                       (t.get("model"), t.get("prec"), t["kind"]) in need]
     P = concurrent_builds(predict_plan(P0, rates))
-    cal = [] if a.no_report else calibration_plan(a, P, rates)      # a partial rerun adds no drift calibration
+    # a partial rerun adds no drift calibration, unless --calibrate asks for it (recorded apart from the run's own)
+    cal = [] if (a.no_report and not a.calibrate) else calibration_plan(a, P, rates)
     if cal:
         P["(calibration)"] = cal
     mark_done(P, a)
@@ -2588,6 +2600,9 @@ def main():
         log(f"model folder not found: {a.models_dir} (data-prep will fail; set --models-dir)")
     sampler = D.Sampler(a.out, gpu=not a.cpu_only)
     R = Runner(a, rates, sampler)
+    if a.no_report and a.calibrate:
+        R.drift_path = os.path.join(a.out, f"drift-{re.sub(r'[^A-Za-z0-9_.-]', '-', a.calibrate)}.json")
+        R.drift = json.load(open(R.drift_path)) if os.path.isfile(R.drift_path) else {}
     t_all = time.perf_counter()
     specs = []
     for spec in P:
@@ -2608,12 +2623,24 @@ def main():
     cal_specs = {t["phase"]: t for t in cal}
 
     def calibrate(ph, label):
+        """The phase's calibration: CPU (loop f64), or GPU in f32 and f64 (laptop fix 8). One more than 5% off the
+        first of its series is repeated once after 60 s, before the next platform; both are recorded."""
         t = cal_specs.get(ph)
-        if t and calibration_ready(a, t["gpu"]):
+        if not t:
+            return
+        for prec in (("f32", "f64") if t["gpu"] else ("f64",)):
+            if not calibration_ready(a, t["gpu"], prec):
+                log(f"calibration {label} {prec}: cpp's MYGA {'GPU' if t['gpu'] else 'loop'} {prec} build not ready")
+                continue
             try:
-                R.calibrate(label, gpu=t["gpu"])
+                b, f0 = R.calibrate(label, gpu=t["gpu"], prec=prec)
+                if b and f0 and abs(b - f0) / f0 > CAL_REPEAT_OFF:
+                    log(f"calibration {label} {prec}: {(b - f0) / f0 * 100:+.1f}% against the first: waiting "
+                        f"{CAL_REPEAT_WAIT_S} s and repeating once")
+                    time.sleep(CAL_REPEAT_WAIT_S)
+                    R.calibrate(f"{label}, repeated after {CAL_REPEAT_WAIT_S} s", gpu=t["gpu"], prec=prec)
             except Exception as e:
-                log(f"calibration {label}: runner error {e}")
+                log(f"calibration {label} {prec}: runner error {e}")
     try:
         for ph in sorted({t["phase"] for sp in specs for t in P[sp]}):
             tp = time.perf_counter()
@@ -2780,6 +2807,10 @@ def recheck(a):
     runs = D.RunLog.read(a.out)
     drift_p = os.path.join(a.out, "drift.json")
     drift = json.load(open(drift_p)) if os.path.isfile(drift_p) else {}
+    for f in sorted(glob.glob(os.path.join(a.out, "drift-*.json"))):     # reruns' calibrations (--calibrate)
+        lab = os.path.basename(f)[len("drift-"):-len(".json")]
+        for k, S in json.load(open(f)).items():
+            drift[f"{lab}: {k}"] = S
     try:
         agr = D.agreement(a.out, list(results), a.models.split(","), sched, Refs)
     except Exception as e:
@@ -2916,16 +2947,21 @@ def calibration_plan(a, P, rates):
     else:
         T.append({"spec": "(calibration)", "plat": "cpp", "phase": 2, "part": "calibration", "kind": "calibration",
                   "gpu": False, "pred_s": n * 4.0, "model": "myga"})
-        if "gpu" in a.parts and not a.cpu_only:
+        if "gpu" in a.parts and not a.cpu_only:              # GPU: f32 and f64 (laptop fix 8)
             T.append({"spec": "(calibration)", "plat": "cpp", "phase": 3, "part": "calibration",
-                      "kind": "calibration", "gpu": True, "pred_s": n * 8.0, "model": "myga"})
+                      "kind": "calibration", "gpu": True, "pred_s": n * 12.0, "model": "myga"})
     return T
 
 
-def calibration_ready(a, gpu):
-    """The calibration command needs cpp's MYGA build (loop f64, or GPU f32) from this run's folder."""
+CAL_REPEAT_OFF = 0.05      # a calibration more than 5% off the first of its series is repeated once after a wait
+CAL_REPEAT_WAIT_S = 60
+
+
+def calibration_ready(a, gpu, prec=None):
+    """The calibration command needs cpp's MYGA build (loop f64, or GPU f32 / f64) from this run's folder."""
+    prec = prec or ("f32" if gpu else "f64")
     j = os.path.join(a.out, "cpp", "journal.jsonl")
-    want = json.dumps(["build", "gpu-build" if gpu else "loop-build", "myga", "f32" if gpu else "f64"])
+    want = json.dumps(["build", "gpu-build" if gpu else "loop-build", "myga", prec])
     if not os.path.isfile(j):
         return False
     for ln in open(j):
