@@ -1,0 +1,261 @@
+{
+ "rust32": {
+  "ptx": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/build/myga/f32/kernel.ptx",
+  "ptx_bytes": 264167,
+  "device_functions": 0,
+  "jit_log": "",
+  "entries": {
+   "rb_main": {
+    "registers": 80,
+    "local_bytes_per_thread": 968,
+    "static_shared_bytes": 0,
+    "const_bytes": 0,
+    "max_threads_per_block": 768,
+    "counts_kernel": {
+     "instructions": 6064,
+     "ld.param": 8,
+     "ld/st scalar": 1171,
+     "st.local": 552,
+     "ld.global": 125,
+     "ld.local": 463,
+     "st.global": 16,
+     "f64 ops": 2,
+     "cvt f32<->f64": 2,
+     "atom": 3
+    },
+    "counts_in_loops": {
+     "instructions": 5517,
+     "st.global": 15,
+     "ld/st scalar": 946,
+     "ld.global": 84,
+     "ld.local": 458,
+     "st.local": 361,
+     "f64 ops": 2,
+     "cvt f32<->f64": 2
+    },
+    "loops": 62,
+    "lines": 6642
+   },
+   "rb_reduce": {
+    "registers": 37,
+    "local_bytes_per_thread": 0,
+    "static_shared_bytes": 0,
+    "const_bytes": 0,
+    "max_threads_per_block": 1024,
+    "counts_kernel": {
+     "instructions": 72,
+     "ld.param": 3,
+     "ld/st scalar": 14,
+     "ld.global": 10,
+     "f64 ops": 10,
+     "st.global": 1
+    },
+    "counts_in_loops": {
+     "instructions": 29,
+     "ld.global": 9,
+     "ld/st scalar": 9,
+     "f64 ops": 9
+    },
+    "loops": 2,
+    "lines": 79
+   }
+  }
+ },
+ "cpp32": {
+  "ptx": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/build/myga/f32/bin/kernel.ptx",
+  "ptx_bytes": 186990,
+  "device_functions": 0,
+  "jit_log": "",
+  "entries": {
+   "pilot_kernel": {
+    "registers": 160,
+    "local_bytes_per_thread": 936,
+    "static_shared_bytes": 288,
+    "const_bytes": 128,
+    "max_threads_per_block": 128,
+    "counts_kernel": {
+     "instructions": 5912,
+     "ld.param": 10,
+     "ld/st scalar": 813,
+     "st.local": 361,
+     "ld.global": 83,
+     "st.shared": 17,
+     "st.global": 34,
+     "ld.shared": 8,
+     "ld.local": 260,
+     "f64 ops": 34,
+     "cvt f32<->f64": 17,
+     "atom": 3
+    },
+    "counts_in_loops": {
+     "instructions": 5377,
+     "st.global": 33,
+     "ld/st scalar": 674,
+     "ld.local": 258,
+     "st.local": 304,
+     "ld.global": 42,
+     "ld.param": 1,
+     "f64 ops": 34,
+     "cvt f32<->f64": 17,
+     "st.shared": 16,
+     "ld.shared": 4
+    },
+    "loops": 32,
+    "lines": 6732
+   },
+   "pilot_reduce": {
+    "registers": 40,
+    "local_bytes_per_thread": 0,
+    "static_shared_bytes": 0,
+    "const_bytes": 128,
+    "max_threads_per_block": 1024,
+    "counts_kernel": {
+     "instructions": 82,
+     "ld.param": 4,
+     "ld/st scalar": 11,
+     "f64 ops": 16,
+     "ld.global": 6,
+     "st.global": 1
+    },
+    "counts_in_loops": {
+     "instructions": 25,
+     "ld.global": 5,
+     "f64 ops": 10,
+     "ld/st scalar": 5
+    },
+    "loops": 2,
+    "lines": 95
+   }
+  }
+ },
+ "rust64": {
+  "ptx": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/rust/build/myga/f64/kernel.ptx",
+  "ptx_bytes": 284874,
+  "device_functions": 0,
+  "jit_log": "",
+  "entries": {
+   "rb_main": {
+    "registers": 100,
+    "local_bytes_per_thread": 1536,
+    "static_shared_bytes": 0,
+    "const_bytes": 0,
+    "max_threads_per_block": 512,
+    "counts_kernel": {
+     "instructions": 6226,
+     "ld.param": 14,
+     "ld/st scalar": 1347,
+     "st.local": 630,
+     "ld.global": 125,
+     "f64 ops": 811,
+     "ld.local": 466,
+     "st.global": 16,
+     "call": 6,
+     "atom": 3
+    },
+    "counts_in_loops": {
+     "instructions": 5511,
+     "st.global": 15,
+     "ld/st scalar": 1001,
+     "ld.global": 84,
+     "ld.local": 461,
+     "st.local": 378,
+     "f64 ops": 726,
+     "call": 6,
+     "ld.param": 6
+    },
+    "loops": 63,
+    "lines": 6807
+   },
+   "rb_reduce": {
+    "registers": 37,
+    "local_bytes_per_thread": 0,
+    "static_shared_bytes": 0,
+    "const_bytes": 0,
+    "max_threads_per_block": 1024,
+    "counts_kernel": {
+     "instructions": 72,
+     "ld.param": 3,
+     "ld/st scalar": 14,
+     "ld.global": 10,
+     "f64 ops": 10,
+     "st.global": 1
+    },
+    "counts_in_loops": {
+     "instructions": 29,
+     "ld.global": 9,
+     "ld/st scalar": 9,
+     "f64 ops": 9
+    },
+    "loops": 2,
+    "lines": 79
+   }
+  }
+ },
+ "cpp64": {
+  "ptx": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/cpp/build/myga/f64/bin/kernel.ptx",
+  "ptx_bytes": 247519,
+  "device_functions": 0,
+  "jit_log": "",
+  "entries": {
+   "pilot_kernel": {
+    "registers": 228,
+    "local_bytes_per_thread": 1440,
+    "static_shared_bytes": 544,
+    "const_bytes": 128,
+    "max_threads_per_block": 128,
+    "counts_kernel": {
+     "instructions": 7424,
+     "ld.param": 15,
+     "ld/st scalar": 940,
+     "st.local": 418,
+     "ld.global": 83,
+     "f64 ops": 1592,
+     "st.shared": 17,
+     "st.global": 34,
+     "ld.shared": 8,
+     "ld.local": 260,
+     "call": 5,
+     "atom": 3
+    },
+    "counts_in_loops": {
+     "instructions": 6754,
+     "st.global": 33,
+     "ld/st scalar": 781,
+     "ld.global": 42,
+     "ld.local": 258,
+     "st.local": 351,
+     "f64 ops": 1422,
+     "call": 5,
+     "ld.param": 6,
+     "st.shared": 16,
+     "ld.shared": 4
+    },
+    "loops": 40,
+    "lines": 8658
+   },
+   "pilot_reduce": {
+    "registers": 40,
+    "local_bytes_per_thread": 0,
+    "static_shared_bytes": 0,
+    "const_bytes": 128,
+    "max_threads_per_block": 1024,
+    "counts_kernel": {
+     "instructions": 82,
+     "ld.param": 4,
+     "ld/st scalar": 11,
+     "f64 ops": 16,
+     "ld.global": 6,
+     "st.global": 1
+    },
+    "counts_in_loops": {
+     "instructions": 25,
+     "ld.global": 5,
+     "f64 ops": 10,
+     "ld/st scalar": 5
+    },
+    "loops": 2,
+    "lines": 95
+   }
+  }
+ }
+}

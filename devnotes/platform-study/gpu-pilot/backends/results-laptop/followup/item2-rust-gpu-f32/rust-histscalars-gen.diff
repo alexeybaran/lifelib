@@ -1,0 +1,82 @@
+--- rust/gen.py	2026-12-10 18:45:31.077245320 -0400
++++ rust-item2/gen.py	2026-12-11 08:50:44.080595031 -0400
+@@ -47,6 +47,10 @@
+         self.keyed = {f["name"]: f for f in S["keyed_functions"]}
+         self.rings = {c["name"]: (c["ring_depth"], c["ring_size"]) for c in S["month"]["cells"] if "ring_size" in c}
+         self.cells = {c["name"]: c for c in S["month"]["cells"]}
++        self.hs = os.environ.get("RB_HIST_SCALARS") == "1"
++        self.order = {c["name"]: i for i, c in enumerate(S["month"]["cells"])}
++        self.cur_cell = None
++        self.hs_reads = self.hs_all = 0
+         self.consts = {c["name"]: c for c in S["constants"]}
+         # data fields: index into d.a (arrays) or d.s (scalars)
+         self.arr, self.sca = {}, {}
+@@ -216,10 +220,28 @@
+         if op == "const_ref": return f"st.k_{n['name']}"
+         if op == "cur": return f"st.c_{n['name']}"
+         if op == "hist":
++            nm = n['name']
+             if self.start is None:
+-                return f"{{ let m_ = {E(n['t'])}; h_{n['name']}(st, t + ({int(n['shift'])}_i64), m_) }}"
+-            return (f"{{ let m_ = {E(n['t'])} - st.t0s; "
+-                    f"h_{n['name']}(st, t + ({int(n['shift'])}_i64) - st.t0s, m_) }}")
++                pre, ring = f"let m_ = {E(n['t'])}; ", f"h_{nm}(st, t + ({int(n['shift'])}_i64), m_)"
++            else:
++                pre, ring = f"let m_ = {E(n['t'])} - st.t0s; ", f"h_{nm}(st, t + ({int(n['shift'])}_i64) - st.t0s, m_)"
++            self.hs_all += 1
++            D = self.rings[nm][0]
++            cc = self.cur_cell
++            if self.hs and D <= 2 and cc is not None and self.cells[nm]["delay"] == cc["delay"]:
++                tn, k = n["t"], None
++                if tn.get("op") == "month": k = 0
++                elif tn.get("op") == "sub" and tn["a"].get("op") == "month" and tn["b"].get("op") == "const" \
++                        and isinstance(tn["b"].get("value"), int) and not isinstance(tn["b"].get("value"), bool):
++                    k = tn["b"]["value"]
++                if k is not None:
++                    # the ring's latest written month at the read: t if its cell comes earlier in the month, else t - 1
++                    age = k - (1 if self.order[nm] >= self.order[cc["name"]] else 0)
++                    sh = int(n["shift"])
++                    if 0 <= age <= D and 0 <= sh + k <= D:
++                        self.hs_reads += 1
++                        return f"{{ {pre}if m_ >= 0 {{ st.sh{age}_{nm} }} else {{ {ring} }} }}"
++            return f"{{ {pre}{ring} }}"
+         if op == "call_pure":
+             nm = n["name"]
+             args = [E(a) for a in n["args"]]
+@@ -269,6 +291,7 @@
+     def body(self, fn, name, params, month):
+         """one Rust function for a body; `month` is the body's month expression (None: the parameter t)"""
+         self.bt = self.ty(fn)
++        self.cur_cell = fn if (name == f"m_{fn.get('name')}" and fn.get("name") in self.cells) else None
+         self.lty = {}
+         for l in fn["locals"]:
+             self.lty[l["name"]] = self.fty(fn.get("p")) if l["type"] == "f64" else l["type"]
+@@ -404,6 +427,10 @@
+                 rs = self.rings[c["name"]][1]
+                 o.append(f"    pub r_{c['name']}: [{t}; {rs}],")
+                 init.append(f"r_{c['name']}: [{self.zero(t)}; {rs}]")
++                if self.hs and self.rings[c["name"]][0] <= 2:
++                    for a in range(self.rings[c["name"]][0] + 1):
++                        o.append(f"    pub sh{a}_{c['name']}: {t},")
++                        init.append(f"sh{a}_{c['name']}: {self.zero(t)}")
+         for f in S["pure_functions"]:
+             if f.get("month_cached"):
+                 t = self.ty(f)
+@@ -461,7 +488,7 @@
+             nm, t = c["name"], self.ty(c)
+             ring = ""
+             if nm in self.rings:
+-                ring = f" st.r_{nm}[((t - st.t0s) & {self.rings[nm][1] - 1}) as usize] = v;"
++                ring = f" st.r_{nm}[((t - st.t0s) & {self.rings[nm][1] - 1}) as usize] = v;" + (("".join(f" st.sh{a}_{nm} = st.sh{a - 1}_{nm};" for a in range(self.rings[nm][0], 0, -1)) + f" st.sh0_{nm} = v;") if self.hs and self.rings[nm][0] <= 2 else "")
+             o.append(f"    {{ let t = t0 - {c['delay']}; let v = if t >= st.t0s && t < L {{ let v = m_{nm}(st, d, t);{ring} v }} "
+                      f"else {{ {self.zero(t)} }}; st.c_{nm} = v; }}")
+         o += self.outs(Q)
+@@ -476,7 +503,7 @@
+             nm = c["name"]
+             ring = ""
+             if nm in self.rings:
+-                ring = f" st.r_{nm}[((t - st.t0s) & {self.rings[nm][1] - 1}) as usize] = v;"
++                ring = f" st.r_{nm}[((t - st.t0s) & {self.rings[nm][1] - 1}) as usize] = v;" + (("".join(f" st.sh{a}_{nm} = st.sh{a - 1}_{nm};" for a in range(self.rings[nm][0], 0, -1)) + f" st.sh0_{nm} = v;") if self.hs and self.rings[nm][0] <= 2 else "")
+             o.append(f"    {{ let t = t0 - {c['delay']}; let v = m_{nm}(st, d, t);{ring} st.c_{nm} = v; }}")
+         o += self.outs(Q)
+         o.append("}")
