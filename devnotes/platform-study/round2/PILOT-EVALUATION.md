@@ -583,3 +583,13 @@ Remaining steps: three laptop follow-ups (generic caching on C/C++, Rust's singl
 - Asset and actuarial library availability carries little weight: such libraries are immature, often slow and easy to port. General-purpose platform extensions (data processing, database connectivity, web interfaces and the like) matter more, because it makes little sense to write them only for this engine.
 - Python does not have to be the source of the formulas. This reopens the earlier "option A" decision (Python formulas as the single source, platform code always generated). The research is to revisit everything around platform maintenance, development and use, not to assume the current converter design.
 - Research notes and report: `devnotes/platform-study/research_notes/Actuarial platform selection review/` and `devnotes/platform-study/reports/`.
+
+## Research report delivered (11 December 2026)
+
+The owner stopped the research workers ("Stop all the agents. Do it yourself"); the coordinator completed the research and wrote the report itself.
+
+- Report: `devnotes/platform-study/reports/Actuarial platform selection review.md`.
+- Notes and sources: `devnotes/platform-study/research_notes/Actuarial platform selection review/`.
+- Order followed, as instructed: components of an actuarial system; lifecycle stages with roles and objectives; requirements; authoring routes with Python not assumed; candidates against the whole system, with general-purpose extensions weighted above actuarial and asset libraries.
+- Proposed next steps, awaiting the owner: (1) asset-liability interaction pilot with a solver; (2) direct-authoring trial; (3) difference localisation in the reference evaluator; (4) revised scoring basis with lines for extensions, operations and governance; (5) complexity sizing, scorecard, recommendation.
+

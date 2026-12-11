@@ -362,3 +362,481 @@ Modular is the only language vendor found publishing official agent skills plus 
 ### Gaps
 - I found no official MCP servers or agent guidance from the Rust project, Microsoft/.NET, the Julia language organisation or Exaloop/Codon.
 - No quantitative study of agent productivity per language with tooling held constant was found.
+
+# Part C. General-purpose platform extensions around the engine (high weight)
+
+Status: this part was written by a research worker that the owner stopped before a final verification round. Versions and dates were read from the package registries; statements marked [U] are background knowledge and were not checked against a source.
+
+Method for Part C (11 Dec 2026):
+- **Versions and dates** come from registry APIs: PyPI JSON, crates.io API, and the NuGet v3 registration API (latest stable listed version, with publish date).
+- **Julia** versions come from `JuliaRegistries/General` `Versions.toml`. Julia has no dates, so maintenance is judged by version only.
+- **C++** versions come from the vcpkg port manifests (`microsoft/vcpkg/ports/<name>/vcpkg.json`) and the conda-forge package API, which does give dates. GitHub release pages were not reachable (the session's GitHub access is limited to repository-scoped API calls), so C++ projects have no release dates except through conda-forge.
+
+All registry-derived facts are [V]. Source URL patterns:
+- `https://pypi.org/project/<name>/`
+- `https://crates.io/crates/<name>`
+- `https://www.nuget.org/packages/<name>`
+- `https://raw.githubusercontent.com/JuliaRegistries/General/master/<L>/<Name>/Versions.toml`
+- `https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/<name>/vcpkg.json`
+- `https://anaconda.org/conda-forge/<name>`
+
+Each table row links its registry page. Unless stated otherwise, the licences in the tables are the licence fields recorded in the registries.
+
+Runtime baselines on 11 Dec 2026, all [V]:
+- .NET 11.0.1 (STS) and .NET 10.0.16 (LTS), both released 2026-12-08, both with end of support 2028-11-14. .NET 8 and 9 reached end of life on 2026-11-10 — [.NET releases-index.json](https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/releases-index.json)
+- Julia 1.13.5 is the latest stable — [julialang versions.json](https://julialang-s3.julialang.org/bin/versions.json)
+- Rust 1.100.1, released 2026-11-25 — [Rust stable channel manifest](https://static.rust-lang.org/dist/channel-rust-stable.toml)
+- Python 3.15.3, released 2026-12-08 (3.15.0 came out on 2026-10-09) — [endoflife.date Python API](https://endoflife.date/api/python.json)
+- Codon: `codon-jit` 0.5.8, released 2026-11-23, following 0.5.5 to 0.5.7 in Oct–Nov 2026, so it is actively released — [PyPI codon-jit](https://pypi.org/project/codon-jit/)
+
+## C1. Data processing: dataframe and columnar engines, file formats, out-of-core, performance, zero-copy
+
+### Takeaway
+Two of the three fastest open single-node analytical engines are written in the candidate languages: DuckDB in C++ and DataFusion and Polars in Rust. Each is first-class from C++ or Rust natively and from Python through bindings.
+
+Julia has a credible native stack (DataFrames.jl 1.8.3, CSV.jl, Arrow.jl, DuckDB.jl 2.0.1). It is slower than DuckDB, DataFusion and Polars on the DuckDB Labs benchmark, and its Parquet support is community-maintained.
+
+.NET's native dataframe (Microsoft.Data.Analysis) is still pre-1.0 and its Apache.Arrow lags. In practice .NET uses DuckDB.NET or ParquetSharp, which wrap native C++.
+
+Codon has no dataframe or Arrow library of its own and reaches pandas or Polars only through an embedded CPython interpreter.
+
+Python has the widest front end (pandas 3.1, Polars 2.2, DuckDB 2.0, pyarrow 26, DataFusion 55), but every fast engine behind it is C++ or Rust.
+
+### Cited Findings
+**Python (control plane)** [V]:
+
+| Package | Version | Date | Licence | Notes |
+|---|---|---|---|---|
+| [pandas](https://pypi.org/project/pandas/) | 3.1.2 | 2026-11-30 | BSD-3-Clause | |
+| [polars](https://pypi.org/project/polars/) | 2.2.0 | 2026-11-24 | MIT (crate licence) | |
+| [duckdb](https://pypi.org/project/duckdb/) | 2.0.1 | 2026-11-20 | MIT | |
+| [pyarrow](https://pypi.org/project/pyarrow/) | 26.0.1 | 2026-11-03 | Apache-2.0 | Includes Arrow compute/Acero |
+| [datafusion](https://pypi.org/project/datafusion/) | 55.0.0 | 2026-10-12 | Apache | |
+| [dask](https://pypi.org/project/dask/) | 2026.11.0 | 2026-11-23 | BSD-3-Clause | |
+| [xlsxwriter](https://pypi.org/project/xlsxwriter/) | 3.3.5 | 2026-11-29 | BSD-2-Clause | |
+| [openpyxl](https://pypi.org/project/openpyxl/) | 3.1.5 | **2024-06-28** | MIT | No release for about 2.5 years |
+| [fastexcel](https://pypi.org/project/fastexcel/) | 0.22.0 | 2026-12-03 | MIT | "A fast excel file reader for Python, written in Rust" |
+| [connectorx](https://pypi.org/project/connectorx/) | 0.4.6 | 2026-09-17 | MIT | |
+| [pandera](https://pypi.org/project/pandera/) | 0.36.0 | 2026-11-10 | MIT | Dataframe validation |
+
+**Rust (native)** [V]:
+
+| Crate | Version | Date | Licence | Downloads |
+|---|---|---|---|---|
+| [datafusion](https://crates.io/crates/datafusion) | 56.0.0 | 2026-11-24 | Apache-2.0 | ~36.4M |
+| [polars](https://crates.io/crates/polars) | 0.55.2 | 2026-08-06 | MIT | ~18.9M |
+| [arrow](https://crates.io/crates/arrow) | 60.2.0 | 2026-11-21 | Apache-2.0 | ~111.6M |
+| [parquet](https://crates.io/crates/parquet) | 60.2.0 | 2026-11-21 | Apache-2.0 | ~105.9M |
+| [duckdb](https://crates.io/crates/duckdb) (duckdb-rs) | 1.20001.0 | 2026-11-20 | MIT | |
+| [lance](https://crates.io/crates/lance) | 15.0.0 | 2026-11-30 | Apache-2.0 | |
+| [calamine](https://crates.io/crates/calamine) (Excel read) | 0.40.0 | 2026-12-07 | MIT | ~22.9M |
+| [rust_xlsxwriter](https://crates.io/crates/rust_xlsxwriter) | 0.105.0 | 2026-11-29 | MIT OR Apache-2.0 | |
+| [umya-spreadsheet](https://crates.io/crates/umya-spreadsheet) | 3.1.1 | 2026-10-12 | MIT | |
+| [rayon](https://crates.io/crates/rayon) | 1.12.0 | 2026-04-14 | MIT OR Apache-2.0 | |
+
+The Polars Rust crate is still 0.x and was last released in Aug 2026, while the Python package is at 2.x. The Rust API is not the project's primary stable surface (inference from the versions).
+
+**C++ (native)** [V]:
+- Arrow C++ (compute/Acero, Parquet, CSV): vcpkg `arrow` 26.0.1, Apache-2.0 — [vcpkg arrow](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/arrow/vcpkg.json). conda-forge `libarrow` 26.0.1 uploaded 2026-12-07 — [conda-forge libarrow](https://anaconda.org/conda-forge/libarrow)
+- DuckDB C/C++: conda-forge `duckdb` 2.0.1, 2026-11-20, MIT — [conda-forge duckdb](https://anaconda.org/conda-forge/duckdb). vcpkg still has 1.5.6, so it lags — [vcpkg duckdb](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/duckdb/vcpkg.json)
+- Excel: OpenXLSX 0.5.1 (BSD-3) and xlnt 1.7.0 (MIT) — [vcpkg openxlsx](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/openxlsx/vcpkg.json); [vcpkg xlnt](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/xlnt/vcpkg.json)
+- Parallelism: Taskflow 4.1.0 (MIT) — [vcpkg taskflow](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/taskflow/vcpkg.json)
+
+**Julia (native)** [V]:
+- DataFrames 1.8.3, CSV 1.3.0, Arrow 2.8.1 (repository apache/arrow-julia), DuckDB 2.0.1 (repository duckdb/DuckDB.jl), Tables 1.14.0, DataFramesMeta 0.15.7, TidierData 0.17.2, XLSX 0.13.5 — [General registry](https://github.com/JuliaRegistries/General) (e.g. [DataFrames](https://raw.githubusercontent.com/JuliaRegistries/General/master/D/DataFrames/Versions.toml), [DuckDB](https://raw.githubusercontent.com/JuliaRegistries/General/master/D/DuckDB/Versions.toml))
+- Parquet: Parquet2.jl 0.2.37 (hosted on GitLab, single maintainer: ExpandingMan) and Parquet.jl 0.8.6 (JuliaIO) — [Parquet2](https://raw.githubusercontent.com/JuliaRegistries/General/master/P/Parquet2/Versions.toml); [Parquet](https://raw.githubusercontent.com/JuliaRegistries/General/master/P/Parquet/Versions.toml). Both are pre-1.0. The practical route is DuckDB.jl's Parquet reader (inference).
+
+**.NET (native or wrapped)** [V]:
+- [Microsoft.Data.Analysis](https://www.nuget.org/packages/Microsoft.Data.Analysis) 0.24.0, 2026-11-11, MIT, author Microsoft. Still 0.x.
+- [Apache.Arrow](https://www.nuget.org/packages/Apache.Arrow) 23.0.0, 2026-05-06, three major versions behind Arrow C++ 26.
+- [ParquetSharp](https://www.nuget.org/packages/ParquetSharp) 26.0.0, 2026-12-04, Apache-2.0. A wrapper over Arrow C++ Parquet [U], tracking Arrow 26.
+- [Parquet.Net](https://www.nuget.org/packages/Parquet.Net) 6.1.0, 2026-08-11, MIT. Pure .NET.
+- [DuckDB.NET.Data.Full](https://www.nuget.org/packages/DuckDB.NET.Data.Full) 1.5.6.1 stable, 2026-10-15, with 2.0.1-preview.
+- [CsvHelper](https://www.nuget.org/packages/CsvHelper) 34.1.0, 2026-11-19.
+- [Sylvan.Data.Csv](https://www.nuget.org/packages/Sylvan.Data.Csv) 1.4.4.
+- [DocumentFormat.OpenXml](https://www.nuget.org/packages/DocumentFormat.OpenXml) 3.5.1 (MIT), [ClosedXML](https://www.nuget.org/packages/ClosedXML) 0.105.1 (MIT), [MiniExcel](https://www.nuget.org/packages/MiniExcel) 2.0.1 (Apache-2.0), [EPPlus](https://www.nuget.org/packages/EPPlus) 8.7.3 (custom licence URL; commercial-licence model [U]).
+- [Microsoft.Spark](https://www.nuget.org/packages/Microsoft.Spark) 2.4.0, 2026-10-13.
+
+**Codon** [V]: "There are two ways to call Python from Codon: `from python import` … and `@python` … These features run code in an embedded CPython interpreter; they do not compile the imported Python library into native Codon code" — [Codon docs: Python from Codon](https://docs.exaloop.io/integrations/python/python-from-codon/). From Python, `@codon.jit` "compiles the annotated function for the types of arguments supplied by the caller, converting supported Python values to native Codon representations". NumPy array modifications are visible in the host — [Codon docs: Codon from Python](https://docs.exaloop.io/integrations/python/codon-from-python/). Native NumPy works with Codon's multithreading and GPU backends — [Exaloop blog](https://www.exaloop.io/blog/codon-2025)
+
+**Published performance: DuckDB Labs db-benchmark** [V] (report generated 2026-11-25 15:57 PST; the run "took around 70.9 hours") — [db-benchmark](https://duckdblabs.github.io/db-benchmark/). From its raw [time.csv](https://duckdblabs.github.io/db-benchmark/time.csv) I computed the sum of first-run times over the 10 basic groupby questions on the 1e9-row dataset (`G1_1e9_1e2_0_0`, about 50 GB) on c6id.metal. This is my own aggregation. It uses the latest recorded result per question, and each solution's version is the one last benchmarked, not necessarily current.
+
+| Solution | Version | Seconds |
+|---|---|---|
+| DuckDB | 2.0.1 | 30.5 |
+| ClickHouse | 26.11 | 47.9 |
+| DataFusion | 55.0.0 | 52.9 |
+| chDB | 4.4.0 | 59.9 |
+| Polars | 2.1.0 | 111.6 |
+| Julia DataFrames.jl ("juliadf") | 1.8.2 | 294.1 |
+| Julia "juliads" (InMemoryDatasets) | 0.7.24 | 292.1 |
+| R data.table | 1.17.99 | 415.2 |
+| Spark | 4.0.0 | 1000.1 (9 of 10 questions) |
+| Dask | 2024.9.0 | 1369.9 (9 of 10) |
+| pandas | 2.2.2 | 3172.5 |
+
+For the join on 1e9 rows with all 5 questions completed: DuckDB 2.0.1 33.3 s, Polars 1.30.0 59.0 s, juliads 0.7.19 122.1 s, ClickHouse 1233.3 s. Other join entries completed only 1 question and are not comparable. On the smaller c6id.4xlarge machine, only DuckDB (348.4 s) and ClickHouse (320.0 s) completed the 50 GB groupby.
+
+The benchmark notes that solutions that run out of memory use NVMe storage (marked with a `*`) — [db-benchmark](https://duckdblabs.github.io/db-benchmark/).
+
+### Inferences
+- **Out-of-core and streaming.** DuckDB, DataFusion and Polars (streaming engine) are the practical out-of-core engines. On db-benchmark only DuckDB and ClickHouse finished the 50 GB groupby on the 32-core machine (above). All three engines are C++ or Rust, embeddable natively in C++ or Rust and from Python, Julia (DuckDB.jl) and .NET (DuckDB.NET).
+- **Zero-copy to a native engine.** Arrow C Data Interface: DuckDB, Polars, DataFusion and pyarrow all exchange Arrow natively [U for the specific APIs]. Rust and C++ engines can therefore hand results to Python dashboards zero-copy. Julia (Arrow.jl) and .NET (Apache.Arrow 23) can produce Arrow too, but through less-used paths.
+- **Owner's point applied.** No candidate needs to write its own data layer. C++ and Rust are home to the engines themselves, Python and Julia have mature wrappers, .NET has adequate wrappers with lag, and Codon has none of its own.
+
+### Gaps
+- TPC-H and ClickBench numbers were not extracted. The ClickBench page was downloaded, but its results are rendered client-side.
+- Julia's InMemoryDatasets ("juliads") current registry version and maintenance were not checked.
+
+## C2. Database and storage connectivity
+
+### Takeaway
+Python and .NET have vendor-maintained drivers for every listed database and cloud warehouse:
+- **Python:** Microsoft `mssql-python`, Oracle `oracledb`, Snowflake, Google BigQuery and Databricks connectors.
+- **.NET:** Microsoft.Data.SqlClient, Oracle.ManagedDataAccess.Core, Snowflake.Data and Google.Cloud.BigQuery.V2.
+
+Rust has excellent PostgreSQL support and ODBC, official AWS, Azure and GCP SDKs, delta-rs and iceberg-rust, and ADBC. Its SQL Server and Oracle drivers are community-maintained, and Oracle's has not been released since Jan 2025.
+
+C++ relies on vendor C client libraries (libpq, OCI, ODBC), plus ADBC and official AWS, Azure and GCP C++ SDKs.
+
+Julia has LibPQ, ODBC, SQLite, MySQL and DuckDB. Its cloud SDKs are community-maintained (JuliaCloud), and it has no Delta Lake or Iceberg package.
+
+Codon has nothing native and goes through CPython.
+
+### Cited Findings
+**Python** [V]:
+
+| Package | Version | Date | Licence | Backing |
+|---|---|---|---|---|
+| [sqlalchemy](https://pypi.org/project/sqlalchemy/) | 2.1.10 | 2026-12-04 | MIT | |
+| [psycopg](https://pypi.org/project/psycopg/) | 3.3.10 | 2026-12-08 | LGPL-3.0-only | |
+| [asyncpg](https://pypi.org/project/asyncpg/) | 0.32.0 | 2026-10-06 | | |
+| [pyodbc](https://pypi.org/project/pyodbc/) | 5.5.0 | 2026-11-08 | | |
+| [mssql-python](https://pypi.org/project/mssql-python/) | 1.19.0 | 2026-11-27 | | Author "Microsoft Corporation" |
+| [oracledb](https://pypi.org/project/oracledb/) | 26.2.0 | 2026-11-24 | UPL-1.0 OR Apache-2.0 | Oracle author |
+| [snowflake-connector-python](https://pypi.org/project/snowflake-connector-python/) | 5.3.0 | 2026-12-07 | | |
+| [google-cloud-bigquery](https://pypi.org/project/google-cloud-bigquery/) | 3.47.2 | 2026-12-10 | | |
+| [databricks-sql-connector](https://pypi.org/project/databricks-sql-connector/) | 4.11.0 | 2026-12-09 | | |
+| [adbc-driver-manager](https://pypi.org/project/adbc-driver-manager/) / -postgresql | 1.13.0 | 2026-10-26 | | |
+| adbc-driver-snowflake / [-bigquery](https://pypi.org/project/adbc-driver-bigquery/) | 1.11.0 | 2026-04-07 | | |
+| [boto3](https://pypi.org/project/boto3/) | 1.44.23 | 2026-12-10 | | |
+| [azure-storage-blob](https://pypi.org/project/azure-storage-blob/) | 12.31.1 | 2026-10-29 | | |
+| [google-cloud-storage](https://pypi.org/project/google-cloud-storage/) | 3.18.1 | 2026-12-10 | | |
+| [fsspec](https://pypi.org/project/fsspec/) / s3fs | 2026.9.0 | | | |
+| [deltalake](https://pypi.org/project/deltalake/) | 1.7.0 | 2026-11-23 | | "based on delta-rs" (Rust) |
+| [pyiceberg](https://pypi.org/project/pyiceberg/) | 0.12.0 | 2026-09-01 | | |
+| [dlt](https://pypi.org/project/dlt/) | 1.33.0 | | | |
+
+**Rust** [V]:
+
+| Crate | Version | Date | Licence | Notes |
+|---|---|---|---|---|
+| [tokio-postgres](https://crates.io/crates/tokio-postgres) | 0.7.19 | 2026-12-03 | | |
+| [sqlx](https://crates.io/crates/sqlx) | 0.9.1 | 2026-11-18 | | Async; Postgres, MySQL, SQLite |
+| [diesel](https://crates.io/crates/diesel) | 2.4.1 | 2026-12-04 | | |
+| [sea-orm](https://crates.io/crates/sea-orm) | 2.0.4 | 2026-09-27 | | |
+| [tiberius](https://crates.io/crates/tiberius) (SQL Server) | 0.13.0 | 2026-09-25 | MIT/Apache-2.0 | Repo prisma/tiberius |
+| [oracle](https://crates.io/crates/oracle) | 0.6.3 | **2025-01-02** | | Repo kubo/rust-oracle; no release for about 2 years |
+| [odbc-api](https://crates.io/crates/odbc-api) | 30.1.0 | 2026-11-10 | | |
+| [adbc_core](https://crates.io/crates/adbc_core) / adbc_driver_manager | 0.25.0 | 2026-10-26 | | |
+| [connectorx](https://crates.io/crates/connectorx) | 0.4.6 | | | |
+| [deadpool-postgres](https://crates.io/crates/deadpool-postgres) | 0.15.0 | 2026-12-02 | | Pooling |
+| [bb8](https://crates.io/crates/bb8) | 0.9.1 | 2025-11-24 | | Pooling |
+| [object_store](https://crates.io/crates/object_store) | 0.14.2 | 2026-09-15 | | Apache arrow-rs; S3, Azure, GCS |
+| [aws-sdk-s3](https://crates.io/crates/aws-sdk-s3) | 1.165.0 | 2026-12-09 | | Repo awslabs/aws-sdk-rust |
+| [azure_storage_blob](https://crates.io/crates/azure_storage_blob) | 1.1.0 | 2026-09-08 | | Repo azure/azure-sdk-for-rust; replaces the older `azure_storage_blobs` 0.21.0 of 2024-10-15 |
+| [azure_identity](https://crates.io/crates/azure_identity) | 1.0.0 | 2026-05-12 | | |
+| [google-cloud-storage](https://crates.io/crates/google-cloud-storage) | 1.22.0 | 2026-11-11 | | Repo googleapis/google-cloud-rust |
+| [deltalake](https://crates.io/crates/deltalake) (delta-rs) | 1.1.2 | 2026-10-17 | | |
+| [iceberg](https://crates.io/crates/iceberg) | 0.11.0 | 2026-11-03 | | apache/iceberg-rust |
+
+**.NET** [V]:
+
+| Package | Version | Date | Licence | Notes |
+|---|---|---|---|---|
+| [Npgsql](https://www.nuget.org/packages/Npgsql) | 11.0.0 | 2026-11-20 | PostgreSQL | |
+| [Microsoft.Data.SqlClient](https://www.nuget.org/packages/Microsoft.Data.SqlClient) | 8.0.0 | 2026-11-26 | MIT | |
+| [Oracle.ManagedDataAccess.Core](https://www.nuget.org/packages/Oracle.ManagedDataAccess.Core) | 23.26.401 | 2026-11-17 | | |
+| [Snowflake.Data](https://www.nuget.org/packages/Snowflake.Data) | 6.6.0 | 2026-12-09 | Apache-2.0 | |
+| [Google.Cloud.BigQuery.V2](https://www.nuget.org/packages/Google.Cloud.BigQuery.V2) | 3.12.0 | 2026-05-30 | | |
+| [System.Data.Odbc](https://www.nuget.org/packages/System.Data.Odbc) | 11.0.1 | 2026-12-08 | | |
+| [Apache.Arrow.Adbc](https://www.nuget.org/packages/Apache.Arrow.Adbc) | 1.0.0 | 2026-10-26 | | |
+| [Microsoft.EntityFrameworkCore](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore) | 11.0.1 | 2026-12-08 | | |
+| [Npgsql.EntityFrameworkCore.PostgreSQL](https://www.nuget.org/packages/Npgsql.EntityFrameworkCore.PostgreSQL) | 11.0.0 | | | |
+| [Dapper](https://www.nuget.org/packages/Dapper) | 2.1.100 | 2026-11-20 | | |
+| [linq2db](https://www.nuget.org/packages/linq2db) | 6.6.0 | 2026-11-18 | | |
+| [AWSSDK.S3](https://www.nuget.org/packages/AWSSDK.S3) | 4.1.4.3 | 2026-12-10 | | |
+| [Azure.Storage.Blobs](https://www.nuget.org/packages/Azure.Storage.Blobs) | 12.30.2 | 2026-11-20 | | |
+| [Azure.Identity](https://www.nuget.org/packages/Azure.Identity) | 1.21.0 | 2026-04-11 | | |
+| [Google.Cloud.Storage.V1](https://www.nuget.org/packages/Google.Cloud.Storage.V1) | 5.1.0 | 2026-12-03 | | |
+| [DeltaLake.Net](https://www.nuget.org/packages/DeltaLake.Net) | 0.33.4 | 2026-12-03 | MIT | Single community author "KyJah Keys"; pre-1.0 |
+
+**C++** [V]:
+- [libpq](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/libpq/vcpkg.json) 18.4 (PostgreSQL licence).
+- libpqxx 8.0.2 (BSD-3; conda-forge upload 2026-11-20) — [conda-forge libpqxx](https://anaconda.org/conda-forge/libpqxx).
+- [nanodbc](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/nanodbc/vcpkg.json) 3.0.8 (MIT).
+- [SOCI](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/soci/vcpkg.json) 4.1.4 (BSL-1.0).
+- [sqlpp11](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/sqlpp11/vcpkg.json) 0.66.
+- ADBC driver manager 1.13.0 (conda-forge, 2026-12-07) — [conda-forge libadbc-driver-manager](https://anaconda.org/conda-forge/libadbc-driver-manager).
+- aws-sdk-cpp 1.11.931 (conda-forge, 2026-12-10; vcpkg 1.11.940) — [conda-forge](https://anaconda.org/conda-forge/aws-sdk-cpp).
+- [azure-storage-blobs-cpp](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/azure-storage-blobs-cpp/vcpkg.json) 12.19.1.
+- [azure-identity-cpp](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/azure-identity-cpp/vcpkg.json) 1.13.3.
+- google-cloud-cpp 3.14.0 (conda-forge, 2026-11-19; vcpkg lags at 2.37.0) — [conda-forge google-cloud-cpp](https://anaconda.org/conda-forge/google-cloud-cpp).
+
+**Julia** [V]:
+- LibPQ 1.18.0, ODBC 1.3.2, SQLite 1.11.0, MySQL 2.4.0, Redis 4.0.0 (JuliaDatabases).
+- FunSQL 0.15.1 and SearchLight 2.13.0 (Genie's ORM).
+- AWS 1.100.0, AWSS3 0.11.7, GoogleCloud 0.11.0 (all JuliaCloud), and Azure 0.5.0 (JuliaComputing).
+- No `DeltaLake`, `Iceberg`, `ADBC` or `Kafka` package is registered in General.
+
+Source: [General registry](https://github.com/JuliaRegistries/General), e.g. [LibPQ](https://raw.githubusercontent.com/JuliaRegistries/General/master/L/LibPQ/Versions.toml), [AWS](https://raw.githubusercontent.com/JuliaRegistries/General/master/A/AWS/Versions.toml).
+
+**Vendor driver lists** [V]:
+- Snowflake: drivers exist for Go, JDBC, .NET, Node.js, ODBC, PHP and Python. "Snowflake ODBC Driver 4.x, the Snowflake Connector for Python, and Snowflake JDBC Driver 5.x … are built on the Universal Core, a shared Rust library" — [Snowflake drivers](https://docs.snowflake.com/en/developer-guide/drivers)
+- Databricks SDKs are listed for Python, JavaScript, Java, Go and R, plus SQL connectors and the REST API — [Databricks developer tools](https://docs.databricks.com/aws/en/dev-tools/)
+- AWS lists tools by language: C++, .NET, Go, Java, JavaScript, Kotlin, Node.js, PHP, Python, Ruby, Rust, SAP ABAP and Swift. Julia is not listed — [AWS developer tools](https://aws.amazon.com/developer/tools/)
+- The Azure SDK site (last updated Dec 2026) lists .NET, Java, JavaScript/TypeScript, Python, Go, C++, Rust and Embedded C — [Azure SDK releases](https://azure.github.io/azure-sdk/)
+- Google Cloud Storage client libraries are documented for C++, C#, Go, Java, Node.js, PHP, Python, Ruby and Rust (`cargo add google-cloud-storage`) — [GCS client libraries](https://cloud.google.com/storage/docs/reference/libraries)
+
+### Inferences
+- **Connectivity ranking:** Python ≈ .NET (vendor-backed everywhere) > Rust (vendor SDKs for clouds; Postgres, ODBC and ADBC strong; SQL Server and Oracle community-maintained) > C++ (vendor C APIs and cloud SDKs, thin ergonomics) > Julia (community-maintained, no lakehouse formats) > Codon (CPython only).
+- **ADBC plus Arrow** gives C++, Rust, Python and .NET one columnar path to Snowflake, BigQuery and Postgres. Julia lacks ADBC.
+- For a batch ALM engine, connectivity is mostly needed at the edges: loading model points and assumptions, and writing results. A Python or .NET control plane can do this and hand Arrow tables to the engine, so the engine language need not have drivers.
+
+### Gaps
+- A native Databricks driver for C++, Rust or .NET (beyond ODBC, JDBC and ADBC) was not verified.
+- Async and pooling maturity in Julia and C++ was not assessed beyond package presence.
+- Oracle's .NET licence terms were not read; NuGet shows only a licence URL.
+
+## C3. Web and service interfaces, authentication, front ends
+
+### Takeaway
+.NET (ASP.NET Core, gRPC, OpenAPI, Microsoft.Identity.Web for Entra ID, Blazor) and Python (FastAPI, Django, gRPC, MSAL, Authlib, Dash, Streamlit, Panel) are production-grade end to end, with vendor-backed authentication.
+
+Rust has production-grade servers (axum about 668M downloads, actix-web), gRPC (tonic, now under the grpc organisation), OpenAPI (utoipa) and OIDC crates, but no vendor-backed Entra ID integration beyond `azure_identity`.
+
+C++ has capable but lower-level servers (Drogon, Crow, Boost.Beast, oatpp, cpp-httplib) and reference gRPC, and is thin on authentication and front ends.
+
+Julia has HTTP.jl, Oxygen and Genie, a client-only gRPC, and JWTs, which are usable for internal tools but thin on enterprise authentication.
+
+Codon has no web stack.
+
+### Cited Findings
+- **Python** [V]:
+  - [fastapi](https://pypi.org/project/fastapi/) 0.167.0 (2026-12-10, MIT)
+  - [uvicorn](https://pypi.org/project/uvicorn/) 0.56.0
+  - [django](https://pypi.org/project/django/) 6.1.4 (2026-12-02)
+  - [flask](https://pypi.org/project/flask/) 3.1.3 (2026-02-19)
+  - [litestar](https://pypi.org/project/litestar/) 2.25.0
+  - [grpcio](https://pypi.org/project/grpcio/) 1.86.0 (2026-11-30, Apache-2.0)
+  - [pydantic](https://pypi.org/project/pydantic/) 2.14.4
+  - [msal](https://pypi.org/project/msal/) 1.40.0 (2026-12-09, MIT)
+  - [authlib](https://pypi.org/project/authlib/) 1.9.11
+  - [fastapi-azure-auth](https://pypi.org/project/fastapi-azure-auth/) 5.3.0
+  - Dashboards: Dash 4.5.2, Streamlit 1.68.0, Panel 1.11.2, marimo 0.26.1, Shiny 1.9.0 (see A6)
+- **Rust** [V]:
+  - [axum](https://crates.io/crates/axum) 0.8.9 (2026-04-14, MIT, ~667.5M downloads)
+  - [actix-web](https://crates.io/crates/actix-web) 4.22.0 (2026-12-08)
+  - [tokio](https://crates.io/crates/tokio) 1.54.1
+  - [tonic](https://crates.io/crates/tonic) 0.14.10 (2026-12-10; repository github.com/grpc/grpc-rust)
+  - [utoipa](https://crates.io/crates/utoipa) 6.0.0 (OpenAPI)
+  - [tokio-tungstenite](https://crates.io/crates/tokio-tungstenite) 0.30.0 (WebSockets)
+  - [openidconnect](https://crates.io/crates/openidconnect) 4.1.0
+  - [oauth2](https://crates.io/crates/oauth2) 5.0.0 (2025-01-21)
+  - [jsonwebtoken](https://crates.io/crates/jsonwebtoken) 12.0.0
+  - [azure_identity](https://crates.io/crates/azure_identity) 1.0.0
+  - UI: Leptos 0.8.23, [Dioxus](https://crates.io/crates/dioxus) 0.7.10, Tauri 2.13.0, egui 0.38.0
+- **.NET** [V]:
+  - ASP.NET Core ships with .NET 10 LTS and 11 (see runtime baseline)
+  - [Microsoft.AspNetCore.OpenApi](https://www.nuget.org/packages/Microsoft.AspNetCore.OpenApi) 11.0.1 (2026-12-08)
+  - [Swashbuckle.AspNetCore](https://www.nuget.org/packages/Swashbuckle.AspNetCore) 11.0.1
+  - [Grpc.AspNetCore](https://www.nuget.org/packages/Grpc.AspNetCore) 2.85.0 (2026-10-29)
+  - [Microsoft.Identity.Web](https://www.nuget.org/packages/Microsoft.Identity.Web) 4.19.0 (2026-12-10, MIT; Entra ID)
+  - [Microsoft.AspNetCore.Components.WebAssembly](https://www.nuget.org/packages/Microsoft.AspNetCore.Components.WebAssembly) 11.0.1 (Blazor)
+  - [MudBlazor](https://www.nuget.org/packages/MudBlazor) 9.15.0 (2026-12-09)
+  - [Plotly.Blazor](https://www.nuget.org/packages/Plotly.Blazor) 8.0.1
+  - [ScottPlot](https://www.nuget.org/packages/ScottPlot) 5.1.59
+  - [Polly](https://www.nuget.org/packages/Polly) 8.9.1 (resilience)
+- **C++** [V], all from vcpkg port manifests:
+  - [Drogon](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/drogon/vcpkg.json) 1.9.14 (MIT and BSD-3)
+  - [Crow](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/crow/vcpkg.json) 1.3.5
+  - [Boost.Beast](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/boost-beast/vcpkg.json) 1.92.0 (BSL-1.0)
+  - [oatpp](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/oatpp/vcpkg.json) 1.3.1, with [oatpp-swagger](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/oatpp-swagger/vcpkg.json) 1.3.1
+  - [cpp-httplib](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/cpp-httplib/vcpkg.json) 0.70.0
+  - [RESTinio](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/restinio/vcpkg.json) 0.7.9.1
+  - [Pistache](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/pistache/vcpkg.json) 0.4.26
+  - [gRPC](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/grpc/vcpkg.json) 1.86.0 (Apache-2.0; the reference implementation)
+  - `cpprestsdk` has no vcpkg port at master
+- **Julia** [V]:
+  - [HTTP](https://raw.githubusercontent.com/JuliaRegistries/General/master/H/HTTP/Versions.toml) 2.17.1
+  - [Oxygen](https://raw.githubusercontent.com/JuliaRegistries/General/master/O/Oxygen/Versions.toml) 1.12.0
+  - [Genie](https://raw.githubusercontent.com/JuliaRegistries/General/master/G/Genie/Versions.toml) 6.4.1, Stipple 1.3.2, StippleUI 1.1.0
+  - Mux 1.0.2, WebSockets 1.6.0
+  - [gRPCClient](https://raw.githubusercontent.com/JuliaRegistries/General/master/G/gRPCClient/Versions.toml) 1.3.1
+  - [JWTs](https://raw.githubusercontent.com/JuliaRegistries/General/master/J/JWTs/Versions.toml) 1.2.0
+  - Bonito 5.3.1, Dash.jl 1.5.0 (plotly), PlotlyJS 0.18.18
+- **Codon:** no HTTP or web packages found. A web layer would be written in Python and call Codon through `@codon.jit` — [Codon docs](https://docs.exaloop.io/integrations/python/codon-from-python/) [V]
+
+### Inferences
+- **Production-grade ranking:** .NET (one vendor-supported stack, LTS cadence, Entra ID first-party) ≈ Python (largest choice; vendor MSAL; dashboards) > Rust (strong servers and gRPC; authentication through community crates) > C++ (servers fine, everything else assembled by hand) > Julia (internal tools; Genie and Oxygen are small-team projects [U]) > Codon (none).
+- A common enterprise pattern puts OAuth2/OIDC and Entra ID in an API gateway or reverse proxy in front of the service [U]. That reduces the engine language's need for authentication libraries.
+
+### Gaps
+- Julia gRPC server support was not verified; the package name suggests client only.
+- Genie, Oxygen and Drogon have no published production-hardening evidence (security advisories, adopters).
+
+## C4. Operations: orchestration, messaging, distributed execution, observability, configuration, cloud SDKs, Excel/Office
+
+### Takeaway
+Orchestration is a Python and .NET domain: Airflow 3.4.1, Dagster, Prefect and Temporal for Python; Hangfire, Quartz.NET 4.10.0 and Temporal for .NET. Rust has Temporal's SDK and apalis. C++, Julia and Codon have nothing comparable and would be scheduled as containers or CLI jobs.
+
+Kafka clients everywhere ultimately rest on Confluent's librdkafka (C), except in .NET and Python, where Confluent ships its own wrapper packages.
+
+Distributed compute: Python has Ray, Dask and mpi4py; C++ and Julia have MPI (and HPX or Dagger); .NET has Orleans and Akka.NET (actor frameworks rather than HPC batch); Rust has rayon in-node plus rsmpi; Codon has multithreading and GPU only.
+
+OpenTelemetry, per the project's own status table: C++ and .NET are Stable for traces, metrics and logs; Python is Stable for traces and metrics and Development for logs; Rust is Beta for traces and Stable for metrics and logs; Julia is not listed.
+
+Excel add-ins: .NET (Excel-DNA) and Python (xlwings, PyXLL) are first-class.
+
+### Cited Findings
+- **Orchestration** [V]:
+  - Python: [apache-airflow](https://pypi.org/project/apache-airflow/) 3.4.1 (2026-12-11), [dagster](https://pypi.org/project/dagster/) 1.13.33, [prefect](https://pypi.org/project/prefect/) 3.9.8, [temporalio](https://pypi.org/project/temporalio/) 1.38.0 (MIT), [celery](https://pypi.org/project/celery/) 5.7.0, all Dec 2026 except Celery (Nov)
+  - .NET: [Temporalio](https://www.nuget.org/packages/Temporalio) 1.23.0 (2026-12-08; author "Temporal"), [Quartz](https://www.nuget.org/packages/Quartz) 4.10.0 (2026-12-11, Apache-2.0), [Hangfire.Core](https://www.nuget.org/packages/Hangfire.Core) 1.8.25 (2026-08-28; licence by URL; LGPL or commercial [U])
+  - Rust: [temporalio-sdk](https://crates.io/crates/temporalio-sdk) 1.4.0 (2026-12-07, repository temporalio/sdk-rust; the crate's licence field is non-standard), [apalis](https://crates.io/crates/apalis) 1.3.0
+- **Messaging** [V]:
+  - Python: [confluent-kafka](https://pypi.org/project/confluent-kafka/) 2.16.2, [pika](https://pypi.org/project/pika/) 1.5.1, [aio-pika](https://pypi.org/project/aio-pika/) 10.2.3
+  - .NET: [Confluent.Kafka](https://www.nuget.org/packages/Confluent.Kafka) 2.16.0 stable (2026-10-07; a 4.4.0-beta.1 prerelease is listed), [RabbitMQ.Client](https://www.nuget.org/packages/RabbitMQ.Client) 7.3.0 (2026-11-23)
+  - Rust: [rdkafka](https://crates.io/crates/rdkafka) 0.40.0, [lapin](https://crates.io/crates/lapin) 4.13.0
+  - C/C++: librdkafka 2.16.0 (conda-forge, 2026-11-27) — [conda-forge librdkafka](https://anaconda.org/conda-forge/librdkafka); [AMQP-CPP](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/amqpcpp/vcpkg.json) 4.3.27; [cppkafka](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/cppkafka/vcpkg.json) 0.4.1
+  - Julia: [RDKafka](https://raw.githubusercontent.com/JuliaRegistries/General/master/R/RDKafka/Versions.toml) 0.2.4, [AMQPClient](https://raw.githubusercontent.com/JuliaRegistries/General/master/A/AMQPClient/Versions.toml) 0.5.1
+- **Distributed execution** [V]:
+  - Python: [ray](https://pypi.org/project/ray/) 2.61.0 (2026-12-05), [dask](https://pypi.org/project/dask/) and distributed 2026.11.0, [mpi4py](https://pypi.org/project/mpi4py/) 4.1.2
+  - .NET: [Microsoft.Orleans.Server](https://www.nuget.org/packages/Microsoft.Orleans.Server) 10.4.2 (MIT, 2026-10-30), [Akka](https://www.nuget.org/packages/Akka) 1.5.76
+  - Julia: Distributed is a standard library; [MPI](https://raw.githubusercontent.com/JuliaRegistries/General/master/M/MPI/Versions.toml) 0.20.29, [Dagger](https://raw.githubusercontent.com/JuliaRegistries/General/master/D/Dagger/Versions.toml) 0.22.7, DTables 0.5.0, DistributedNext 1.3.2, ClusterManagers 2.0.0, OhMyThreads 0.8.9
+  - C++: [HPX](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/hpx/vcpkg.json) 1.11.0, Taskflow 4.1.0
+  - Rust: [rayon](https://crates.io/crates/rayon) 1.12.0, [mpi](https://crates.io/crates/mpi) 0.8.2 (rsmpi)
+- **OpenTelemetry** [V]: the status table (Language: Traces / Metrics / Logs) reads:
+  - C++: Stable / Stable / Stable
+  - C#/.NET: Stable / Stable / Stable
+  - Python: Stable / Stable / Development
+  - Rust: Beta / Stable / Stable
+  - Julia: not listed
+  
+  Source: [OpenTelemetry languages](https://opentelemetry.io/docs/languages/). Packages: [opentelemetry-sdk](https://pypi.org/project/opentelemetry-sdk/) 1.46.1 (Python, 2026-12-04); [OpenTelemetry](https://www.nuget.org/packages/OpenTelemetry) 1.21.0 (.NET, 2026-11-11); [opentelemetry_sdk](https://crates.io/crates/opentelemetry_sdk) 0.33.1 (Rust, 2026-10-09; still 0.x); [opentelemetry-cpp](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/opentelemetry-cpp/vcpkg.json) 1.30.0; Julia [OpenTelemetrySDK](https://raw.githubusercontent.com/JuliaRegistries/General/master/O/OpenTelemetrySDK/Versions.toml) 0.4.2 (community, oolong-dev). Logging: Rust [tracing](https://crates.io/crates/tracing) 0.1.44; .NET [Serilog](https://www.nuget.org/packages/Serilog) 4.4.2; C++ [spdlog](https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/spdlog/vcpkg.json) 1.17.0; Julia [LoggingExtras](https://raw.githubusercontent.com/JuliaRegistries/General/master/L/LoggingExtras/Versions.toml) 1.3.0.
+- **Configuration and hosting** [V]: .NET [Microsoft.Extensions.Hosting](https://www.nuget.org/packages/Microsoft.Extensions.Hosting) 11.0.1. Secrets: Azure Key Vault, AWS and GCP secret managers have official SDKs wherever the cloud SDKs exist (C2 lists) [U for each secrets package].
+- **Cloud SDKs** [V]: official AWS, Azure and GCP SDKs exist for C++, .NET, Python and Rust. Julia has community packages only (AWS.jl 1.100.0, Azure.jl 0.5.0, GoogleCloud.jl 0.11.0). Codon has none (C2 sources).
+- **Excel and Office** [V]:
+  - .NET: [ExcelDna.AddIn](https://www.nuget.org/packages/ExcelDna.AddIn) 1.9.0 (2025-09-18, Zlib; 1.10.0-preview6 in progress), [Microsoft.Office.Interop.Excel](https://www.nuget.org/packages/Microsoft.Office.Interop.Excel) 16.0.18925.20022, [Microsoft.Graph](https://www.nuget.org/packages/Microsoft.Graph) 6.12.0
+  - Python: [xlwings](https://pypi.org/project/xlwings/) 0.37.17 (2026-12-09), [pyxll](https://pypi.org/project/pyxll/) 5.13.3 (proprietary)
+  - C++: the Excel C API / XLL SDK [U]
+  - Rust and Julia: no add-in frameworks found
+
+### Inferences
+- An engine in C++, Rust, Julia or Codon would normally run as a container or CLI task triggered by a Python (Airflow, Dagster, Prefect) or .NET (Hangfire, Quartz) orchestrator. No orchestration library is needed in the engine language.
+- Observability inside the engine matters for long batch runs. C++ and .NET have Stable OTel signals, Rust is close, and Julia would emit logs or metrics to files or stdout for a collector to scrape.
+- Distributed scenario fan-out (for example 1,000 to 10,000 economic scenarios) is embarrassingly parallel. It can be done by Ray or Dask (Python) calling a native engine per shard, by MPI (C++/Julia), or by Kubernetes jobs. Only Python offers a high-level cluster framework that is language-agnostic about the worker payload [U].
+
+### Gaps
+- The Temporal C++ and Julia SDK situation was not checked; no SDK is listed for either in registries.
+- The Hangfire and EPPlus licence texts were not read.
+- Python in Excel (Microsoft) status was not verified this session.
+
+## C5. Packaging and supply chain
+
+### Takeaway
+Rust (Cargo and Cargo.lock; cargo-audit, cargo-deny, cargo-cyclonedx), .NET (NuGet; CycloneDX .NET tool; Dependabot) and Python (uv 0.13.14 with uv.lock; pip-audit; cyclonedx-bom; pip-licenses) have complete lockfile, vulnerability, SBOM and licence toolchains, all covered by OSV and Dependabot.
+
+Julia has Project.toml and Manifest.toml, and is now covered by OSV and Dependabot (community-maintained, Julia 1.10 and later). It has fewer dedicated SBOM and licence tools.
+
+C++ has vcpkg (manifest plus baseline) and Conan 2.35.0. Neither is an OSV ecosystem, and Dependabot only bumps the vcpkg baseline.
+
+Codon has no package manager of its own.
+
+### Cited Findings
+- [V] OSV ecosystems include crates.io, NuGet, PyPI and Julia (also Hackage and others). vcpkg and Conan are absent — [OSV ecosystems.txt](https://osv-vulnerabilities.storage.googleapis.com/ecosystems.txt)
+- [V] Dependabot supports Cargo, NuGet, pip and uv, Julia ("Maintained by the Julia community"; Project.toml/Manifest.toml; julia >= v1.10) and vcpkg ("updating the builtin-baseline commit SHA") — [GitHub Dependabot supported ecosystems](https://docs.github.com/en/code-security/dependabot/ecosystems-supported-by-dependabot/supported-ecosystems-and-repositories)
+- [V] Rust tooling: [cargo-audit](https://crates.io/crates/cargo-audit) 0.23.0 (2026-11-10; RustSec), [cargo-deny](https://crates.io/crates/cargo-deny) 0.22.3 (2026-12-03; licences, advisories, bans), [cargo-cyclonedx](https://crates.io/crates/cargo-cyclonedx) 0.5.10. Python packaging: [maturin](https://pypi.org/project/maturin/) 1.16.0.
+- [V] .NET: [CycloneDX](https://www.nuget.org/packages/CycloneDX) 6.3.2 (2026-11-20)
+- [V] Python: [uv](https://pypi.org/project/uv/) 0.13.14 (2026-12-10, MIT OR Apache-2.0), [pip-audit](https://pypi.org/project/pip-audit/) 2.10.1, [cyclonedx-bom](https://pypi.org/project/cyclonedx-bom/) 9.0.2, [pip-licenses](https://pypi.org/project/pip-licenses/) 6.0.1
+- [V] C++: [conan](https://pypi.org/project/conan/) 2.35.0 (2026-11-30, MIT). vcpkg port versions can lag upstream: DuckDB 1.5.6 against 2.0.1, google-cloud-cpp 2.37.0 against 3.14.0 on conda-forge (C1/C2 sources).
+- [V] Julia: [PackageCompiler](https://raw.githubusercontent.com/JuliaRegistries/General/master/P/PackageCompiler/Versions.toml) 2.4.5 for system images and apps. Some key data packages live outside GitHub or are single-maintainer, e.g. Parquet2.jl on GitLab (C1).
+
+### Inferences
+- **Private registries:** Cargo alternative registries, NuGet feeds (Azure Artifacts, GitHub Packages), and PyPI mirrors or indexes (Artifactory, devpi, uv indexes) are all standard [U]. Julia supports private registries through LocalRegistry.jl [U]. vcpkg supports custom registries [U].
+- **Reproducible builds:** Rust, .NET, Python with uv, and Julia with Manifest give deterministic dependency resolution. C++ reproducibility depends on pinning the vcpkg baseline or Conan lockfiles plus the toolchain [U].
+- **Supply-chain ranking:** Rust ≈ .NET ≈ Python > Julia > C++ > Codon.
+
+### Gaps
+- Julia-specific SBOM and licence tooling was not found.
+- I did not test whether GitHub's dependency graph and SBOM export covers Julia, vcpkg and Conan.
+
+## C6. Synthesis: capability coverage per language, and architecture consequences
+
+### Takeaway
+If a Python (or .NET) control plane is assumed, the engine language needs almost none of the C2–C5 extensions. It needs only:
+- a fast numeric core;
+- Arrow/Parquet I/O;
+- one binding to the control plane (PyO3, nanobind, juliacall, pythonnet, codon-jit) or a C ABI;
+- optionally, OpenTelemetry and logging.
+
+On that view, Rust and C++ are strongest. They host the best data engines (DuckDB, DataFusion, Polars), have Arrow natively and offer the lightest bindings.
+
+.NET is the only candidate that could serve as both engine and full control plane (database, web, authentication, orchestration, Excel) without Python.
+
+Julia covers data and numerics natively but delegates connectivity, web, authentication, orchestration and observability. Its cost is a second managed runtime in production.
+
+Codon delegates everything except the numeric kernels, through CPython.
+
+The cost of assuming a control plane: two languages and toolchains, a process or FFI boundary, a larger deployment, and agents that must work across both.
+
+### Cited Findings
+Legend: **F** = first-class, vendor-backed or widely used native option. **T** = usable but thin (community, pre-1.0, or lagging). **X** = must go through another runtime. Each cell is supported by the cited registry and vendor sources in C1–C5. The ratings themselves are my judgement from those sources.
+
+| Capability | C/C++ | Rust | Julia | .NET/C# | Codon | Python (control plane) |
+|---|---|---|---|---|---|---|
+| Columnar/dataframe engine | F (Arrow C++ 26 / Acero, DuckDB 2.0 C++ API; no ergonomic dataframe) | F (DataFusion 56, Polars 0.55, arrow 60) | F (DataFrames 1.8.3, DuckDB.jl 2.0.1; slower on db-benchmark) | T (Microsoft.Data.Analysis 0.24; DuckDB.NET 1.5.6 stable) | X (pandas or Polars via embedded CPython; native NumPy only) | F (pandas 3.1, Polars 2.2, DuckDB 2.0, pyarrow 26) |
+| Arrow / Parquet I/O | F | F | T (Arrow.jl F; Parquet2/Parquet.jl pre-1.0) | T/F (ParquetSharp 26 F; Apache.Arrow 23 lagging) | X | F |
+| Excel file read/write | T (OpenXLSX 0.5, xlnt 1.7) | F (calamine 0.40, rust_xlsxwriter 0.105) | T (XLSX.jl 0.13) | F (OpenXml SDK 3.5, ClosedXML, MiniExcel) | X | F (xlsxwriter, fastexcel; openpyxl stale since 2024-06) |
+| Postgres / SQL Server / Oracle | F/T/T (libpq, libpqxx; ODBC/OCI) | F/T/T (sqlx, tokio-postgres; tiberius; oracle 0.6.3 stale) | T/T/X (LibPQ; ODBC) | F/F/F (Npgsql 11, SqlClient 8, ODP.NET) | X | F/F/F (psycopg, mssql-python, oracledb) |
+| Snowflake / BigQuery / Databricks | T (ODBC/ADBC; google-cloud-cpp) | T (ADBC 0.25, ODBC; GCP crate) | X/T (ODBC only) | F/F/T (Snowflake.Data, BigQuery.V2; Databricks via ODBC/ADBC) | X | F/F/F (vendor connectors) |
+| Object storage S3/Azure/GCS | F (official C++ SDKs) | F (official Rust SDKs; object_store) | T (community JuliaCloud) | F | X | F |
+| Delta Lake / Iceberg | T (via DuckDB extensions [U]) | F (delta-rs 1.1.2, iceberg-rust 0.11) | X (none registered) | T (DeltaLake.Net 0.33, single author) | X | F (deltalake 1.7 on delta-rs, pyiceberg 0.12) |
+| ORM / query builder, pooling, async | T (sqlpp11, SOCI) | F (sqlx, diesel, sea-orm, deadpool) | T (FunSQL, SearchLight) | F (EF Core 11, Dapper, linq2db) | X | F (SQLAlchemy 2.1, asyncpg) |
+| HTTP / REST server | T/F (Drogon, Crow, Beast, oatpp, cpp-httplib) | F (axum, actix-web) | T (HTTP.jl, Oxygen, Genie) | F (ASP.NET Core, .NET 10 LTS) | X | F (FastAPI, Django, Litestar) |
+| gRPC | F (reference grpc 1.86) | F (tonic 0.14) | T (gRPCClient) | F (Grpc.AspNetCore 2.85) | X | F (grpcio 1.86) |
+| OpenAPI generation | T (oatpp-swagger) | F/T (utoipa 6) | T | F (Microsoft.AspNetCore.OpenApi, Swashbuckle) | X | F (FastAPI) |
+| OAuth2/OIDC/Entra ID | T (azure-identity-cpp) | T (openidconnect, oauth2, azure_identity 1.0) | T/X (JWTs only) | F (Microsoft.Identity.Web 4.19) | X | F (msal 1.40, authlib) |
+| Dashboards / front end | X (desktop GUI only [U]) | T (Leptos, Dioxus, Tauri, egui) | T (Genie/Stipple, Pluto, Bonito, Dash.jl) | F (Blazor, MudBlazor) | X | F (Dash, Streamlit, Panel, marimo, Shiny) |
+| Orchestration / scheduling | X | T (temporalio-sdk 1.4, apalis) | X | F (Quartz 4.10, Hangfire, Temporalio 1.23) | X | F (Airflow 3.4, Dagster, Prefect, Temporal) |
+| Kafka / RabbitMQ | F (librdkafka, AMQP-CPP) | F/T (rdkafka wraps librdkafka; lapin) | T (RDKafka 0.2, AMQPClient 0.5) | F (Confluent.Kafka, RabbitMQ.Client) | X | F (confluent-kafka, pika) |
+| Distributed execution | F (MPI, HPX) | T (rayon in-node; rsmpi) | F (Distributed, MPI.jl, Dagger) | T/F (Orleans, Akka.NET; not HPC-batch oriented) | T (threads and GPU only) | F (Ray 2.61, Dask, mpi4py) |
+| OpenTelemetry (traces/metrics/logs) | F (Stable ×3) | F/T (Beta/Stable/Stable; SDK 0.33) | T (community 0.4.x, not listed by OTel) | F (Stable ×3) | X | F (Stable/Stable/Development) |
+| Official AWS/Azure/GCP SDKs | F | F | T | F | X | F |
+| Excel add-in / Office | T (XLL C API [U]) | X | X | F (Excel-DNA 1.9, Interop, Graph) | X | F (xlwings, PyXLL) |
+| Package manager + lockfile | T (vcpkg baseline, Conan 2.35 lockfiles) | F (Cargo) | F (Pkg Manifest) | F (NuGet) | X/T (pip for codon-jit; no own manager [U]) | F (uv.lock) |
+| Vulnerability scanning / SBOM / licence | T (not in OSV; Dependabot baseline only) | F (cargo-audit, cargo-deny, cargo-cyclonedx; OSV) | T (OSV + Dependabot community; thin SBOM) | F (OSV, Dependabot, CycloneDX) | X | F (pip-audit, cyclonedx-bom, pip-licenses, OSV) |
+
+What delegating costs:
+- **Delegating to Python from C++, Rust or Codon:** an in-process extension module (nanobind, PyO3, codon-jit) adds no second runtime beyond CPython, which the control plane already has. Data crosses zero-copy as Arrow.
+- **Delegating from Julia:** juliacall embeds libjulia, the depot and JIT warm-up, or PackageCompiler system images [U], so the deployment carries a second managed runtime and a larger image.
+- **Delegating from .NET:** pythonnet loads the CoreCLR in-process, or the alternative is an ASP.NET service with HTTP/gRPC/Arrow Flight serialisation and a separate container.
+- **An out-of-process engine (any language):** pays Arrow IPC or Parquet serialisation and runs one more service, but gains crash isolation (A6).
+
+### Inferences
+Architecture consequence per candidate engine language:
+- **C/C++.** Native: the numeric core, Arrow C++ and DuckDB in-process, Parquet, MPI or threads, OTel (Stable), cloud SDKs if needed. Delegate to Python: everything in C2–C5 that is not data I/O, meaning database ingestion (or use ADBC/libpq natively), web and dashboards, authentication, orchestration, Excel, and supply-chain tooling (weak in C++ itself). The boundary is a nanobind extension or C ABI returning Arrow. The cost is low at run time, but C++ build and dependency management stays the weakest link (vcpkg lag, no OSV).
+- **Rust.** Native: numeric core, Arrow, DataFusion, Polars, DuckDB, Parquet, Delta and Iceberg, S3/Azure/GCS, Postgres, ODBC/ADBC, OTel, and a production HTTP/gRPC service if wanted. It is the only engine language that could also stand alone as a service. Delegate to Python: dashboards, orchestration, Excel, Snowflake/Databricks vendor connectors and Entra ID authentication. The boundary is a PyO3/maturin wheel with Arrow (pyo3-arrow [U]). Cost is the lowest of the candidates, and supply-chain tooling is the best.
+- **Julia.** Native: numerics, DataFrames, DuckDB.jl, Arrow, Distributed and MPI. Delegate to Python: cloud warehouses, Delta and Iceberg, enterprise authentication, orchestration, OTel, Excel and production web. The boundary is juliacall/PythonCall (in-process, second runtime) or a Julia HTTP service. Costs: JIT warm-up, depot management, image size, and Julia data packages that are slower than DuckDB and Polars on db-benchmark. Julia needs the control plane for more capabilities than C++ or Rust do, and pays more per boundary.
+- **.NET/C#.** Native: nearly everything in C1–C5 (dataframe ergonomics are thin, and Arrow lags). .NET is the one candidate where the control plane can be .NET itself: ASP.NET Core with Blazor dashboards, Entra ID, Quartz or Hangfire, Excel-DNA, vendor database drivers. Delegate: Python-only analytics or dashboards if the users want them, via pythonnet or HTTP. Cost if Python remains the control plane: a second managed runtime (CoreCLR) in-process, or a service boundary.
+- **Codon.** Native: compiled numeric kernels with multithreading and GPU. Everything else is delegated to Python, and that is Codon's intended model: `@codon.jit` from Python, or `from python import` calling into embedded CPython. Cost: Codon code calling Python libraries runs at CPython speed, the ecosystem and agent evidence are the thinnest, and no lockfile or supply-chain tooling exists beyond pip.
+- **Honest caveat on the control-plane assumption.** Under it, the engine language's own extension ecosystem matters mainly for (a) data I/O at the boundary, (b) observability, and (c) whether the engine can be deployed as a service if Python becomes a bottleneck. Its costs:
+  1. Two toolchains and two dependency and supply-chain regimes.
+  2. A boundary that must be designed, tested and versioned (an Arrow schema contract).
+  3. AI agents working across two languages and their interop layer, where errors are harder to diagnose.
+  4. A larger deployment surface: a native wheel per platform, or a second runtime for Julia and .NET.
+  
+  .NET is the only candidate that removes the assumption entirely. Rust comes close for service and data work but not for dashboards, Excel or orchestration.
+
+### Gaps
+- This session produced no quantitative measurements of FFI or serialisation overhead per binding (PyO3, nanobind, juliacall, pythonnet, codon-jit).
+- The cell ratings are judgement-based syntheses of registry and vendor evidence, not a published scoring scheme.
