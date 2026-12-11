@@ -569,3 +569,11 @@ This supersedes the "settings only" limit of the section above. The memo options
 ### Correction: summation order is not fixed (owner, 10 December 2026)
 
 Correctness is by tolerance: the f64 checkers and the f32 precision tests. The order in which policies are summed, the GPU block size and reduction tree, and the order of policies in a book on the device are therefore free, like the rest of the execution. What stays fixed is the per-policy arithmetic, the extent of caching, the set of outputs and the tests they must pass. In f32 a platform may accumulate however it likes provided the precision tests pass. Bit-equality between forms, platforms and runs is reported as information only.
+
+## Shortlist after the laptop benchmark (owner decision, 11 December 2026)
+
+Shortlist: C/C++, Rust, Codon, Julia, .NET. Dropped from further work: JAX (4 to 8 times behind on the CPU loop, 3 to 8 times behind on the GPU in single precision, slower on the GPU in double precision than its own CPU loop, 6 to 34 s start-up, no asset step) and Mojo (mid-table speed, two faults on first contact with the GPU, contraction must be off to pass ULSG at a 30 to 40% cost in GPU double precision, hand-written device maths). Evidence: `gpu-pilot/backends/results-laptop/REPORT.md` on branch `claude/loop-gpu-pilot` (commit 2f070de0).
+
+Also decided: the extent of caching need not be the same on every platform. Fixes and experiments are done by the laptop worker, not by cloud agents; the coordinator guides and reviews.
+
+Remaining steps: three laptop follow-ups (generic caching on C/C++, Rust's single-precision GPU gap, the change test), complexity sizing on the final code, ratings of the criteria the pilot did not measure, scorecard, recommendation.
