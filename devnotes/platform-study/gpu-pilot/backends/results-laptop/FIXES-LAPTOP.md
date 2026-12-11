@@ -47,3 +47,63 @@ largest error / tolerance 6.2e5): a real fault (fix 4).
 1 in magnitude) is about 0.1 at 100,000 and about 1.0 at 1,000,000 (MYGA, ULSG and VA alike); the median is 1e-10 to
 7e-10. The relative part alone would not have passed the VA value (the one nonzero policy gives 1e-6 + 1e-10 x 10033
 again); the absolute part carried through the repeats is what admits it.
+
+## Fix 2. Precision test files rule; the loop f32 shipped book (precision test, runner; 21 cells rerun)
+
+### 2a. A file missing in both folders
+
+**Fault.** `precision/precision_check.py` (single-level models) failed the test whenever one of its three files
+(shipped per-policy results, timing totals, discrete cells) was missing in either folder, and named the reference
+whenever the reference lacked it, even when the candidate lacked it too.
+
+**Evidence.** Every GPU f32 precision test of MYGA, ULSG and VA failed (42 tests, 7 back ends x 3 models x against
+own f64 and reference f64), each only on "files: timing totals: missing in reference": the GPU runs write no
+timing book, so neither folder has `<model>_totals.bin`. Every substantive sub-test passed (worst ratios: MYGA
+0.127, ULSG 0.129, VA 0.295, JAX VA 0.305), except as below.
+
+**Change.** `backends/precision/precision_check.py` lines 115-125: a file missing in both folders is recorded as
+"not compared (missing in both folders)" and passes; a file missing in exactly one fails, with the message naming
+that folder (`missing in: reference (<path>)` or `candidate (<path>)`); and if no book is in both folders at all the
+test fails ("files: any book to compare").
+
+**Check.** `run_platforms.py --stage full --recheck` (from the saved outputs): 41 of the 42 GPU f32 tests FAIL ->
+PASS, with the same worst ratios as above. The one still failing is Mojo GPU ULSG f32 against the reference f64,
+now on substance: "(i) monthly totals, shipped book: 4.110e-03 against 1.0e-03 (ratio 4.11)". The files rule had
+hidden it; it belongs to fix 4 (Mojo GPU ULSG). (Against its own f64 it passes, 0.129, as its own f64 is off too.)
+
+### 2b. The single-level loop f32 precision test never ran
+
+**Fault.** The plan's loop f32 cells for MYGA, ULSG and VA were the 100,000 book at 8 workers only, so `loop-f32/`
+held only `totals_100000.bin` and no shipped per-policy book: the precision test had nothing to read and was not run.
+
+**Change.** `backends/runner/run_platforms.py`, `plan()` (line 696): with f32 among the precisions, single-level
+models get a loop f32 run of the shipped book at one worker, next to the loop f64 shipped run (phase 1).
+
+Runner support for partial reruns (used here and for the later fixes; no change to any check):
+- `--only REGEX`: keep only the tasks whose "kind model book xW prec" matches, with the data-prep and builds those
+  tasks need (resumed from the journal when done) and the precision tests when `--parts` has precision.
+- `--no-report`: run (resuming as usual) but write no results-*.json, summary, DIAGNOSTICS, agreement or per-platform
+  results.json/results.md, and no drift calibration; the rerun's machine, environment, plan and clean records go
+  to `reruns/<time>/`. Then `--recheck` takes the journals' newer records into results-full.json (a rerun of a
+  command replaces its record, the replaced one kept under `replaced_by_rerun`; a new command is added), re-judges
+  and writes all the reports, each platform's results.json and results.md included.
+- `--forget REGEX`: marks matching journal records forgotten, so that the next run runs them again;
+  `clean_start` no longer wipes a platform with no builds planned.
+- Journal keys are compared with the home folder written as `~` (the committed journals carry no home path).
+- `--recheck` keeps the run's own verdict (`check_before_recheck`, `precision_before_recheck`) across repeated
+  rechecks and compares precision tests by (model, part, book, precision, against).
+
+**Rerun.** `run_platforms.py --stage full --platforms julia,rust,dotnet,codon,mojo,cpp,jax --models myga,ulsg,va
+--parts loop,gpu,precision --only '^loop-run.*shipped.x1.f32$' --no-report` (21 new cells, seconds each; the loop
+f32 builds were the run's own, resumed), then `--recheck`.
+
+**Check.** All 21 cells pass their shipped check, and the loop f32 precision test now runs for MYGA, ULSG and VA on
+all seven back ends: 22 tests (21 against the reference f64, plus JAX VA against its own f64), all PASS, worst
+ratios MYGA 0.127, ULSG 0.129, VA 0.291-0.295. Precision tests passing now (original run in brackets): julia 13/15
+[4/12], rust 15/15 [6/12], dotnet 14/15 [5/12], codon 15/15 [6/12], mojo 12/15 [4/12], cpp 15/15 [6/12],
+jax 16/16 [6/12]. The failures left: Julia GPU DV01 twins1050 f32, both (total CS01; fix 3); Mojo GPU DV01 shipped
+and twins1050 f32 and Mojo GPU ULSG f32 against the reference (fix 4); .NET GPU DV01 shipped f32 against its own
+f64, whose f64 output was never made (fix 5).
+
+The rerun's first attempt planned the 21 runs without their builds, and the runner recorded them in runs.jsonl as
+"skipped: its build failed"; those 21 records were removed (the runs then ran).

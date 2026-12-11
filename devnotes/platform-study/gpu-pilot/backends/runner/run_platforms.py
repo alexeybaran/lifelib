@@ -248,8 +248,18 @@ def device_order_cpu(plat, model, prec, s):
 
 
 # ----------------------------------------------------------------------------------------------- calling run.sh
+_HOME = os.path.expanduser("~").rstrip("/")
+
+
+def jkey(key):
+    """A journal key with the home folder written as ~ (laptop: the committed journals carry no home path, and a
+    journal written either way still resumes)."""
+    return key.replace(_HOME + "/", "~/") if _HOME and _HOME != "/" else key
+
+
 class Journal:
-    """The results of the commands of one platform, kept on disk so that an interrupted run can resume."""
+    """The results of the commands of one platform, kept on disk so that an interrupted run can resume.
+    A record with "forgotten" set (runner --forget) makes its command run again."""
 
     def __init__(self, path, fresh):
         self.path, self.done = path, {}
@@ -261,14 +271,15 @@ class Journal:
                     r = json.loads(ln)
                 except ValueError:
                     continue
-                self.done[r["_key"]] = r
+                self.done[jkey(r["_key"])] = r
         self.f = open(path, "a")
 
     def get(self, key):
-        r = self.done.get(key)
-        return r if r is not None and (r.get("ok") or r.get("timeout")) else None
+        r = self.done.get(jkey(key))
+        return r if r is not None and (r.get("ok") or r.get("timeout")) and not r.get("forgotten") else None
 
     def put(self, key, r):
+        key = jkey(key)
         r["_key"] = key
         self.done[key] = r
         self.f.write(json.dumps(r) + "\n"); self.f.flush()
@@ -682,6 +693,9 @@ def plan_full(a):
                         add(1, part="loop", kind="loop-build", model=m, prec=prec)
                     add(1, part="loop", kind="loop-run", model=m, book="shipped", n=book_n(s, "shipped"), workers=1,
                         prec="f64", form="loop")
+                    if "f32" in a.precs and "levels" not in s:      # the loop f32 precision test reads the shipped
+                        add(1, part="loop", kind="loop-run", model=m, book="shipped",       # book (laptop fix 2b)
+                            n=book_n(s, "shipped"), workers=1, prec="f32", form="loop")
                 for prec in a.precs:
                     if "check-cpu" in a.parts:
                         add(1, part="check-cpu", kind="gpu-check-cpu", model=m, prec=prec)
@@ -828,16 +842,17 @@ def mark_done(P, a, quick_sigs=None):
                 continue
             path = os.path.join(a.out, t["spec"].replace(":", "-"), jf)
             if path not in cache:
-                cache[path] = set()
+                last = {}
                 if os.path.isfile(path):
                     for ln in open(path):
                         try:
                             r = json.loads(ln)
                         except ValueError:
                             continue
-                        if r.get("ok") or r.get("timeout"):
-                            cache[path].add(r["_key"])
-            t["done"] = key in cache[path]
+                        last[jkey(r["_key"])] = r          # the latest record of a key counts (--forget)
+                cache[path] = {k for k, r in last.items()
+                               if (r.get("ok") or r.get("timeout")) and not r.get("forgotten")}
+            t["done"] = jkey(key) in cache[path]
 
 
 def apply_cuts(P, a):
@@ -1778,8 +1793,9 @@ class Runner:
                     f"{sum(x['pred_s'] for x in done) / 60:.1f} predicted to here, "
                     f"{sum(x['pred_s'] for x in T) / 60:.1f} for the platform")
         part_done(cur_part)
-        with open(os.path.join(out, "results.json"), "w") as f:
-            f.write(D.scrub(json.dumps(res, indent=1, default=str)))
+        if not getattr(self.a, "no_report", False):       # a partial rerun leaves the run's results.json alone
+            with open(os.path.join(out, "results.json"), "w") as f:
+                f.write(D.scrub(json.dumps(res, indent=1, default=str)))
         return res
 
     def env_of(self, spec, m):
@@ -1847,7 +1863,7 @@ def clean_start(a, P, specs):
         if plat not in LOOP_PLATFORMS:
             continue
         builds = [t for t in P[spec] if t["kind"] in ("loop-build", "gpu-build")]
-        if builds and all(t.get("done") for t in builds):
+        if not builds or all(t.get("done") for t in builds):      # no builds planned (a partial rerun): keep all
             continue
         name = spec.replace(":", "-")
         L = []
@@ -2470,15 +2486,23 @@ def main():
                          "PATH for every kit command")
     ap.add_argument("--out", default=os.path.join(BACK, "results-laptop"))
     ap.add_argument("--fresh", action="store_true", help="ignore the journals of an earlier run in --out")
-    ap.add_argument("--recheck", action="store_true", help="re-judge the saved outputs in --out and write the "
-                    "reports again; runs no back end")
+    ap.add_argument("--recheck", action="store_true", help="re-judge the saved outputs in --out, take in the "
+                    "journals' newer records, and write the reports again; runs no back end")
+    ap.add_argument("--forget", default=None, metavar="REGEX", help="mark the journal records (of --platforms) whose "
+                    "key matches REGEX as forgotten, so that the next run runs them again; runs nothing")
+    ap.add_argument("--why", default="laptop fix", help="the reason recorded with --forget")
+    ap.add_argument("--only", default=None, metavar="REGEX", help="keep only the tasks whose 'kind model book xW "
+                    "prec' matches REGEX (precision tasks kept when --parts has precision); use with --no-report")
+    ap.add_argument("--no-report", action="store_true", help="run the commands (resuming as usual) but write no "
+                    "results-*.json, summary, DIAGNOSTICS, agreement or per-platform results.md: for partial reruns, "
+                    "followed by --recheck")
     a = ap.parse_args()
     a.parts = (a.parts or ("recursive,loop,check-cpu,precision,asset,extras" if a.cpu_only else
                            "recursive,loop,gpu,precision,asset,extras")).split(",")
-    if a.recheck:
+    if a.recheck or a.forget:
         a.precs = a.precs.split(",")
         a.out = os.path.abspath(a.out)
-        return recheck(a)
+        return forget(a, a.forget, a.why) if a.forget else recheck(a)
     if a.stage == "quick" and not a.cpu_only:
         ap.error("--stage quick is the cloud gate only: use it with --cpu-only (the laptop runs --stage full)")
     a.precs = a.precs.split(",")
@@ -2489,8 +2513,19 @@ def main():
     rates = Rates(a.rates)
     if not a.fresh and os.path.isdir(a.out):
         load_measured(rates, a.out)
-    P = concurrent_builds(predict_plan(plan(a, rates), rates))
-    cal = calibration_plan(a, P, rates)
+    P0 = plan(a, rates)
+    if a.only:                        # a partial rerun: only the tasks named (and the precision tests asked for)
+        rx = re.compile(a.only)
+
+        def named(t):
+            return rx.search(f"{t['kind']} {t.get('model')} {t.get('book')} x{t.get('workers')} {t.get('prec')}")
+        for sp, T in P0.items():           # with the data-prep and builds the named runs need (resumed if done)
+            need = {(t.get("model"), t.get("prec"), t["kind"].replace("-run", "-build")) for t in T if named(t)}
+            P0[sp] = [t for t in T if t["kind"] == "precision" or named(t) or
+                      (t["kind"] == "data-prep" and t.get("model") in {x[0] for x in need}) or
+                      (t.get("model"), t.get("prec"), t["kind"]) in need]
+    P = concurrent_builds(predict_plan(P0, rates))
+    cal = [] if a.no_report else calibration_plan(a, P, rates)      # a partial rerun adds no drift calibration
     if cal:
         P["(calibration)"] = cal
     mark_done(P, a)
@@ -2503,8 +2538,12 @@ def main():
         return
     os.makedirs(a.out, exist_ok=True)
     LOG = open(os.path.join(a.out, "log.txt"), "a")
+    # a partial rerun (--no-report) keeps the run's own records: its machine, environment, plan and clean records go
+    # to reruns/<time>/
+    meta = os.path.join(a.out, "reruns", time.strftime("%Y%m%dT%H%M%S")) if a.no_report else a.out
+    os.makedirs(meta, exist_ok=True)
     mach = machine_record(a.out)
-    json.dump(D.scrub_obj(mach), open(os.path.join(a.out, "machine.json"), "w"), indent=1)
+    json.dump(D.scrub_obj(mach), open(os.path.join(meta, "machine.json"), "w"), indent=1)
     env_rec = D.environment(a.out, BACK, a.rates)
     env_rec["telemetry_opt_outs"] = TELEMETRY_OPTOUTS
     env_rec["telemetry_notes"] = ("Mojo/MAX called telemetry.modular.com without its opt-outs (cloud check), not with "
@@ -2525,9 +2564,9 @@ def main():
             log(f"WARNING {p}: recursive python3 {x.get('python3')} {x.get('version')}: "
                 + (x.get("error") or f"{', '.join(miss)} missing"))
     env_rec["dv01_inputs"] = make_dv01_inputs(a) if "dv01" in a.models.split(",") else None
-    json.dump(env_rec, open(os.path.join(a.out, "environment.json"), "w"), indent=1)
+    json.dump(env_rec, open(os.path.join(meta, "environment.json"), "w"), indent=1)
     json.dump(D.scrub_obj({"stage": a.stage, "cuts": cuts, "tasks": P}), open(
-        os.path.join(a.out, f"plan-{a.stage}.json"), "w"), indent=1, default=str)
+        os.path.join(meta, f"plan-{a.stage}.json"), "w"), indent=1, default=str)
     log(f"stage {a.stage}; machine: {json.dumps(mach)}")
     for ln in txt.splitlines():
         log(ln)
@@ -2551,7 +2590,7 @@ def main():
                                                        for x in L) or "nothing (no build outputs)"))
         R.runlog.write({"platform": spec.split(":")[0], "kind": "clean", "status": "ok", "removed": L,
                         "start": D.now_iso()})
-    json.dump(D.scrub_obj(cleaned), open(os.path.join(a.out, "clean.json"), "w"), indent=1)
+    json.dump(D.scrub_obj(cleaned), open(os.path.join(meta, "clean.json"), "w"), indent=1)
     cal_specs = {t["phase"]: t for t in cal}
 
     def calibrate(ph, label):
@@ -2587,12 +2626,16 @@ def main():
                 R.results[name]["phase_minutes"][str(ph)] = {"elapsed": el, "predicted": pr}
                 log(f"{spec} phase {ph}: {el:.1f} min elapsed against {pr:.1f} predicted; run so far "
                     f"{(time.perf_counter() - t_all) / 60:.1f} min of {total_min(P):.1f} predicted")
-                open(os.path.join(a.out, name, "results.md"), "w").write(D.scrub(platform_md(spec, R.results[name])))
+                if not a.no_report:
+                    open(os.path.join(a.out, name, "results.md"), "w").write(D.scrub(platform_md(spec, R.results[name])))
                 calibrate(ph, f"after {spec}")
             calibrate(ph, f"phase {ph} end")
             log(f"== phase {ph} done: {(time.perf_counter() - tp) / 60:.1f} min elapsed against {pp:.1f} predicted")
     finally:
         sampler.close()
+    if a.no_report:
+        log(f"done in {(time.perf_counter() - t_all) / 60:.1f} min (--no-report: reports not written; run --recheck)")
+        return
     res_all = {"stage": a.stage, "machine": mach, "cuts": cuts, "platforms": R.results,
                "minutes": (time.perf_counter() - t_all) / 60, "predicted_minutes": total_min(P)}
     with open(os.path.join(a.out, f"results-{a.stage}.json"), "w") as f:
@@ -2628,6 +2671,33 @@ def recheck(a):
     for name, res in res_all["platforms"].items():
         jp = os.path.join(a.out, name, "journal.jsonl")
         J = Journal(jp, False) if os.path.isfile(jp) else None
+        jr = os.path.join(a.out, name, "recursive.jsonl")
+        JR = Journal(jr, False) if os.path.isfile(jr) else None
+        # take in the journals' newer records (partial reruns with --no-report): a rerun replaces the record of
+        # the same command (the replaced one kept in replaced_by_rerun), a command not in the results is added
+        LISTS = (("run", "cases", J), ("build", "builds", J), ("data-prep", "data_prep", J), ("rebuild", "rebuilds", J),
+                 ("extra-run", "extras", J), ("rec", "recursive", JR))
+        for kind, lst, JJ in LISTS:
+            if JJ is None:
+                continue
+            L = res.setdefault(lst, [])
+            have = {jkey(r["_key"]): i for i, r in enumerate(L) if isinstance(r, dict) and r.get("_key")}
+            for k, r in JJ.done.items():
+                if json.loads(k)[0] != kind or r.get("forgotten"):
+                    continue
+                if k in have:
+                    old = L[have[k]]
+                    if old.get("start") != r.get("start"):
+                        res.setdefault("replaced_by_rerun", []).append(old)
+                        L[have[k]] = dict(r)
+                        changed.append(f"{name} {lst}: rerun record taken in: {k}")
+                else:
+                    L.append(dict(r))
+                    changed.append(f"{name} {lst}: new record taken in: {k}")
+        if JR is not None and "kit-build" in str(list(JR.done)):
+            kb = JR.done.get(json.dumps(["kit-build"]))
+            if kb is not None and not kb.get("forgotten"):
+                res["kit_build"] = kb
         for lst, sub in (("cases", ""), ("extras", "extra-")):
             for r in res.get(lst, []):
                 m = r.get("model")
@@ -2647,26 +2717,38 @@ def recheck(a):
                                    f"{' ' + r['extra'] if r.get('extra') else ''}: "
                                    f"{'pass' if old.get('pass') else 'FAIL'} -> {'pass' if new.get('pass') else 'FAIL'}"
                                    f" (max err / tolerance {new.get('max_err_over_tolerance', float('nan')):.3g})")
-                r["check_before_recheck"] = old
+                if old == new:
+                    continue
+                r.setdefault("check_before_recheck", old)      # the run's own verdict, kept over repeated rechecks
                 r["check"] = new
-                if J is not None and r.get("_key") in J.done:
-                    rec = dict(J.done[r["_key"]]); rec["check_before_recheck"] = old; rec["check"] = new
-                    J.put(r["_key"], rec)
+                k = jkey(r.get("_key", ""))
+                if J is not None and k in J.done:
+                    rec = dict(J.done[k]); rec.setdefault("check_before_recheck", old); rec["check"] = new
+                    J.put(k, rec)
         if "precision" in a.parts and res.get("precision") is not None:
             before = res["precision"]
-            res["precision_before_recheck"] = [{k: v for k, v in x.items() if k != "text"} for x in before]
+            res.setdefault("precision_before_recheck", [{k: v for k, v in x.items() if k != "text"} for x in before])
             res["precision"] = []
-            for m in sorted({x["model"] for x in before}):
+            for m in sorted({x["model"] for x in before} | {r.get("model") for r in res.get("cases", [])
+                                                           if r.get("model") in KIT_MODEL}):
                 precision_tests(name, m, sched(m), a, os.path.join(a.out, name, "tmp", m), res)
-            for x, y in zip(sorted(before, key=_pkey), sorted(res["precision"], key=_pkey)):
-                if bool(x.get("pass")) != bool(y.get("pass")):
-                    changed.append(f"{name} precision {x['model']} {x['part']} {x['book']} {x['precision']} vs "
-                                   f"{x['against']}: {'PASS' if x.get('pass') else 'FAIL'} -> "
+            bk = {_pkey(x): x for x in before}
+            for y in res["precision"]:
+                x = bk.get(_pkey(y))
+                if x is None or bool(x.get("pass")) != bool(y.get("pass")):
+                    changed.append(f"{name} precision {y['model']} {y['part']} {y['book']} {y['precision']} vs "
+                                   f"{y['against']}: {('PASS' if x.get('pass') else 'FAIL') if x else 'not run'} -> "
                                    f"{'PASS' if y.get('pass') else 'FAIL'}")
     res_all["rechecked"] = {"time": D.now_iso(), "changed": changed}
     with open(rp, "w") as f:
         f.write(D.scrub(json.dumps(res_all, indent=1, default=str)))
     results = res_all["platforms"]
+    for name, res in results.items():                  # each platform's own files, from the re-judged results
+        if os.path.isdir(os.path.join(a.out, name)) and os.path.isfile(os.path.join(a.out, name, "results.json")):
+            with open(os.path.join(a.out, name, "results.json"), "w") as f:
+                f.write(D.scrub(json.dumps(res, indent=1, default=str)))
+            spec = next((s for s in a.platforms.split(",") if s.replace(":", "-") == name), name)
+            open(os.path.join(a.out, name, "results.md"), "w").write(D.scrub(platform_md(spec, res)))
     runs = D.RunLog.read(a.out)
     drift_p = os.path.join(a.out, "drift.json")
     drift = json.load(open(drift_p)) if os.path.isfile(drift_p) else {}
@@ -2725,9 +2807,29 @@ def calibration_ready(a, gpu):
             r = json.loads(ln)
         except ValueError:
             continue
-        if r.get("_key") == want and r.get("ok"):
+        if jkey(r.get("_key", "")) == want and r.get("ok") and not r.get("forgotten"):
             return True
     return False
+
+
+def forget(a, pattern, why):
+    """Mark journal records whose key matches the regular expression PATTERN as forgotten, so that a resumed run
+    runs those commands again (laptop: after a fix). The old records stay in the journal above the mark."""
+    rx = re.compile(pattern)
+    n = 0
+    for spec in a.platforms.split(","):
+        name = spec.replace(":", "-")
+        for jf in ("journal.jsonl", "recursive.jsonl"):
+            p = os.path.join(a.out, name, jf)
+            if not os.path.isfile(p):
+                continue
+            J = Journal(p, False)
+            for k, r in list(J.done.items()):
+                if rx.search(k) and not r.get("forgotten"):
+                    J.put(k, {"ok": False, "forgotten": why, "time": D.now_iso()})
+                    print(f"forgotten: {name}/{jf}: {k}")
+                    n += 1
+    print(f"forget: {n} records")
 
 
 if __name__ == "__main__":

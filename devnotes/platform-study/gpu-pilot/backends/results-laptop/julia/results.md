@@ -25,9 +25,9 @@
 | ulsg | loop | 100000 | 100000 | 8 | f32 | 0.960 | 3 | 1.47 | rel 2.3e-05 |
 | ulsg | loop | 100000 | 100000 | 16 | f64 | 0.705 | 3 | 0.55 | pass |
 | va | loop | timing | 6647 | 1 | f64 | 1.014 | 3 | 0.80 | pass |
-| va | loop | 100000 | 100000 | 8 | f64 | 2.628 | 3 | 2.63 | FAIL |
+| va | loop | 100000 | 100000 | 8 | f64 | 2.628 | 3 | 2.63 | pass |
 | va | loop | 100000 | 100000 | 8 | f32 | 2.389 | 3 | 1.94 | rel 9.5e-05 |
-| va | loop | 100000 | 100000 | 16 | f64 | 1.979 | 3 | 1.32 | FAIL |
+| va | loop | 100000 | 100000 | 16 | f64 | 1.979 | 3 | 1.32 | pass |
 | dv01 | loop | twins1050 | 1050 | 1 | f64 | 3.203 | 1 | 3.64 | pass |
 | dv01 | loop | twins1050 | 1050 | 8 | f64 | 0.487 | 3 | 0.55 | pass |
 | dv01 | loop | twins1050 | 1050 | 8 | f32 | 0.411 | 3 | 0.64 | rel 1.8e-01 |
@@ -40,30 +40,36 @@
 | ulsg | gpu | 1000000 | 1000000 | 1 | f64 | 2.208 | 3 | 2.30 | pass |
 | ulsg | gpu | 100000 | 100000 | 1 | f32 | 0.051 | 3 | 0.10 | rel 2.4e-05 |
 | ulsg | gpu | 1000000 | 1000000 | 1 | f32 | 0.453 | 3 | 0.51 | rel 2.4e-05 |
-| va | gpu | 100000 | 100000 | 1 | f64 | 1.142 | 3 | 1.90 | FAIL |
-| va | gpu | 1000000 | 1000000 | 1 | f64 | 10.411 | 1 | 11.42 | FAIL |
+| va | gpu | 100000 | 100000 | 1 | f64 | 1.142 | 3 | 1.90 | pass |
+| va | gpu | 1000000 | 1000000 | 1 | f64 | 10.411 | 1 | 11.42 | pass |
 | va | gpu | 100000 | 100000 | 1 | f32 | 0.398 | 3 | 0.66 | rel 1.0e-04 |
 | va | gpu | 1000000 | 1000000 | 1 | f32 | 3.859 | 1 | 3.98 | rel 1.0e-04 |
 | dv01 | gpu | twins1050 | 1050 | 1 | f64 | 0.162 | 3 | 0.68 | FAIL |
 | dv01 | gpu | 10500 | 10500 | 1 | f64 | 1.816 | 1 | 6.76 | n/a |
 | dv01 | gpu | twins1050 | 1050 | 1 | f32 | 0.015 | 3 | 0.04 | rel 6.1e-01 |
 | dv01 | gpu | 35000 | 35000 | 1 | f32 | 0.392 | 3 | 1.25 | n/a |
+| myga | loop | shipped | 14 | 1 | f32 | 0.001 | 3 | 0.00 | rel 2.2e-05 |
+| ulsg | loop | shipped | 9 | 1 | f32 | 0.001 | 3 | 0.00 | rel 1.3e-04 |
+| va | loop | shipped | 23 | 1 | f32 | 0.005 | 3 | 0.00 | rel 7.6e-04 |
 
 ## Precision tests
 
 | model | form | book | variant | against | worst ratio | result |
 |---|---|---|---|---|---|---|
-| myga | gpu | shipped | f32 | own f64 | 0.127 | FAIL |
-| myga | gpu | shipped | f32 | reference f64 | 0.127 | FAIL |
-| ulsg | gpu | shipped | f32 | own f64 | 0.129 | FAIL |
-| ulsg | gpu | shipped | f32 | reference f64 | 0.129 | FAIL |
-| va | gpu | shipped | f32 | own f64 | 0.295 | FAIL |
-| va | gpu | shipped | f32 | reference f64 | 0.295 | FAIL |
 | dv01 | loop | twins1050 | f32 | own f64 | 0.406 | PASS |
 | dv01 | loop | twins1050 | f32 | reference f64 | 0.406 | PASS |
 | dv01 | gpu | shipped | f32 | own f64 | 0.345 | PASS |
 | dv01 | gpu | shipped | f32 | reference f64 | 0.345 | PASS |
 | dv01 | gpu | twins1050 | f32 | own f64 | 35.707 | FAIL |
 | dv01 | gpu | twins1050 | f32 | reference f64 | 121.874 | FAIL |
+| myga | loop | shipped | f32 | reference f64 | 0.127 | PASS |
+| myga | gpu | shipped | f32 | own f64 | 0.127 | PASS |
+| myga | gpu | shipped | f32 | reference f64 | 0.127 | PASS |
+| ulsg | loop | shipped | f32 | reference f64 | 0.129 | PASS |
+| ulsg | gpu | shipped | f32 | own f64 | 0.129 | PASS |
+| ulsg | gpu | shipped | f32 | reference f64 | 0.129 | PASS |
+| va | loop | shipped | f32 | reference f64 | 0.291 | PASS |
+| va | gpu | shipped | f32 | own f64 | 0.295 | PASS |
+| va | gpu | shipped | f32 | reference f64 | 0.295 | PASS |
 
 Tool chain (as its build reports it): Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math

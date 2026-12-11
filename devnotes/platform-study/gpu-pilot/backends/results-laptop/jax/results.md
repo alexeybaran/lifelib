@@ -38,29 +38,36 @@
 | ulsg | gpu | 100000 | 100000 | 1 | f64 | 4.670 | 3 | 1.39 | pass |
 | ulsg | gpu | 100000 | 100000 | 1 | f32 | 0.377 | 3 | 0.10 | rel 2.2e-05 |
 | ulsg | gpu | 1000000 | 1000000 | 1 | f32 | 3.932 | 1 | 3.77 | rel 2.2e-05 |
-| va | gpu | 100000 | 100000 | 1 | f64 | 7.458 | 3 | 1.90 | FAIL |
+| va | gpu | 100000 | 100000 | 1 | f64 | 7.458 | 3 | 1.90 | pass |
 | va | gpu | 100000 | 100000 | 1 | f32 | 1.721 | 3 | 0.66 | rel 1.0e-04 |
 | va | gpu | 1000000 | 1000000 | 1 | f32 | 17.722 | 1 | 17.21 | rel 1.0e-04 |
 | dv01 | gpu | twins1050 | 1050 | 1 | f64 | 1.089 | 3 | 0.68 | pass |
 | dv01 | gpu | 10500 | 10500 | 1 | f64 | 9.152 | 1 | 6.76 | n/a |
 | dv01 | gpu | twins1050 | 1050 | 1 | f32 | 0.416 | 3 | 0.04 | rel 1.8e-01 |
 | dv01 | gpu | 35000 | 35000 | 1 | f32 | 6.405 | 3 | 1.25 | n/a |
+| myga | loop | shipped | 14 | 1 | f32 | 0.050 | 3 | 0.00 | rel 2.2e-05 |
+| ulsg | loop | shipped | 9 | 1 | f32 | 0.070 | 3 | 0.00 | rel 1.3e-04 |
+| va | loop | shipped | 23 | 1 | f32 | 0.215 | 3 | 0.02 | rel 7.6e-04 |
 
 ## Precision tests
 
 | model | form | book | variant | against | worst ratio | result |
 |---|---|---|---|---|---|---|
-| myga | gpu | shipped | f32 | own f64 | 0.127 | FAIL |
-| myga | gpu | shipped | f32 | reference f64 | 0.127 | FAIL |
-| ulsg | gpu | shipped | f32 | own f64 | 0.129 | FAIL |
-| ulsg | gpu | shipped | f32 | reference f64 | 0.129 | FAIL |
-| va | gpu | shipped | f32 | own f64 | 0.305 | FAIL |
-| va | gpu | shipped | f32 | reference f64 | 0.305 | FAIL |
 | dv01 | loop | twins1050 | f32 | own f64 | 0.237 | PASS |
 | dv01 | loop | twins1050 | f32 | reference f64 | 0.237 | PASS |
 | dv01 | gpu | shipped | f32 | own f64 | 0.284 | PASS |
 | dv01 | gpu | shipped | f32 | reference f64 | 0.284 | PASS |
 | dv01 | gpu | twins1050 | f32 | own f64 | 0.239 | PASS |
 | dv01 | gpu | twins1050 | f32 | reference f64 | 0.239 | PASS |
+| myga | loop | shipped | f32 | reference f64 | 0.127 | PASS |
+| myga | gpu | shipped | f32 | own f64 | 0.127 | PASS |
+| myga | gpu | shipped | f32 | reference f64 | 0.127 | PASS |
+| ulsg | loop | shipped | f32 | reference f64 | 0.129 | PASS |
+| ulsg | gpu | shipped | f32 | own f64 | 0.129 | PASS |
+| ulsg | gpu | shipped | f32 | reference f64 | 0.129 | PASS |
+| va | loop | shipped | f32 | own f64 | 0.295 | PASS |
+| va | loop | shipped | f32 | reference f64 | 0.295 | PASS |
+| va | gpu | shipped | f32 | own f64 | 0.305 | PASS |
+| va | gpu | shipped | f32 | reference f64 | 0.305 | PASS |
 
 Tool chain (as its build reports it): JAX 0.12.1, jaxlib 0.12.1, XLA cpu backend, numpy 2.3.5

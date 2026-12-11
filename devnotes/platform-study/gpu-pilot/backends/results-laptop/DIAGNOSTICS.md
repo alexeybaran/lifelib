@@ -1,6 +1,6 @@
 # Diagnostics
 
-762 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
+770 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
 
 ## failed
 
@@ -425,6 +425,27 @@
 - jax gpu dv01 35000 x1 f32: 1-minute load before it 1.63
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.41
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.41
+- julia loop myga shipped x1 f32: 1-minute load before it 1.77
+- julia loop ulsg shipped x1 f32: 1-minute load before it 1.72
+- julia loop va shipped x1 f32: 1-minute load before it 1.66
+- rust loop myga shipped x1 f32: 1-minute load before it 1.37
+- rust loop ulsg shipped x1 f32: 1-minute load before it 1.37
+- rust loop va shipped x1 f32: 1-minute load before it 1.37
+- dotnet loop myga shipped x1 f32: 1-minute load before it 1.37
+- dotnet loop ulsg shipped x1 f32: 1-minute load before it 1.37
+- dotnet loop va shipped x1 f32: 1-minute load before it 1.37
+- codon loop myga shipped x1 f32: 1-minute load before it 1.37
+- codon loop ulsg shipped x1 f32: 1-minute load before it 1.37
+- codon loop va shipped x1 f32: 1-minute load before it 1.37
+- mojo loop myga shipped x1 f32: 1-minute load before it 1.37
+- mojo loop ulsg shipped x1 f32: 1-minute load before it 1.37
+- mojo loop va shipped x1 f32: 1-minute load before it 1.37
+- cpp loop myga shipped x1 f32: 1-minute load before it 1.37
+- cpp loop ulsg shipped x1 f32: 1-minute load before it 1.37
+- cpp loop va shipped x1 f32: 1-minute load before it 1.37
+- jax loop myga shipped x1 f32: 1-minute load before it 1.37
+- jax loop ulsg shipped x1 f32: 1-minute load before it 1.31
+- jax loop va shipped x1 f32: 1-minute load before it 1.26
 
 ## start-up > 10 s
 
@@ -495,6 +516,8 @@
 - jax gpu dv01 10500 x1 f64: 30.9 s (wall 49.0 s)
 - jax gpu dv01 twins1050 x1 f32: 32.3 s (wall 34.0 s)
 - jax gpu dv01 35000 x1 f32: 38.2 s (wall 64.1 s)
+- jax loop myga shipped x1 f32: 11.8 s (wall 12.0 s)
+- jax loop va shipped x1 f32: 44.0 s (wall 45.0 s)
 
 ## prediction off > 2x
 
@@ -607,6 +630,12 @@
 - jax gpu va 100000 x1 f32: predicted 0.664 s, measured 1.721 s
 - jax gpu dv01 twins1050 x1 f32: predicted 0.038 s, measured 0.416 s
 - jax gpu dv01 35000 x1 f32: predicted 1.254 s, measured 6.405 s
+- dotnet loop myga shipped x1 f32: predicted 0.001 s, measured 0.008 s
+- dotnet loop ulsg shipped x1 f32: predicted 0.001 s, measured 0.005 s
+- dotnet loop va shipped x1 f32: predicted 0.006 s, measured 0.041 s
+- jax loop myga shipped x1 f32: predicted 0.004 s, measured 0.050 s
+- jax loop ulsg shipped x1 f32: predicted 0.002 s, measured 0.070 s
+- jax loop va shipped x1 f32: predicted 0.022 s, measured 0.215 s
 
 ## pass spread > 10%
 
@@ -658,6 +687,20 @@
 - dotnet gpu myga 100000 x1 f32: passes 0.0926, 0.0792, 0.0765
 - cpp gpu myga 100000 x1 f64: passes 0.3037, 0.3287, 0.3457
 - jax gpu dv01 twins1050 x1 f32: passes 0.4262, 0.4159, 0.5010
+- julia loop myga shipped x1 f32: passes 0.0232, 0.0013, 0.0012
+- rust loop myga shipped x1 f32: passes 0.0012, 0.0009, 0.0009
+- rust loop ulsg shipped x1 f32: passes 0.0009, 0.0006, 0.0005
+- rust loop va shipped x1 f32: passes 0.0051, 0.0043, 0.0037
+- codon loop myga shipped x1 f32: passes 0.0019, 0.0012, 0.0011
+- codon loop ulsg shipped x1 f32: passes 0.0016, 0.0013, 0.0010
+- codon loop va shipped x1 f32: passes 0.0088, 0.0040, 0.0038
+- mojo loop va shipped x1 f32: passes 0.0035, 0.0034, 0.0031
+- cpp loop myga shipped x1 f32: passes 0.0010, 0.0011, 0.0009
+- cpp loop ulsg shipped x1 f32: passes 0.0006, 0.0005, 0.0005
+- cpp loop va shipped x1 f32: passes 0.0029, 0.0026, 0.0027
+- jax loop myga shipped x1 f32: passes 0.0613, 0.0500, 0.0573
+- jax loop ulsg shipped x1 f32: passes 0.0866, 0.0698, 0.0781
+- jax loop va shipped x1 f32: passes 0.2388, 0.2166, 0.2146
 
 ## implicit build
 
@@ -694,10 +737,10 @@
 
 - julia dv01 gpu twins1050 f32 vs own f64: total CS01 at time 0 (relative): 1.785e-01 against 5.0e-03 (ratio 35.71)
 - julia dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative): 6.094e-01 against 5.0e-03 (ratio 121.87)
-- mojo ulsg gpu shipped f32 vs reference f64: (i) monthly totals, shipped book: 4.110e-03 against 1.0e-03 (ratio 4.11)
 - mojo dv01 gpu shipped f32 vs reference f64: total DV01 at time 0 (relative): 1.994e+02 against 5.0e-03 (ratio 39870.71)
 - mojo dv01 gpu shipped f32 vs reference f64: total CS01 at time 0 (relative): 8.802e-03 against 5.0e-03 (ratio 1.76)
 - mojo dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative): 1.370e-02 against 5.0e-03 (ratio 2.74)
+- mojo ulsg gpu shipped f32 vs reference f64: (i) monthly totals, shipped book: 4.110e-03 against 1.0e-03 (ratio 4.11)
 
 ## > 2x from the other platforms' median
 
@@ -749,6 +792,12 @@
 - jax gpu dv01 10500 1 f64: 8.716e-04 s/policy against 1.779e-04
 - jax gpu dv01 twins1050 1 f32: 3.961e-04 s/policy against 2.009e-05
 - jax gpu dv01 35000 1 f32: 1.830e-04 s/policy against 1.813e-05
+- dotnet loop myga shipped 1 f32: 5.647e-04 s/policy against 7.542e-05
+- jax loop myga shipped 1 f32: 3.569e-03 s/policy against 7.542e-05
+- dotnet loop ulsg shipped 1 f32: 5.274e-04 s/policy against 6.950e-05
+- jax loop ulsg shipped 1 f32: 7.756e-03 s/policy against 6.950e-05
+- dotnet loop va shipped 1 f32: 1.763e-03 s/policy against 1.631e-04
+- jax loop va shipped 1 f32: 9.331e-03 s/policy against 1.631e-04
 
 ## asset
 
@@ -764,52 +813,11 @@
 
 ## outside tolerance
 
-- julia precision test myga gpu shipped f32 vs own f64: files: timing totals
-- julia precision test myga gpu shipped f32 vs reference f64: files: timing totals
-- julia precision test ulsg gpu shipped f32 vs own f64: files: timing totals
-- julia precision test ulsg gpu shipped f32 vs reference f64: files: timing totals
-- julia precision test va gpu shipped f32 vs own f64: files: timing totals
-- julia precision test va gpu shipped f32 vs reference f64: files: timing totals
 - julia precision test dv01 gpu twins1050 f32 vs own f64: total CS01 at time 0 (relative)
 - julia precision test dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative)
-- rust precision test myga gpu shipped f32 vs own f64: files: timing totals
-- rust precision test myga gpu shipped f32 vs reference f64: files: timing totals
-- rust precision test ulsg gpu shipped f32 vs own f64: files: timing totals
-- rust precision test ulsg gpu shipped f32 vs reference f64: files: timing totals
-- rust precision test va gpu shipped f32 vs own f64: files: timing totals
-- rust precision test va gpu shipped f32 vs reference f64: files: timing totals
-- dotnet precision test myga gpu shipped f32 vs own f64: files: timing totals
-- dotnet precision test myga gpu shipped f32 vs reference f64: files: timing totals
-- dotnet precision test ulsg gpu shipped f32 vs own f64: files: timing totals
-- dotnet precision test ulsg gpu shipped f32 vs reference f64: files: timing totals
-- dotnet precision test va gpu shipped f32 vs own f64: files: timing totals
-- dotnet precision test va gpu shipped f32 vs reference f64: files: timing totals
 - dotnet precision test dv01 gpu shipped f32 vs own f64: files: FAIL [Errno 2] No such file or directory: '~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped/liability_pv.bin'
 
-- codon precision test myga gpu shipped f32 vs own f64: files: timing totals
-- codon precision test myga gpu shipped f32 vs reference f64: files: timing totals
-- codon precision test ulsg gpu shipped f32 vs own f64: files: timing totals
-- codon precision test ulsg gpu shipped f32 vs reference f64: files: timing totals
-- codon precision test va gpu shipped f32 vs own f64: files: timing totals
-- codon precision test va gpu shipped f32 vs reference f64: files: timing totals
-- mojo precision test myga gpu shipped f32 vs own f64: files: timing totals
-- mojo precision test myga gpu shipped f32 vs reference f64: files: timing totals
-- mojo precision test ulsg gpu shipped f32 vs own f64: files: timing totals
-- mojo precision test ulsg gpu shipped f32 vs reference f64: files: timing totals, (i) monthly totals, shipped book
-- mojo precision test va gpu shipped f32 vs own f64: files: timing totals
-- mojo precision test va gpu shipped f32 vs reference f64: files: timing totals
 - mojo precision test dv01 gpu shipped f32 vs reference f64: total DV01 at time 0 (relative), total CS01 at time 0 (relative)
 - mojo precision test dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative)
-- cpp precision test myga gpu shipped f32 vs own f64: files: timing totals
-- cpp precision test myga gpu shipped f32 vs reference f64: files: timing totals
-- cpp precision test ulsg gpu shipped f32 vs own f64: files: timing totals
-- cpp precision test ulsg gpu shipped f32 vs reference f64: files: timing totals
-- cpp precision test va gpu shipped f32 vs own f64: files: timing totals
-- cpp precision test va gpu shipped f32 vs reference f64: files: timing totals
-- jax precision test myga gpu shipped f32 vs own f64: files: timing totals
-- jax precision test myga gpu shipped f32 vs reference f64: files: timing totals
-- jax precision test ulsg gpu shipped f32 vs own f64: files: timing totals
-- jax precision test ulsg gpu shipped f32 vs reference f64: files: timing totals
-- jax precision test va gpu shipped f32 vs own f64: files: timing totals
-- jax precision test va gpu shipped f32 vs reference f64: files: timing totals
+- mojo precision test ulsg gpu shipped f32 vs reference f64: (i) monthly totals, shipped book
 

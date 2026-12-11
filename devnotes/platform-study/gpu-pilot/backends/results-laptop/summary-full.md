@@ -25,18 +25,28 @@ JAX ladder (predicted): myga f64 -> 25000; myga f32 -> 25000; myga f64 -> 100000
 
 Re-judged from the saved outputs at 2026-12-11T01:57:26Z (runner --recheck; nothing was run): 25 verdicts changed (results-full.json: rechecked).
 
+Re-judged from the saved outputs at 2026-12-11T02:04:39Z (runner --recheck; nothing was run): 62 verdicts changed (results-full.json: rechecked).
+
+Re-judged from the saved outputs at 2026-12-11T02:05:05Z (runner --recheck; nothing was run): 0 verdicts changed (results-full.json: rechecked).
+
+Re-judged from the saved outputs at 2026-12-11T02:06:05Z (runner --recheck; nothing was run): 0 verdicts changed (results-full.json: rechecked).
+
+Re-judged from the saved outputs at 2026-12-11T02:07:23Z (runner --recheck; nothing was run): 0 verdicts changed (results-full.json: rechecked).
+
+Re-judged from the saved outputs at 2026-12-11T02:08:13Z (runner --recheck; nothing was run): 0 verdicts changed (results-full.json: rechecked).
+
 ## Pass / fail
 
 | platform | data-prep | loop/GPU checks pass | gpu-check-cpu ok | recursive checks pass | precision tests pass | errors |
 |---|---|---|---|---|---|---|
-| julia | 4/4 | 43/44 | - | 12/12 | 4/12 | 0 |
-| rust | 4/4 | 44/44 | - | 12/12 | 6/12 | 0 |
-| dotnet | 3/4 | 42/44 | - | 12/12 | 5/12 | 5 |
-| codon | 4/4 | 44/44 | - | 12/12 | 6/12 | 0 |
-| mojo | 4/4 | 39/44 | - | 3/12 | 4/12 | 9 |
+| julia | 4/4 | 46/47 | - | 12/12 | 13/15 | 0 |
+| rust | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
+| dotnet | 3/4 | 45/47 | - | 12/12 | 14/15 | 5 |
+| codon | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
+| mojo | 4/4 | 42/47 | - | 3/12 | 12/15 | 9 |
 | incumbent | 0/0 | 0/0 | - | 12/12 | 0/0 | 0 |
-| cpp | 4/4 | 44/44 | - | 0/0 | 6/12 | 0 |
-| jax | 4/4 | 41/41 | - | 0/0 | 6/12 | 0 |
+| cpp | 4/4 | 47/47 | - | 0/0 | 15/15 | 0 |
+| jax | 4/4 | 44/44 | - | 0/0 | 16/16 | 0 |
 
 Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, the best of three in one process; loop: best of PILOT_REPS after a warm-up; GPU: kernel time over every chunk). Each cell is the largest book the form ran on that platform (policies shown); policies/s = policies / seconds. Speed-up (x) = the incumbent's recursive seconds per policy on the same number of workers (1 or 8; GPU against 8) / the cell's. A GPU speed-up over the CPU loop compares per-policy rates: the GPU's at its largest book with the loop's at 100,000 (DV01: twins1050), the largest CPU book. Checks: pass/FAIL of the checker (f64), the largest relative difference (f32), or n/a (a book without a reference).
 
@@ -370,36 +380,6 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 
 | platform | model | form | book | variant | against | test | value | limit | ratio | result |
 |---|---|---|---|---|---|---|---|---|---|---|
-| julia | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| julia | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| julia | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| julia | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| julia | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| julia | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| julia | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| julia | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| julia | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| julia | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| julia | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| julia | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| julia | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| julia | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| julia | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| julia | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| julia | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| julia | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| julia | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| julia | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| julia | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| julia | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| julia | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| julia | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| julia | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| julia | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| julia | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| julia | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| julia | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| julia | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
 | julia | dv01 | loop | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.0020286085871952866 | 0.005 | 0.406 | PASS |
 | julia | dv01 | loop | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.630684905907748e-05 | 0.005 | 0.005 | PASS |
 | julia | dv01 | loop | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0020286085871952866 | 0.005 | 0.406 | PASS |
@@ -412,36 +392,51 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | julia | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 0.17853695863391045 | 0.005 | 35.707 | FAIL |
 | julia | dv01 | gpu | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0017956658197011337 | 0.005 | 0.359 | PASS |
 | julia | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 0.6093711264660996 | 0.005 | 121.874 | FAIL |
-| rust | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| rust | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| rust | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| rust | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| rust | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| rust | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| rust | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| rust | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| rust | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| rust | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| rust | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| rust | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| rust | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| rust | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| rust | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| rust | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| rust | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| rust | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| rust | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| rust | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| rust | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| rust | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| rust | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| rust | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| rust | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| rust | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| rust | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| rust | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| rust | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| rust | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | myga | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| julia | myga | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| julia | myga | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 9.08e-07 | 1e-05 | 0.091 | PASS |
+| julia | myga | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| julia | myga | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| julia | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| julia | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| julia | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| julia | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| julia | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| julia | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| julia | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| julia | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | ulsg | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| julia | ulsg | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 3.48e-05 | 0.001 | 0.035 | PASS |
+| julia | ulsg | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.36e-07 | 1e-05 | 0.014 | PASS |
+| julia | ulsg | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| julia | ulsg | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| julia | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| julia | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| julia | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| julia | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| julia | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| julia | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| julia | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| julia | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | va | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| julia | va | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.47e-05 | 0.001 | 0.095 | PASS |
+| julia | va | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.91e-06 | 1e-05 | 0.291 | PASS |
+| julia | va | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-05 | 0.001 | 0.013 | PASS |
+| julia | va | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| julia | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| julia | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| julia | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| julia | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| julia | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| julia | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| julia | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| julia | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| julia | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
 | rust | dv01 | loop | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.0020113535672349266 | 0.005 | 0.402 | PASS |
 | rust | dv01 | loop | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.6273102270946212e-05 | 0.005 | 0.005 | PASS |
 | rust | dv01 | loop | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.002011353567380905 | 0.005 | 0.402 | PASS |
@@ -454,36 +449,51 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | rust | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.6286450912345828e-05 | 0.005 | 0.005 | PASS |
 | rust | dv01 | gpu | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0017827245548403473 | 0.005 | 0.357 | PASS |
 | rust | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 2.62864509162115e-05 | 0.005 | 0.005 | PASS |
-| dotnet | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| dotnet | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| dotnet | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| dotnet | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| dotnet | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| dotnet | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| dotnet | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| dotnet | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| dotnet | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| dotnet | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| dotnet | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| dotnet | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| dotnet | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| dotnet | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| dotnet | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| dotnet | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| dotnet | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| dotnet | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| dotnet | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| dotnet | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| dotnet | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| dotnet | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| dotnet | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| dotnet | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| dotnet | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| dotnet | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| dotnet | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| dotnet | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| dotnet | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| dotnet | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | myga | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| rust | myga | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| rust | myga | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 5.64e-07 | 1e-05 | 0.056 | PASS |
+| rust | myga | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| rust | myga | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| rust | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| rust | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| rust | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| rust | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| rust | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| rust | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| rust | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| rust | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | ulsg | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| rust | ulsg | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| rust | ulsg | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| rust | ulsg | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| rust | ulsg | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| rust | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| rust | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| rust | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| rust | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| rust | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| rust | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| rust | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| rust | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | va | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| rust | va | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| rust | va | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| rust | va | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| rust | va | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| rust | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| rust | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| rust | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| rust | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| rust | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| rust | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| rust | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| rust | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| rust | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
 | dotnet | dv01 | loop | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.0020286085871952866 | 0.005 | 0.406 | PASS |
 | dotnet | dv01 | loop | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.6306849059198283e-05 | 0.005 | 0.005 | PASS |
 | dotnet | dv01 | loop | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0020286085871952866 | 0.005 | 0.406 | PASS |
@@ -494,36 +504,51 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | dotnet | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 1.3959722309670656e-05 | 0.005 | 0.003 | PASS |
 | dotnet | dv01 | gpu | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0017827245548403473 | 0.005 | 0.357 | PASS |
 | dotnet | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 1.3959722319697373e-05 | 0.005 | 0.003 | PASS |
-| codon | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| codon | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| codon | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| codon | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| codon | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| codon | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| codon | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| codon | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| codon | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| codon | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| codon | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| codon | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| codon | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| codon | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| codon | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| codon | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| codon | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| codon | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| codon | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| codon | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| codon | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| codon | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| codon | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| codon | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| codon | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| codon | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| codon | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| codon | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| codon | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| codon | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | myga | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| dotnet | myga | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| dotnet | myga | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 9.08e-07 | 1e-05 | 0.091 | PASS |
+| dotnet | myga | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| dotnet | myga | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| dotnet | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| dotnet | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| dotnet | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| dotnet | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| dotnet | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| dotnet | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| dotnet | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| dotnet | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | ulsg | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| dotnet | ulsg | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 3.48e-05 | 0.001 | 0.035 | PASS |
+| dotnet | ulsg | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.36e-07 | 1e-05 | 0.014 | PASS |
+| dotnet | ulsg | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| dotnet | ulsg | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| dotnet | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | va | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| dotnet | va | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.47e-05 | 0.001 | 0.095 | PASS |
+| dotnet | va | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.91e-06 | 1e-05 | 0.291 | PASS |
+| dotnet | va | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-05 | 0.001 | 0.013 | PASS |
+| dotnet | va | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| dotnet | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| dotnet | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| dotnet | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| dotnet | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| dotnet | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| dotnet | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| dotnet | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| dotnet | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| dotnet | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
 | codon | dv01 | loop | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.0020113535672349266 | 0.005 | 0.402 | PASS |
 | codon | dv01 | loop | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.6273102270704608e-05 | 0.005 | 0.005 | PASS |
 | codon | dv01 | loop | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.002011353567380905 | 0.005 | 0.402 | PASS |
@@ -536,36 +561,51 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | codon | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 1.3960127473392375e-05 | 0.005 | 0.003 | PASS |
 | codon | dv01 | gpu | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0017784107998867521 | 0.005 | 0.356 | PASS |
 | codon | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 1.396012748341909e-05 | 0.005 | 0.003 | PASS |
-| mojo | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| mojo | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| mojo | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 4.95e-07 | 1e-05 | 0.049 | PASS |
-| mojo | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| mojo | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| mojo | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| mojo | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| mojo | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 4.95e-07 | 1e-05 | 0.049 | PASS |
-| mojo | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| mojo | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| mojo | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| mojo | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| mojo | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.62e-07 | 1e-05 | 0.016 | PASS |
-| mojo | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| mojo | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| mojo | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| mojo | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.11e-03 | 0.001 | 4.110 | FAIL |
-| mojo | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.51e-06 | 1e-05 | 0.251 | PASS |
-| mojo | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 5.73e-04 | 0.001 | 0.573 | PASS |
-| mojo | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| mojo | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| mojo | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| mojo | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| mojo | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| mojo | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| mojo | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| mojo | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| mojo | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| mojo | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| mojo | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | myga | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| codon | myga | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| codon | myga | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 5.64e-07 | 1e-05 | 0.056 | PASS |
+| codon | myga | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| codon | myga | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| codon | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| codon | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| codon | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| codon | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| codon | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| codon | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| codon | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| codon | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | ulsg | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| codon | ulsg | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| codon | ulsg | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| codon | ulsg | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| codon | ulsg | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| codon | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| codon | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| codon | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| codon | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| codon | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| codon | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| codon | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| codon | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | va | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| codon | va | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| codon | va | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| codon | va | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| codon | va | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| codon | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| codon | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| codon | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| codon | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| codon | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| codon | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| codon | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| codon | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| codon | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
 | mojo | dv01 | loop | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.002231355069868325 | 0.005 | 0.446 | PASS |
 | mojo | dv01 | loop | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.6273192800403122e-05 | 0.005 | 0.005 | PASS |
 | mojo | dv01 | loop | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0022313550700142717 | 0.005 | 0.446 | PASS |
@@ -578,36 +618,51 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | mojo | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 1.491253851796355e-05 | 0.005 | 0.003 | PASS |
 | mojo | dv01 | gpu | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0019768435277521413 | 0.005 | 0.395 | PASS |
 | mojo | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 0.013701172013264432 | 0.005 | 2.740 | FAIL |
-| cpp | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| cpp | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| cpp | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| cpp | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| cpp | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| cpp | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| cpp | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| cpp | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
-| cpp | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| cpp | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| cpp | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| cpp | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| cpp | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| cpp | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| cpp | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| cpp | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| cpp | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
-| cpp | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
-| cpp | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| cpp | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| cpp | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| cpp | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| cpp | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| cpp | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| cpp | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| cpp | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| cpp | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
-| cpp | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
-| cpp | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
-| cpp | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | myga | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| mojo | myga | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| mojo | myga | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 5.64e-07 | 1e-05 | 0.056 | PASS |
+| mojo | myga | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| mojo | myga | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| mojo | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| mojo | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 4.95e-07 | 1e-05 | 0.049 | PASS |
+| mojo | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| mojo | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| mojo | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| mojo | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 4.95e-07 | 1e-05 | 0.049 | PASS |
+| mojo | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| mojo | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | ulsg | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| mojo | ulsg | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| mojo | ulsg | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| mojo | ulsg | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| mojo | ulsg | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| mojo | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| mojo | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.62e-07 | 1e-05 | 0.016 | PASS |
+| mojo | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| mojo | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| mojo | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.11e-03 | 0.001 | 4.110 | FAIL |
+| mojo | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.51e-06 | 1e-05 | 0.251 | PASS |
+| mojo | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 5.73e-04 | 0.001 | 0.573 | PASS |
+| mojo | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | va | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| mojo | va | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| mojo | va | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| mojo | va | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| mojo | va | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| mojo | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| mojo | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| mojo | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| mojo | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| mojo | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| mojo | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| mojo | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| mojo | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| mojo | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
 | cpp | dv01 | loop | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.0015785401535939661 | 0.005 | 0.316 | PASS |
 | cpp | dv01 | loop | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.627527446690479e-05 | 0.005 | 0.005 | PASS |
 | cpp | dv01 | loop | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0015785401537034974 | 0.005 | 0.316 | PASS |
@@ -620,36 +675,51 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | cpp | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.6286856076067543e-05 | 0.005 | 0.005 | PASS |
 | cpp | dv01 | gpu | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0017784107998867521 | 0.005 | 0.356 | PASS |
 | cpp | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 2.628685607993322e-05 | 0.005 | 0.005 | PASS |
-| jax | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| jax | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| jax | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 5.98e-07 | 1e-05 | 0.060 | PASS |
-| jax | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| jax | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| jax | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| jax | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
-| jax | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 5.98e-07 | 1e-05 | 0.060 | PASS |
-| jax | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
-| jax | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| jax | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| jax | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 3.50e-05 | 0.001 | 0.035 | PASS |
-| jax | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.37e-07 | 1e-05 | 0.014 | PASS |
-| jax | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| jax | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| jax | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| jax | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 3.50e-05 | 0.001 | 0.035 | PASS |
-| jax | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.37e-07 | 1e-05 | 0.014 | PASS |
-| jax | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
-| jax | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| jax | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | FAIL |
-| jax | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.04e-04 | 0.001 | 0.104 | PASS |
-| jax | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 3.05e-06 | 1e-05 | 0.305 | PASS |
-| jax | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.42e-05 | 0.001 | 0.014 | PASS |
-| jax | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
-| jax | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | FAIL |
-| jax | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.04e-04 | 0.001 | 0.104 | PASS |
-| jax | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 3.05e-06 | 1e-05 | 0.305 | PASS |
-| jax | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.42e-05 | 0.001 | 0.014 | PASS |
-| jax | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | myga | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| cpp | myga | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| cpp | myga | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 5.64e-07 | 1e-05 | 0.056 | PASS |
+| cpp | myga | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| cpp | myga | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| cpp | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| cpp | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| cpp | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| cpp | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| cpp | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| cpp | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 7.02e-07 | 1e-05 | 0.070 | PASS |
+| cpp | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| cpp | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | ulsg | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| cpp | ulsg | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| cpp | ulsg | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| cpp | ulsg | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| cpp | ulsg | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| cpp | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| cpp | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| cpp | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| cpp | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| cpp | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.48e-05 | 0.001 | 0.045 | PASS |
+| cpp | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.79e-07 | 1e-05 | 0.018 | PASS |
+| cpp | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| cpp | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | va | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| cpp | va | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| cpp | va | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| cpp | va | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| cpp | va | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| cpp | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| cpp | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| cpp | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| cpp | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| cpp | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| cpp | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| cpp | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| cpp | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| cpp | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
 | jax | dv01 | loop | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.0011859884520131943 | 0.005 | 0.237 | PASS |
 | jax | dv01 | loop | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.6266660510713526e-05 | 0.005 | 0.005 | PASS |
 | jax | dv01 | loop | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0011859884529263139 | 0.005 | 0.237 | PASS |
@@ -662,6 +732,58 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | jax | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 4.820527823358338e-06 | 0.005 | 0.001 | PASS |
 | jax | dv01 | gpu | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.001197491799469235 | 0.005 | 0.239 | PASS |
 | jax | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 4.8205278333851445e-06 | 0.005 | 0.001 | PASS |
+| jax | myga | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| jax | myga | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| jax | myga | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 5.64e-07 | 1e-05 | 0.056 | PASS |
+| jax | myga | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| jax | myga | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | myga | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| jax | myga | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| jax | myga | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 5.98e-07 | 1e-05 | 0.060 | PASS |
+| jax | myga | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| jax | myga | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | myga | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| jax | myga | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
+| jax | myga | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 5.98e-07 | 1e-05 | 0.060 | PASS |
+| jax | myga | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.37e-05 | 0.001 | 0.014 | PASS |
+| jax | myga | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | ulsg | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| jax | ulsg | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 4.33e-05 | 0.001 | 0.043 | PASS |
+| jax | ulsg | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.78e-07 | 1e-05 | 0.018 | PASS |
+| jax | ulsg | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| jax | ulsg | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | ulsg | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| jax | ulsg | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 3.50e-05 | 0.001 | 0.035 | PASS |
+| jax | ulsg | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 1.37e-07 | 1e-05 | 0.014 | PASS |
+| jax | ulsg | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| jax | ulsg | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | ulsg | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| jax | ulsg | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 3.50e-05 | 0.001 | 0.035 | PASS |
+| jax | ulsg | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 1.37e-07 | 1e-05 | 0.014 | PASS |
+| jax | ulsg | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.29e-04 | 0.001 | 0.129 | PASS |
+| jax | ulsg | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | va | loop | shipped | f32 | own f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| jax | va | loop | shipped | f32 | own f64 | (i) monthly totals, timing book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| jax | va | loop | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| jax | va | loop | shipped | f32 | own f64 | (ii) cash-flow sums, timing book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| jax | va | loop | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| jax | va | loop | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | va | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| jax | va | loop | shipped | f32 | reference f64 | (i) monthly totals, timing book | 9.95e-05 | 0.001 | 0.100 | PASS |
+| jax | va | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| jax | va | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, timing book | 2.95e-06 | 1e-05 | 0.295 | PASS |
+| jax | va | loop | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.36e-05 | 0.001 | 0.014 | PASS |
+| jax | va | loop | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | va | gpu | shipped | f32 | own f64 | files: timing totals | - | - | - | PASS |
+| jax | va | gpu | shipped | f32 | own f64 | (i) monthly totals, shipped book | 1.04e-04 | 0.001 | 0.104 | PASS |
+| jax | va | gpu | shipped | f32 | own f64 | (ii) cash-flow sums, shipped book | 3.05e-06 | 1e-05 | 0.305 | PASS |
+| jax | va | gpu | shipped | f32 | own f64 | (iii) state per policy, shipped book | 1.42e-05 | 0.001 | 0.014 | PASS |
+| jax | va | gpu | shipped | f32 | own f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
+| jax | va | gpu | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
+| jax | va | gpu | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.04e-04 | 0.001 | 0.104 | PASS |
+| jax | va | gpu | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 3.05e-06 | 1e-05 | 0.305 | PASS |
+| jax | va | gpu | shipped | f32 | reference f64 | (iii) state per policy, shipped book | 1.42e-05 | 0.001 | 0.014 | PASS |
+| jax | va | gpu | shipped | f32 | reference f64 | (iv) discrete outcomes, shipped book | - | - | - | PASS |
 
 
 ## Every timed command
@@ -699,16 +821,19 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | codon | loop | dv01 | twins1050 | 1050 | 8 | f32 | ok | 0.4758 | 3 | 22.3% | 0.550 | 0.04 | 17.40 | 0.16 | 1.01 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.404 | disturbed |
 | codon | loop | dv01 | twins1050 | 1050 | 8 | f64 | ok | 0.4933 | 3 | 11.6% | 0.586 | 0.04 | 17.57 | 0.16 | 1.01 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.514 | disturbed |
 | codon | loop | dv01 | twins1050 | 1050 | 16 | f64 | ok | 0.3941 | 3 | 3.4% | 0.456 | 0.04 | 26.25 | 0.44 | 0.96 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.257 | disturbed |
+| codon | loop | myga | shipped | 14 | 1 | f32 | ok | 0.0011 | 3 | 66.1% | 0.002 | 0.07 | 0.01 | 0.04 | 0.18 | 77 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | codon | loop | myga | shipped | 14 | 1 | f64 | ok | 0.0010 | 3 | 85.5% | 0.003 | 0.04 | 0.02 | 0.02 | 0.57 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | codon | loop | myga | timing | 11200 | 1 | f64 | ok | 0.6006 | 3 | 1.0% | 0.599 | 0.03 | 2.44 | 0.02 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.578 | disturbed |
 | codon | loop | myga | 100000 | 100000 | 8 | f32 | ok | 1.0023 | 3 | 8.7% | 1.071 | 0.04 | 34.09 | 0.19 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.675 | disturbed |
 | codon | loop | myga | 100000 | 100000 | 8 | f64 | ok | 0.9826 | 3 | 4.5% | 1.039 | 0.03 | 32.54 | 0.20 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.925 | disturbed |
 | codon | loop | myga | 100000 | 100000 | 16 | f64 | ok | 0.6750 | 3 | 1.9% | 0.722 | 0.04 | 43.91 | 0.07 | 0.98 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.462 | disturbed |
+| codon | loop | ulsg | shipped | 9 | 1 | f32 | ok | 0.0010 | 3 | 58.0% | 0.002 | 0.05 | 0.02 | 0.01 | 0.41 | 77 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | codon | loop | ulsg | shipped | 9 | 1 | f64 | ok | 0.0009 | 3 | 68.7% | 0.002 | 0.04 | 0.02 | 0.01 | 0.43 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.000 | disturbed |
 | codon | loop | ulsg | timing | 9000 | 1 | f64 | ok | 0.4858 | 3 | 0.5% | 0.491 | 0.03 | 1.96 | 0.02 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.402 | disturbed |
 | codon | loop | ulsg | 100000 | 100000 | 8 | f32 | ok | 0.9779 | 3 | 2.0% | 1.018 | 0.04 | 31.81 | 0.15 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.595 | disturbed |
 | codon | loop | ulsg | 100000 | 100000 | 8 | f64 | ok | 0.9685 | 3 | 5.8% | 1.028 | 0.03 | 32.02 | 0.14 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.931 | disturbed |
 | codon | loop | ulsg | 100000 | 100000 | 16 | f64 | ok | 0.6383 | 3 | 1.7% | 0.694 | 0.04 | 41.59 | 0.19 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.465 | disturbed |
+| codon | loop | va | shipped | 23 | 1 | f32 | ok | 0.0038 | 3 | 130.6% | 0.007 | 0.06 | 0.04 | 0.03 | 0.43 | 77 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.003 | disturbed |
 | codon | loop | va | shipped | 23 | 1 | f64 | ok | 0.0041 | 3 | 54.0% | 0.007 | 0.04 | 0.04 | 0.02 | 0.57 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.002 | disturbed |
 | codon | loop | va | timing | 6647 | 1 | f64 | ok | 0.7843 | 3 | 2.5% | 0.807 | 0.04 | 3.21 | 0.02 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.535 | disturbed |
 | codon | loop | va | 100000 | 100000 | 8 | f32 | ok | 2.1889 | 3 | 5.6% | 2.165 | 0.04 | 70.76 | 0.33 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.534 | disturbed |
@@ -755,16 +880,19 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | cpp | loop | dv01 | twins1050 | 1050 | 8 | f32 | ok | 0.4213 | 3 | 2.5% | 0.450 | 0.01 | 12.97 | 0.01 | 0.93 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.329 | disturbed |
 | cpp | loop | dv01 | twins1050 | 1050 | 8 | f64 | ok | 0.4540 | 3 | 4.8% | 0.492 | 0.01 | 13.96 | 0.00 | 0.92 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.498 | disturbed |
 | cpp | loop | dv01 | twins1050 | 1050 | 16 | f64 | ok | 0.3481 | 3 | 0.2% | 0.347 | 0.01 | 18.21 | 0.01 | 0.81 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.249 | disturbed |
+| cpp | loop | myga | shipped | 14 | 1 | f32 | ok | 0.0009 | 3 | 18.6% | 0.001 | 0.03 | 0.01 | 0.00 | 0.30 | 78 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | cpp | loop | myga | shipped | 14 | 1 | f64 | ok | 0.0008 | 3 | 4.5% | 0.001 | 0.01 | 0.01 | 0.01 | 0.34 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | cpp | loop | myga | timing | 11200 | 1 | f64 | ok | 0.5547 | 3 | 0.5% | 0.574 | 0.01 | 2.27 | 0.00 | 1.01 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.556 | disturbed |
 | cpp | loop | myga | 100000 | 100000 | 8 | f32 | ok | 0.9248 | 3 | 3.9% | 0.912 | 0.01 | 28.55 | 0.01 | 0.96 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.657 | disturbed |
 | cpp | loop | myga | 100000 | 100000 | 8 | f64 | ok | 0.8623 | 3 | 6.7% | 0.848 | 0.01 | 27.17 | 0.01 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.854 | disturbed |
 | cpp | loop | myga | 100000 | 100000 | 16 | f64 | ok | 0.5731 | 3 | 8.2% | 0.573 | 0.01 | 37.08 | 0.01 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.427 | disturbed |
+| cpp | loop | ulsg | shipped | 9 | 1 | f32 | ok | 0.0005 | 3 | 23.9% | 0.001 | 0.02 | 0.00 | 0.01 | 0.13 | 78 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.000 | disturbed |
 | cpp | loop | ulsg | shipped | 9 | 1 | f64 | ok | 0.0004 | 3 | 4.8% | 0.000 | 0.01 | 0.00 | 0.00 | 0.25 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.000 | disturbed |
 | cpp | loop | ulsg | timing | 9000 | 1 | f64 | ok | 0.3810 | 3 | 0.7% | 0.388 | 0.01 | 1.54 | 0.00 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.489 | disturbed |
 | cpp | loop | ulsg | 100000 | 100000 | 8 | f32 | ok | 0.7328 | 3 | 2.2% | 0.774 | 0.01 | 22.87 | 0.01 | 0.95 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.575 | disturbed |
 | cpp | loop | ulsg | 100000 | 100000 | 8 | f64 | ok | 0.7305 | 3 | 4.2% | 0.777 | 0.01 | 23.07 | 0.01 | 0.95 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.730 | disturbed |
 | cpp | loop | ulsg | 100000 | 100000 | 16 | f64 | ok | 0.4948 | 3 | 0.8% | 0.493 | 0.01 | 31.46 | 0.02 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.365 | disturbed |
+| cpp | loop | va | shipped | 23 | 1 | f32 | ok | 0.0026 | 3 | 12.2% | 0.003 | 0.04 | 0.02 | 0.02 | 0.32 | 78 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.002 | disturbed |
 | cpp | loop | va | shipped | 23 | 1 | f64 | ok | 0.0028 | 3 | 8.5% | 0.003 | 0.03 | 0.02 | 0.02 | 0.45 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.003 | disturbed |
 | cpp | loop | va | timing | 6647 | 1 | f64 | ok | 0.6512 | 3 | 25.6% | 0.657 | 0.02 | 2.77 | 0.01 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.918 | disturbed |
 | cpp | loop | va | 100000 | 100000 | 8 | f32 | ok | 1.7357 | 3 | 3.7% | 1.700 | 0.02 | 54.24 | 0.01 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 2.519 | disturbed |
@@ -799,16 +927,19 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | dotnet | loop | dv01 | twins1050 | 1050 | 8 | f32 | ok | 0.6642 | 3 | 1.8% | 0.826 | 0.13 | 22.66 | 0.05 | 0.95 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.371 | disturbed |
 | dotnet | loop | dv01 | twins1050 | 1050 | 8 | f64 | ok | 0.6974 | 3 | 3.3% | 0.868 | 0.13 | 23.98 | 0.08 | 0.96 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.799 | disturbed |
 | dotnet | loop | dv01 | twins1050 | 1050 | 16 | f64 | ok | 0.4493 | 3 | 0.7% | 0.623 | 0.15 | 30.73 | 0.10 | 0.91 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.400 | disturbed |
+| dotnet | loop | myga | shipped | 14 | 1 | f32 | ok | 0.0079 | 3 | 5.1% | 0.017 | 0.19 | 0.14 | 0.04 | 0.62 | 75 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | dotnet | loop | myga | shipped | 14 | 1 | f64 | ok | 0.0083 | 3 | 7.6% | 0.018 | 0.13 | 0.13 | 0.03 | 0.78 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | dotnet | loop | myga | timing | 11200 | 1 | f64 | ok | 1.1146 | 3 | 0.2% | 1.280 | 0.14 | 4.75 | 0.03 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.585 | disturbed |
 | dotnet | loop | myga | 100000 | 100000 | 8 | f32 | ok | 1.5578 | 3 | 2.0% | 1.759 | 0.13 | 51.60 | 0.10 | 0.98 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.829 | disturbed |
 | dotnet | loop | myga | 100000 | 100000 | 8 | f64 | ok | 1.5698 | 3 | 3.6% | 1.784 | 0.13 | 52.44 | 0.06 | 0.98 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.716 | disturbed |
 | dotnet | loop | myga | 100000 | 100000 | 16 | f64 | ok | 1.0477 | 3 | 0.3% | 1.257 | 0.13 | 69.40 | 0.10 | 0.96 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.858 | disturbed |
+| dotnet | loop | ulsg | shipped | 9 | 1 | f32 | ok | 0.0047 | 3 | 0.2% | 0.013 | 0.13 | 0.12 | 0.03 | 0.75 | 75 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | dotnet | loop | ulsg | shipped | 9 | 1 | f64 | ok | 0.0048 | 3 | 1.1% | 0.014 | 0.13 | 0.13 | 0.02 | 0.82 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | dotnet | loop | ulsg | timing | 9000 | 1 | f64 | ok | 0.9551 | 3 | 0.6% | 1.113 | 0.13 | 4.10 | 0.04 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.509 | disturbed |
 | dotnet | loop | ulsg | 100000 | 100000 | 8 | f32 | ok | 1.7610 | 3 | 1.4% | 1.949 | 0.13 | 57.57 | 0.08 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.926 | disturbed |
 | dotnet | loop | ulsg | 100000 | 100000 | 8 | f64 | ok | 1.7485 | 3 | 3.2% | 1.902 | 0.13 | 56.95 | 0.09 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.830 | disturbed |
 | dotnet | loop | ulsg | 100000 | 100000 | 16 | f64 | ok | 1.1271 | 3 | 0.1% | 1.289 | 0.13 | 73.96 | 0.08 | 0.96 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.915 | disturbed |
+| dotnet | loop | va | shipped | 23 | 1 | f32 | ok | 0.0405 | 3 | 4.9% | 0.072 | 0.16 | 0.30 | 0.04 | 0.86 | 75 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.006 | disturbed |
 | dotnet | loop | va | shipped | 23 | 1 | f64 | ok | 0.0404 | 3 | 1.9% | 0.073 | 0.14 | 0.29 | 0.04 | 0.85 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.006 | disturbed |
 | dotnet | loop | va | timing | 6647 | 1 | f64 | ok | 1.6123 | 3 | 2.1% | 1.889 | 0.14 | 7.13 | 0.04 | 1.03 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.663 | disturbed |
 | dotnet | loop | va | 100000 | 100000 | 8 | f32 | ok | 4.1658 | 1 | not measured: one pass | 4.774 | 0.13 | 70.91 | 0.08 | 0.98 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 4.244 | disturbed |
@@ -864,16 +995,19 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | jax | loop | dv01 | twins1050 | 1050 | 8 | f32 | ok | 3.7606 | 3 | 4.3% | 4.124 | 13.56 | 94.03 | 0.99 | 0.40 | 955 | 3 | n/a | n/a | 0.3969 | 1024 | 2 | n/a | not measured: not reported | 2.271 | disturbed |
 | jax | loop | dv01 | twins1050 | 1050 | 8 | f64 | ok | 4.9993 | 1 | not measured: one pass | 5.217 | 12.94 | 68.86 | 0.98 | 0.37 | 955 | 5 | n/a | n/a | 0.4178 | 1024 | 2 | n/a | not measured: not reported | 3.062 | disturbed |
 | jax | loop | dv01 | twins1050 | 1050 | 16 | f64 | ok | 3.3539 | 3 | 4.4% | 3.421 | 13.63 | 132.40 | 1.90 | 0.30 | 972 | 5 | n/a | n/a | 0.4059 | 2048 | 1 | n/a | not measured: not reported | 1.531 | disturbed |
+| jax | loop | myga | shipped | 14 | 1 | f32 | ok | 0.0500 | 3 | 22.6% | 0.058 | 11.77 | 9.97 | 1.38 | 0.83 | 946 | 26 | n/a | n/a | not measured: not reported | 128 | 1 | n/a | not measured: not reported | 0.004 | disturbed |
 | jax | loop | myga | shipped | 14 | 1 | f64 | ok | 0.0407 | 3 | 29.0% | 0.057 | 8.62 | 8.09 | 0.64 | 0.92 | 893 | 26 | n/a | n/a | not measured: not reported | 128 | 1 | n/a | not measured: not reported | 0.003 | disturbed |
 | jax | loop | myga | timing | 11200 | 1 | f64 | ok | 2.1659 | 3 | 0.6% | 2.182 | 5.95 | 14.13 | 0.43 | 0.96 | 846 | 4 | n/a | n/a | not measured: not reported | 512 | 22 | n/a | not measured: not reported | 2.561 | disturbed |
 | jax | loop | myga | 25000 | 25000 | 8 | f32 | ok | 1.0843 | 3 | 7.0% | 1.134 | 9.50 | 37.96 | 1.11 | 0.34 | 895 | 7 | n/a | n/a | not measured: not reported | 4096 | 7 | n/a | not measured: not reported | 0.802 | disturbed |
 | jax | loop | myga | 25000 | 25000 | 8 | f64 | ok | 0.8821 | 3 | 10.1% | 0.904 | 6.11 | 29.45 | 0.98 | 0.38 | 827 | 9 | n/a | n/a | not measured: not reported | 4096 | 7 | n/a | not measured: not reported | 0.834 | disturbed |
 | jax | loop | myga | 100000 | 100000 | 16 | f64 | ok | 2.7816 | 3 | 3.2% | 2.919 | 6.66 | 122.88 | 7.15 | 0.43 | 1223 | 32 | n/a | n/a | not measured: not reported | 8192 | 13 | n/a | not measured: not reported | 1.667 | disturbed |
+| jax | loop | ulsg | shipped | 9 | 1 | f32 | ok | 0.0698 | 3 | 24.1% | 0.095 | 8.52 | 7.96 | 0.77 | 0.90 | 886 | 43 | n/a | n/a | not measured: not reported | 128 | 1 | n/a | not measured: not reported | 0.002 | disturbed |
 | jax | loop | ulsg | shipped | 9 | 1 | f64 | ok | 0.0634 | 3 | 35.1% | 0.092 | 7.08 | 6.60 | 0.81 | 0.89 | 845 | 43 | n/a | n/a | not measured: not reported | 128 | 1 | n/a | not measured: not reported | 0.003 | disturbed |
 | jax | loop | ulsg | timing | 9000 | 1 | f64 | ok | 1.7422 | 3 | 1.8% | 1.754 | 8.29 | 14.90 | 0.34 | 0.97 | 789 | 3 | n/a | n/a | not measured: not reported | 512 | 18 | n/a | not measured: not reported | 2.914 | disturbed |
 | jax | loop | ulsg | 25000 | 25000 | 8 | f32 | ok | 0.9491 | 3 | 3.3% | 1.008 | 7.41 | 32.63 | 0.93 | 0.36 | 844 | 6 | n/a | n/a | not measured: not reported | 4096 | 7 | n/a | not measured: not reported | 0.832 | disturbed |
 | jax | loop | ulsg | 25000 | 25000 | 8 | f64 | ok | 0.9845 | 3 | 0.1% | 0.936 | 5.93 | 31.23 | 1.00 | 0.40 | 813 | 7 | n/a | n/a | not measured: not reported | 4096 | 7 | n/a | not measured: not reported | 0.834 | disturbed |
 | jax | loop | ulsg | 100000 | 100000 | 16 | f64 | ok | 3.0801 | 3 | 10.2% | 3.127 | 6.28 | 140.65 | 7.22 | 0.46 | 1125 | 24 | n/a | n/a | not measured: not reported | 8192 | 13 | n/a | not measured: not reported | 1.669 | disturbed |
+| jax | loop | va | shipped | 23 | 1 | f32 | ok | 0.2146 | 3 | 11.3% | 0.238 | 44.05 | 43.20 | 1.71 | 0.96 | 1550 | 78 | n/a | n/a | not measured: not reported | 128 | 1 | n/a | not measured: not reported | 0.022 | disturbed |
 | jax | loop | va | shipped | 23 | 1 | f64 | ok | 0.1975 | 3 | 15.3% | 0.243 | 34.30 | 33.35 | 1.75 | 0.95 | 1420 | 79 | n/a | n/a | not measured: not reported | 128 | 1 | n/a | not measured: not reported | 0.032 | disturbed |
 | jax | loop | va | timing | 6647 | 1 | f64 | ok | 5.0499 | 1 | not measured: one pass | 5.072 | 24.98 | 33.76 | 1.25 | 0.96 | 1268 | 8 | n/a | n/a | not measured: not reported | 512 | 13 | n/a | not measured: not reported | 9.132 | disturbed |
 | jax | loop | va | timing | 6647 | 8 | f32 | ok | 1.1200 | 3 | 14.3% | 1.138 | 40.37 | 80.50 | 1.46 | 0.22 | 1349 | 5 | n/a | n/a | not measured: not reported | 4096 | 2 | n/a | not measured: not reported | 1.069 | disturbed |
@@ -908,16 +1042,19 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | julia | loop | dv01 | twins1050 | 1050 | 8 | f32 | ok | 0.4111 | 3 | 3.0% | 3.620 | 3.82 | 24.85 | 0.52 | 0.36 | 553 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.639 | disturbed |
 | julia | loop | dv01 | twins1050 | 1050 | 8 | f64 | ok | 0.4869 | 3 | 3.8% | 3.756 | 3.81 | 28.18 | 0.46 | 0.39 | 548 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.552 | disturbed |
 | julia | loop | dv01 | twins1050 | 1050 | 16 | f64 | ok | 0.3300 | 3 | 7.4% | 3.821 | 3.84 | 42.22 | 0.49 | 0.30 | 559 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.276 | disturbed |
+| julia | loop | myga | shipped | 14 | 1 | f32 | ok | 0.0012 | 3 | 1832.5% | 4.564 | 4.10 | 8.14 | 0.85 | 0.94 | 623 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | julia | loop | myga | shipped | 14 | 1 | f64 | ok | 0.0012 | 3 | 4.3% | 4.349 | 3.40 | 7.86 | 0.42 | 1.01 | 592 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | julia | loop | myga | timing | 11200 | 1 | f64 | ok | 0.7441 | 3 | 4.3% | 5.650 | 3.59 | 11.66 | 0.46 | 1.01 | 592 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.740 | disturbed |
 | julia | loop | myga | 100000 | 100000 | 8 | f32 | ok | 0.9489 | 3 | 3.6% | 5.536 | 5.10 | 40.83 | 0.56 | 0.38 | 600 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.005 | disturbed |
 | julia | loop | myga | 100000 | 100000 | 8 | f64 | ok | 1.1195 | 3 | 6.8% | 5.981 | 4.85 | 45.84 | 0.42 | 0.40 | 582 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.146 | disturbed |
 | julia | loop | myga | 100000 | 100000 | 16 | f64 | ok | 0.7769 | 3 | 4.8% | 5.347 | 5.15 | 60.31 | 0.60 | 0.29 | 588 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.573 | disturbed |
+| julia | loop | ulsg | shipped | 9 | 1 | f32 | ok | 0.0007 | 3 | 8.5% | 1.817 | 3.54 | 5.60 | 0.26 | 1.04 | 452 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | julia | loop | ulsg | shipped | 9 | 1 | f64 | ok | 0.0009 | 3 | 57.2% | 1.763 | 3.58 | 5.62 | 0.27 | 1.05 | 449 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | julia | loop | ulsg | timing | 9000 | 1 | f64 | ok | 0.5778 | 3 | 1.0% | 2.521 | 3.70 | 8.18 | 0.31 | 1.03 | 450 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.644 | disturbed |
 | julia | loop | ulsg | 100000 | 100000 | 8 | f32 | ok | 0.9598 | 3 | 4.5% | 2.787 | 4.80 | 37.66 | 0.32 | 0.45 | 422 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.472 | disturbed |
 | julia | loop | ulsg | 100000 | 100000 | 8 | f64 | ok | 1.0439 | 3 | 2.9% | 2.662 | 4.74 | 39.65 | 0.35 | 0.47 | 437 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.107 | disturbed |
 | julia | loop | ulsg | 100000 | 100000 | 16 | f64 | ok | 0.7047 | 3 | 3.1% | 2.426 | 4.85 | 50.78 | 0.46 | 0.34 | 438 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.553 | disturbed |
+| julia | loop | va | shipped | 23 | 1 | f32 | ok | 0.0048 | 3 | 3.1% | 31.074 | 3.95 | 33.88 | 1.67 | 0.97 | 1669 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.003 | disturbed |
 | julia | loop | va | shipped | 23 | 1 | f64 | ok | 0.0047 | 3 | 4.7% | 29.528 | 3.82 | 32.45 | 1.46 | 0.97 | 1629 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.003 | disturbed |
 | julia | loop | va | timing | 6647 | 1 | f64 | ok | 1.0141 | 3 | 0.6% | 32.795 | 4.18 | 38.95 | 1.66 | 0.97 | 1640 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.805 | disturbed |
 | julia | loop | va | 100000 | 100000 | 8 | f32 | ok | 2.3888 | 3 | 5.8% | 34.575 | 5.87 | 116.39 | 1.77 | 0.30 | 1495 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.936 | disturbed |
@@ -964,16 +1101,19 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | mojo | loop | dv01 | twins1050 | 1050 | 8 | f32 | ok | 0.5115 | 3 | 15.4% | 0.550 | 0.04 | 15.82 | 0.04 | 0.89 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.417 | disturbed |
 | mojo | loop | dv01 | twins1050 | 1050 | 8 | f64 | ok | 0.5821 | 3 | 4.0% | 0.638 | 0.04 | 17.69 | 0.07 | 0.90 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.576 | disturbed |
 | mojo | loop | dv01 | twins1050 | 1050 | 16 | f64 | ok | 0.4191 | 3 | 1.4% | 0.420 | 0.04 | 21.85 | 0.08 | 0.79 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.288 | disturbed |
+| mojo | loop | myga | shipped | 14 | 1 | f32 | ok | 0.0010 | 3 | 6.6% | 0.002 | 0.10 | 0.03 | 0.03 | 0.28 | 78 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | mojo | loop | myga | shipped | 14 | 1 | f64 | ok | 0.0009 | 3 | 6.5% | 0.002 | 0.08 | 0.02 | 0.02 | 0.29 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | mojo | loop | myga | timing | 11200 | 1 | f64 | ok | 0.7041 | 3 | 2.4% | 0.709 | 0.08 | 2.86 | 0.02 | 0.98 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.601 | disturbed |
 | mojo | loop | myga | 100000 | 100000 | 8 | f32 | ok | 0.9886 | 3 | 6.7% | 1.010 | 0.03 | 31.07 | 0.06 | 0.94 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.751 | disturbed |
 | mojo | loop | myga | 100000 | 100000 | 8 | f64 | ok | 1.0565 | 3 | 5.9% | 1.093 | 0.04 | 32.91 | 0.06 | 0.93 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.084 | disturbed |
 | mojo | loop | myga | 100000 | 100000 | 16 | f64 | ok | 0.7414 | 3 | 6.1% | 0.713 | 0.04 | 44.86 | 0.09 | 0.93 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.542 | disturbed |
+| mojo | loop | ulsg | shipped | 9 | 1 | f32 | ok | 0.0005 | 3 | 5.5% | 0.002 | 0.09 | 0.01 | 0.04 | 0.16 | 78 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.000 | disturbed |
 | mojo | loop | ulsg | shipped | 9 | 1 | f64 | ok | 0.0005 | 3 | 2.5% | 0.002 | 0.07 | 0.01 | 0.04 | 0.17 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.000 | disturbed |
 | mojo | loop | ulsg | timing | 9000 | 1 | f64 | ok | 0.4691 | 3 | 1.2% | 0.476 | 0.08 | 1.90 | 0.02 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.407 | disturbed |
 | mojo | loop | ulsg | 100000 | 100000 | 8 | f32 | ok | 0.8712 | 3 | 5.1% | 0.907 | 0.04 | 27.63 | 0.04 | 0.95 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.640 | disturbed |
 | mojo | loop | ulsg | 100000 | 100000 | 8 | f64 | ok | 0.8923 | 3 | 1.2% | 0.944 | 0.04 | 27.35 | 0.04 | 0.93 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.899 | disturbed |
 | mojo | loop | ulsg | 100000 | 100000 | 16 | f64 | ok | 0.5971 | 3 | 5.9% | 0.596 | 0.04 | 37.13 | 0.12 | 0.94 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.449 | disturbed |
+| mojo | loop | va | shipped | 23 | 1 | f32 | ok | 0.0031 | 3 | 11.6% | 0.007 | 0.10 | 0.04 | 0.03 | 0.37 | 78 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.003 | disturbed |
 | mojo | loop | va | shipped | 23 | 1 | f64 | ok | 0.0032 | 3 | 22.4% | 0.007 | 0.08 | 0.03 | 0.04 | 0.34 | 71 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.002 | disturbed |
 | mojo | loop | va | timing | 6647 | 1 | f64 | ok | 0.8081 | 3 | 0.5% | 0.814 | 0.09 | 3.27 | 0.04 | 0.98 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.688 | disturbed |
 | mojo | loop | va | 100000 | 100000 | 8 | f32 | ok | 2.2350 | 3 | 2.9% | 2.216 | 0.04 | 67.92 | 0.05 | 0.94 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.803 | disturbed |
@@ -1020,16 +1160,19 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | rust | loop | dv01 | twins1050 | 1050 | 8 | f32 | ok | 0.4617 | 3 | 2.0% | 0.458 | 0.02 | 14.57 | 0.01 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.415 | disturbed |
 | rust | loop | dv01 | twins1050 | 1050 | 8 | f64 | ok | 0.5006 | 3 | 1.6% | 0.500 | 0.02 | 15.80 | 0.01 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.544 | disturbed |
 | rust | loop | dv01 | twins1050 | 1050 | 16 | f64 | ok | 0.3275 | 3 | 0.4% | 0.338 | 0.02 | 20.12 | 0.02 | 0.94 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.272 | disturbed |
+| rust | loop | myga | shipped | 14 | 1 | f32 | ok | 0.0009 | 3 | 31.3% | 0.001 | 0.03 | 0.01 | 0.01 | 0.13 | 73 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | rust | loop | myga | shipped | 14 | 1 | f64 | ok | 0.0009 | 3 | 26.2% | 0.001 | 0.02 | 0.01 | 0.01 | 0.22 | 70 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.001 | disturbed |
 | rust | loop | myga | timing | 11200 | 1 | f64 | ok | 0.6224 | 3 | 3.7% | 0.628 | 0.02 | 2.56 | 0.00 | 1.01 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.603 | disturbed |
 | rust | loop | myga | 100000 | 100000 | 8 | f32 | ok | 0.9103 | 3 | 1.5% | 0.942 | 0.02 | 29.37 | 0.02 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.684 | disturbed |
 | rust | loop | myga | 100000 | 100000 | 8 | f64 | ok | 0.9749 | 3 | 3.7% | 0.968 | 0.02 | 31.52 | 0.00 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.958 | disturbed |
 | rust | loop | myga | 100000 | 100000 | 16 | f64 | ok | 0.6766 | 3 | 1.3% | 0.678 | 0.02 | 42.72 | 0.03 | 0.97 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.479 | disturbed |
+| rust | loop | ulsg | shipped | 9 | 1 | f32 | ok | 0.0005 | 3 | 64.3% | 0.001 | 0.03 | 0.00 | 0.01 | 0.10 | 73 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.000 | disturbed |
 | rust | loop | ulsg | shipped | 9 | 1 | f64 | ok | 0.0005 | 3 | 75.7% | 0.001 | 0.02 | 0.00 | 0.01 | 0.10 | 70 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.000 | disturbed |
 | rust | loop | ulsg | timing | 9000 | 1 | f64 | ok | 0.4468 | 3 | 1.6% | 0.451 | 0.02 | 1.81 | 0.01 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.421 | disturbed |
 | rust | loop | ulsg | 100000 | 100000 | 8 | f32 | ok | 0.8352 | 3 | 4.6% | 0.865 | 0.02 | 26.97 | 0.01 | 0.98 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.668 | disturbed |
 | rust | loop | ulsg | 100000 | 100000 | 8 | f64 | ok | 0.8056 | 3 | 4.7% | 0.794 | 0.01 | 25.89 | 0.01 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.856 | disturbed |
 | rust | loop | ulsg | 100000 | 100000 | 16 | f64 | ok | 0.5462 | 3 | 1.0% | 0.551 | 0.02 | 34.06 | 0.01 | 0.96 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.428 | disturbed |
+| rust | loop | va | shipped | 23 | 1 | f32 | ok | 0.0037 | 3 | 39.1% | 0.003 | 0.04 | 0.03 | 0.01 | 0.45 | 73 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.003 | disturbed |
 | rust | loop | va | shipped | 23 | 1 | f64 | ok | 0.0044 | 3 | 23.9% | 0.003 | 0.02 | 0.02 | 0.01 | 0.56 | 70 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.003 | disturbed |
 | rust | loop | va | timing | 6647 | 1 | f64 | ok | 0.7928 | 3 | 0.4% | 0.794 | 0.02 | 3.17 | 0.01 | 0.99 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 0.772 | disturbed |
 | rust | loop | va | 100000 | 100000 | 8 | f32 | ok | 2.0444 | 3 | 11.0% | 1.998 | 0.02 | 66.92 | 0.02 | 1.00 | 87 | n/a | n/a | n/a | not measured: not reported | not measured: not reported | not measured: not reported | n/a | not measured: not reported | 1.857 | disturbed |

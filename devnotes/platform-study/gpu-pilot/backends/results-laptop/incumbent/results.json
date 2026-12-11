@@ -1526,6 +1526,10 @@
   "1": {
    "elapsed": 0.07514124655002281,
    "predicted": 3.236379540625014
+  },
+  "2": {
+   "elapsed": 1.6938267538000218,
+   "predicted": 1.7879784299821613
   }
  },
  "pgo": {
@@ -2146,5 +2150,16 @@
   "build_note": "built in the kit's set-up (not timed separately)",
   "flags_used": null,
   "placement": "left to the operating system (not pinned)"
- }
+ },
+ "rebuilds": [],
+ "extras": [],
+ "kit_build": {
+  "kind": "kit-build",
+  "ok": true,
+  "wall_s": 349.7695060929982,
+  "concurrent": true,
+  "error": null,
+  "_key": "[\"kit-build\"]"
+ },
+ "precision_before_recheck": []
 }

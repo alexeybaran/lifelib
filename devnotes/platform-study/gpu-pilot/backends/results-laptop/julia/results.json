@@ -1829,6 +1829,16 @@
     "pass": true,
     "max_abs_diff": 2.3515895009040833e-08,
     "max_rel_diff": 7.573753926042633e-14,
+    "max_rel_diff_significant": 4.971355176624131e-14,
+    "max_err_over_tolerance": 0.0004749104299470671
+   },
+   "check_before_recheck": {
+    "values": 110880,
+    "within_tolerance": 110880,
+    "bit_equal": 55375,
+    "pass": true,
+    "max_abs_diff": 2.3515895009040833e-08,
+    "max_rel_diff": 7.573753926042633e-14,
     "max_rel_diff_significant": 4.971355176624131e-14
    }
   },
@@ -1944,6 +1954,16 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"myga\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/gpu-f64\"]",
    "check": {
+    "values": 110880,
+    "within_tolerance": 110880,
+    "bit_equal": 55401,
+    "pass": true,
+    "max_abs_diff": 2.3632310330867767e-08,
+    "max_rel_diff": 7.573753926042633e-14,
+    "max_rel_diff_significant": 4.9577350254552975e-14,
+    "max_err_over_tolerance": 0.0004736093054814587
+   },
+   "check_before_recheck": {
     "values": 110880,
     "within_tolerance": 110880,
     "bit_equal": 55401,
@@ -2072,6 +2092,17 @@
     "max_abs_diff": 0.49483437766321003,
     "max_rel_diff": 0.00012735264441647215,
     "max_rel_diff_significant": 2.2025097128133752e-05,
+    "max_err_over_tolerance": 74782.67434969997,
+    "float32": true
+   },
+   "check_before_recheck": {
+    "values": 110880,
+    "within_tolerance": 82446,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 0.49483437766321003,
+    "max_rel_diff": 0.00012735264441647215,
+    "max_rel_diff_significant": 2.2025097128133752e-05,
     "float32": true
    }
   },
@@ -2172,6 +2203,16 @@
    },
    "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f64\"]",
    "check": {
+    "values": 102195,
+    "within_tolerance": 102195,
+    "bit_equal": 90570,
+    "pass": true,
+    "max_abs_diff": 5.77074388274923e-10,
+    "max_rel_diff": 9.192935921333613e-12,
+    "max_rel_diff_significant": 4.5082031973482184e-14,
+    "max_err_over_tolerance": 0.0005729811985410193
+   },
+   "check_before_recheck": {
     "values": 102195,
     "within_tolerance": 102195,
     "bit_equal": 90570,
@@ -2293,6 +2334,16 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/gpu-f64\"]",
    "check": {
+    "values": 102195,
+    "within_tolerance": 102195,
+    "bit_equal": 89571,
+    "pass": true,
+    "max_abs_diff": 9.802170097827911e-08,
+    "max_rel_diff": 9.192935921333613e-12,
+    "max_rel_diff_significant": 1.047357275203418e-13,
+    "max_err_over_tolerance": 0.0010310785354374179
+   },
+   "check_before_recheck": {
     "values": 102195,
     "within_tolerance": 102195,
     "bit_equal": 89571,
@@ -2421,6 +2472,17 @@
     "max_abs_diff": 122.0656527292449,
     "max_rel_diff": 0.0006916115268967612,
     "max_rel_diff_significant": 0.00012940846665595562,
+    "max_err_over_tolerance": 1280509.288080504,
+    "float32": true
+   },
+   "check_before_recheck": {
+    "values": 102195,
+    "within_tolerance": 86165,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 122.0656527292449,
+    "max_rel_diff": 0.0006916115268967612,
+    "max_rel_diff_significant": 0.00012940846665595562,
     "float32": true
    }
   },
@@ -2521,6 +2583,16 @@
    },
    "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f64\"]",
    "check": {
+    "values": 338100,
+    "within_tolerance": 338100,
+    "bit_equal": 236322,
+    "pass": true,
+    "max_abs_diff": 3.754394128918648e-08,
+    "max_rel_diff": 3.1834881940596956e-10,
+    "max_rel_diff_significant": 1.4743378549769898e-11,
+    "max_err_over_tolerance": 0.015899574002895087
+   },
+   "check_before_recheck": {
     "values": 338100,
     "within_tolerance": 338100,
     "bit_equal": 236322,
@@ -2648,6 +2720,16 @@
     "pass": true,
     "max_abs_diff": 3.754394128918648e-08,
     "max_rel_diff": 3.1834881940596956e-10,
+    "max_rel_diff_significant": 1.4743378549769898e-11,
+    "max_err_over_tolerance": 0.015899574002895087
+   },
+   "check_before_recheck": {
+    "values": 338100,
+    "within_tolerance": 338100,
+    "bit_equal": 236281,
+    "pass": true,
+    "max_abs_diff": 3.754394128918648e-08,
+    "max_rel_diff": 3.1834881940596956e-10,
     "max_rel_diff_significant": 1.4743378549769898e-11
    }
   },
@@ -2764,6 +2846,17 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"va\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f32\"]",
    "check": {
+    "values": 338100,
+    "within_tolerance": 264551,
+    "bit_equal": 226058,
+    "pass": false,
+    "max_abs_diff": 1.3550059349690855,
+    "max_rel_diff": 0.023974140559737053,
+    "max_rel_diff_significant": 0.0007611834001234778,
+    "max_err_over_tolerance": 755305.126369704,
+    "float32": true
+   },
+   "check_before_recheck": {
     "values": 338100,
     "within_tolerance": 264551,
     "bit_equal": 226058,
@@ -3247,6 +3340,16 @@
     "pass": true,
     "max_abs_diff": 0.000823974609375,
     "max_rel_diff": 2.965192328298369e-13,
+    "max_rel_diff_significant": 2.965192328298369e-13,
+    "max_err_over_tolerance": 0.0029651770769897295
+   },
+   "check_before_recheck": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 3350,
+    "pass": true,
+    "max_abs_diff": 0.000823974609375,
+    "max_rel_diff": 2.965192328298369e-13,
     "max_rel_diff_significant": 2.965192328298369e-13
    }
   },
@@ -3347,6 +3450,17 @@
    },
    "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/loop-f64\"]",
    "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2959,
+    "pass": true,
+    "max_abs_diff": 0.0058746337890625,
+    "max_rel_diff": 2.1005956435043187e-13,
+    "max_rel_diff_significant": 1.4027860879663959e-13,
+    "max_err_over_tolerance": 0.0013700705855878,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
     "values": 7920,
     "within_tolerance": 7920,
     "bit_equal": 2958,
@@ -3453,6 +3567,18 @@
    },
    "_key": "[\"run\", \"loop-run\", \"myga\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/loop-f32\"]",
    "check": {
+    "values": 7920,
+    "within_tolerance": 4654,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 6896.781211853027,
+    "max_rel_diff": 0.00012727449139380328,
+    "max_rel_diff_significant": 1.4967047066880342e-05,
+    "max_err_over_tolerance": 7404.969635031071,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
     "values": 7920,
     "within_tolerance": 3291,
     "bit_equal": 2952,
@@ -3566,6 +3692,17 @@
     "pass": true,
     "max_abs_diff": 0.0058746337890625,
     "max_rel_diff": 2.1005956435043187e-13,
+    "max_rel_diff_significant": 1.4027860879663959e-13,
+    "max_err_over_tolerance": 0.0013700705855878,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2959,
+    "pass": true,
+    "max_abs_diff": 0.0058746337890625,
+    "max_rel_diff": 2.1005956435043187e-13,
     "max_rel_diff_significant": 1.4027860879663959e-13
    }
   },
@@ -3666,6 +3803,16 @@
    },
    "_key": "[\"run\", \"loop-run\", \"ulsg\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f64\"]",
    "check": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 8259,
+    "pass": true,
+    "max_abs_diff": 7.599592208862305e-06,
+    "max_rel_diff": 1.4574287409282964e-13,
+    "max_rel_diff_significant": 7.721033974134991e-14,
+    "max_err_over_tolerance": 0.0010342133723275743
+   },
+   "check_before_recheck": {
     "values": 11355,
     "within_tolerance": 11355,
     "bit_equal": 8259,
@@ -3774,6 +3921,17 @@
    "check": {
     "values": 11355,
     "within_tolerance": 11355,
+    "bit_equal": 6203,
+    "pass": true,
+    "max_abs_diff": 0.008636474609375,
+    "max_rel_diff": 1.6694866490994033e-11,
+    "max_rel_diff_significant": 1.4379311437918368e-12,
+    "max_err_over_tolerance": 0.0005993899307245117,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
+    "values": 11355,
+    "within_tolerance": 11355,
     "bit_equal": 6191,
     "pass": true,
     "max_abs_diff": 0.016326904296875,
@@ -3878,6 +4036,18 @@
    },
    "_key": "[\"run\", \"loop-run\", \"ulsg\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f32\"]",
    "check": {
+    "values": 11355,
+    "within_tolerance": 7930,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 1215812.5285339355,
+    "max_rel_diff": 0.0006187639246594444,
+    "max_rel_diff_significant": 2.306327407677388e-05,
+    "max_err_over_tolerance": 90717.00816986688,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
     "values": 11355,
     "within_tolerance": 6419,
     "bit_equal": 6184,
@@ -3991,6 +4161,17 @@
     "pass": true,
     "max_abs_diff": 0.008636474609375,
     "max_rel_diff": 1.6694866490994033e-11,
+    "max_rel_diff_significant": 1.4379311437918368e-12,
+    "max_err_over_tolerance": 0.0005993899307245117,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6203,
+    "pass": true,
+    "max_abs_diff": 0.008636474609375,
+    "max_rel_diff": 1.6694866490994033e-11,
     "max_rel_diff_significant": 1.4379311437918368e-12
    }
   },
@@ -4091,6 +4272,16 @@
    },
    "_key": "[\"run\", \"loop-run\", \"va\", \"timing\", \"1\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f64\"]",
    "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 4654,
+    "pass": true,
+    "max_abs_diff": 2.491474151611328e-05,
+    "max_rel_diff": 2.9120482489989897e-10,
+    "max_rel_diff_significant": 2.77222695933917e-12,
+    "max_err_over_tolerance": 0.18205605688005144
+   },
+   "check_before_recheck": {
     "values": 14700,
     "within_tolerance": 14700,
     "bit_equal": 4654,
@@ -4198,6 +4389,17 @@
    "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f64\"]",
    "check": {
     "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3407,
+    "pass": true,
+    "max_abs_diff": 0.0009632110595703125,
+    "max_rel_diff": 2.912041872177061e-10,
+    "max_rel_diff_significant": 2.7731588053191453e-12,
+    "max_err_over_tolerance": 0.001966235738676725,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
+    "values": 14700,
     "within_tolerance": 14699,
     "bit_equal": 3393,
     "pass": false,
@@ -4303,6 +4505,18 @@
    },
    "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"8\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f32\"]",
    "check": {
+    "values": 14700,
+    "within_tolerance": 6843,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 17033.169107437134,
+    "max_rel_diff": 0.023973418084197815,
+    "max_rel_diff_significant": 9.473001778161851e-05,
+    "max_err_over_tolerance": 74232.45500776697,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
     "values": 14700,
     "within_tolerance": 4364,
     "bit_equal": 3385,
@@ -4410,6 +4624,17 @@
    },
    "_key": "[\"run\", \"loop-run\", \"va\", \"100000\", \"16\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f64\"]",
    "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3407,
+    "pass": true,
+    "max_abs_diff": 0.0009632110595703125,
+    "max_rel_diff": 2.912041872177061e-10,
+    "max_rel_diff_significant": 2.7731588053191453e-12,
+    "max_err_over_tolerance": 0.001966235738676725,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
     "values": 14700,
     "within_tolerance": 14699,
     "bit_equal": 3407,
@@ -4970,6 +5195,17 @@
     "pass": true,
     "max_abs_diff": 0.00144195556640625,
     "max_rel_diff": 5.6475573161521376e-14,
+    "max_rel_diff_significant": 4.921367950704059e-14,
+    "max_err_over_tolerance": 0.00045573544859816087,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2976,
+    "pass": true,
+    "max_abs_diff": 0.00144195556640625,
+    "max_rel_diff": 5.6475573161521376e-14,
     "max_rel_diff_significant": 4.921367950704059e-14
    }
   },
@@ -5086,6 +5322,17 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/gpu-f64\"]",
    "check": {
+    "values": 7920,
+    "within_tolerance": 7920,
+    "bit_equal": 2977,
+    "pass": true,
+    "max_abs_diff": 0.014892578125,
+    "max_rel_diff": 5.589804198648749e-14,
+    "max_rel_diff_significant": 4.9342814755379306e-14,
+    "max_err_over_tolerance": 0.0004577164236924423,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
     "values": 7920,
     "within_tolerance": 7920,
     "bit_equal": 2977,
@@ -5209,6 +5456,18 @@
    "_key": "[\"run\", \"gpu-run\", \"myga\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/gpu-f32\"]",
    "check": {
     "values": 7920,
+    "within_tolerance": 4655,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 10192.747234344482,
+    "max_rel_diff": 0.00012730312496986673,
+    "max_rel_diff_significant": 1.4988263770518207e-05,
+    "max_err_over_tolerance": 7417.245160009522,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
+    "values": 7920,
     "within_tolerance": 3246,
     "bit_equal": 2952,
     "pass": false,
@@ -5331,6 +5590,18 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/gpu-f32\"]",
    "check": {
+    "values": 7920,
+    "within_tolerance": 4654,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 101960.80285644531,
+    "max_rel_diff": 0.0001273032122426359,
+    "max_rel_diff_significant": 1.4988382295450316e-05,
+    "max_err_over_tolerance": 7417.114173909263,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
     "values": 7920,
     "within_tolerance": 3109,
     "bit_equal": 2952,
@@ -5460,6 +5731,17 @@
     "pass": true,
     "max_abs_diff": 0.001220703125,
     "max_rel_diff": 1.3195255302160234e-12,
+    "max_rel_diff_significant": 5.546280363627201e-14,
+    "max_err_over_tolerance": 8.576184855787877e-05,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6324,
+    "pass": true,
+    "max_abs_diff": 0.001220703125,
+    "max_rel_diff": 1.3195255302160234e-12,
     "max_rel_diff_significant": 5.546280363627201e-14
    }
   },
@@ -5582,6 +5864,17 @@
     "pass": true,
     "max_abs_diff": 0.01318359375,
     "max_rel_diff": 1.5593080955427032e-12,
+    "max_rel_diff_significant": 7.441826624844019e-14,
+    "max_err_over_tolerance": 8.57610875459129e-05,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
+    "values": 11355,
+    "within_tolerance": 11355,
+    "bit_equal": 6297,
+    "pass": true,
+    "max_abs_diff": 0.01318359375,
+    "max_rel_diff": 1.5593080955427032e-12,
     "max_rel_diff_significant": 7.441826624844019e-14
    }
   },
@@ -5698,6 +5991,18 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/gpu-f32\"]",
    "check": {
+    "values": 11355,
+    "within_tolerance": 7926,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 1216535.4660339355,
+    "max_rel_diff": 0.0006189552589720913,
+    "max_rel_diff_significant": 2.389173578247414e-05,
+    "max_err_over_tolerance": 90816.62369138033,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
     "values": 11355,
     "within_tolerance": 6402,
     "bit_equal": 6184,
@@ -5823,6 +6128,18 @@
    "_key": "[\"run\", \"gpu-run\", \"ulsg\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/gpu-f32\"]",
    "check": {
     "values": 11355,
+    "within_tolerance": 7924,
+    "bit_equal": 6184,
+    "pass": false,
+    "max_abs_diff": 12165191.647460938,
+    "max_rel_diff": 0.0006265049089535629,
+    "max_rel_diff_significant": 2.388446801632526e-05,
+    "max_err_over_tolerance": 90816.35975494637,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
+    "values": 11355,
     "within_tolerance": 6324,
     "bit_equal": 6184,
     "pass": false,
@@ -5946,6 +6263,17 @@
    "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f64\"]",
    "check": {
     "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3467,
+    "pass": true,
+    "max_abs_diff": 0.00027382373809814453,
+    "max_rel_diff": 2.912038246202567e-10,
+    "max_rel_diff_significant": 2.771361374772745e-12,
+    "max_err_over_tolerance": 0.001961064523454133,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
+    "values": 14700,
     "within_tolerance": 14699,
     "bit_equal": 3467,
     "pass": false,
@@ -6065,6 +6393,17 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f64\"]",
    "check": {
+    "values": 14700,
+    "within_tolerance": 14700,
+    "bit_equal": 3562,
+    "pass": true,
+    "max_abs_diff": 0.0027418136596679688,
+    "max_rel_diff": 2.9120394839944026e-10,
+    "max_rel_diff_significant": 2.7718207067569527e-12,
+    "max_err_over_tolerance": 0.0019661789361230244,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))"
+   },
+   "check_before_recheck": {
     "values": 14700,
     "within_tolerance": 14699,
     "bit_equal": 3562,
@@ -6188,6 +6527,18 @@
    "_key": "[\"run\", \"gpu-run\", \"va\", \"100000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f32\"]",
    "check": {
     "values": 14700,
+    "within_tolerance": 6841,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 16796.481607437134,
+    "max_rel_diff": 0.023973418084197815,
+    "max_rel_diff_significant": 9.953643429097793e-05,
+    "max_err_over_tolerance": 75914.89854986146,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
+    "values": 14700,
     "within_tolerance": 4374,
     "bit_equal": 3385,
     "pass": false,
@@ -6308,6 +6659,18 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"va\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/gpu-f32\"]",
    "check": {
+    "values": 14700,
+    "within_tolerance": 6842,
+    "bit_equal": 3385,
+    "pass": false,
+    "max_abs_diff": 167957.88604736328,
+    "max_rel_diff": 0.023973418046175036,
+    "max_rel_diff_significant": 9.953637324579753e-05,
+    "max_err_over_tolerance": 75916.67238291843,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
     "values": 14700,
     "within_tolerance": 4152,
     "bit_equal": 3385,
@@ -6832,250 +7195,334 @@
      "max_rel_per_value": 0.07720408759124088
     }
    }
+  },
+  {
+   "best_s": 0.001201034,
+   "book": "shipped",
+   "command": "loop-run",
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "model": "myga",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/loop-f32/myga_results.bin",
+   "platform": "julia",
+   "policies": 14,
+   "policies_per_s": 11656.622543574953,
+   "precision": "f32",
+   "runs_s": [
+    0.023209952,
+    0.001262676,
+    0.001201034
+   ],
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
+   "warmup_s": 4.564015344,
+   "workers": 1,
+   "wall_s": 8.689977138994436,
+   "start": "2026-12-11T02:02:06Z",
+   "end": "2026-12-11T02:02:14Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 8.144,
+    "sys_s": 0.85,
+    "peak_rss_mb": 623.4,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "WARNING: Detected access to binding `GM.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh loop-run myga shipped 1 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/loop-f32",
+   "part": "loop",
+   "n": 14,
+   "predicted_pass_s": 0.0007704809889559999,
+   "predicted_from": "measured on 8 workers",
+   "reps": 3,
+   "info": null,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.77,
+     "mean": 1.78,
+     "max": 1.79
+    },
+    "mem_avail_mb": {
+     "min": 22846,
+     "mean": 23050.44,
+     "max": 23307
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 2.0,
+     "mean": 2.0,
+     "max": 2.0
+    },
+    "gpu_mem_mb": {
+     "min": 1240.0,
+     "mean": 1243.5,
+     "max": 1248.0
+    },
+    "gpu_temp_c": {
+     "min": 56.6,
+     "mean": 56.75,
+     "max": 56.9
+    },
+    "gpu_power_w": {
+     "min": 16.1,
+     "mean": 16.28,
+     "max": 16.34
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 9,
+    "load1_before": 1.77
+   },
+   "_key": "[\"run\", \"loop-run\", \"myga\", \"shipped\", \"1\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/loop-f32\"]",
+   "check": {
+    "values": 110880,
+    "within_tolerance": 83518,
+    "bit_equal": 54971,
+    "pass": false,
+    "max_abs_diff": 0.49483437766321003,
+    "max_rel_diff": 0.00012735264441647215,
+    "max_rel_diff_significant": 2.1945378539308464e-05,
+    "max_err_over_tolerance": 74782.67434969997,
+    "float32": true
+   }
+  },
+  {
+   "best_s": 0.000718957,
+   "book": "shipped",
+   "command": "loop-run",
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "model": "ulsg",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f32/unseen_results.bin",
+   "platform": "julia",
+   "policies": 9,
+   "policies_per_s": 12518.133907869316,
+   "precision": "f32",
+   "runs_s": [
+    0.000779895,
+    0.000775642,
+    0.000718957
+   ],
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
+   "warmup_s": 1.817183146,
+   "workers": 1,
+   "wall_s": 5.3610343350010226,
+   "start": "2026-12-11T02:02:14Z",
+   "end": "2026-12-11T02:02:20Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 5.601,
+    "sys_s": 0.261,
+    "peak_rss_mb": 451.8,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "WARNING: Detected access to binding `GM.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh loop-run ulsg shipped 1 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f32",
+   "part": "loop",
+   "n": 9,
+   "predicted_pass_s": 0.000501016942062,
+   "predicted_from": "measured on 8 workers",
+   "reps": 3,
+   "info": null,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.66,
+     "mean": 1.71,
+     "max": 1.72
+    },
+    "mem_avail_mb": {
+     "min": 22984,
+     "mean": 23069.33,
+     "max": 23154
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 2.0,
+     "mean": 2.0,
+     "max": 2.0
+    },
+    "gpu_mem_mb": {
+     "min": 1240.0,
+     "mean": 1240.0,
+     "max": 1240.0
+    },
+    "gpu_temp_c": {
+     "min": 56.8,
+     "mean": 56.93,
+     "max": 57.0
+    },
+    "gpu_power_w": {
+     "min": 16.31,
+     "mean": 16.34,
+     "max": 16.35
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 6,
+    "load1_before": 1.72
+   },
+   "_key": "[\"run\", \"loop-run\", \"ulsg\", \"shipped\", \"1\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/ulsg/loop-f32\"]",
+   "check": {
+    "values": 102195,
+    "within_tolerance": 86169,
+    "bit_equal": 81834,
+    "pass": false,
+    "max_abs_diff": 122.0656527292449,
+    "max_rel_diff": 0.0006916115268967612,
+    "max_rel_diff_significant": 0.00012940846665595562,
+    "max_err_over_tolerance": 1280509.288080504,
+    "float32": true
+   }
+  },
+  {
+   "best_s": 0.004841293,
+   "book": "shipped",
+   "command": "loop-run",
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "model": "va",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f32/va_results.bin",
+   "platform": "julia",
+   "policies": 23,
+   "policies_per_s": 4750.796946187723,
+   "precision": "f32",
+   "runs_s": [
+    0.004898807,
+    0.004991341,
+    0.004841293
+   ],
+   "toolchain": "Julia 1.13.4 (LLVM 20.1.8), JIT; FMA contraction as Julia's default: none (Julia emits no fused multiply-add without muladd/@fastmath), no fast-math; workers = Julia threads (-t W), tasks from an atomic counter",
+   "warmup_s": 31.074063594,
+   "workers": 1,
+   "wall_s": 35.03420404699864,
+   "start": "2026-12-11T02:02:20Z",
+   "end": "2026-12-11T02:02:55Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 33.879,
+    "sys_s": 1.668,
+    "peak_rss_mb": 1669.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "WARNING: Detected access to binding `GM.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh loop-run va shipped 1 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f32",
+   "part": "loop",
+   "n": 23,
+   "predicted_pass_s": 0.00318663234658,
+   "predicted_from": "measured on 8 workers",
+   "reps": 3,
+   "info": null,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.37,
+     "mean": 1.52,
+     "max": 1.66
+    },
+    "mem_avail_mb": {
+     "min": 21767,
+     "mean": 22536.44,
+     "max": 23055
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 1.0,
+     "mean": 1.83,
+     "max": 2.0
+    },
+    "gpu_mem_mb": {
+     "min": 1234.0,
+     "mean": 1237.28,
+     "max": 1240.0
+    },
+    "gpu_temp_c": {
+     "min": 56.9,
+     "mean": 56.97,
+     "max": 57.0
+    },
+    "gpu_power_w": {
+     "min": 16.17,
+     "mean": 16.27,
+     "max": 16.34
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 36,
+    "load1_before": 1.66
+   },
+   "_key": "[\"run\", \"loop-run\", \"va\", \"shipped\", \"1\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/va/loop-f32\"]",
+   "check": {
+    "values": 338100,
+    "within_tolerance": 264584,
+    "bit_equal": 226058,
+    "pass": false,
+    "max_abs_diff": 1.2895762474690855,
+    "max_rel_diff": 0.023974140559737053,
+    "max_rel_diff_significant": 0.0007611834001234778,
+    "max_err_over_tolerance": 755305.126369704,
+    "float32": true
+   }
   }
  ],
  "checks_cpu": [],
  "precision": [
-  {
-   "model": "myga",
-   "tests": {
-    "files: timing totals": {
-     "pass": false,
-     "missing in": "reference"
-    },
-    "(i) monthly totals, shipped book": {
-     "pass": true,
-     "worst rel": "1.27e-04",
-     "at": "mva_pp month 478",
-     "limit": 0.001
-    },
-    "(ii) cash-flow sums, shipped book": {
-     "pass": true,
-     "worst rel": "7.02e-07",
-     "at": "claims_maturity",
-     "limit": 1e-05
-    },
-    "(iii) state per policy, shipped book": {
-     "pass": true,
-     "worst (of policy max)": "1.37e-05",
-     "at": "mva_pp policy 2 month 30",
-     "limit": 0.001
-    },
-    "(iv) discrete outcomes, shipped book": {
-     "pass": true,
-     "differing cell values": 0,
-     "differing discrete quantities": 0,
-     "cells": [],
-     "first": null
-    }
-   },
-   "pass": false,
-   "part": "gpu",
-   "book": "shipped",
-   "precision": "f32",
-   "against": "own f64",
-   "text": "files: timing totals: FAIL  missing in reference\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: FAIL\n"
-  },
-  {
-   "model": "myga",
-   "tests": {
-    "files: timing totals": {
-     "pass": false,
-     "missing in": "reference"
-    },
-    "(i) monthly totals, shipped book": {
-     "pass": true,
-     "worst rel": "1.27e-04",
-     "at": "mva_pp month 478",
-     "limit": 0.001
-    },
-    "(ii) cash-flow sums, shipped book": {
-     "pass": true,
-     "worst rel": "7.02e-07",
-     "at": "claims_maturity",
-     "limit": 1e-05
-    },
-    "(iii) state per policy, shipped book": {
-     "pass": true,
-     "worst (of policy max)": "1.37e-05",
-     "at": "mva_pp policy 2 month 30",
-     "limit": 0.001
-    },
-    "(iv) discrete outcomes, shipped book": {
-     "pass": true,
-     "differing cell values": 0,
-     "differing discrete quantities": 0,
-     "cells": [],
-     "first": null
-    }
-   },
-   "pass": false,
-   "part": "gpu",
-   "book": "shipped",
-   "precision": "f32",
-   "against": "reference f64",
-   "text": "files: timing totals: FAIL  missing in reference\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: FAIL\n"
-  },
-  {
-   "model": "ulsg",
-   "tests": {
-    "files: timing totals": {
-     "pass": false,
-     "missing in": "reference"
-    },
-    "(i) monthly totals, shipped book": {
-     "pass": true,
-     "worst rel": "4.48e-05",
-     "at": "net_cf month 349",
-     "limit": 0.001
-    },
-    "(ii) cash-flow sums, shipped book": {
-     "pass": true,
-     "worst rel": "1.79e-07",
-     "at": "premiums",
-     "limit": 1e-05
-    },
-    "(iii) state per policy, shipped book": {
-     "pass": true,
-     "worst (of policy max)": "1.29e-04",
-     "at": "sg_pp policy 2 month 731",
-     "limit": 0.001
-    },
-    "(iv) discrete outcomes, shipped book": {
-     "pass": true,
-     "differing cell values": 0,
-     "differing discrete quantities": 0,
-     "cells": [],
-     "first": null
-    }
-   },
-   "pass": false,
-   "part": "gpu",
-   "book": "shipped",
-   "precision": "f32",
-   "against": "own f64",
-   "text": "files: timing totals: FAIL  missing in reference\n(i) monthly totals, shipped book: PASS  worst rel 4.48e-05, at net_cf month 349, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 1.79e-07, at premiums, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: FAIL\n"
-  },
-  {
-   "model": "ulsg",
-   "tests": {
-    "files: timing totals": {
-     "pass": false,
-     "missing in": "reference"
-    },
-    "(i) monthly totals, shipped book": {
-     "pass": true,
-     "worst rel": "4.48e-05",
-     "at": "net_cf month 349",
-     "limit": 0.001
-    },
-    "(ii) cash-flow sums, shipped book": {
-     "pass": true,
-     "worst rel": "1.79e-07",
-     "at": "premiums",
-     "limit": 1e-05
-    },
-    "(iii) state per policy, shipped book": {
-     "pass": true,
-     "worst (of policy max)": "1.29e-04",
-     "at": "sg_pp policy 2 month 731",
-     "limit": 0.001
-    },
-    "(iv) discrete outcomes, shipped book": {
-     "pass": true,
-     "differing cell values": 0,
-     "differing discrete quantities": 0,
-     "cells": [],
-     "first": null
-    }
-   },
-   "pass": false,
-   "part": "gpu",
-   "book": "shipped",
-   "precision": "f32",
-   "against": "reference f64",
-   "text": "files: timing totals: FAIL  missing in reference\n(i) monthly totals, shipped book: PASS  worst rel 4.48e-05, at net_cf month 349, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 1.79e-07, at premiums, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: FAIL\n"
-  },
-  {
-   "model": "va",
-   "tests": {
-    "files: timing totals": {
-     "pass": false,
-     "missing in": "reference"
-    },
-    "(i) monthly totals, shipped book": {
-     "pass": true,
-     "worst rel": "9.95e-05",
-     "at": "surr_benefit_pp month 719",
-     "limit": 0.001
-    },
-    "(ii) cash-flow sums, shipped book": {
-     "pass": true,
-     "worst rel": "2.95e-06",
-     "at": "surr_benefit_pp",
-     "limit": 1e-05
-    },
-    "(iii) state per policy, shipped book": {
-     "pass": true,
-     "worst (of policy max)": "1.36e-05",
-     "at": "sa_pp_1 policy 6 month 719",
-     "limit": 0.001
-    },
-    "(iv) discrete outcomes, shipped book": {
-     "pass": true,
-     "differing cell values": 0,
-     "differing discrete quantities": 0,
-     "cells": [],
-     "first": null
-    }
-   },
-   "pass": false,
-   "part": "gpu",
-   "book": "shipped",
-   "precision": "f32",
-   "against": "own f64",
-   "text": "files: timing totals: FAIL  missing in reference\n(i) monthly totals, shipped book: PASS  worst rel 9.95e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.95e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.36e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: FAIL\n"
-  },
-  {
-   "model": "va",
-   "tests": {
-    "files: timing totals": {
-     "pass": false,
-     "missing in": "reference"
-    },
-    "(i) monthly totals, shipped book": {
-     "pass": true,
-     "worst rel": "9.95e-05",
-     "at": "surr_benefit_pp month 719",
-     "limit": 0.001
-    },
-    "(ii) cash-flow sums, shipped book": {
-     "pass": true,
-     "worst rel": "2.95e-06",
-     "at": "surr_benefit_pp",
-     "limit": 1e-05
-    },
-    "(iii) state per policy, shipped book": {
-     "pass": true,
-     "worst (of policy max)": "1.36e-05",
-     "at": "sa_pp_1 policy 6 month 719",
-     "limit": 0.001
-    },
-    "(iv) discrete outcomes, shipped book": {
-     "pass": true,
-     "differing cell values": 0,
-     "differing discrete quantities": 0,
-     "cells": [],
-     "first": null
-    }
-   },
-   "pass": false,
-   "part": "gpu",
-   "book": "shipped",
-   "precision": "f32",
-   "against": "reference f64",
-   "text": "files: timing totals: FAIL  missing in reference\n(i) monthly totals, shipped book: PASS  worst rel 9.95e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.95e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.36e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: FAIL\n"
-  },
   {
    "model": "dv01",
    "tests": {
@@ -7381,6 +7828,375 @@
    "precision": "f32",
    "against": "reference f64",
    "text": "close -1 (time 0): total DV01 reference 50936.2643 candidate 50844.7998; total CS01 reference 60228.7019 candidate 96930.3337\ntotal DV01 at time 0 (relative): PASS  1.80e-03, limit 0.005 (ratio 0.359)\ntotal CS01 at time 0 (relative): FAIL  6.09e-01, limit 0.005 (ratio 121.874)\n  info liability_pv per policy (relative): 1.06e-05 (earlier limit 1e-05, ratio 1.062)\n  info liability_pv book totals (relative): 7.69e-06 (earlier limit 1e-05, ratio 0.769)\n  info (a) key-rate dv01, error / |close total DV01|: 1.00e-03 (earlier limit 0.001, ratio 1.005)\n  info (b) close total DV01, all closes (relative): 2.47e-03 (earlier limit 0.001, ratio 2.465)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.23e-03 (earlier limit 0.001, ratio 2.233)\n  info (d) cs01 per close and key (relative): 6.12e-01 (earlier limit 0.001, ratio 611.967)\n  info total CS01, all closes (relative): 6.10e-01 (earlier limit 0.001, ratio 610.026)\nprecision dv01: FAIL\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 238",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "9.08e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.37e-05",
+     "at": "mva_pp policy 2 month 30",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 238, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 9.08e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "7.02e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.37e-05",
+     "at": "mva_pp policy 2 month 30",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "7.02e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.37e-05",
+     "at": "mva_pp policy 2 month 30",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 1.27e-04, at mva_pp month 478, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 7.02e-07, at claims_maturity, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.37e-05, at mva_pp policy 2 month 30, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision myga: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "3.48e-05",
+     "at": "net_cf month 265",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "1.36e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 3.48e-05, at net_cf month 265, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 1.36e-07, at premiums, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.48e-05",
+     "at": "net_cf month 349",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "1.79e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 4.48e-05, at net_cf month 349, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 1.79e-07, at premiums, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.48e-05",
+     "at": "net_cf month 349",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "1.79e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 4.48e-05, at net_cf month 349, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 1.79e-07, at premiums, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-04, at sg_pp policy 2 month 731, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision ulsg: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "9.47e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.91e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-05",
+     "at": "sa_pp_1 policy 6 month 719",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 9.47e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.91e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.29e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "9.95e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.95e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.36e-05",
+     "at": "sa_pp_1 policy 6 month 719",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 9.95e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.95e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.36e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "files: timing totals": {
+     "pass": true,
+     "missing in": "both",
+     "compared": false
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "9.95e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.95e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.36e-05",
+     "at": "sa_pp_1 policy 6 month 719",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": true,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64",
+   "text": "files: timing totals: not compared (missing in both folders)\n(i) monthly totals, shipped book: PASS  worst rel 9.95e-05, at surr_benefit_pp month 719, limit 0.001\n(ii) cash-flow sums, shipped book: PASS  worst rel 2.95e-06, at surr_benefit_pp, limit 1e-05\n(iii) state per policy, shipped book: PASS  worst (of policy max) 1.36e-05, at sa_pp_1 policy 6 month 719, limit 0.001\n(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None\nprecision va: PASS\n"
   }
  ],
  "recursive": [
@@ -8898,6 +9714,10 @@
   "2": {
    "elapsed": 7.951736284483316,
    "predicted": 6.566241359000238
+  },
+  "3": {
+   "elapsed": 10.315980160466642,
+   "predicted": 4.872013286491443
   }
  },
  "pgo": {
@@ -9814,6 +10634,18 @@
    "_key": "[\"extra-run\", \"gpu-run\", \"myga\", \"1000000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/myga/extra-gpu-f32\", \"PILOT_SORT=0\"]",
    "check": {
     "values": 7920,
+    "within_tolerance": 4652,
+    "bit_equal": 2952,
+    "pass": false,
+    "max_abs_diff": 92454.80841064453,
+    "max_rel_diff": 0.00012731210305734906,
+    "max_rel_diff_significant": 1.4984156104332237e-05,
+    "max_err_over_tolerance": 7388.4451114373105,
+    "tolerance": "per-policy tolerance carried through the repeats (sum of count_p x (1e-6 + 1e-10 |ref_p|))",
+    "float32": true
+   },
+   "check_before_recheck": {
+    "values": 7920,
     "within_tolerance": 3113,
     "bit_equal": 2952,
     "pass": false,
@@ -9822,6 +10654,550 @@
     "max_rel_diff_significant": 1.4984156104332237e-05,
     "float32": true
    }
+  }
+ ],
+ "kit_build": {
+  "kind": "kit-build",
+  "ok": true,
+  "wall_s": 62.59329544699722,
+  "concurrent": true,
+  "error": null,
+  "_key": "[\"kit-build\"]"
+ },
+ "precision_before_recheck": [
+  {
+   "model": "myga",
+   "tests": {
+    "files: timing totals": {
+     "pass": false,
+     "missing in": "reference"
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "7.02e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.37e-05",
+     "at": "mva_pp policy 2 month 30",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64"
+  },
+  {
+   "model": "myga",
+   "tests": {
+    "files: timing totals": {
+     "pass": false,
+     "missing in": "reference"
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "1.27e-04",
+     "at": "mva_pp month 478",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "7.02e-07",
+     "at": "claims_maturity",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.37e-05",
+     "at": "mva_pp policy 2 month 30",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "files: timing totals": {
+     "pass": false,
+     "missing in": "reference"
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.48e-05",
+     "at": "net_cf month 349",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "1.79e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64"
+  },
+  {
+   "model": "ulsg",
+   "tests": {
+    "files: timing totals": {
+     "pass": false,
+     "missing in": "reference"
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "4.48e-05",
+     "at": "net_cf month 349",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "1.79e-07",
+     "at": "premiums",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.29e-04",
+     "at": "sg_pp policy 2 month 731",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "files: timing totals": {
+     "pass": false,
+     "missing in": "reference"
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "9.95e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.95e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.36e-05",
+     "at": "sa_pp_1 policy 6 month 719",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64"
+  },
+  {
+   "model": "va",
+   "tests": {
+    "files: timing totals": {
+     "pass": false,
+     "missing in": "reference"
+    },
+    "(i) monthly totals, shipped book": {
+     "pass": true,
+     "worst rel": "9.95e-05",
+     "at": "surr_benefit_pp month 719",
+     "limit": 0.001
+    },
+    "(ii) cash-flow sums, shipped book": {
+     "pass": true,
+     "worst rel": "2.95e-06",
+     "at": "surr_benefit_pp",
+     "limit": 1e-05
+    },
+    "(iii) state per policy, shipped book": {
+     "pass": true,
+     "worst (of policy max)": "1.36e-05",
+     "at": "sa_pp_1 policy 6 month 719",
+     "limit": 0.001
+    },
+    "(iv) discrete outcomes, shipped book": {
+     "pass": true,
+     "differing cell values": 0,
+     "differing discrete quantities": 0,
+     "cells": [],
+     "first": null
+    }
+   },
+   "pass": false,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0020286085871952866,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 2.630684905907748e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 9.556533132808128e-06,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 6.304190476433039e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0010887829434071735,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0034352009164694136,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.002840537811444749,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.0010778445774369911,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.00039173997737752754,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "own f64"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0020286085871952866,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 2.6306849062943155e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 9.556533132808128e-06,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 6.304190476433039e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0010887829434071735,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0034352009164694136,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.002840537811444749,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.0010778445774377878,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0003917399773801192,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "loop",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "reference f64"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0017260910019648175,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 5.354114878703292e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 1.0621448395338809e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.017081855471026e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0007515236472017688,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0020873220734543827,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 1.1520963203042458,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.0012218789435069512,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0003109997376432201,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "own f64"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.001726091002929937,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 5.354114878684103e-05,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 1.062144839230285e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 2.0170818552681034e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0007515236466331555,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0020873220745956985,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 1.152096320303222,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.0012218789435069512,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.0003109997376432201,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": true,
+   "part": "gpu",
+   "book": "shipped",
+   "precision": "f32",
+   "against": "reference f64"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0017956658195551237,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": false,
+     "worst": 0.17853695863391045,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 1.0621448395338809e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 7.694343278304416e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0010047658351351881,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0024652818184229775,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0022334340019869938,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.18134337275114087,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.1790354420318853,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": false,
+   "part": "gpu",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "own f64"
+  },
+  {
+   "model": "dv01",
+   "tests": {
+    "total DV01 at time 0 (relative)": {
+     "pass": true,
+     "worst": 0.0017956658197011337,
+     "limit": 0.005
+    },
+    "total CS01 at time 0 (relative)": {
+     "pass": false,
+     "worst": 0.6093711264660996,
+     "limit": 0.005
+    }
+   },
+   "info": {
+    "liability_pv per policy (relative)": {
+     "worst": 1.062144839230285e-05,
+     "earlier_limit": 1e-05
+    },
+    "liability_pv book totals (relative)": {
+     "worst": 7.694343278102058e-06,
+     "earlier_limit": 1e-05
+    },
+    "(a) key-rate dv01, error / |close total DV01|": {
+     "worst": 0.0010047658340981308,
+     "earlier_limit": 0.001
+    },
+    "(b) close total DV01, all closes (relative)": {
+     "worst": 0.0024652818091503046,
+     "earlier_limit": 0.001
+    },
+    "(c) per policy key-rate dv01, error / its total DV01 (floored)": {
+     "worst": 0.0022334340016538106,
+     "earlier_limit": 0.001
+    },
+    "(d) cs01 per close and key (relative)": {
+     "worst": 0.6119669938936788,
+     "earlier_limit": 0.001
+    },
+    "total CS01, all closes (relative)": {
+     "worst": 0.6100262171999659,
+     "earlier_limit": 0.001
+    }
+   },
+   "pass": false,
+   "part": "gpu",
+   "book": "twins1050",
+   "precision": "f32",
+   "against": "reference f64"
   }
  ]
 }

@@ -112,9 +112,17 @@ def main():
     books = []
     if sr is not None and sc is not None: books.append(("shipped", sr.sum(axis=0), sc.sum(axis=0)))
     if tr is not None and tc is not None: books.append(("timing", tr, tc))
+    # A file missing in BOTH folders is not compared and is not a failure (e.g. GPU runs write no timing book);
+    # a file missing in exactly one folder is a failure, naming the folder that lacks it (laptop fix 2a).
     for nm, x in (("shipped per-policy results", (sr, sc)), ("timing totals", (tr, tc)), ("discrete cells", (dr, dc))):
-        if x[0] is None or x[1] is None:
-            report(f"files: {nm}", False, {"missing in": "reference" if x[0] is None else "candidate"})
+        if x[0] is None and x[1] is None:
+            out["tests"][f"files: {nm}"] = {"pass": True, "missing in": "both", "compared": False}
+            print(f"files: {nm}: not compared (missing in both folders)")
+        elif x[0] is None or x[1] is None:
+            report(f"files: {nm}", False, {"missing in": f"reference ({a.ref})" if x[0] is None
+                                           else f"candidate ({a.cand})"})
+    if not books:
+        report("files: any book to compare", False, {"missing in": "both: no shipped or timing book in both folders"})
 
     # (i) monthly totals
     t = th["monthly_totals"]
