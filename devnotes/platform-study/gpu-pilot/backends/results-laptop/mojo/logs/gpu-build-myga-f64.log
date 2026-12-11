@@ -1,6 +1,6 @@
 $ ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/mojo/run.sh gpu-build myga f64
 --- stdout
-{"platform": "mojo", "command": "gpu-build", "model": "myga", "ok": true, "error": null, "route": "native", "generate_s": 0.03061842299939599, "build_s": 9.339486578996002, "data_prep_build_s": 1.6279154509975342, "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86", "fp": "contract=fast (FMA fusion on), no fast-math"}
+{"platform": "mojo", "command": "gpu-build", "model": "myga", "ok": true, "error": null, "route": "native", "generate_s": 0.03153988099802518, "build_s": 9.29271245799464, "data_prep_build_s": 1.5367712110019056, "toolchain": "Mojo 1.2.0 (2016d0cd); MAX 26.7.0 (max.gpu); flags -O3 --disable-warnings; target nvidia:sm_86", "fp": "contract=off, no fast-math"}
 
 --- stderr
 {"fields": 56, "translated": 36, "reference": 0, "hand": 20}

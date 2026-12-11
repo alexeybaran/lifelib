@@ -7706,20 +7706,20 @@
      "dv01.bin": {
       "values": 36,
       "within": 17,
-      "max_err_over_tol": 5910.567630005236,
-      "max_rel": 0.0024271844660194173,
+      "max_err_over_tol": 6748.585468810578,
+      "max_rel": 0.00471976401179941,
       "vs_shipped_x_reps_max_err_over_tol": 100587.6156211989
      },
      "cs01.bin": {
       "values": 36,
       "within": 17,
-      "max_err_over_tol": 176.0702612611588,
-      "max_rel": 1.8840125341083154e-05,
+      "max_err_over_tol": 176.0358620897063,
+      "max_rel": 1.8836444580405338e-05,
       "vs_shipped_x_reps_max_err_over_tol": 6443.071441763733
      },
      "liability_pv.bin": {
       "values": 1365000,
-      "within": 1325000,
+      "within": 1322500,
       "max_err_over_tol": 161987.71678071344,
       "max_rel": 1.6198800754183767e-07
      },

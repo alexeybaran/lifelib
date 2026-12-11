@@ -14,4 +14,4 @@
 ## Changed on the laptop
 
 - julia: changed on the laptop, see FIXES-LAPTOP.md (fix 3: src/gpu_nested.jl, launch_all!: DV01 net_cf partials zeroed per chunk)
-- mojo: changed on the laptop, see FIXES-LAPTOP.md (fix 4: replaced by toolkit pilot/mojo e3c646ed (coordinator), was 6f81a68f; then drv/dv01_gpu.mojo, gpu(): the host lists kept alive through report(); the old copy is kept outside the repository, its failing GPU outputs in results-laptop/before-fixes/fix4-mojo)
+- mojo: changed on the laptop, see FIXES-LAPTOP.md (fix 4: replaced by toolkit pilot/mojo e3c646ed (coordinator), was 6f81a68f; then drv/dv01_gpu.mojo, gpu(): the host lists kept alive through report(); the old copy is kept outside the repository, its failing GPU outputs in results-laptop/before-fixes/fix4-mojo; fix 7: adapter.py gpu_fp(): GPU builds with --fp-mode contract=off for every model, PILOT_GPU_CONTRACT=fast for the old behaviour; drv/gpu_main.mojo: host_err kept alive through the error summary)

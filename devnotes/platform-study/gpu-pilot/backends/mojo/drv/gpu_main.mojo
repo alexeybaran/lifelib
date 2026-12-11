@@ -401,6 +401,9 @@ def gpu(dir: String, N: Int, reps: Int, shipped: Bool, outf: String, discf: Stri
           ", \"h2d_s\": " + fstr(h2d) + ", \"d2h_s\": " + fstr(d2h) + ", \"transfer_s\": " + fstr(h2d + d2h) +
           ", \"peak_device_mb\": " +
           fstr(Float64(peak) / 1048576.0) + ", \"chunk\": " + String(C) + ", \"launches\": " + String(launches) + "}")
+    # laptop fix 7: ep carries no origin, so Mojo's ASAP destruction could free host_err before err_summary reads it
+    # (the fault fixed in dv01_gpu.mojo, laptop fix 4); the list now lives until here.
+    _ = host_err^
 
 
 def main() raises:

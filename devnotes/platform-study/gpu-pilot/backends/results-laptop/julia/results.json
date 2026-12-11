@@ -7219,21 +7219,21 @@
      "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
      "dv01.bin": {
       "values": 36,
-      "within": 19,
-      "max_err_over_tol": 13497.170937621157,
-      "max_rel": 0.009395184967704051,
+      "within": 18,
+      "max_err_over_tol": 10122.878203215867,
+      "max_rel": 0.007062978222483814,
       "vs_shipped_x_reps_max_err_over_tol": 100627.41932397168
      },
      "cs01.bin": {
       "values": 36,
       "within": 17,
-      "max_err_over_tol": 176.07046205875778,
-      "max_rel": 1.884014682711893e-05,
+      "max_err_over_tol": 176.0360628873053,
+      "max_rel": 1.8836466066441195e-05,
       "vs_shipped_x_reps_max_err_over_tol": 6443.069903107797
      },
      "liability_pv.bin": {
       "values": 1365000,
-      "within": 1310000,
+      "within": 1317500,
       "max_err_over_tol": 454633.7598000195,
       "max_rel": 4.546318345940274e-07
      },

@@ -5,17 +5,17 @@
 | model | form | book | policies | workers | precision | best s | reps | predicted pass s | check |
 |---|---|---|---|---|---|---|---|---|---|
 | myga | loop | shipped | 14 | 1 | f64 | 0.001 | 3 | 0.00 | pass |
-| myga | gpu | shipped | 14 | 1 | f64 | 0.018 | 3 | 0.00 | pass |
+| myga | gpu | shipped | 14 | 1 | f64 | 0.021 | 3 | 0.00 | pass |
 | myga | gpu | shipped | 14 | 1 | f32 | 0.008 | 3 | 0.00 | rel 2.2e-05 |
 | ulsg | loop | shipped | 9 | 1 | f64 | 0.001 | 3 | 0.00 | pass |
-| ulsg | gpu | shipped | 9 | 1 | f64 | 0.017 | 3 | 0.00 | FAIL |
-| ulsg | gpu | shipped | 9 | 1 | f32 | 0.005 | 3 | 0.00 | rel 5.4e-03 |
+| ulsg | gpu | shipped | 9 | 1 | f64 | 0.019 | 3 | 0.00 | pass |
+| ulsg | gpu | shipped | 9 | 1 | f32 | 0.006 | 3 | 0.00 | rel 1.3e-04 |
 | va | loop | shipped | 23 | 1 | f64 | 0.003 | 3 | 0.00 | pass |
-| va | gpu | shipped | 23 | 1 | f64 | 0.054 | 3 | 0.00 | pass |
-| va | gpu | shipped | 23 | 1 | f32 | 0.037 | 3 | 0.00 | rel 7.6e-04 |
+| va | gpu | shipped | 23 | 1 | f64 | 0.046 | 3 | 0.00 | pass |
+| va | gpu | shipped | 23 | 1 | f32 | 0.028 | 3 | 0.00 | rel 7.6e-04 |
 | dv01 | loop | shipped | 14 | 1 | f64 | 0.041 | 3 | 0.05 | pass |
 | dv01 | gpu | shipped | 14 | 1 | f64 | 0.026 | 3 | 0.01 | pass |
-| dv01 | gpu | shipped | 14 | 1 | f32 | 0.006 | 3 | 0.00 | rel 1.1e-01 |
+| dv01 | gpu | shipped | 14 | 1 | f32 | 0.007 | 3 | 0.00 | rel 1.6e-01 |
 | myga | loop | timing | 11200 | 1 | f64 | 0.704 | 3 | 0.60 | pass |
 | myga | loop | 100000 | 100000 | 8 | f64 | 1.057 | 3 | 1.08 | pass |
 | myga | loop | 100000 | 100000 | 8 | f32 | 0.989 | 3 | 0.75 | rel 1.5e-05 |
@@ -32,22 +32,22 @@
 | dv01 | loop | twins1050 | 1050 | 8 | f64 | 0.582 | 3 | 0.58 | pass |
 | dv01 | loop | twins1050 | 1050 | 8 | f32 | 0.511 | 3 | 0.42 | rel 1.7e-01 |
 | dv01 | loop | twins1050 | 1050 | 16 | f64 | 0.419 | 3 | 0.29 | pass |
-| myga | gpu | 100000 | 100000 | 1 | f64 | 0.320 | 3 | 1.65 | pass |
-| myga | gpu | 1000000 | 1000000 | 1 | f64 | 3.830 | 1 | 3.20 | pass |
-| myga | gpu | 100000 | 100000 | 1 | f32 | 0.113 | 3 | 0.09 | rel 1.5e-05 |
-| myga | gpu | 1000000 | 1000000 | 1 | f32 | 1.149 | 3 | 1.13 | rel 1.5e-05 |
-| ulsg | gpu | 100000 | 100000 | 1 | f64 | 0.270 | 3 | 0.34 | FAIL |
-| ulsg | gpu | 1000000 | 1000000 | 1 | f64 | 2.459 | 1 | 3.43 | FAIL |
-| ulsg | gpu | 100000 | 100000 | 1 | f32 | 0.108 | 3 | 0.11 | rel 4.1e-03 |
-| ulsg | gpu | 1000000 | 1000000 | 1 | f32 | 1.087 | 3 | 1.07 | rel 4.1e-03 |
-| va | gpu | 100000 | 100000 | 1 | f64 | 0.733 | 3 | 1.90 | pass |
-| va | gpu | 1000000 | 1000000 | 1 | f64 | 9.600 | 1 | 7.33 | pass |
-| va | gpu | 100000 | 100000 | 1 | f32 | 0.363 | 3 | 0.66 | rel 1.0e-04 |
-| va | gpu | 1000000 | 1000000 | 1 | f32 | 3.845 | 1 | 3.63 | rel 1.0e-04 |
-| dv01 | gpu | twins1050 | 1050 | 1 | f64 | 0.178 | 3 | 0.68 | pass |
-| dv01 | gpu | 10500 | 10500 | 1 | f64 | 1.749 | 1 | 6.76 | pass |
-| dv01 | gpu | twins1050 | 1050 | 1 | f32 | 0.023 | 3 | 0.04 | rel 1.7e-01 |
-| dv01 | gpu | 35000 | 35000 | 1 | f32 | 0.792 | 3 | 1.25 | n/a |
+| myga | gpu | 100000 | 100000 | 1 | f64 | 0.361 | 3 | 0.38 | pass |
+| myga | gpu | 1000000 | 1000000 | 1 | f64 | 3.768 | 1 | 3.83 | pass |
+| myga | gpu | 100000 | 100000 | 1 | f32 | 0.112 | 3 | 0.14 | rel 1.5e-05 |
+| myga | gpu | 1000000 | 1000000 | 1 | f32 | 1.129 | 3 | 1.43 | rel 1.5e-05 |
+| ulsg | gpu | 100000 | 100000 | 1 | f64 | 0.291 | 3 | 0.25 | pass |
+| ulsg | gpu | 1000000 | 1000000 | 1 | f64 | 2.833 | 3 | 2.46 | pass |
+| ulsg | gpu | 100000 | 100000 | 1 | f32 | 0.109 | 3 | 0.11 | rel 2.4e-05 |
+| ulsg | gpu | 1000000 | 1000000 | 1 | f32 | 1.048 | 3 | 1.09 | rel 2.4e-05 |
+| va | gpu | 100000 | 100000 | 1 | f64 | 0.675 | 3 | 0.96 | pass |
+| va | gpu | 1000000 | 1000000 | 1 | f64 | 8.121 | 1 | 9.60 | pass |
+| va | gpu | 100000 | 100000 | 1 | f32 | 0.336 | 3 | 0.38 | rel 9.5e-05 |
+| va | gpu | 1000000 | 1000000 | 1 | f32 | 3.292 | 1 | 3.85 | rel 9.5e-05 |
+| dv01 | gpu | twins1050 | 1050 | 1 | f64 | 0.209 | 3 | 0.68 | pass |
+| dv01 | gpu | 10500 | 10500 | 1 | f64 | 2.343 | 1 | 6.76 | pass |
+| dv01 | gpu | twins1050 | 1050 | 1 | f32 | 0.024 | 3 | 0.04 | rel 1.8e-01 |
+| dv01 | gpu | 35000 | 35000 | 1 | f32 | 0.812 | 3 | 1.25 | n/a |
 | myga | loop | shipped | 14 | 1 | f32 | 0.001 | 3 | 0.00 | rel 2.2e-05 |
 | ulsg | loop | shipped | 9 | 1 | f32 | 0.001 | 3 | 0.00 | rel 1.3e-04 |
 | va | loop | shipped | 23 | 1 | f32 | 0.003 | 3 | 0.00 | rel 7.6e-04 |
@@ -58,19 +58,19 @@
 |---|---|---|---|---|---|---|
 | dv01 | loop | twins1050 | f32 | own f64 | 0.446 | PASS |
 | dv01 | loop | twins1050 | f32 | reference f64 | 0.446 | PASS |
-| dv01 | gpu | shipped | f32 | own f64 | 0.378 | PASS |
-| dv01 | gpu | shipped | f32 | reference f64 | 0.378 | PASS |
-| dv01 | gpu | twins1050 | f32 | own f64 | 0.395 | PASS |
-| dv01 | gpu | twins1050 | f32 | reference f64 | 0.395 | PASS |
+| dv01 | gpu | shipped | f32 | own f64 | 0.374 | PASS |
+| dv01 | gpu | shipped | f32 | reference f64 | 0.374 | PASS |
+| dv01 | gpu | twins1050 | f32 | own f64 | 0.406 | PASS |
+| dv01 | gpu | twins1050 | f32 | reference f64 | 0.406 | PASS |
 | myga | loop | shipped | f32 | reference f64 | 0.127 | PASS |
 | myga | gpu | shipped | f32 | own f64 | 0.127 | PASS |
 | myga | gpu | shipped | f32 | reference f64 | 0.127 | PASS |
 | ulsg | loop | shipped | f32 | reference f64 | 0.129 | PASS |
 | ulsg | gpu | shipped | f32 | own f64 | 0.129 | PASS |
-| ulsg | gpu | shipped | f32 | reference f64 | 4.110 | FAIL |
+| ulsg | gpu | shipped | f32 | reference f64 | 0.129 | PASS |
 | va | loop | shipped | f32 | reference f64 | 0.295 | PASS |
-| va | gpu | shipped | f32 | own f64 | 0.295 | PASS |
-| va | gpu | shipped | f32 | reference f64 | 0.295 | PASS |
+| va | gpu | shipped | f32 | own f64 | 0.291 | PASS |
+| va | gpu | shipped | f32 | reference f64 | 0.291 | PASS |
 
 ## Errors and timeouts
 

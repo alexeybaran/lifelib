@@ -1259,3 +1259,76 @@
 [22:38:28] mojo phase 1: 0.2 min elapsed against 0.6 predicted; run so far 0.2 min of 0.6 predicted
 [22:38:28] == phase 1 done: 0.2 min elapsed against 0.6 predicted
 [22:38:28] done in 0.2 min (--no-report: reports not written; run --recheck)
+[22:48:18] DV01 inputs (models/dv01/inputs, not in git): made, 37 files, sha256 dcd5d1cfcdfc (the folder existed before: remade)
+[22:48:18] stage full; machine: {"os": "Ubuntu 24.04.5 LTS", "kernel": "6.18.58.1-microsoft-standard-WSL2", "wsl": true, "cpu_model": "AMD Ryzen 7 5800H with Radeon Graphics", "logical_cpus": 16, "threads_per_core": "2", "memory_gb": 23.5, "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 621.47, 8192 MiB", "cuda_driver": null, "python3": "3.12.3", "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0", "taskset": true}
+[22:48:18] Predicted minutes, stage full (what is left in this folder):
+[22:48:18] 
+[22:48:18] | platform | 1 data-prep, loop builds | 1 GPU builds* | 1 shipped checks (GPU*) | 3 GPU runs*, precision | total |
+[22:48:18] |---|---|---|---|---|---|
+[22:48:18] | mojo | 0.0 | 1.7 | 0.8 | 3.2 | 5.7 |
+[22:48:18] | **all** | **0.0** | **1.7** | **0.8** | **3.2** | **5.7** |
+[22:48:18] 
+[22:48:18] * assumed, nothing measured yet: the six recursive builds at once take max(longest, sum / 3); gpu-build as long as loop-build; each gpu-run 2 s plus the reference route's compile time plus its passes at the reference routes' rates (laptop, Windows); the precision test 3 s.
+[22:48:18] mojo: clean start: removed backends/mojo/build (8.8 MB)
+[22:48:18] == phase 1: builds and shipped-book checks; predicted 2.5 min
+[22:48:18] mojo myga data-prep: ok, 0.017 s
+[22:48:29] mojo myga gpu-build f64: ok
+[22:48:31] mojo myga gpu shipped x1 f64: kernel 0.021 s, check pass [predicted 0.00 s, measured]
+[22:48:42] mojo myga gpu-build f32: ok
+[22:48:49] mojo myga gpu shipped x1 f32: kernel 0.008 s, check rel 2.2e-05 [predicted 0.00 s, measured] flags ['disturbed']
+[22:48:49] mojo ulsg data-prep: ok, 0.015 s
+[22:49:00] mojo ulsg gpu-build f64: ok
+[22:49:01] mojo ulsg gpu shipped x1 f64: kernel 0.019 s, check pass [predicted 0.00 s, measured] flags ['disturbed']
+[22:49:11] mojo ulsg gpu-build f32: ok
+[22:49:12] mojo ulsg gpu shipped x1 f32: kernel 0.006 s, check rel 1.3e-04 [predicted 0.00 s, measured] flags ['disturbed']
+[22:49:12] mojo va data-prep: ok, 0.025 s
+[22:49:31] mojo va gpu-build f64: ok
+[22:49:35] mojo va gpu shipped x1 f64: kernel 0.046 s, check pass [predicted 0.00 s, measured] flags ['disturbed']
+[22:49:54] mojo va gpu-build f32: ok
+[22:49:58] mojo va gpu shipped x1 f32: kernel 0.028 s, check rel 7.6e-04 [predicted 0.00 s, measured] flags ['disturbed']
+[22:49:58] mojo dv01 data-prep: ok, 0.068 s
+[22:50:10] mojo dv01 gpu-build f64: ok
+[22:50:12] mojo dv01 gpu shipped x1 f64: kernel 0.026 s, check pass; device-order total 4.8e-13 (ok) [predicted 0.01 s, seed] flags ['disturbed']
+[22:50:25] mojo dv01 gpu-build f32: ok
+[22:50:26] mojo dv01 gpu shipped x1 f32: kernel 0.007 s, check rel 1.6e-01; device-order total 2.8e-04 (ok) [predicted 0.00 s, seed] flags ['disturbed']
+[22:50:26] mojo phase 1: 2.1 min elapsed against 2.5 predicted; run so far 2.1 min of 5.7 predicted
+[22:50:26] == phase 1 done: 2.1 min elapsed against 2.5 predicted
+[22:50:26] == phase 3: GPU runs; predicted 3.2 min
+[22:50:28] mojo myga gpu 100000 x1 f64: kernel 0.361 s, check pass [predicted 0.38 s, measured] flags ['disturbed']
+[22:50:37] mojo myga gpu 1000000 x1 f64: kernel 3.768 s, check pass [predicted 3.83 s, measured] flags ['disturbed']
+[22:50:37] mojo myga gpu 100000 x1 f32: kernel 0.112 s, check rel 1.5e-05 [predicted 0.14 s, measured] flags ['disturbed']
+[22:50:43] mojo myga gpu 1000000 x1 f32: kernel 1.129 s, check rel 1.5e-05 [predicted 1.43 s, measured] flags ['disturbed']
+[22:50:43] mojo myga precision loop shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[22:50:43] mojo myga precision gpu shipped f32 vs own f64: PASS (worst ratio 0.127)
+[22:50:43] mojo myga precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.127)
+[22:50:43] mojo after myga: 0.3 min elapsed, 0.6 predicted to here, 3.2 for the platform
+[22:50:45] mojo ulsg gpu 100000 x1 f64: kernel 0.291 s, check pass [predicted 0.25 s, measured] flags ['disturbed']
+[22:50:57] mojo ulsg gpu 1000000 x1 f64: kernel 2.833 s, check pass [predicted 2.46 s, measured] flags ['disturbed']
+[22:50:58] mojo ulsg gpu 100000 x1 f32: kernel 0.109 s, check rel 2.4e-05 [predicted 0.11 s, measured] flags ['disturbed']
+[22:51:03] mojo ulsg gpu 1000000 x1 f32: kernel 1.048 s, check rel 2.4e-05 [predicted 1.09 s, measured] flags ['disturbed']
+[22:51:03] mojo ulsg precision loop shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[22:51:03] mojo ulsg precision gpu shipped f32 vs own f64: PASS (worst ratio 0.129)
+[22:51:03] mojo ulsg precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.129)
+[22:51:03] mojo after ulsg: 0.6 min elapsed, 1.1 predicted to here, 3.2 for the platform
+[22:51:06] mojo va gpu 100000 x1 f64: kernel 0.675 s, check pass [predicted 0.96 s, measured] flags ['disturbed']
+[22:51:23] mojo va gpu 1000000 x1 f64: kernel 8.121 s, check pass [predicted 9.60 s, measured] flags ['disturbed']
+[22:51:25] mojo va gpu 100000 x1 f32: kernel 0.336 s, check rel 9.5e-05 [predicted 0.38 s, measured] flags ['disturbed']
+[22:51:33] mojo va gpu 1000000 x1 f32: kernel 3.292 s, check rel 9.5e-05 [predicted 3.85 s, measured] flags ['disturbed']
+[22:51:33] mojo va precision loop shipped f32 vs reference f64: PASS (worst ratio 0.295)
+[22:51:33] mojo va precision gpu shipped f32 vs own f64: PASS (worst ratio 0.291)
+[22:51:33] mojo va precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.291)
+[22:51:33] mojo after va: 1.1 min elapsed, 2.5 predicted to here, 3.2 for the platform
+[22:51:35] mojo dv01 gpu twins1050 x1 f64: kernel 0.209 s, check pass; device-order total 1.6e-11 (ok) [predicted 0.68 s, seed] flags ['disturbed']
+[22:51:40] mojo dv01 gpu 10500 x1 f64: kernel 2.343 s, check n/a; device-order total 2.7e-10 (ok) [predicted 6.76 s, seed] flags ['disturbed']
+[22:51:41] mojo dv01 gpu twins1050 x1 f32: kernel 0.024 s, check rel 1.8e-01; device-order total 2.6e-05 (ok) [predicted 0.04 s, seed] flags ['disturbed']
+[22:51:44] mojo dv01 gpu 35000 x1 f32: kernel 0.812 s, check n/a; device-order total 1.8e-05 (ok) [predicted 1.25 s, seed] flags ['disturbed']
+[22:51:45] mojo dv01 precision loop twins1050 f32 vs own f64: PASS (worst ratio 0.446)
+[22:51:45] mojo dv01 precision loop twins1050 f32 vs reference f64: PASS (worst ratio 0.446)
+[22:51:45] mojo dv01 precision gpu shipped f32 vs own f64: PASS (worst ratio 0.374)
+[22:51:45] mojo dv01 precision gpu shipped f32 vs reference f64: PASS (worst ratio 0.374)
+[22:51:45] mojo dv01 precision gpu twins1050 f32 vs own f64: PASS (worst ratio 0.406)
+[22:51:45] mojo dv01 precision gpu twins1050 f32 vs reference f64: PASS (worst ratio 0.406)
+[22:51:45] mojo after dv01: 1.3 min elapsed, 3.2 predicted to here, 3.2 for the platform
+[22:51:45] mojo phase 3: 1.3 min elapsed against 3.2 predicted; run so far 3.5 min of 5.7 predicted
+[22:51:45] == phase 3 done: 1.3 min elapsed against 3.2 predicted
+[22:51:45] done in 3.5 min (--no-report: reports not written; run --recheck)

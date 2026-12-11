@@ -372,3 +372,57 @@ on mojo.
 
 The Mojo GPU DV01 10,500 cell is now counted as a failing check (Mojo: 41/47). After fix 4 it passes: dv01, cs01
 36/36 and liability_pv 409,500/409,500.
+
+## Fix 7. Mojo GPU form built with contraction off (coordinator's decision A); latent pointer fault in gpu_main.mojo
+
+**Fault.** With contraction on (`contract=fast`, Mojo's default), fusion in the model code flips round_n in ULSG
+policies 0 and 4 on the device, and ULSG f64 fails its checks (fix 4, d). The other back ends pass with contraction
+on. The setting is per platform and must not depend on the model.
+
+**Change.**
+- `backends/mojo/adapter.py`, `gpu_fp()`: `--fp-mode contract=off` is now the declared setting of every Mojo GPU
+  build (all four models; kernels and their host code). `PILOT_GPU_CONTRACT=fast` (or `on`) is the switch back to the
+  old behaviour. The build record's `fp` says "contract=off, no fast-math". `gpu_mathtest` writes to
+  `mathtest/<prec>_nofma` or `<prec>_fma`. The PTX check's note names the setting. The comment block on the
+  settings says so.
+- `backends/mojo/drv/gpu_main.mojo`, `gpu()`, after the RESULT print: `_ = host_err^`. `err_summary` read
+  `host_err` through an origin-less pointer, the pattern that freed the DV01 lists (fix 4). Here it fed the error
+  summary only and was not seen to misbehave; fixed the same way.
+- The CPU loop form is unchanged (contraction on).
+
+**gpu-mathtest on the RTX 3070**, worst error in units of the last place, and device against the CPU execution of
+the same code (values that differ):
+
+| function | f64 off | f64 on | f64 on + maths guard | f32 off | f32 on | f32 on + maths guard |
+|---|---|---|---|---|---|---|
+| pow | 1.98 (0 differ) | 9.18 (3,262) | 1.98 (1) | 7.66 (0) | 9.80 (2,849) | 7.66 (0) |
+| expm1 | 2.00 (0) | 2.00 (110) | 2.00 (0) | 1.99 (0) | 1.92 (67) | 1.99 (0) |
+| log1p | 1.99 (0) | 2.00 (2,071) | 1.99 (5) | 1.93 (0) | 2.00 (1,462) | 1.93 (0) |
+
+"Maths guard" is `PILOT_GPU_MATHGUARD=1`: contraction on, but the exact products of the double-double / float-float
+arithmetic (`rt.mojo` `_two_prod`, `_tp32`: `p = a*b`, `e = fma(a, b, -p)`) are explicit `mul.rn`.
+
+**pow, explained.** With contraction off, the device pow is back at 1.98 ulp (f64) and equal to the CPU execution in
+every value. The 9.18 ulp with contraction on comes from the error-free product: the compiler fuses `p = a*b` into
+the following addition, so the sum no longer uses the rounded `p` that `e` is the exact error of, and the
+double-double carries a wrong low part. Protecting only those products (maths guard) gives 1.98 again. The f32 pow's
+7.66 ulp is the same with contraction off and on the CPU (the back end's REPORT.md gives 7.7 for the CPU); it is a
+property of the float-float pow, not of the device. Maths guard alone did not fix ULSG (fix 4, d): ULSG's failure is
+contraction in the model code, which only `contract=off` removes. No maths was rewritten.
+
+**Rerun.** Old journal records in `before-fixes/fix7-mojo-contract/` (the outputs of the contraction-on runs are
+kept from fix 4 in `before-fixes/fix4-mojo/` and were overwritten here). `--platforms mojo --forget '"gpu-(build|run)"'`,
+then `--platforms mojo --parts gpu,precision --only '^gpu-(build|run) ' --no-report`: a clean build (the runner
+removed `backends/mojo/build`, 8.8 MB), every Mojo GPU build and run of phase 1 and phase 3 (not the labelled extra),
+and the precision tests. Then `--recheck`.
+
+**Check.**
+- f64 checks, all pass: MYGA shipped, 100,000, 1,000,000; ULSG shipped, 100,000, 1,000,000 (was FAIL); VA shipped,
+  100,000, 1,000,000; DV01 shipped, twins1050, and 10,500 against the other back ends.
+- f32 against the reference f64: MYGA 2.2e-05 / 1.5e-05, ULSG 1.3e-04 / 2.4e-05 (was 4.1e-03), VA 7.6e-04 /
+  9.5e-05, DV01 1.6e-01: the other back ends' figures.
+- Precision tests: all 15 PASS; ULSG GPU f32 against the reference FAIL (4.11) -> PASS (0.129).
+- Mojo now: loop/GPU checks 47/47, precision 15/15, recursive 12/12.
+
+The timed cells of this rerun are superseded by the phase 3 rerun (decision C). The contraction cost is measured
+there as a labelled extra.

@@ -7387,23 +7387,23 @@
      "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
      "dv01.bin": {
       "values": 36,
-      "within": 24,
-      "max_err_over_tol": 6748.585468810578,
-      "max_rel": 0.004697592483852026,
+      "within": 23,
+      "max_err_over_tol": 3374.292734405289,
+      "max_rel": 0.002354326074161271,
       "vs_shipped_x_reps_max_err_over_tol": 100587.6156211989
      },
      "cs01.bin": {
       "values": 36,
       "within": 12,
-      "max_err_over_tol": 352.03732500796013,
-      "max_rel": 3.766991775944722e-05,
+      "max_err_over_tol": 352.0717241794126,
+      "max_rel": 3.767359879746657e-05,
       "vs_shipped_x_reps_max_err_over_tol": 6443.069999567852
      },
      "liability_pv.bin": {
       "values": 1365000,
-      "within": 1342500,
-      "max_err_over_tol": 70669.88090151311,
-      "max_rel": 7.0670039606317e-08
+      "within": 1347500,
+      "max_err_over_tol": 40581.32543906036,
+      "max_rel": 4.058139668424829e-08
      },
      "pass": null,
      "float32": true
