@@ -35,11 +35,13 @@ Re-judged from the saved outputs at 2026-12-11T02:07:23Z (runner --recheck; noth
 
 Re-judged from the saved outputs at 2026-12-11T02:08:13Z (runner --recheck; nothing was run): 0 verdicts changed (results-full.json: rechecked).
 
+Re-judged from the saved outputs at 2026-12-11T02:17:28Z (runner --recheck; nothing was run): 10 verdicts changed (results-full.json: rechecked).
+
 ## Pass / fail
 
 | platform | data-prep | loop/GPU checks pass | gpu-check-cpu ok | recursive checks pass | precision tests pass | errors |
 |---|---|---|---|---|---|---|
-| julia | 4/4 | 46/47 | - | 12/12 | 13/15 | 0 |
+| julia | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
 | rust | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
 | dotnet | 3/4 | 45/47 | - | 12/12 | 14/15 | 5 |
 | codon | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
@@ -94,7 +96,7 @@ Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, t
 | platform | recursive 1w | recursive 8w | loop f64 1w | loop f64 8w | loop f32 8w | GPU f32 | GPU f64 | GPU f32 / loop f64 8w |
 |---|---|---|---|---|---|---|---|---|
 | incumbent (baseline) | 6.308 s @ 1,050 (166/s; pass) | 1.361 s @ 1,050 (772/s; pass) | n/a | n/a | n/a | n/a | n/a |  |
-| julia | 13.809 s @ 1,050 (76/s, x0.5; pass) | 2.575 s @ 1,050 (408/s, x0.5; pass) | 3.203 s @ 1,050 (328/s, x2.0; pass) | 0.487 s @ 1,050 (2,156/s, x2.8; pass) | 0.411 s @ 1,050 (2,554/s, x3.3; rel 1.8e-01) | 0.392 s @ 35,000 (89,325/s, x115.7; n/a) | 1.816 s @ 10,500 (5,782/s, x7.5; n/a) | x41.4 |
+| julia | 13.809 s @ 1,050 (76/s, x0.5; pass) | 2.575 s @ 1,050 (408/s, x0.5; pass) | 3.203 s @ 1,050 (328/s, x2.0; pass) | 0.487 s @ 1,050 (2,156/s, x2.8; pass) | 0.411 s @ 1,050 (2,554/s, x3.3; rel 1.8e-01) | 0.387 s @ 35,000 (90,476/s, x117.2; n/a) | 1.793 s @ 10,500 (5,855/s, x7.6; n/a) | x42.0 |
 | rust | 7.846 s @ 1,050 (134/s, x0.8; pass) | 1.551 s @ 1,050 (677/s, x0.9; pass) | 3.155 s @ 1,050 (333/s, x2.0; pass) | 0.501 s @ 1,050 (2,098/s, x2.7; pass) | 0.462 s @ 1,050 (2,274/s, x2.9; rel 1.7e-01) | 0.817 s @ 35,000 (42,840/s, x55.5; n/a) | 1.456 s @ 10,500 (7,210/s, x9.3; n/a) | x20.4 |
 | dotnet | 9.889 s @ 1,050 (106/s, x0.6; pass) | 1.958 s @ 1,050 (536/s, x0.7; pass) | 4.635 s @ 1,050 (227/s, x1.4; pass) | 0.697 s @ 1,050 (1,506/s, x2.0; pass) | 0.664 s @ 1,050 (1,581/s, x2.0; rel 1.8e-01) | 0.392 s @ 35,000 (89,214/s, x115.6; n/a) | 1.522 s @ 10,500 (6,899/s, x8.9; n/a) | x59.3 |
 | codon | 8.700 s @ 1,050 (121/s, x0.7; pass) | 1.484 s @ 1,050 (708/s, x0.9; pass) | 2.983 s @ 1,050 (352/s, x2.1; pass) | 0.493 s @ 1,050 (2,128/s, x2.8; pass) | 0.476 s @ 1,050 (2,207/s, x2.9; rel 1.7e-01) | 0.625 s @ 35,000 (55,982/s, x72.5; n/a) | 1.920 s @ 10,500 (5,468/s, x7.1; n/a) | x26.3 |
@@ -389,9 +391,9 @@ Policies/s at the largest book each ran (1 worker: the timing book; 8 and 16: 10
 | julia | dv01 | gpu | shipped | f32 | reference f64 | total DV01 at time 0 (relative) | 0.001726091002929937 | 0.005 | 0.345 | PASS |
 | julia | dv01 | gpu | shipped | f32 | reference f64 | total CS01 at time 0 (relative) | 5.354114878684103e-05 | 0.005 | 0.011 | PASS |
 | julia | dv01 | gpu | twins1050 | f32 | own f64 | total DV01 at time 0 (relative) | 0.0017956658195551237 | 0.005 | 0.359 | PASS |
-| julia | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 0.17853695863391045 | 0.005 | 35.707 | FAIL |
+| julia | dv01 | gpu | twins1050 | f32 | own f64 | total CS01 at time 0 (relative) | 2.62872641869599e-05 | 0.005 | 0.005 | PASS |
 | julia | dv01 | gpu | twins1050 | f32 | reference f64 | total DV01 at time 0 (relative) | 0.0017956658197011337 | 0.005 | 0.359 | PASS |
-| julia | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 0.6093711264660996 | 0.005 | 121.874 | FAIL |
+| julia | dv01 | gpu | twins1050 | f32 | reference f64 | total CS01 at time 0 (relative) | 2.6287264190704772e-05 | 0.005 | 0.005 | PASS |
 | julia | myga | loop | shipped | f32 | reference f64 | files: timing totals | - | - | - | PASS |
 | julia | myga | loop | shipped | f32 | reference f64 | (i) monthly totals, shipped book | 1.27e-04 | 0.001 | 0.127 | PASS |
 | julia | myga | loop | shipped | f32 | reference f64 | (ii) cash-flow sums, shipped book | 9.08e-07 | 1e-05 | 0.091 | PASS |
@@ -1013,12 +1015,12 @@ best: the best timed pass; spread: (slowest - fastest) / fastest over the timed 
 | jax | loop | va | timing | 6647 | 8 | f32 | ok | 1.1200 | 3 | 14.3% | 1.138 | 40.37 | 80.50 | 1.46 | 0.22 | 1349 | 5 | n/a | n/a | not measured: not reported | 4096 | 2 | n/a | not measured: not reported | 1.069 | disturbed |
 | jax | loop | va | timing | 6647 | 8 | f64 | ok | 1.1585 | 3 | 8.9% | 1.232 | 28.36 | 69.19 | 1.14 | 0.26 | 1155 | 8 | n/a | n/a | not measured: not reported | 4096 | 2 | n/a | not measured: not reported | 0.871 | disturbed |
 | jax | loop | va | 25000 | 25000 | 16 | f64 | ok | 3.7379 | 3 | 1.9% | 3.737 | 30.93 | 250.56 | 3.34 | 0.34 | 1370 | 17 | n/a | n/a | not measured: not reported | 8192 | 4 | n/a | not measured: not reported | 1.637 | disturbed |
-| julia | gpu | dv01 | shipped | 14 | 1 | f32 | ok | 0.0208 | 3 | 18.8% | 0.027 | 16.71 | 16.10 | 1.23 | 0.96 | 1562 | 32 | 24 | 1.2693 | 0.2546 | 128 | 3 | not measured: not reported | book | 0.001 | disturbed |
-| julia | gpu | dv01 | shipped | 14 | 1 | f64 | ok | 0.0369 | 3 | 2.4% | 0.055 | 16.35 | 15.89 | 1.18 | 0.96 | 1568 | 32 | 23 | 1.1932 | 0.2797 | 128 | 3 | not measured: not reported | book | 0.009 | disturbed |
-| julia | gpu | dv01 | twins1050 | 1050 | 1 | f32 | ok | 0.0151 | 3 | 551.6% | 0.100 | 16.89 | 16.48 | 1.15 | 0.96 | 1556 | 32 | 28 | 1.2733 | 0.2688 | 896 | 6 | not measured: not reported | horizon | 0.038 | disturbed |
-| julia | gpu | dv01 | twins1050 | 1050 | 1 | f64 | ok | 0.1619 | 3 | 0.3% | 0.166 | 17.55 | 17.28 | 1.35 | 0.95 | 1549 | 32 | 27 | 1.2367 | 0.2818 | 512 | 9 | not measured: not reported | horizon | 0.676 | disturbed |
-| julia | gpu | dv01 | 10500 | 10500 | 1 | f64 | ok | 1.8160 | 1 | not measured: one pass | 1.813 | 17.80 | 20.74 | 1.26 | 0.97 | 1542 | 32 | 39 | 1.2807 | 0.2815 | 384 | 84 | not measured: not reported | horizon | 6.763 | disturbed |
-| julia | gpu | dv01 | 35000 | 35000 | 1 | f32 | ok | 0.3918 | 3 | 0.1% | 0.650 | 17.13 | 18.22 | 1.25 | 0.96 | 1571 | 32 | 36 | 1.2444 | 0.2875 | 896 | 120 | not measured: not reported | horizon | 1.254 | disturbed |
+| julia | gpu | dv01 | shipped | 14 | 1 | f32 | ok | 0.0257 | 3 | 0.0% | 0.029 | 16.21 | 15.63 | 1.11 | 0.96 | 1564 | 32 | 22 | 1.2662 | 0.2586 | 128 | 3 | not measured: not reported | book | 0.001 | - |
+| julia | gpu | dv01 | shipped | 14 | 1 | f64 | ok | 0.0211 | 3 | 0.6% | 0.094 | 16.22 | 15.55 | 1.26 | 0.95 | 1545 | 32 | 23 | 1.2449 | 0.2487 | 128 | 3 | not measured: not reported | book | 0.009 | - |
+| julia | gpu | dv01 | twins1050 | 1050 | 1 | f32 | ok | 0.0156 | 3 | 386.1% | 0.098 | 16.60 | 16.14 | 1.27 | 0.96 | 1543 | 32 | 29 | 1.2441 | 0.2681 | 896 | 6 | not measured: not reported | horizon | 0.038 | - |
+| julia | gpu | dv01 | twins1050 | 1050 | 1 | f64 | ok | 0.1590 | 3 | 0.3% | 0.163 | 17.25 | 17.05 | 1.39 | 0.95 | 1560 | 32 | 25 | 1.2177 | 0.2675 | 512 | 9 | not measured: not reported | horizon | 0.676 | - |
+| julia | gpu | dv01 | 10500 | 10500 | 1 | f64 | ok | 1.7934 | 1 | not measured: one pass | 1.796 | 17.56 | 20.22 | 1.29 | 0.96 | 1562 | 32 | 35 | 1.2386 | 0.3086 | 384 | 84 | not measured: not reported | horizon | 6.763 | - |
+| julia | gpu | dv01 | 35000 | 35000 | 1 | f32 | ok | 0.3868 | 3 | 0.9% | 0.456 | 16.96 | 17.70 | 1.29 | 0.95 | 1586 | 32 | 33 | 1.2559 | 0.2827 | 896 | 120 | not measured: not reported | horizon | 1.254 | - |
 | julia | gpu | myga | shipped | 14 | 1 | f32 | ok | 0.0081 | 3 | 2.5% | 0.224 | 15.04 | 14.51 | 1.23 | 0.95 | 1558 | 32 | 23 | 1.4114 | not measured: not reported | 128 | 2 | not measured: not reported | book | 0.000 | disturbed |
 | julia | gpu | myga | shipped | 14 | 1 | f64 | ok | 0.0190 | 3 | 2.9% | 0.231 | 15.39 | 14.79 | 1.26 | 0.94 | 1543 | 32 | 24 | 1.3766 | not measured: not reported | 128 | 2 | not measured: not reported | book | 0.000 | disturbed |
 | julia | gpu | myga | 100000 | 100000 | 1 | f32 | ok | 0.0597 | 3 | 14.7% | 0.206 | 17.70 | 17.27 | 1.25 | 0.95 | 1560 | 128 | 34 | 1.3473 | not measured: not reported | 9728 | 22 | not measured: not reported | horizon | 0.092 | disturbed |
@@ -1214,8 +1216,8 @@ generate s and compile s as the back end reports them (generate_s, build_s); reb
 | julia | gpu-build | va | f32 | ok | 15.47 | 0.00 | 8.67 | not measured: not run | 1502 | 16.0 | 0 | 0.0 | not measured: not reported | not measured: not reported | julia/logs/gpu-build-va-f32.log |
 | julia | loop-build | dv01 | f64 | ok | 10.71 | 4.81 | 3.18 | not measured: not run | 548 | 11.2 | 2625 | 0.0 | not measured: not reported | not measured: not reported | julia/logs/loop-build-dv01-f64.log |
 | julia | loop-build | dv01 | f32 | ok | 10.67 | 4.88 | 3.17 | not measured: not run | 551 | 11.3 | 2625 | 0.0 | not measured: not reported | not measured: not reported | julia/logs/loop-build-dv01-f32.log |
-| julia | gpu-build | dv01 | f64 | ok | 11.35 | 0.00 | 3.71 | not measured: not run | 1412 | 11.9 | 0 | 0.0 | not measured: not reported | not measured: not reported | julia/logs/gpu-build-dv01-f64.log |
-| julia | gpu-build | dv01 | f32 | ok | 11.24 | 0.00 | 3.69 | not measured: not run | 1412 | 11.8 | 0 | 0.0 | not measured: not reported | not measured: not reported | julia/logs/gpu-build-dv01-f32.log |
+| julia | gpu-build | dv01 | f64 | ok | 15.92 | 4.80 | 3.47 | not measured: not run | 1442 | 16.5 | 2625 | 0.0 | not measured: not reported | not measured: not reported | julia/logs/gpu-build-dv01-f64.log |
+| julia | gpu-build | dv01 | f32 | ok | 16.08 | 4.90 | 3.51 | not measured: not run | 1454 | 16.7 | 2625 | 0.0 | not measured: not reported | not measured: not reported | julia/logs/gpu-build-dv01-f32.log |
 | rust | recursive-build | myga |  | ok | 17.81 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 314 | 34.5 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/rust/myga/clean.log |
 | rust | recursive-build | ulsg |  | ok | 14.87 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 333 | 30.7 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/rust/unseen/clean.log |
 | rust | recursive-build | va |  | ok | 18.50 | not measured: not reported | not measured: not reported | not measured: recursive builds are not repeated | 339 | 33.1 | not measured: recursive: not measured | not measured: recursive: not measured | not measured: not reported | not measured: not reported | kit: builds/rust/va/clean.log |

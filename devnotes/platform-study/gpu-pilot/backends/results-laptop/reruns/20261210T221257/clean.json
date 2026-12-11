@@ -1,0 +1,8 @@
+{
+ "julia": [
+  {
+   "path": "backends/julia/build/dv01",
+   "mb": 0.2
+  }
+ ]
+}

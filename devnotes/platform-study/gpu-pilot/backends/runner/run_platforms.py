@@ -1867,6 +1867,20 @@ def clean_start(a, P, specs):
             continue
         name = spec.replace(":", "-")
         L = []
+        if getattr(a, "no_report", False):
+            # a partial rerun (laptop fixes): a clean build of the models rebuilt, from the back end's own build
+            # folder of that model where it has one (else the whole build folder); the journal, stamps, data and
+            # the other outputs stay
+            for m in sorted({t["model"] for t in builds if not t.get("done")}):
+                per = os.path.join(BACK, plat, "build", m)
+                paths = [per] if os.path.isdir(per) else [os.path.join(BACK, plat, r) for r in CLEAN_PATHS.get(plat, [])]
+                for pth in paths:
+                    if os.path.lexists(pth):
+                        L.append({"path": os.path.relpath(pth, os.path.dirname(BACK)), "mb": D.du_mb(pth)
+                                  if os.path.isdir(pth) else round(os.path.getsize(pth) / 2**20, 2)})
+                        shutil.rmtree(pth, ignore_errors=True) if os.path.isdir(pth) else os.remove(pth)
+            removed[spec] = L
+            continue
         for rel in CLEAN_PATHS.get(plat, []):
             pth = os.path.join(BACK, plat, rel)
             if os.path.lexists(pth):

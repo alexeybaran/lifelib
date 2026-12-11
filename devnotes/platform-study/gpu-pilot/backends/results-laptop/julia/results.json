@@ -1551,52 +1551,48 @@
    "_key": "[\"build\", \"loop-build\", \"dv01\", \"f32\"]"
   },
   {
-   "build_s": 3.7098582749999998,
+   "build_s": 3.4703570910000003,
    "command": "gpu-build",
    "error": null,
-   "generate_s": 0.000539199,
+   "generate_s": 4.803387884,
    "model": "dv01",
    "ok": true,
    "platform": "julia",
    "ptx_bytes": 5188793,
    "route": "native",
    "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
-   "wall_s": 11.347944927001663,
-   "start": "2026-12-11T00:10:01Z",
-   "end": "2026-12-11T00:10:12Z",
+   "wall_s": 15.918331752996892,
+   "start": "2026-12-11T02:12:58Z",
+   "end": "2026-12-11T02:13:14Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 10.866,
-    "sys_s": 1.022,
-    "peak_rss_mb": 1412.2,
+    "user_s": 15.213,
+    "sys_s": 1.318,
+    "peak_rss_mb": 1441.9,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
    "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-build dv01 f64",
    "precision": "f64",
    "artefacts": {
-    "generated_source_files": 0,
-    "generated_source_lines": 0,
-    "artefact_files": 0,
+    "generated_source_files": 1,
+    "generated_source_lines": 2625,
+    "artefact_files": 1,
     "artefact_mb": 0.0
    },
    "log": "julia/logs/gpu-build-dv01-f64.log",
-   "peak_gpu_mb_sampler": 0.0,
-   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 14.8,
-   "flags": [
-    "disturbed"
-   ],
+   "gpu_power_mean_w": 14.41,
+   "flags": [],
    "machine": {
     "load1": {
-     "min": 1.07,
-     "mean": 1.08,
-     "max": 1.09
+     "min": 0.08,
+     "mean": 0.2,
+     "max": 0.29
     },
     "mem_avail_mb": {
-     "min": 22215,
-     "mean": 22468.17,
-     "max": 22909
+     "min": 22375,
+     "mean": 22620.62,
+     "max": 23287
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -1610,19 +1606,19 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1118.0,
-     "mean": 1118.0,
-     "max": 1118.0
+     "min": 1225.0,
+     "mean": 1225.0,
+     "max": 1225.0
     },
     "gpu_temp_c": {
-     "min": 56.7,
-     "mean": 56.88,
-     "max": 57.0
+     "min": 55.0,
+     "mean": 55.21,
+     "max": 55.4
     },
     "gpu_power_w": {
-     "min": 14.01,
-     "mean": 14.8,
-     "max": 16.03
+     "min": 13.56,
+     "mean": 14.41,
+     "max": 15.86
     },
     "gpu_sm_mhz": {
      "min": 210.0,
@@ -1632,58 +1628,56 @@
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 12,
-    "load1_before": 1.09
+    "samples": 16,
+    "load1_before": 0.08
    },
    "_key": "[\"build\", \"gpu-build\", \"dv01\", \"f64\"]"
   },
   {
-   "build_s": 3.6929220810000003,
+   "build_s": 3.511749593,
    "command": "gpu-build",
    "error": null,
-   "generate_s": 0.000548907,
+   "generate_s": 4.895508311,
    "model": "dv01",
    "ok": true,
    "platform": "julia",
    "ptx_bytes": 5194063,
    "route": "native",
    "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
-   "wall_s": 11.24175323700183,
-   "start": "2026-12-11T00:10:29Z",
-   "end": "2026-12-11T00:10:40Z",
+   "wall_s": 16.081036299001426,
+   "start": "2026-12-11T02:13:30Z",
+   "end": "2026-12-11T02:13:47Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 10.901,
-    "sys_s": 0.892,
-    "peak_rss_mb": 1412.2,
+    "user_s": 15.648,
+    "sys_s": 1.064,
+    "peak_rss_mb": 1454.1,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
    "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-build dv01 f32",
    "precision": "f32",
    "artefacts": {
-    "generated_source_files": 0,
-    "generated_source_lines": 0,
-    "artefact_files": 0,
+    "generated_source_files": 1,
+    "generated_source_lines": 2625,
+    "artefact_files": 1,
     "artefact_mb": 0.0
    },
    "log": "julia/logs/gpu-build-dv01-f32.log",
-   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler": -169.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 19.8,
-   "flags": [
-    "disturbed"
-   ],
+   "gpu_power_mean_w": 17.81,
+   "flags": [],
    "machine": {
     "load1": {
-     "min": 1.04,
-     "mean": 1.05,
-     "max": 1.05
+     "min": 0.49,
+     "mean": 0.54,
+     "max": 0.6
     },
     "mem_avail_mb": {
      "min": 22323,
-     "mean": 22580.18,
-     "max": 22994
+     "mean": 22539.94,
+     "max": 23109
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -1697,30 +1691,30 @@
      "max": 0.0
     },
     "gpu_mem_mb": {
-     "min": 1118.0,
-     "mean": 1133.36,
-     "max": 1287.0
+     "min": 1225.0,
+     "mean": 1225.0,
+     "max": 1225.0
     },
     "gpu_temp_c": {
-     "min": 57.3,
-     "mean": 57.61,
-     "max": 58.8
+     "min": 56.4,
+     "mean": 56.74,
+     "max": 58.0
     },
     "gpu_power_w": {
-     "min": 14.16,
-     "mean": 19.8,
-     "max": 36.03
+     "min": 13.9,
+     "mean": 17.81,
+     "max": 34.86
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 350.45,
-     "max": 1575.0
+     "mean": 390.94,
+     "max": 1560.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 11,
-    "load1_before": 1.05
+    "samples": 16,
+    "load1_before": 0.49
    },
    "_key": "[\"build\", \"gpu-build\", \"dv01\", \"f32\"]"
   }
@@ -2976,14 +2970,14 @@
    }
   },
   {
-   "best_s": 0.036858277,
+   "best_s": 0.021149539,
    "book": "shipped",
    "book_order": "book",
    "chunk": 128,
    "command": "gpu-run",
-   "compile_s": 3.935374172,
+   "compile_s": 3.87658397,
    "cs01_device_reduction_max_diff": 0.0,
-   "d2h_s": 0.066684606,
+   "d2h_s": 0.063390971,
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
    "dv01_device_reduction_max_diff": 4.656612873077393e-10,
    "error": null,
@@ -2993,7 +2987,7 @@
     "flags": 0,
     "policies": 0
    },
-   "h2d_s": 1.126534318,
+   "h2d_s": 1.181537383,
    "launches": 3,
    "model": "dv01",
    "ok": true,
@@ -3001,27 +2995,27 @@
    "peak_device_mb": 32.0,
    "platform": "julia",
    "policies": 14,
-   "policies_per_s": 379.83327326993606,
+   "policies_per_s": 661.9529626626851,
    "precision": "f64",
-   "report_s": 0.279681369,
+   "report_s": 0.248720337,
    "route": "native",
    "runs_s": [
-    0.036858277,
-    0.036876699,
-    0.037737779
+    0.021274449,
+    0.021149539,
+    0.021161739
    ],
    "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
    "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
-   "transfer_s": 1.193218924,
-   "warmup_s": 0.054943688,
-   "wall_s": 16.51288700800069,
-   "start": "2026-12-11T00:10:12Z",
-   "end": "2026-12-11T00:10:29Z",
+   "transfer_s": 1.244928354,
+   "warmup_s": 0.094154854,
+   "wall_s": 16.377148265004507,
+   "start": "2026-12-11T02:13:14Z",
+   "end": "2026-12-11T02:13:30Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 15.886,
-    "sys_s": 1.178,
-    "peak_rss_mb": 1568.4,
+    "user_s": 15.555,
+    "sys_s": 1.257,
+    "peak_rss_mb": 1544.9,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
@@ -3035,20 +3029,18 @@
    "info": null,
    "peak_gpu_mb_sampler": 169.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 22.85,
-   "flags": [
-    "disturbed"
-   ],
+   "gpu_power_mean_w": 23.26,
+   "flags": [],
    "machine": {
     "load1": {
-     "min": 1.06,
-     "mean": 1.06,
-     "max": 1.07
+     "min": 0.29,
+     "mean": 0.4,
+     "max": 0.49
     },
     "mem_avail_mb": {
-     "min": 22024,
-     "mean": 22288.0,
-     "max": 22838
+     "min": 22210,
+     "mean": 22544.59,
+     "max": 23251
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -3058,34 +3050,34 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 1.65,
-     "max": 28.0
+     "mean": 0.06,
+     "max": 1.0
     },
     "gpu_mem_mb": {
-     "min": 1118.0,
-     "mean": 1185.71,
-     "max": 1287.0
+     "min": 1225.0,
+     "mean": 1300.76,
+     "max": 1394.0
     },
     "gpu_temp_c": {
-     "min": 56.7,
-     "mean": 57.39,
-     "max": 58.5
+     "min": 55.4,
+     "mean": 56.32,
+     "max": 57.8
     },
     "gpu_power_w": {
-     "min": 14.04,
-     "mean": 22.85,
-     "max": 36.67
+     "min": 13.91,
+     "mean": 23.26,
+     "max": 35.99
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 726.18,
+     "mean": 772.06,
      "max": 1560.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
     "samples": 17,
-    "load1_before": 1.07
+    "load1_before": 0.29
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/shipped\"]",
    "check": {
@@ -3106,14 +3098,14 @@
    }
   },
   {
-   "best_s": 0.020830369,
+   "best_s": 0.025739896,
    "book": "shipped",
    "book_order": "book",
    "chunk": 128,
    "command": "gpu-run",
-   "compile_s": 3.809385766,
+   "compile_s": 3.705315819,
    "cs01_device_reduction_max_diff": 0.0,
-   "d2h_s": 0.063384093,
+   "d2h_s": 0.065490967,
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
    "dv01_device_reduction_max_diff": 0.13671875,
    "error": null,
@@ -3123,7 +3115,7 @@
     "flags": 0,
     "policies": 0
    },
-   "h2d_s": 1.205871733,
+   "h2d_s": 1.200677057,
    "launches": 3,
    "model": "dv01",
    "ok": true,
@@ -3131,27 +3123,27 @@
    "peak_device_mb": 32.0,
    "platform": "julia",
    "policies": 14,
-   "policies_per_s": 672.095631143164,
+   "policies_per_s": 543.9027414873782,
    "precision": "f32",
-   "report_s": 0.254616414,
+   "report_s": 0.258551148,
    "route": "native",
    "runs_s": [
-    0.024746991,
-    0.023928875,
-    0.020830369
+    0.025743447,
+    0.025747525,
+    0.025739896
    ],
    "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
    "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
-   "transfer_s": 1.269255826,
-   "warmup_s": 0.027379396,
-   "wall_s": 16.8106262959991,
-   "start": "2026-12-11T00:10:40Z",
-   "end": "2026-12-11T00:10:57Z",
+   "transfer_s": 1.266168024,
+   "warmup_s": 0.028902987,
+   "wall_s": 16.31239767000079,
+   "start": "2026-12-11T02:13:47Z",
+   "end": "2026-12-11T02:14:03Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 16.104,
-    "sys_s": 1.229,
-    "peak_rss_mb": 1562.4,
+    "user_s": 15.629,
+    "sys_s": 1.115,
+    "peak_rss_mb": 1564.5,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
@@ -3165,20 +3157,18 @@
    "info": null,
    "peak_gpu_mb_sampler": 169.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 23.71,
-   "flags": [
-    "disturbed"
-   ],
+   "gpu_power_mean_w": 22.45,
+   "flags": [],
    "machine": {
     "load1": {
-     "min": 1.03,
-     "mean": 1.04,
-     "max": 1.04
+     "min": 0.6,
+     "mean": 0.69,
+     "max": 0.77
     },
     "mem_avail_mb": {
-     "min": 22070,
-     "mean": 22463.94,
-     "max": 23181
+     "min": 22167,
+     "mean": 22525.06,
+     "max": 23103
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -3188,34 +3178,34 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 0.59,
-     "max": 9.0
+     "mean": 0.8,
+     "max": 12.0
     },
     "gpu_mem_mb": {
-     "min": 1118.0,
-     "mean": 1193.76,
-     "max": 1287.0
+     "min": 1225.0,
+     "mean": 1294.94,
+     "max": 1394.0
     },
     "gpu_temp_c": {
-     "min": 57.0,
-     "mean": 57.84,
-     "max": 59.0
+     "min": 56.4,
+     "mean": 57.14,
+     "max": 58.3
     },
     "gpu_power_w": {
-     "min": 14.14,
-     "mean": 23.71,
-     "max": 36.75
+     "min": 6.1,
+     "mean": 22.45,
+     "max": 36.32
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 845.29,
+     "mean": 734.06,
      "max": 1560.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001"
     ],
-    "samples": 17,
-    "load1_before": 1.04
+    "samples": 16,
+    "load1_before": 0.6
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/shipped\"]",
    "check": {
@@ -6682,14 +6672,14 @@
    }
   },
   {
-   "best_s": 0.161887071,
+   "best_s": 0.159003284,
    "book": "twins1050",
    "book_order": "horizon",
    "chunk": 512,
    "command": "gpu-run",
-   "compile_s": 3.939403273,
+   "compile_s": 3.832822333,
    "cs01_device_reduction_max_diff": 0.0,
-   "d2h_s": 0.067874653,
+   "d2h_s": 0.063398401,
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
    "dv01_device_reduction_max_diff": 3.2633543014526367e-06,
    "error": null,
@@ -6699,7 +6689,7 @@
     "flags": 0,
     "policies": 0
    },
-   "h2d_s": 1.168861241,
+   "h2d_s": 1.154252882,
    "launches": 9,
    "model": "dv01",
    "ok": true,
@@ -6707,27 +6697,27 @@
    "peak_device_mb": 32.0,
    "platform": "julia",
    "policies": 1050,
-   "policies_per_s": 6486.002826007026,
+   "policies_per_s": 6603.637192801628,
    "precision": "f64",
-   "report_s": 0.281761179,
+   "report_s": 0.267471599,
    "route": "native",
    "runs_s": [
-    0.162300587,
-    0.162299226,
-    0.161887071
+    0.159027816,
+    0.159003284,
+    0.159515048
    ],
    "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
    "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
-   "transfer_s": 1.2367358940000002,
-   "warmup_s": 0.16590839,
-   "wall_s": 18.20410370699392,
-   "start": "2026-12-11T01:13:38Z",
-   "end": "2026-12-11T01:13:56Z",
+   "transfer_s": 1.217651283,
+   "warmup_s": 0.162640698,
+   "wall_s": 17.885984817999997,
+   "start": "2026-12-11T02:14:03Z",
+   "end": "2026-12-11T02:14:21Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 17.281,
-    "sys_s": 1.351,
-    "peak_rss_mb": 1549.2,
+    "user_s": 17.048,
+    "sys_s": 1.394,
+    "peak_rss_mb": 1559.9,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
@@ -6739,22 +6729,20 @@
    "predicted_from": "seed",
    "reps": 3,
    "info": null,
-   "peak_gpu_mb_sampler": 169.0,
+   "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 27.38,
-   "flags": [
-    "disturbed"
-   ],
+   "gpu_power_mean_w": 25.24,
+   "flags": [],
    "machine": {
     "load1": {
-     "min": 1.09,
-     "mean": 1.1,
-     "max": 1.12
+     "min": 0.77,
+     "mean": 0.8,
+     "max": 0.83
     },
     "mem_avail_mb": {
-     "min": 22086,
-     "mean": 22389.0,
-     "max": 23097
+     "min": 22175,
+     "mean": 22516.61,
+     "max": 23207
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6764,44 +6752,44 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 2.84,
-     "max": 46.0
+     "mean": 5.44,
+     "max": 63.0
     },
     "gpu_mem_mb": {
-     "min": 1232.0,
-     "mean": 1308.68,
-     "max": 1401.0
+     "min": 1225.0,
+     "mean": 1308.44,
+     "max": 1394.0
     },
     "gpu_temp_c": {
-     "min": 63.8,
-     "mean": 64.84,
-     "max": 67.2
+     "min": 56.8,
+     "mean": 57.87,
+     "max": 60.9
     },
     "gpu_power_w": {
-     "min": 15.29,
-     "mean": 27.38,
-     "max": 65.23
+     "min": 14.08,
+     "mean": 25.24,
+     "max": 63.46
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 890.53,
-     "max": 1950.0
+     "mean": 870.0,
+     "max": 1965.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001",
      "0x0000000000000400"
     ],
-    "samples": 19,
-    "load1_before": 1.12
+    "samples": 18,
+    "load1_before": 0.77
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/twins1050\"]",
    "check": {
-    "pass": false,
+    "pass": true,
     "lines": [
      "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 5.948e-10, max relative 7.131e-14: PASS",
      "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 1 bit-equal; max abs difference 4.053e-06, max relative 2.793e-08: PASS",
-     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.094e+04, max relative 3.666e-01: FAIL",
-     "twins1050: FAIL"
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.855e-06, max relative 9.599e-09: PASS",
+     "twins1050: PASS"
     ],
     "device_order": {
      "file": "dv01_device.bin",
@@ -6813,14 +6801,14 @@
    }
   },
   {
-   "best_s": 1.81601477,
+   "best_s": 1.793443399,
    "book": "10500",
    "book_order": "horizon",
    "chunk": 384,
    "command": "gpu-run",
-   "compile_s": 3.964178067,
+   "compile_s": 3.934672386,
    "cs01_device_reduction_max_diff": 0.0,
-   "d2h_s": 0.06824426,
+   "d2h_s": 0.074332345,
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
    "dv01_device_reduction_max_diff": 0.00020897388458251953,
    "error": null,
@@ -6830,7 +6818,7 @@
     "flags": 0,
     "policies": 0
    },
-   "h2d_s": 1.2124881539999999,
+   "h2d_s": 1.164294205,
    "launches": 84,
    "model": "dv01",
    "ok": true,
@@ -6838,25 +6826,25 @@
    "peak_device_mb": 32.0,
    "platform": "julia",
    "policies": 10500,
-   "policies_per_s": 5781.891300366461,
+   "policies_per_s": 5854.659258192736,
    "precision": "f64",
-   "report_s": 0.281519115,
+   "report_s": 0.308573533,
    "route": "native",
    "runs_s": [
-    1.81601477
+    1.793443399
    ],
    "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
    "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
-   "transfer_s": 1.2807324139999998,
-   "warmup_s": 1.813124282,
-   "wall_s": 21.433476509002503,
-   "start": "2026-12-11T01:13:56Z",
-   "end": "2026-12-11T01:14:18Z",
+   "transfer_s": 1.23862655,
+   "warmup_s": 1.796158526,
+   "wall_s": 21.15295179399982,
+   "start": "2026-12-11T02:14:21Z",
+   "end": "2026-12-11T02:14:42Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 20.737,
-    "sys_s": 1.26,
-    "peak_rss_mb": 1542.3,
+    "user_s": 20.224,
+    "sys_s": 1.293,
+    "peak_rss_mb": 1562.5,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
@@ -6868,22 +6856,20 @@
    "predicted_from": "seed",
    "reps": 1,
    "info": null,
-   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler": 169.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 38.58,
-   "flags": [
-    "disturbed"
-   ],
+   "gpu_power_mean_w": 35.36,
+   "flags": [],
    "machine": {
     "load1": {
-     "min": 1.06,
-     "mean": 1.08,
-     "max": 1.09
+     "min": 0.83,
+     "mean": 0.86,
+     "max": 0.88
     },
     "mem_avail_mb": {
-     "min": 22062,
-     "mean": 22332.0,
-     "max": 22992
+     "min": 22151,
+     "mean": 22440.09,
+     "max": 23241
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -6893,35 +6879,35 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 16.73,
+     "mean": 14.09,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1232.0,
-     "mean": 1328.95,
-     "max": 1401.0
+     "min": 1225.0,
+     "mean": 1314.27,
+     "max": 1394.0
     },
     "gpu_temp_c": {
-     "min": 63.8,
-     "mean": 65.85,
-     "max": 70.2
+     "min": 57.7,
+     "mean": 59.59,
+     "max": 63.7
     },
     "gpu_power_w": {
-     "min": 15.36,
-     "mean": 38.58,
-     "max": 78.21
+     "min": 14.2,
+     "mean": 35.36,
+     "max": 74.9
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 1198.64,
-     "max": 1950.0
+     "mean": 1097.73,
+     "max": 1965.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001",
      "0x0000000000000400"
     ],
     "samples": 22,
-    "load1_before": 1.09
+    "load1_before": 0.83
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/10500\"]",
    "check": {
@@ -6937,14 +6923,14 @@
    }
   },
   {
-   "best_s": 0.015096789,
+   "best_s": 0.015587998,
    "book": "twins1050",
    "book_order": "horizon",
    "chunk": 896,
    "command": "gpu-run",
-   "compile_s": 3.746722575,
+   "compile_s": 3.675929315,
    "cs01_device_reduction_max_diff": 0.0,
-   "d2h_s": 0.064164571,
+   "d2h_s": 0.063172436,
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
    "dv01_device_reduction_max_diff": 7.5,
    "error": null,
@@ -6954,7 +6940,7 @@
     "flags": 0,
     "policies": 0
    },
-   "h2d_s": 1.209124101,
+   "h2d_s": 1.1809431989999999,
    "launches": 6,
    "model": "dv01",
    "ok": true,
@@ -6962,27 +6948,27 @@
    "peak_device_mb": 32.0,
    "platform": "julia",
    "policies": 1050,
-   "policies_per_s": 69551.21383759155,
+   "policies_per_s": 67359.51595580138,
    "precision": "f32",
-   "report_s": 0.268834627,
+   "report_s": 0.26810142,
    "route": "native",
    "runs_s": [
-    0.098375905,
-    0.046611481,
-    0.015096789
+    0.075775396,
+    0.015853906,
+    0.015587998
    ],
    "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
    "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
-   "transfer_s": 1.273288672,
-   "warmup_s": 0.100304966,
-   "wall_s": 17.15452573999937,
-   "start": "2026-12-11T01:14:18Z",
-   "end": "2026-12-11T01:14:35Z",
+   "transfer_s": 1.244115635,
+   "warmup_s": 0.098191018,
+   "wall_s": 16.80755722000322,
+   "start": "2026-12-11T02:14:42Z",
+   "end": "2026-12-11T02:14:59Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 16.477,
-    "sys_s": 1.147,
-    "peak_rss_mb": 1555.9,
+    "user_s": 16.139,
+    "sys_s": 1.266,
+    "peak_rss_mb": 1543.1,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
@@ -6996,20 +6982,18 @@
    "info": null,
    "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 28.09,
-   "flags": [
-    "disturbed"
-   ],
+   "gpu_power_mean_w": 29.35,
+   "flags": [],
    "machine": {
     "load1": {
-     "min": 1.05,
-     "mean": 1.06,
-     "max": 1.06
+     "min": 0.88,
+     "mean": 0.9,
+     "max": 0.91
     },
     "mem_avail_mb": {
-     "min": 22073,
-     "mean": 22411.47,
-     "max": 23000
+     "min": 22150,
+     "mean": 22470.17,
+     "max": 23044
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -7019,35 +7003,35 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 0.0,
-     "max": 0.0
+     "mean": 4.56,
+     "max": 82.0
     },
     "gpu_mem_mb": {
-     "min": 1232.0,
-     "mean": 1297.82,
-     "max": 1401.0
+     "min": 1225.0,
+     "mean": 1307.72,
+     "max": 1394.0
     },
     "gpu_temp_c": {
-     "min": 64.4,
-     "mean": 65.46,
-     "max": 68.5
+     "min": 58.9,
+     "mean": 60.15,
+     "max": 62.5
     },
     "gpu_power_w": {
-     "min": 15.36,
-     "mean": 28.09,
-     "max": 55.36
+     "min": 14.35,
+     "mean": 29.35,
+     "max": 63.63
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 805.59,
-     "max": 1950.0
+     "mean": 940.0,
+     "max": 1965.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001",
      "0x0000000000000400"
     ],
-    "samples": 17,
-    "load1_before": 1.06
+    "samples": 18,
+    "load1_before": 0.88
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/twins1050\"]",
    "check": {
@@ -7055,11 +7039,11 @@
     "lines": [
      "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.660e-01, max relative 1.062e-05: FAIL",
      "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 4.370e+01, max relative 1.791e-01: FAIL",
-     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.823e+04, max relative 6.120e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.155e+01, max relative 1.078e-03: FAIL",
      "twins1050: FAIL"
     ],
     "float32": true,
-    "max_rel_diff_significant": 0.612,
+    "max_rel_diff_significant": 0.1791,
     "device_order": {
      "file": "dv01_device.bin",
      "total_dv01_t0_rel": 4.15441637220344e-05,
@@ -7070,14 +7054,14 @@
    }
   },
   {
-   "best_s": 0.391825828,
+   "best_s": 0.386842693,
    "book": "35000",
    "book_order": "horizon",
    "chunk": 896,
    "command": "gpu-run",
-   "compile_s": 3.759351595,
+   "compile_s": 3.661462374,
    "cs01_device_reduction_max_diff": 0.0,
-   "d2h_s": 0.074259882,
+   "d2h_s": 0.07152072,
    "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
    "dv01_device_reduction_max_diff": 258.2265625,
    "error": null,
@@ -7087,7 +7071,7 @@
     "flags": 0,
     "policies": 0
    },
-   "h2d_s": 1.1701452,
+   "h2d_s": 1.184395477,
    "launches": 120,
    "model": "dv01",
    "ok": true,
@@ -7095,27 +7079,27 @@
    "peak_device_mb": 32.0,
    "platform": "julia",
    "policies": 35000,
-   "policies_per_s": 89325.4030206503,
+   "policies_per_s": 90476.05301413823,
    "precision": "f32",
-   "report_s": 0.287545458,
+   "report_s": 0.282691816,
    "route": "native",
    "runs_s": [
-    0.392060765,
-    0.391849067,
-    0.391825828
+    0.389842332,
+    0.390261278,
+    0.386842693
    ],
    "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
    "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
-   "transfer_s": 1.244405082,
-   "warmup_s": 0.650450438,
-   "wall_s": 18.95733592099714,
-   "start": "2026-12-11T01:14:35Z",
-   "end": "2026-12-11T01:14:54Z",
+   "transfer_s": 1.2559161970000001,
+   "warmup_s": 0.455613611,
+   "wall_s": 18.578620758999023,
+   "start": "2026-12-11T02:14:59Z",
+   "end": "2026-12-11T02:15:18Z",
    "exit_code": 0,
    "rusage": {
-    "user_s": 18.223,
-    "sys_s": 1.255,
-    "peak_rss_mb": 1571.1,
+    "user_s": 17.696,
+    "sys_s": 1.287,
+    "peak_rss_mb": 1585.7,
     "peak_rss_note": "largest resident set of any process of the tree (wait4)"
    },
    "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
@@ -7129,20 +7113,18 @@
    "info": null,
    "peak_gpu_mb_sampler": 0.0,
    "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
-   "gpu_power_mean_w": 36.02,
-   "flags": [
-    "disturbed"
-   ],
+   "gpu_power_mean_w": 32.83,
+   "flags": [],
    "machine": {
     "load1": {
-     "min": 1.03,
-     "mean": 1.04,
-     "max": 1.05
+     "min": 0.91,
+     "mean": 0.92,
+     "max": 0.93
     },
     "mem_avail_mb": {
-     "min": 22030,
-     "mean": 22365.75,
-     "max": 23105
+     "min": 22139,
+     "mean": 22454.0,
+     "max": 23044
     },
     "cpu_mhz": {
      "min": 3193.9,
@@ -7152,36 +7134,35 @@
     "cpu_temp_c": null,
     "gpu_util_pct": {
      "min": 0.0,
-     "mean": 10.1,
+     "mean": 10.58,
      "max": 100.0
     },
     "gpu_mem_mb": {
-     "min": 1232.0,
-     "mean": 1321.75,
-     "max": 1401.0
+     "min": 1225.0,
+     "mean": 1304.26,
+     "max": 1394.0
     },
     "gpu_temp_c": {
-     "min": 63.8,
-     "mean": 65.8,
-     "max": 74.3
+     "min": 59.0,
+     "mean": 60.63,
+     "max": 68.8
     },
     "gpu_power_w": {
-     "min": 15.25,
-     "mean": 36.02,
-     "max": 132.91
+     "min": 14.26,
+     "mean": 32.83,
+     "max": 129.9
     },
     "gpu_sm_mhz": {
      "min": 210.0,
-     "mean": 1022.25,
-     "max": 1950.0
+     "mean": 907.11,
+     "max": 1965.0
     },
     "gpu_throttle_reasons": [
      "0x0000000000000001",
-     "0x0000000000000400",
-     "0x0000000000000404"
+     "0x0000000000000400"
     ],
-    "samples": 20,
-    "load1_before": 1.05
+    "samples": 19,
+    "load1_before": 0.91
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"35000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/35000\"]",
    "check": {
@@ -7736,8 +7717,8 @@
      "limit": 0.005
     },
     "total CS01 at time 0 (relative)": {
-     "pass": false,
-     "worst": 0.17853695863391045,
+     "pass": true,
+     "worst": 2.62872641869599e-05,
      "limit": 0.005
     }
    },
@@ -7763,20 +7744,20 @@
      "earlier_limit": 0.001
     },
     "(d) cs01 per close and key (relative)": {
-     "worst": 0.18134337275114087,
+     "worst": 0.0010778323792588478,
      "earlier_limit": 0.001
     },
     "total CS01, all closes (relative)": {
-     "worst": 0.1790354420318853,
+     "worst": 0.0003916774562808804,
      "earlier_limit": 0.001
     }
    },
-   "pass": false,
+   "pass": true,
    "part": "gpu",
    "book": "twins1050",
    "precision": "f32",
    "against": "own f64",
-   "text": "close -1 (time 0): total DV01 reference 50936.2643 candidate 50844.7998; total CS01 reference 82246.325 candidate 96930.3337\ntotal DV01 at time 0 (relative): PASS  1.80e-03, limit 0.005 (ratio 0.359)\ntotal CS01 at time 0 (relative): FAIL  1.79e-01, limit 0.005 (ratio 35.707)\n  info liability_pv per policy (relative): 1.06e-05 (earlier limit 1e-05, ratio 1.062)\n  info liability_pv book totals (relative): 7.69e-06 (earlier limit 1e-05, ratio 0.769)\n  info (a) key-rate dv01, error / |close total DV01|: 1.00e-03 (earlier limit 0.001, ratio 1.005)\n  info (b) close total DV01, all closes (relative): 2.47e-03 (earlier limit 0.001, ratio 2.465)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.23e-03 (earlier limit 0.001, ratio 2.233)\n  info (d) cs01 per close and key (relative): 1.81e-01 (earlier limit 0.001, ratio 181.343)\n  info total CS01, all closes (relative): 1.79e-01 (earlier limit 0.001, ratio 179.035)\nprecision dv01: FAIL\n"
+   "text": "close -1 (time 0): total DV01 reference 50936.2643 candidate 50844.7998; total CS01 reference 60228.7019 candidate 60227.1186\ntotal DV01 at time 0 (relative): PASS  1.80e-03, limit 0.005 (ratio 0.359)\ntotal CS01 at time 0 (relative): PASS  2.63e-05, limit 0.005 (ratio 0.005)\n  info liability_pv per policy (relative): 1.06e-05 (earlier limit 1e-05, ratio 1.062)\n  info liability_pv book totals (relative): 7.69e-06 (earlier limit 1e-05, ratio 0.769)\n  info (a) key-rate dv01, error / |close total DV01|: 1.00e-03 (earlier limit 0.001, ratio 1.005)\n  info (b) close total DV01, all closes (relative): 2.47e-03 (earlier limit 0.001, ratio 2.465)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.23e-03 (earlier limit 0.001, ratio 2.233)\n  info (d) cs01 per close and key (relative): 1.08e-03 (earlier limit 0.001, ratio 1.078)\n  info total CS01, all closes (relative): 3.92e-04 (earlier limit 0.001, ratio 0.392)\nprecision dv01: PASS\n"
   },
   {
    "model": "dv01",
@@ -7787,8 +7768,8 @@
      "limit": 0.005
     },
     "total CS01 at time 0 (relative)": {
-     "pass": false,
-     "worst": 0.6093711264660996,
+     "pass": true,
+     "worst": 2.6287264190704772e-05,
      "limit": 0.005
     }
    },
@@ -7814,20 +7795,20 @@
      "earlier_limit": 0.001
     },
     "(d) cs01 per close and key (relative)": {
-     "worst": 0.6119669938936788,
+     "worst": 0.0010778323792602418,
      "earlier_limit": 0.001
     },
     "total CS01, all closes (relative)": {
-     "worst": 0.6100262171999659,
+     "worst": 0.0003916774562833357,
      "earlier_limit": 0.001
     }
    },
-   "pass": false,
+   "pass": true,
    "part": "gpu",
    "book": "twins1050",
    "precision": "f32",
    "against": "reference f64",
-   "text": "close -1 (time 0): total DV01 reference 50936.2643 candidate 50844.7998; total CS01 reference 60228.7019 candidate 96930.3337\ntotal DV01 at time 0 (relative): PASS  1.80e-03, limit 0.005 (ratio 0.359)\ntotal CS01 at time 0 (relative): FAIL  6.09e-01, limit 0.005 (ratio 121.874)\n  info liability_pv per policy (relative): 1.06e-05 (earlier limit 1e-05, ratio 1.062)\n  info liability_pv book totals (relative): 7.69e-06 (earlier limit 1e-05, ratio 0.769)\n  info (a) key-rate dv01, error / |close total DV01|: 1.00e-03 (earlier limit 0.001, ratio 1.005)\n  info (b) close total DV01, all closes (relative): 2.47e-03 (earlier limit 0.001, ratio 2.465)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.23e-03 (earlier limit 0.001, ratio 2.233)\n  info (d) cs01 per close and key (relative): 6.12e-01 (earlier limit 0.001, ratio 611.967)\n  info total CS01, all closes (relative): 6.10e-01 (earlier limit 0.001, ratio 610.026)\nprecision dv01: FAIL\n"
+   "text": "close -1 (time 0): total DV01 reference 50936.2643 candidate 50844.7998; total CS01 reference 60228.7019 candidate 60227.1186\ntotal DV01 at time 0 (relative): PASS  1.80e-03, limit 0.005 (ratio 0.359)\ntotal CS01 at time 0 (relative): PASS  2.63e-05, limit 0.005 (ratio 0.005)\n  info liability_pv per policy (relative): 1.06e-05 (earlier limit 1e-05, ratio 1.062)\n  info liability_pv book totals (relative): 7.69e-06 (earlier limit 1e-05, ratio 0.769)\n  info (a) key-rate dv01, error / |close total DV01|: 1.00e-03 (earlier limit 0.001, ratio 1.005)\n  info (b) close total DV01, all closes (relative): 2.47e-03 (earlier limit 0.001, ratio 2.465)\n  info (c) per policy key-rate dv01, error / its total DV01 (floored): 2.23e-03 (earlier limit 0.001, ratio 2.233)\n  info (d) cs01 per close and key (relative): 1.08e-03 (earlier limit 0.001, ratio 1.078)\n  info total CS01, all closes (relative): 3.92e-04 (earlier limit 0.001, ratio 0.392)\nprecision dv01: PASS\n"
   },
   {
    "model": "myga",
@@ -11198,6 +11179,959 @@
    "book": "twins1050",
    "precision": "f32",
    "against": "reference f64"
+  }
+ ],
+ "replaced_by_rerun": [
+  {
+   "best_s": 0.036858277,
+   "book": "shipped",
+   "book_order": "book",
+   "chunk": 128,
+   "command": "gpu-run",
+   "compile_s": 3.935374172,
+   "cs01_device_reduction_max_diff": 0.0,
+   "d2h_s": 0.066684606,
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "dv01_device_reduction_max_diff": 4.656612873077393e-10,
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "h2d_s": 1.126534318,
+   "launches": 3,
+   "model": "dv01",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/shipped/liability_pv.bin",
+   "peak_device_mb": 32.0,
+   "platform": "julia",
+   "policies": 14,
+   "policies_per_s": 379.83327326993606,
+   "precision": "f64",
+   "report_s": 0.279681369,
+   "route": "native",
+   "runs_s": [
+    0.036858277,
+    0.036876699,
+    0.037737779
+   ],
+   "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
+   "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+   "transfer_s": 1.193218924,
+   "warmup_s": 0.054943688,
+   "wall_s": 16.51288700800069,
+   "start": "2026-12-11T00:10:12Z",
+   "end": "2026-12-11T00:10:29Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 15.886,
+    "sys_s": 1.178,
+    "peak_rss_mb": 1568.4,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-run dv01 shipped f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/shipped",
+   "part": "gpu",
+   "workers": 1,
+   "n": 14,
+   "predicted_pass_s": 0.009017876676418679,
+   "predicted_from": "seed",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 169.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 22.85,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.06,
+     "mean": 1.06,
+     "max": 1.07
+    },
+    "mem_avail_mb": {
+     "min": 22024,
+     "mean": 22288.0,
+     "max": 22838
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 1.65,
+     "max": 28.0
+    },
+    "gpu_mem_mb": {
+     "min": 1118.0,
+     "mean": 1185.71,
+     "max": 1287.0
+    },
+    "gpu_temp_c": {
+     "min": 56.7,
+     "mean": 57.39,
+     "max": 58.5
+    },
+    "gpu_power_w": {
+     "min": 14.04,
+     "mean": 22.85,
+     "max": 36.67
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 726.18,
+     "max": 1560.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 17,
+    "load1_before": 1.07
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/shipped\"]",
+   "check": {
+    "pass": true,
+    "lines": [
+     "liability_pv.bin: 546 of 546 within tolerance (abs 0 + rel 1e-12); 27 bit-equal; max abs difference 6.312e-10, max relative 7.131e-14: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 9 bit-equal; max abs difference 1.048e-09, max relative 5.988e-10: PASS",
+     "cs01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 5.788e-10, max relative 7.662e-11: PASS",
+     "shipped: PASS"
+    ],
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 4.833941325204037e-13,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 5.988442128236927e-10
+    }
+   }
+  },
+  {
+   "best_s": 0.020830369,
+   "book": "shipped",
+   "book_order": "book",
+   "chunk": 128,
+   "command": "gpu-run",
+   "compile_s": 3.809385766,
+   "cs01_device_reduction_max_diff": 0.0,
+   "d2h_s": 0.063384093,
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "dv01_device_reduction_max_diff": 0.13671875,
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "h2d_s": 1.205871733,
+   "launches": 3,
+   "model": "dv01",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/shipped/liability_pv.bin",
+   "peak_device_mb": 32.0,
+   "platform": "julia",
+   "policies": 14,
+   "policies_per_s": 672.095631143164,
+   "precision": "f32",
+   "report_s": 0.254616414,
+   "route": "native",
+   "runs_s": [
+    0.024746991,
+    0.023928875,
+    0.020830369
+   ],
+   "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
+   "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+   "transfer_s": 1.269255826,
+   "warmup_s": 0.027379396,
+   "wall_s": 16.8106262959991,
+   "start": "2026-12-11T00:10:40Z",
+   "end": "2026-12-11T00:10:57Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 16.104,
+    "sys_s": 1.229,
+    "peak_rss_mb": 1562.4,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-run dv01 shipped f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/shipped",
+   "part": "gpu",
+   "workers": 1,
+   "n": 14,
+   "predicted_pass_s": 0.0005015060550496876,
+   "predicted_from": "seed",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 169.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 23.71,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.03,
+     "mean": 1.04,
+     "max": 1.04
+    },
+    "mem_avail_mb": {
+     "min": 22070,
+     "mean": 22463.94,
+     "max": 23181
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.59,
+     "max": 9.0
+    },
+    "gpu_mem_mb": {
+     "min": 1118.0,
+     "mean": 1193.76,
+     "max": 1287.0
+    },
+    "gpu_temp_c": {
+     "min": 57.0,
+     "mean": 57.84,
+     "max": 59.0
+    },
+    "gpu_power_w": {
+     "min": 14.14,
+     "mean": 23.71,
+     "max": 36.75
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 845.29,
+     "max": 1560.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 17,
+    "load1_before": 1.04
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/shipped\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 26 of 546 within tolerance (abs 0 + rel 1e-12); 26 bit-equal; max abs difference 3.073e-01, max relative 1.062e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 3.073e-01, max relative 1.604e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 7.425e-02, max relative 1.222e-03: FAIL",
+     "shipped: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.1604,
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 0.00041927614125810515,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 0.14855875831485588
+    }
+   }
+  },
+  {
+   "best_s": 0.161887071,
+   "book": "twins1050",
+   "book_order": "horizon",
+   "chunk": 512,
+   "command": "gpu-run",
+   "compile_s": 3.939403273,
+   "cs01_device_reduction_max_diff": 0.0,
+   "d2h_s": 0.067874653,
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "dv01_device_reduction_max_diff": 3.2633543014526367e-06,
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "h2d_s": 1.168861241,
+   "launches": 9,
+   "model": "dv01",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/twins1050/liability_pv.bin",
+   "peak_device_mb": 32.0,
+   "platform": "julia",
+   "policies": 1050,
+   "policies_per_s": 6486.002826007026,
+   "precision": "f64",
+   "report_s": 0.281761179,
+   "route": "native",
+   "runs_s": [
+    0.162300587,
+    0.162299226,
+    0.161887071
+   ],
+   "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
+   "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+   "transfer_s": 1.2367358940000002,
+   "warmup_s": 0.16590839,
+   "wall_s": 18.20410370699392,
+   "start": "2026-12-11T01:13:38Z",
+   "end": "2026-12-11T01:13:56Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 17.281,
+    "sys_s": 1.351,
+    "peak_rss_mb": 1549.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-run dv01 twins1050 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/twins1050",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1050,
+   "predicted_pass_s": 0.676340750731401,
+   "predicted_from": "seed",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 169.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 27.38,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.09,
+     "mean": 1.1,
+     "max": 1.12
+    },
+    "mem_avail_mb": {
+     "min": 22086,
+     "mean": 22389.0,
+     "max": 23097
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 2.84,
+     "max": 46.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1308.68,
+     "max": 1401.0
+    },
+    "gpu_temp_c": {
+     "min": 63.8,
+     "mean": 64.84,
+     "max": 67.2
+    },
+    "gpu_power_w": {
+     "min": 15.29,
+     "mean": 27.38,
+     "max": 65.23
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 890.53,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000400"
+    ],
+    "samples": 19,
+    "load1_before": 1.12
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/twins1050\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 40950 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 5.948e-10, max relative 7.131e-14: PASS",
+     "dv01.bin: 36 of 36 within tolerance (abs 1e-06 + rel 1e-07); 1 bit-equal; max abs difference 4.053e-06, max relative 2.793e-08: PASS",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.094e+04, max relative 3.666e-01: FAIL",
+     "twins1050: FAIL"
+    ],
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 1.57974424570168e-11,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 5.365138603718815e-08
+    }
+   }
+  },
+  {
+   "best_s": 1.81601477,
+   "book": "10500",
+   "book_order": "horizon",
+   "chunk": 384,
+   "command": "gpu-run",
+   "compile_s": 3.964178067,
+   "cs01_device_reduction_max_diff": 0.0,
+   "d2h_s": 0.06824426,
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "dv01_device_reduction_max_diff": 0.00020897388458251953,
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "h2d_s": 1.2124881539999999,
+   "launches": 84,
+   "model": "dv01",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/10500/liability_pv.bin",
+   "peak_device_mb": 32.0,
+   "platform": "julia",
+   "policies": 10500,
+   "policies_per_s": 5781.891300366461,
+   "precision": "f64",
+   "report_s": 0.281519115,
+   "route": "native",
+   "runs_s": [
+    1.81601477
+   ],
+   "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
+   "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+   "transfer_s": 1.2807324139999998,
+   "warmup_s": 1.813124282,
+   "wall_s": 21.433476509002503,
+   "start": "2026-12-11T01:13:56Z",
+   "end": "2026-12-11T01:14:18Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 20.737,
+    "sys_s": 1.26,
+    "peak_rss_mb": 1542.3,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-run dv01 10500 f64 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/10500",
+   "part": "gpu",
+   "workers": 1,
+   "n": 10500,
+   "predicted_pass_s": 6.763407507314009,
+   "predicted_from": "seed",
+   "reps": 1,
+   "info": null,
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 38.58,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.06,
+     "mean": 1.08,
+     "max": 1.09
+    },
+    "mem_avail_mb": {
+     "min": 22062,
+     "mean": 22332.0,
+     "max": 22992
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 16.73,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1328.95,
+     "max": 1401.0
+    },
+    "gpu_temp_c": {
+     "min": 63.8,
+     "mean": 65.85,
+     "max": 70.2
+    },
+    "gpu_power_w": {
+     "min": 15.36,
+     "mean": 38.58,
+     "max": 78.21
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 1198.64,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000400"
+    ],
+    "samples": 22,
+    "load1_before": 1.09
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/10500\"]",
+   "check": {
+    "pass": null,
+    "note": "no reference for this book",
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 2.6333765471426647e-10,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 3.68338559339346e-07
+    }
+   }
+  },
+  {
+   "best_s": 0.015096789,
+   "book": "twins1050",
+   "book_order": "horizon",
+   "chunk": 896,
+   "command": "gpu-run",
+   "compile_s": 3.746722575,
+   "cs01_device_reduction_max_diff": 0.0,
+   "d2h_s": 0.064164571,
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "dv01_device_reduction_max_diff": 7.5,
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "h2d_s": 1.209124101,
+   "launches": 6,
+   "model": "dv01",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/twins1050/liability_pv.bin",
+   "peak_device_mb": 32.0,
+   "platform": "julia",
+   "policies": 1050,
+   "policies_per_s": 69551.21383759155,
+   "precision": "f32",
+   "report_s": 0.268834627,
+   "route": "native",
+   "runs_s": [
+    0.098375905,
+    0.046611481,
+    0.015096789
+   ],
+   "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
+   "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+   "transfer_s": 1.273288672,
+   "warmup_s": 0.100304966,
+   "wall_s": 17.15452573999937,
+   "start": "2026-12-11T01:14:18Z",
+   "end": "2026-12-11T01:14:35Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 16.477,
+    "sys_s": 1.147,
+    "peak_rss_mb": 1555.9,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-run dv01 twins1050 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/twins1050",
+   "part": "gpu",
+   "workers": 1,
+   "n": 1050,
+   "predicted_pass_s": 0.03761295412872657,
+   "predicted_from": "seed",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 28.09,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.05,
+     "mean": 1.06,
+     "max": 1.06
+    },
+    "mem_avail_mb": {
+     "min": 22073,
+     "mean": 22411.47,
+     "max": 23000
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1297.82,
+     "max": 1401.0
+    },
+    "gpu_temp_c": {
+     "min": 64.4,
+     "mean": 65.46,
+     "max": 68.5
+    },
+    "gpu_power_w": {
+     "min": 15.36,
+     "mean": 28.09,
+     "max": 55.36
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 805.59,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000400"
+    ],
+    "samples": 17,
+    "load1_before": 1.06
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/twins1050\"]",
+   "check": {
+    "pass": false,
+    "lines": [
+     "liability_pv.bin: 0 of 40950 within tolerance (abs 0 + rel 1e-12); 0 bit-equal; max abs difference 2.660e-01, max relative 1.062e-05: FAIL",
+     "dv01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 4.370e+01, max relative 1.791e-01: FAIL",
+     "cs01.bin: 0 of 36 within tolerance (abs 1e-06 + rel 1e-07); 0 bit-equal; max abs difference 1.823e+04, max relative 6.120e-01: FAIL",
+     "twins1050: FAIL"
+    ],
+    "float32": true,
+    "max_rel_diff_significant": 0.612,
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 4.15441637220344e-05,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 0.09866666666666667
+    }
+   }
+  },
+  {
+   "best_s": 0.391825828,
+   "book": "35000",
+   "book_order": "horizon",
+   "chunk": 896,
+   "command": "gpu-run",
+   "compile_s": 3.759351595,
+   "cs01_device_reduction_max_diff": 0.0,
+   "d2h_s": 0.074259882,
+   "device": "NVIDIA GeForce RTX 3070 Laptop GPU",
+   "dv01_device_reduction_max_diff": 258.2265625,
+   "error": null,
+   "errors": {
+    "first_cell_id": null,
+    "first_policy": null,
+    "flags": 0,
+    "policies": 0
+   },
+   "h2d_s": 1.1701452,
+   "launches": 120,
+   "model": "dv01",
+   "ok": true,
+   "out": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/35000/liability_pv.bin",
+   "peak_device_mb": 32.0,
+   "platform": "julia",
+   "policies": 35000,
+   "policies_per_s": 89325.4030206503,
+   "precision": "f32",
+   "report_s": 0.287545458,
+   "route": "native",
+   "runs_s": [
+    0.392060765,
+    0.391849067,
+    0.391825828
+   ],
+   "timing_note": "best_s: one pass of launches (per chunk: policy, item, reduce), synchronised; compile_s: @cuda launch=false for the three kernels; chunk C from a first chunk of 1,024 scaled to about 0.25 s, in [128, 65,536]; report_s: the host report (index-order dv01, one-route cs01, device-order totals)",
+   "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+   "transfer_s": 1.244405082,
+   "warmup_s": 0.650450438,
+   "wall_s": 18.95733592099714,
+   "start": "2026-12-11T01:14:35Z",
+   "end": "2026-12-11T01:14:54Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 18.223,
+    "sys_s": 1.255,
+    "peak_rss_mb": 1571.1,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-run dv01 35000 f32 ~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/35000",
+   "part": "gpu",
+   "workers": 1,
+   "n": 35000,
+   "predicted_pass_s": 1.253765137624219,
+   "predicted_from": "seed",
+   "reps": 3,
+   "info": null,
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 36.02,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.03,
+     "mean": 1.04,
+     "max": 1.05
+    },
+    "mem_avail_mb": {
+     "min": 22030,
+     "mean": 22365.75,
+     "max": 23105
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 10.1,
+     "max": 100.0
+    },
+    "gpu_mem_mb": {
+     "min": 1232.0,
+     "mean": 1321.75,
+     "max": 1401.0
+    },
+    "gpu_temp_c": {
+     "min": 63.8,
+     "mean": 65.8,
+     "max": 74.3
+    },
+    "gpu_power_w": {
+     "min": 15.25,
+     "mean": 36.02,
+     "max": 132.91
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 1022.25,
+     "max": 1950.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001",
+     "0x0000000000000400",
+     "0x0000000000000404"
+    ],
+    "samples": 20,
+    "load1_before": 1.05
+   },
+   "_key": "[\"run\", \"gpu-run\", \"dv01\", \"35000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/35000\"]",
+   "check": {
+    "pass": null,
+    "note": "no reference for this book",
+    "device_order": {
+     "file": "dv01_device.bin",
+     "total_dv01_t0_rel": 0.0001476642079203459,
+     "limit": 0.005,
+     "pass": true,
+     "max_rel_per_value": 0.07720408759124088
+    }
+   }
+  },
+  {
+   "build_s": 3.7098582749999998,
+   "command": "gpu-build",
+   "error": null,
+   "generate_s": 0.000539199,
+   "model": "dv01",
+   "ok": true,
+   "platform": "julia",
+   "ptx_bytes": 5188793,
+   "route": "native",
+   "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+   "wall_s": 11.347944927001663,
+   "start": "2026-12-11T00:10:01Z",
+   "end": "2026-12-11T00:10:12Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 10.866,
+    "sys_s": 1.022,
+    "peak_rss_mb": 1412.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-build dv01 f64",
+   "precision": "f64",
+   "artefacts": {
+    "generated_source_files": 0,
+    "generated_source_lines": 0,
+    "artefact_files": 0,
+    "artefact_mb": 0.0
+   },
+   "log": "julia/logs/gpu-build-dv01-f64.log",
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 14.8,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.07,
+     "mean": 1.08,
+     "max": 1.09
+    },
+    "mem_avail_mb": {
+     "min": 22215,
+     "mean": 22468.17,
+     "max": 22909
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1118.0,
+     "mean": 1118.0,
+     "max": 1118.0
+    },
+    "gpu_temp_c": {
+     "min": 56.7,
+     "mean": 56.88,
+     "max": 57.0
+    },
+    "gpu_power_w": {
+     "min": 14.01,
+     "mean": 14.8,
+     "max": 16.03
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 210.0,
+     "max": 210.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 12,
+    "load1_before": 1.09
+   },
+   "_key": "[\"build\", \"gpu-build\", \"dv01\", \"f64\"]"
+  },
+  {
+   "build_s": 3.6929220810000003,
+   "command": "gpu-build",
+   "error": null,
+   "generate_s": 0.000548907,
+   "model": "dv01",
+   "ok": true,
+   "platform": "julia",
+   "ptx_bytes": 5194063,
+   "route": "native",
+   "toolchain": "CUDA.jl 6.6.0 (native Julia kernels, GPUCompiler/LLVM NVPTX, CUDA 13.0.0 artifacts), Julia 1.13.4; FMA contraction as CUDA.jl ships it (on: its NVPTX back end contracts multiply-adds, as nvcc does), no fast-math, libdevice maths",
+   "wall_s": 11.24175323700183,
+   "start": "2026-12-11T00:10:29Z",
+   "end": "2026-12-11T00:10:40Z",
+   "exit_code": 0,
+   "rusage": {
+    "user_s": 10.901,
+    "sys_s": 0.892,
+    "peak_rss_mb": 1412.2,
+    "peak_rss_note": "largest resident set of any process of the tree (wait4)"
+   },
+   "stderr_tail40": "  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GM.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.P` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.FIX` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.PERROW` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.\nWARNING: Detected access to binding `GV.LAYOUT` in a world prior to its definition world.\n  Julia 1.12 has introduced more strict world age semantics for global bindings.\n  !!! This code may malfunction under Revise.\n  !!! This code will error in future versions of Julia.\nHint: Add an appropriate `invokelatest` around the access to this binding.\nTo make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.",
+   "command_line": "~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/julia/run.sh gpu-build dv01 f32",
+   "precision": "f32",
+   "artefacts": {
+    "generated_source_files": 0,
+    "generated_source_lines": 0,
+    "artefact_files": 0,
+    "artefact_mb": 0.0
+   },
+   "log": "julia/logs/gpu-build-dv01-f32.log",
+   "peak_gpu_mb_sampler": 0.0,
+   "peak_gpu_mb_sampler_note": "the sampler's maximum over the command minus the baseline before it",
+   "gpu_power_mean_w": 19.8,
+   "flags": [
+    "disturbed"
+   ],
+   "machine": {
+    "load1": {
+     "min": 1.04,
+     "mean": 1.05,
+     "max": 1.05
+    },
+    "mem_avail_mb": {
+     "min": 22323,
+     "mean": 22580.18,
+     "max": 22994
+    },
+    "cpu_mhz": {
+     "min": 3193.9,
+     "mean": 3193.9,
+     "max": 3193.9
+    },
+    "cpu_temp_c": null,
+    "gpu_util_pct": {
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "gpu_mem_mb": {
+     "min": 1118.0,
+     "mean": 1133.36,
+     "max": 1287.0
+    },
+    "gpu_temp_c": {
+     "min": 57.3,
+     "mean": 57.61,
+     "max": 58.8
+    },
+    "gpu_power_w": {
+     "min": 14.16,
+     "mean": 19.8,
+     "max": 36.03
+    },
+    "gpu_sm_mhz": {
+     "min": 210.0,
+     "mean": 350.45,
+     "max": 1575.0
+    },
+    "gpu_throttle_reasons": [
+     "0x0000000000000001"
+    ],
+    "samples": 11,
+    "load1_before": 1.05
+   },
+   "_key": "[\"build\", \"gpu-build\", \"dv01\", \"f32\"]"
   }
  ]
 }

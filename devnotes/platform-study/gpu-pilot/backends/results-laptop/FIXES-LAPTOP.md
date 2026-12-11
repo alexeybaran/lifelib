@@ -107,3 +107,59 @@ f64, whose f64 output was never made (fix 5).
 
 The rerun's first attempt planned the 21 runs without their builds, and the runner recorded them in runs.jsonl as
 "skipped: its build failed"; those 21 records were removed (the runs then ran).
+
+## Fix 3. Julia GPU DV01: CS01 wrong on books of more than one chunk (julia back end; Julia GPU DV01 rerun)
+
+**Fault.** `backends/julia/src/gpu_nested.jl`. Per chunk, the item kernel writes each block's net_cf partial sums
+`part_cf[b, month]` only for the months of that block's own range (`T0b` to `Lb + DMAX - 1`), and a block with no
+live policy (the last chunk's tail) writes none. The reduce kernel then adds every month of every block of the
+base items into `cftot`. `part_cf` was zeroed only once, at upload, and `reset!` clears `lptot`, `cftot` and the error
+counters but not `part_cf`. On a book of more than one chunk, each later chunk re-added the earlier chunk's
+partials for every (block, month) it did not overwrite. That inflated the reduced cash flows, so CS01 (cash flows
+x price differences) came out too high. DV01, from `liability_pv`, was unaffected. The CPU emulation
+(`emulate_nested`, which `gpu-check-cpu` runs) allocates `part_cf = zeros(...)` per chunk, so it never had the fault.
+The shipped book is one chunk on freshly zeroed memory, so it was right too.
+
+**Evidence.** Original run, against the median of the other back ends (rust, dotnet, codon, cpp, jax), per value:
+
+| book | chunk (policies) | Julia CS01 / others, before | after the fix (max relative difference) |
+|---|---|---|---|
+| twins1050 f64 | 512 (3 chunks) | 1.3603 to 1.3666 | 1.0e-13 |
+| 10,500 f64 | 384 (28 chunks) | 1.0120 to 1.0130 | 1.4e-13 |
+| twins1050 f32 | 896 (2 chunks) | 1.6068 to 1.6112 | 4.4e-05 |
+| 35,000 f32 | 896 (40 chunks) | 1.0219 to 1.0220 | 3.8e-05 |
+
+The coordinator's first experiment, `PILOT_SORT=0` (book order) on twins1050 f64 with the original code, gave the same
+result: DV01 36/36, CS01 0 of 36 (max abs difference 1.094e+04, max relative 3.666e-01), the same figures as the
+horizon order. So the horizon ordering was not the cause. The host report also builds its valuation context from
+device-order data. With the fix, `PILOT_SORT=0` passes too, with the same CS01 as the horizon order (max abs
+difference 1.855e-06 against the reference in each), so that is not a fault here. The CS01 inputs were then
+examined: the cash flows are reduced on the device per chunk, and the reduce reads `part_cf` months that the item
+kernel had not written in that chunk.
+
+**Change.** `backends/julia/src/gpu_nested.jl`, `launch_all!`, line 207: `fill!(d.part_cf, 0.0)` before each chunk's
+launches, as the CPU emulation does. The per-policy arithmetic, the reduction order and the outputs are unchanged.
+`backends/ASSEMBLED.md`: the Julia line.
+
+**Rerun.** The old outputs and journal records are kept in `before-fixes/fix3-julia-dv01/` (the 35,000-policy
+`liability_pv.bin` gzipped). `run_platforms.py --platforms julia --forget '"gpu-(build|run)", "dv01"'`, then
+`--platforms julia --models dv01 --parts loop,gpu,precision --only '^gpu-(build|run).dv01' --no-report`. That is a
+clean build (`backends/julia/build/dv01` removed by the runner and generated again by `gpu-build`), then
+gpu-build f64 and f32, gpu-run shipped/twins1050/10500 f64 and shipped/twins1050/35000 f32, and the DV01 precision
+tests. Then `--recheck`.
+
+**Check.**
+- twins1050 f64 (default horizon order): DV01 36/36 and CS01 36/36 (max relative 9.6e-09): PASS.
+- Shipped f64: still PASS (DV01 and CS01 36/36).
+- The 10,500 book agrees with the other back ends: CS01 to 1.4e-13, DV01 equal.
+- The f32 precision test on twins1050 passes against its own f64 and the reference f64 (worst ratio 0.359; before,
+  FAIL on total CS01), and on the shipped book (0.345).
+
+Kernel times are about the same:
+- twins1050 f64: 0.162 s before, 0.159 s after.
+- 10,500 f64: 1.816 s before, 1.793 s after.
+- 35,000 f32: 0.392 s before, 0.387 s after.
+- Shipped f32: 0.021 s before, 0.026 s after (one chunk; information).
+
+For fix 4: Mojo's GPU DV01 is a different code base, but the same pattern is worth checking there: block partials
+that are written only for some months and read for all of them.

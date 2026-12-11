@@ -473,13 +473,13 @@ gpu, shipped, va_results.bin:
 | julia | gpu | f64 | shipped | cs01.bin | 5.85e-16 (16/36 bit-equal) |
 | julia | gpu | f64 | twins1050 | liability_pv.bin | 3.05e-15 (6,750/40,950 bit-equal) |
 | julia | gpu | f64 | twins1050 | dv01.bin | 5.29e-10 (19/36 bit-equal) |
-| julia | gpu | f64 | twins1050 | cs01.bin | 3.67e-01 (0/36 bit-equal) |
+| julia | gpu | f64 | twins1050 | cs01.bin | 1.18e-14 (1/36 bit-equal) |
 | julia | gpu | f32 | shipped | liability_pv.bin | 1.06e-05 (26/546 bit-equal) |
 | julia | gpu | f32 | shipped | dv01.bin | 1.60e-01 (0/36 bit-equal) |
 | julia | gpu | f32 | shipped | cs01.bin | 1.22e-03 (0/36 bit-equal) |
 | julia | gpu | f32 | twins1050 | liability_pv.bin | 1.06e-05 (0/40,950 bit-equal) |
 | julia | gpu | f32 | twins1050 | dv01.bin | 1.79e-01 (0/36 bit-equal) |
-| julia | gpu | f32 | twins1050 | cs01.bin | 6.12e-01 (0/36 bit-equal) |
+| julia | gpu | f32 | twins1050 | cs01.bin | 1.08e-03 (0/36 bit-equal) |
 | rust | loop | f64 | shipped | liability_pv.bin | 3.04e-15 (179/546 bit-equal) |
 | rust | loop | f64 | shipped | dv01.bin | 3.02e-10 (19/36 bit-equal) |
 | rust | loop | f64 | shipped | cs01.bin | 5.85e-16 (15/36 bit-equal) |
@@ -610,10 +610,10 @@ gpu, shipped, va_results.bin:
 | julia | f64 | shipped | cs01.bin | 5.85e-16 (16/36 bit-equal) |
 | julia | f64 | twins1050 | liability_pv.bin | 3.05e-15 (6,750/40,950 bit-equal) |
 | julia | f64 | twins1050 | dv01.bin | 5.29e-10 (19/36 bit-equal) |
-| julia | f64 | twins1050 | cs01.bin | 3.67e-01 (0/36 bit-equal) |
+| julia | f64 | twins1050 | cs01.bin | 1.29e-15 (3/36 bit-equal) |
 | julia | f32 | twins1050 | liability_pv.bin | 3.45e-06 (9,300/40,950 bit-equal) |
 | julia | f32 | twins1050 | dv01.bin | 5.49e-02 (6/36 bit-equal) |
-| julia | f32 | twins1050 | cs01.bin | 6.11e-01 (0/36 bit-equal) |
+| julia | f32 | twins1050 | cs01.bin | 3.08e-07 (0/36 bit-equal) |
 | rust | f64 | shipped | liability_pv.bin | 1.90e-15 (526/546 bit-equal) |
 | rust | f64 | shipped | dv01.bin | 9.03e-12 (35/36 bit-equal) |
 | rust | f64 | shipped | cs01.bin | 3.77e-16 (27/36 bit-equal) |

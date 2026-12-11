@@ -201,6 +201,10 @@ function launch_all!(MT, MV, L0, d::DevNested; nmax = d.N)
     launches = 0; n0 = 0
     while n0 < nmax
         cnt = min(C, nmax - n0)
+        # laptop fix 3: the item kernel writes a block's net_cf partials only for the months of its own range (none
+        # for a block with no live policy), and the reduce reads every month of every block, so the partials are
+        # zeroed per chunk, as the CPU emulation does; before, a later chunk re-added the earlier chunk's partials
+        fill!(d.part_cf, 0.0)
         @cuda threads = BLOCK blocks = cld(cnt, BLOCK) pol_kernel(MT, d.cT, n0, cnt, d.imps, L0.closes, L0.impq, d.errs)
         @cuda threads = BLOCK blocks = nitems * nbpi item_kernel(MV, d.cV, n0, cnt, C, d.imps, L0.closes, L0.curves,
                                                                   L0.impj, L0.pvm, L0.psh, L0.qcf, L0.qpv, d.lp, d.part_lp, d.part_cf, MV.T, d.errs)

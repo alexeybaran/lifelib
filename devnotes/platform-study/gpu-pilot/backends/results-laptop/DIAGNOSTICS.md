@@ -1,6 +1,6 @@
 # Diagnostics
 
-770 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
+759 anomalies. Each with its evidence; the full records are in runs.jsonl (one per command), samples.csv (1 Hz) and drift.json.
 
 ## failed
 
@@ -51,8 +51,6 @@
 - julia gpu va shipped x1 f64: 1-minute load before it 1.11
 - julia gpu va shipped x1 f32: 1-minute load before it 1.06
 - julia loop dv01 shipped x1 f64: 1-minute load before it 1.1
-- julia gpu dv01 shipped x1 f64: 1-minute load before it 1.07
-- julia gpu dv01 shipped x1 f32: 1-minute load before it 1.04
 - rust recursive myga shipped x1 : 1-minute load before it 1.03
 - rust recursive ulsg shipped x1 : 1-minute load before it 1.03
 - rust recursive va shipped x1 : 1-minute load before it 1.03
@@ -334,10 +332,6 @@
 - julia gpu va 1000000 x1 f64: 1-minute load before it 1.82
 - julia gpu va 100000 x1 f32: 1-minute load before it 1.28
 - julia gpu va 1000000 x1 f32: 1-minute load before it 1.22
-- julia gpu dv01 twins1050 x1 f64: 1-minute load before it 1.12
-- julia gpu dv01 10500 x1 f64: 1-minute load before it 1.09
-- julia gpu dv01 twins1050 x1 f32: 1-minute load before it 1.06
-- julia gpu dv01 35000 x1 f32: 1-minute load before it 1.05
 - cpp gpu myga 100000 x1 f32: 1-minute load before it 1.1
 - rust gpu myga 100000 x1 f64: 1-minute load before it 1.09
 - rust gpu myga 1000000 x1 f64: 1-minute load before it 1.09
@@ -455,8 +449,8 @@
 - julia gpu ulsg shipped x1 f32: 13.7 s (wall 13.9 s)
 - julia gpu va shipped x1 f64: 21.3 s (wall 22.0 s)
 - julia gpu va shipped x1 f32: 20.8 s (wall 21.4 s)
-- julia gpu dv01 shipped x1 f64: 16.3 s (wall 16.5 s)
-- julia gpu dv01 shipped x1 f32: 16.7 s (wall 16.8 s)
+- julia gpu dv01 shipped x1 f64: 16.2 s (wall 16.4 s)
+- julia gpu dv01 shipped x1 f32: 16.2 s (wall 16.3 s)
 - dotnet gpu va shipped x1 f64: 16.1 s (wall 16.3 s)
 - dotnet gpu va shipped x1 f32: 15.5 s (wall 15.6 s)
 - jax loop va shipped x1 f64: 34.3 s (wall 35.2 s)
@@ -496,10 +490,10 @@
 - julia gpu va 1000000 x1 f64: 48.5 s (wall 69.6 s)
 - julia gpu va 100000 x1 f32: 24.8 s (wall 26.5 s)
 - julia gpu va 1000000 x1 f32: 46.4 s (wall 54.2 s)
-- julia gpu dv01 twins1050 x1 f64: 17.6 s (wall 18.2 s)
-- julia gpu dv01 10500 x1 f64: 17.8 s (wall 21.4 s)
-- julia gpu dv01 twins1050 x1 f32: 16.9 s (wall 17.2 s)
-- julia gpu dv01 35000 x1 f32: 17.1 s (wall 19.0 s)
+- julia gpu dv01 twins1050 x1 f64: 17.2 s (wall 17.9 s)
+- julia gpu dv01 10500 x1 f64: 17.6 s (wall 21.2 s)
+- julia gpu dv01 twins1050 x1 f32: 16.6 s (wall 16.8 s)
+- julia gpu dv01 35000 x1 f32: 17.0 s (wall 18.6 s)
 - dotnet gpu va 100000 x1 f64: 10.4 s (wall 13.2 s)
 - dotnet gpu va 1000000 x1 f64: 10.7 s (wall 25.8 s)
 - dotnet gpu va 100000 x1 f32: 11.0 s (wall 13.1 s)
@@ -527,8 +521,8 @@
 - julia gpu ulsg shipped x1 f32: predicted 0.000 s, measured 0.008 s
 - julia gpu va shipped x1 f64: predicted 0.000 s, measured 0.058 s
 - julia gpu va shipped x1 f32: predicted 0.000 s, measured 0.037 s
-- julia gpu dv01 shipped x1 f64: predicted 0.009 s, measured 0.037 s
-- julia gpu dv01 shipped x1 f32: predicted 0.001 s, measured 0.021 s
+- julia gpu dv01 shipped x1 f64: predicted 0.009 s, measured 0.021 s
+- julia gpu dv01 shipped x1 f32: predicted 0.001 s, measured 0.026 s
 - rust gpu myga shipped x1 f64: predicted 0.000 s, measured 0.018 s
 - rust gpu myga shipped x1 f32: predicted 0.000 s, measured 0.007 s
 - rust gpu ulsg shipped x1 f64: predicted 0.000 s, measured 0.018 s
@@ -589,10 +583,10 @@
 - jax loop dv01 twins1050 x16 f64: predicted 1.531 s, measured 3.354 s
 - julia gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.256 s
 - julia gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.230 s
-- julia gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.162 s
-- julia gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.816 s
-- julia gpu dv01 twins1050 x1 f32: predicted 0.038 s, measured 0.015 s
-- julia gpu dv01 35000 x1 f32: predicted 1.254 s, measured 0.392 s
+- julia gpu dv01 twins1050 x1 f64: predicted 0.676 s, measured 0.159 s
+- julia gpu dv01 10500 x1 f64: predicted 6.763 s, measured 1.793 s
+- julia gpu dv01 twins1050 x1 f32: predicted 0.038 s, measured 0.016 s
+- julia gpu dv01 35000 x1 f32: predicted 1.254 s, measured 0.387 s
 - rust gpu myga 100000 x1 f64: predicted 1.652 s, measured 0.256 s
 - rust gpu ulsg 100000 x1 f64: predicted 1.389 s, measured 0.238 s
 - rust gpu va 100000 x1 f64: predicted 1.902 s, measured 0.643 s
@@ -641,7 +635,6 @@
 
 - julia loop ulsg shipped x1 f64: passes 0.0009, 0.0012, 0.0015
 - julia gpu va shipped x1 f64: passes 0.1019, 0.0580, 0.0575
-- julia gpu dv01 shipped x1 f32: passes 0.0247, 0.0239, 0.0208
 - rust loop myga shipped x1 f64: passes 0.0012, 0.0010, 0.0009
 - rust loop ulsg shipped x1 f64: passes 0.0009, 0.0006, 0.0005
 - rust loop va shipped x1 f64: passes 0.0055, 0.0052, 0.0044
@@ -683,7 +676,7 @@
 - jax loop va timing x8 f32: passes 1.1994, 1.2797, 1.1200
 - incumbent asset asset x1 : passes 0.0328, 0.0346, 0.0339, 0.0336, 0.0323, 0.0322, 0.0321, 0.0315, 0.0318, 0.0335, 0.0324, 0.0316, 0.0341, 0.0324, 0.0325, 0.0326, 0.0326, 0.0338, 0.0327, 0.0330, 0.0328, 0.0332, 0.0331, 0.0331, 0.0329
 - julia gpu myga 100000 x1 f32: passes 0.0679, 0.0685, 0.0597
-- julia gpu dv01 twins1050 x1 f32: passes 0.0984, 0.0466, 0.0151
+- julia gpu dv01 twins1050 x1 f32: passes 0.0758, 0.0159, 0.0156
 - dotnet gpu myga 100000 x1 f32: passes 0.0926, 0.0792, 0.0765
 - cpp gpu myga 100000 x1 f64: passes 0.3037, 0.3287, 0.3457
 - jax gpu dv01 twins1050 x1 f32: passes 0.4262, 0.4159, 0.5010
@@ -735,8 +728,6 @@
 
 ## precision ratio > 0.8
 
-- julia dv01 gpu twins1050 f32 vs own f64: total CS01 at time 0 (relative): 1.785e-01 against 5.0e-03 (ratio 35.71)
-- julia dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative): 6.094e-01 against 5.0e-03 (ratio 121.87)
 - mojo dv01 gpu shipped f32 vs reference f64: total DV01 at time 0 (relative): 1.994e+02 against 5.0e-03 (ratio 39870.71)
 - mojo dv01 gpu shipped f32 vs reference f64: total CS01 at time 0 (relative): 8.802e-03 against 5.0e-03 (ratio 1.76)
 - mojo dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative): 1.370e-02 against 5.0e-03 (ratio 2.74)
@@ -759,8 +750,8 @@
 - jax gpu va shipped 1 f64: 7.472e-03 s/policy against 2.077e-03
 - jax gpu va shipped 1 f32: 5.733e-03 s/policy against 1.590e-03
 - jax loop dv01 shipped 1 f64: 1.381e-01 s/policy against 2.612e-03
-- jax gpu dv01 shipped 1 f64: 3.505e-02 s/policy against 1.648e-03
-- julia gpu dv01 shipped 1 f32: 1.488e-03 s/policy against 4.137e-04
+- jax gpu dv01 shipped 1 f64: 3.505e-02 s/policy against 1.511e-03
+- julia gpu dv01 shipped 1 f32: 1.839e-03 s/policy against 4.137e-04
 - jax gpu dv01 shipped 1 f32: 2.322e-02 s/policy against 4.137e-04
 - mojo recursive dv01 twins1050 1 None: 2.350e-02 s/policy against 8.286e-03
 - mojo recursive dv01 twins1050 8 None: 4.267e-03 s/policy against 1.477e-03
@@ -788,8 +779,8 @@
 - jax gpu va 100000 1 f64: 7.458e-05 s/policy against 7.174e-06
 - jax gpu va 100000 1 f32: 1.721e-05 s/policy against 3.602e-06
 - jax gpu va 1000000 1 f32: 1.772e-05 s/policy against 3.852e-06
-- jax gpu dv01 twins1050 1 f64: 1.037e-03 s/policy against 1.589e-04
-- jax gpu dv01 10500 1 f64: 8.716e-04 s/policy against 1.779e-04
+- jax gpu dv01 twins1050 1 f64: 1.037e-03 s/policy against 1.575e-04
+- jax gpu dv01 10500 1 f64: 8.716e-04 s/policy against 1.768e-04
 - jax gpu dv01 twins1050 1 f32: 3.961e-04 s/policy against 2.009e-05
 - jax gpu dv01 35000 1 f32: 1.830e-04 s/policy against 1.813e-05
 - dotnet loop myga shipped 1 f32: 5.647e-04 s/policy against 7.542e-05
@@ -813,8 +804,6 @@
 
 ## outside tolerance
 
-- julia precision test dv01 gpu twins1050 f32 vs own f64: total CS01 at time 0 (relative)
-- julia precision test dv01 gpu twins1050 f32 vs reference f64: total CS01 at time 0 (relative)
 - dotnet precision test dv01 gpu shipped f32 vs own f64: files: FAIL [Errno 2] No such file or directory: '~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/shipped/liability_pv.bin'
 
 - mojo precision test dv01 gpu shipped f32 vs reference f64: total DV01 at time 0 (relative), total CS01 at time 0 (relative)

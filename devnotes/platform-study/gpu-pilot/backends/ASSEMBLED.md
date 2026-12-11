@@ -10,3 +10,7 @@
 | cpp | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/cpp | 9f78315a |
 | python | toolkit pilot/incumbent:pilot/incumbent/gpu-backend/python | 9f78315a |
 | jax | lifelib claude/gpu-backend-jax | c53abca |
+
+## Changed on the laptop
+
+- julia: changed on the laptop, see FIXES-LAPTOP.md (fix 3: src/gpu_nested.jl, launch_all!: DV01 net_cf partials zeroed per chunk)
