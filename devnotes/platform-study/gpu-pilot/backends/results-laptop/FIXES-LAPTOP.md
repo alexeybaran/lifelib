@@ -163,3 +163,46 @@ Kernel times are about the same:
 
 For fix 4: Mojo's GPU DV01 is a different code base, but the same pattern is worth checking there: block partials
 that are written only for some months and read for all of them.
+
+## Fix 6. DV01 books without a reference: cross-back-end check (runner; nothing rerun)
+
+(Done before fixes 4 and 5, which need the owner at the machine.)
+
+**Fault.** The GPU's DV01 books of 10,500 (f64) and 35,000 (f32) policies have no reference, so the runner
+recorded "no reference for this book" and counted the cells as passing whatever they held. Julia's CS01 at 10,500
+was 1.3% high (fix 3), and Mojo's `liability_pv` was wrong, and neither was flagged.
+
+**Change.** `backends/runner/run_platforms.py`: `dv01_cross()` (new, before `_pkey`), called by the report (main run
+and `--recheck`). Both books are repeats of the shipped book: policy n is shipped policy n mod 14. For each DV01
+cell on a book other than shipped and twins1050, each platform's `dv01.bin`, `cs01.bin` and `liability_pv.bin` are
+compared per value with the median of the other platforms' values. The tolerance follows fix 1's rule: the
+shipped book's per-value tolerance carried through the repeats.
+- dv01 and cs01: within (N/14) x (1e-6 + 1e-7 x |shipped reference value|), the checker's dv01/cs01 tolerance.
+- Each policy's liability_pv: within 1e-12 x |its shipped policy's reference value|, the checker's per-policy
+  tolerance (a per-policy value, not a total, so nothing is carried).
+- f64 cells get a verdict, stored in the cell's check (`cross_back_end`, and `pass` with a note). f32 cells are
+  information, as for every f32 check; the precision test judges f32.
+- Information: each platform against N/14 x the shipped reference, the book's exact-arithmetic value.
+
+The summary gets a section "DV01 books without a reference", after the combined table.
+
+**Check.** `run_platforms.py --stage full --recheck`, from the saved outputs (with fix 3's Julia rerun):
+
+| platform | 10,500 f64: dv01, cs01, liability_pv within | largest err / tol (dv01, cs01, liability_pv) | result |
+|---|---|---|---|
+| julia | 36/36, 36/36, 409,500/409,500 | 0, 6.2e-07, 1.5e-03 | pass |
+| rust | 36/36, 36/36, 409,500/409,500 | 0, 6.2e-07, 4.2e-04 | pass |
+| dotnet | 36/36, 36/36, 409,500/409,500 | 0, 6.3e-07, 4.2e-04 | pass |
+| codon | 36/36, 36/36, 409,500/409,500 | 0, 6.3e-07, 4.2e-04 | pass |
+| cpp | 36/36, 36/36, 409,500/409,500 | 0, 6.2e-07, 4.2e-04 | pass |
+| jax | 36/36, 36/36, 409,500/409,500 | 2.8e-05, 6.3e-07, 3.1e-03 | pass |
+| mojo | 36/36, 35/36, 19,500/409,500 | 0, 3.4e+06, 1e+12 | FAIL (fix 4) |
+
+Against 750 x the shipped reference, every platform is within tolerance for dv01 (largest err / tol 0.24) and cs01
+(3.0e-04), except Mojo's cs01 (3.4e6). So the six agreeing back ends also agree with the book's exact-arithmetic
+value. With the original run's Julia output, before fix 3, Julia's cs01 at 10,500 (1.2% to 1.3% above the others)
+would have failed this check by about 1e5 times the tolerance. At 35,000 f32 (information) the differences are f32
+rounding: the largest err / tol for cs01 is 176 to 352 on julia, rust, dotnet, codon and cpp, 1.1e3 on jax, and 9.6e6
+on mojo.
+
+The Mojo GPU DV01 10,500 cell is now counted as a failing check (Mojo: 41/47).

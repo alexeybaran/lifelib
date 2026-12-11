@@ -6929,14 +6929,46 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/10500\"]",
      "check": {
-      "pass": null,
-      "note": "no reference for this book",
+      "pass": true,
+      "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
       "device_order": {
        "file": "dv01_device.bin",
        "total_dv01_t0_rel": 2.6333765471426647e-10,
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 3.68338559339346e-07
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "dotnet",
+        "jax",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 0.0,
+        "max_rel": 0.0,
+        "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 6.213836485507409e-07,
+        "max_rel": 1.364105356146814e-13,
+        "vs_shipped_x_reps_max_err_over_tol": 0.00029595394441149205
+       },
+       "liability_pv.bin": {
+        "values": 409500,
+        "within": 409500,
+        "max_err_over_tol": 0.0015077557914086146,
+        "max_rel": 1.50775579140855e-15
+       },
+       "pass": true
       }
      }
     },
@@ -7192,6 +7224,39 @@
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 0.07720408759124088
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "dotnet",
+        "jax",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 19,
+        "max_err_over_tol": 13497.170937621157,
+        "max_rel": 0.009395184967704051,
+        "vs_shipped_x_reps_max_err_over_tol": 100627.41932397168
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 12,
+        "max_err_over_tol": 176.0360628873053,
+        "max_rel": 1.8836466066441195e-05,
+        "vs_shipped_x_reps_max_err_over_tol": 6443.069903107797
+       },
+       "liability_pv.bin": {
+        "values": 1365000,
+        "within": 1292500,
+        "max_err_over_tol": 454633.7598000195,
+        "max_rel": 4.546318345940274e-07
+       },
+       "pass": null,
+       "float32": true
       }
      }
     },
@@ -19186,14 +19251,46 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/rust/tmp/dv01/gpu-f64/10500\"]",
      "check": {
-      "pass": null,
-      "note": "no reference for this book",
+      "pass": true,
+      "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
       "device_order": {
        "file": "dv01_device.bin",
        "total_dv01_t0_rel": 2.687826062215163e-10,
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 3.68338559339346e-07
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "dotnet",
+        "jax",
+        "julia",
+        "mojo"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 0.0,
+        "max_rel": 0.0,
+        "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 6.222588367881362e-07,
+        "max_rel": 1.3664511951083735e-13,
+        "vs_shipped_x_reps_max_err_over_tol": 0.00029595394441149205
+       },
+       "liability_pv.bin": {
+        "values": 409500,
+        "within": 409500,
+        "max_err_over_tol": 0.0004231734214309751,
+        "max_rel": 4.2317342143094927e-16
+       },
+       "pass": true
       }
      }
     },
@@ -19462,6 +19559,39 @@
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 0.07720408759124088
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "dotnet",
+        "jax",
+        "julia",
+        "mojo"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 24,
+        "max_err_over_tol": 6748.585468810578,
+        "max_rel": 0.004697592483852026,
+        "vs_shipped_x_reps_max_err_over_tol": 100587.6156211989
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 12,
+        "max_err_over_tol": 176.0358620897063,
+        "max_rel": 1.8836444580405338e-05,
+        "vs_shipped_x_reps_max_err_over_tol": 6443.069999567852
+       },
+       "liability_pv.bin": {
+        "values": 1365000,
+        "within": 1325000,
+        "max_err_over_tol": 80993.85839035672,
+        "max_rel": 8.0994010330948e-08
+       },
+       "pass": null,
+       "float32": true
       }
      }
     },
@@ -30775,14 +30905,46 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/dotnet/tmp/dv01/gpu-f64/10500\"]",
      "check": {
-      "pass": null,
-      "note": "no reference for this book",
+      "pass": true,
+      "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
       "device_order": {
        "file": "dv01_device.bin",
        "total_dv01_t0_rel": 2.6680262385524367e-10,
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 3.679297485076708e-07
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "jax",
+        "julia",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 0.0,
+        "max_rel": 0.0,
+        "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 6.289247498711701e-07,
+        "max_rel": 1.0926665024592912e-13,
+        "vs_shipped_x_reps_max_err_over_tol": 0.00029573364921499
+       },
+       "liability_pv.bin": {
+        "values": 409500,
+        "within": 409500,
+        "max_err_over_tol": 0.0004231734214309751,
+        "max_rel": 4.2317342143094927e-16
+       },
+       "pass": true
       }
      }
     },
@@ -31040,6 +31202,39 @@
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 0.07720408759124088
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "jax",
+        "julia",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 24,
+        "max_err_over_tol": 6748.585468810578,
+        "max_rel": 0.004697592483852026,
+        "vs_shipped_x_reps_max_err_over_tol": 100587.6156211989
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 12,
+        "max_err_over_tol": 352.0717241794126,
+        "max_rel": 3.767359879746657e-05,
+        "vs_shipped_x_reps_max_err_over_tol": 6443.069999567852
+       },
+       "liability_pv.bin": {
+        "values": 1365000,
+        "within": 1325000,
+        "max_err_over_tol": 80993.85839035672,
+        "max_rel": 8.0994010330948e-08
+       },
+       "pass": null,
+       "float32": true
       }
      }
     },
@@ -43565,14 +43760,46 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/dv01/gpu-f64/10500\"]",
      "check": {
-      "pass": null,
-      "note": "no reference for this book",
+      "pass": true,
+      "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
       "device_order": {
        "file": "dv01_device.bin",
        "total_dv01_t0_rel": 2.671326209162891e-10,
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 3.691561810026964e-07
+      },
+      "cross_back_end": {
+       "others": [
+        "cpp",
+        "dotnet",
+        "jax",
+        "julia",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 0.0,
+        "max_rel": 0.0,
+        "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 6.289247498711701e-07,
+        "max_rel": 1.0926665024592912e-13,
+        "vs_shipped_x_reps_max_err_over_tol": 0.00029573439345551873
+       },
+       "liability_pv.bin": {
+        "values": 409500,
+        "within": 409500,
+        "max_err_over_tol": 0.00042361589142279904,
+        "max_rel": 4.2361589142277343e-16
+       },
+       "pass": true
       }
      }
     },
@@ -43874,6 +44101,39 @@
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 0.07720408759124088
+      },
+      "cross_back_end": {
+       "others": [
+        "cpp",
+        "dotnet",
+        "jax",
+        "julia",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 17,
+        "max_err_over_tol": 5910.567630005236,
+        "max_rel": 0.0024271844660194173,
+        "vs_shipped_x_reps_max_err_over_tol": 100587.6156211989
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 12,
+        "max_err_over_tol": 352.0717241794126,
+        "max_rel": 3.767359879746657e-05,
+        "vs_shipped_x_reps_max_err_over_tol": 6443.071441763733
+       },
+       "liability_pv.bin": {
+        "values": 1365000,
+        "within": 1325000,
+        "max_err_over_tol": 161987.71678071344,
+        "max_rel": 1.6198800754183767e-07
+       },
+       "pass": null,
+       "float32": true
       }
      }
     },
@@ -55136,14 +55396,46 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/mojo/tmp/dv01/gpu-f64/10500\"]",
      "check": {
-      "pass": null,
-      "note": "no reference for this book",
+      "pass": false,
+      "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
       "device_order": {
        "file": "dv01_device.bin",
        "total_dv01_t0_rel": 14293.357196610668,
        "limit": 0.005,
        "pass": false,
        "max_rel_per_value": 1490675.6497732284
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "dotnet",
+        "jax",
+        "julia",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 0.0,
+        "max_rel": 0.0,
+        "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 35,
+        "max_err_over_tol": 3413991.522489144,
+        "max_rel": 1.001821443220296,
+        "vs_shipped_x_reps_max_err_over_tol": 3413991.522265273
+       },
+       "liability_pv.bin": {
+        "values": 409500,
+        "within": 19500,
+        "max_err_over_tol": 1000000000000.0714,
+        "max_rel": 1.0
+       },
+       "pass": false
       }
      }
     },
@@ -55397,6 +55689,39 @@
        "limit": 0.005,
        "pass": false,
        "max_rel_per_value": 1454150.9605861385
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "dotnet",
+        "jax",
+        "julia",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 1,
+        "max_err_over_tol": 45362.718770582665,
+        "max_rel": 0.06926406926406926,
+        "vs_shipped_x_reps_max_err_over_tol": 109043.91508977376
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 0,
+        "max_err_over_tol": 9566217.332291361,
+        "max_rel": 1.0,
+        "vs_shipped_x_reps_max_err_over_tol": 9567524.410762059
+       },
+       "liability_pv.bin": {
+        "values": 1365000,
+        "within": 65000,
+        "max_err_over_tol": 1000004644725.6549,
+        "max_rel": 1.0
+       },
+       "pass": null,
+       "float32": true
       }
      }
     },
@@ -68638,14 +68963,46 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/cpp/tmp/dv01/gpu-f64/10500\"]",
      "check": {
-      "pass": null,
-      "note": "no reference for this book",
+      "pass": true,
+      "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
       "device_order": {
        "file": "dv01_device.bin",
        "total_dv01_t0_rel": 2.669676223857664e-10,
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 3.675209376759956e-07
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "dotnet",
+        "jax",
+        "julia",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 0.0,
+        "max_rel": 0.0,
+        "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 6.213836485507409e-07,
+        "max_rel": 1.364105356146814e-13,
+        "vs_shipped_x_reps_max_err_over_tol": 0.00029595394441149205
+       },
+       "liability_pv.bin": {
+        "values": 409500,
+        "within": 409500,
+        "max_err_over_tol": 0.00042361589142279904,
+        "max_rel": 4.2361589142277343e-16
+       },
+       "pass": true
       }
      }
     },
@@ -68935,6 +69292,39 @@
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 0.07720408759124088
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "dotnet",
+        "jax",
+        "julia",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 17,
+        "max_err_over_tol": 5910.567630005236,
+        "max_rel": 0.0024271844660194173,
+        "vs_shipped_x_reps_max_err_over_tol": 100587.6156211989
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 12,
+        "max_err_over_tol": 176.0358620897063,
+        "max_rel": 1.8836444580405338e-05,
+        "vs_shipped_x_reps_max_err_over_tol": 6443.071441763733
+       },
+       "liability_pv.bin": {
+        "values": 1365000,
+        "within": 1325000,
+        "max_err_over_tol": 161987.71678071344,
+        "max_rel": 1.6198800754183767e-07
+       },
+       "pass": null,
+       "float32": true
       }
      }
     },
@@ -79363,14 +79753,46 @@
      },
      "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/jax/tmp/dv01/gpu-f64/10500\"]",
      "check": {
-      "pass": null,
-      "note": "no reference for this book",
+      "pass": true,
+      "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
       "device_order": {
        "file": "dv01_device.bin",
        "total_dv01_t0_rel": 2.626776605921322e-10,
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 3.68338559339346e-07
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "dotnet",
+        "julia",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 2.8316905718514786e-05,
+        "max_rel": 4.399146735148643e-12,
+        "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 36,
+        "max_err_over_tol": 6.278954131283369e-07,
+        "max_rel": 1.0908781775780158e-13,
+        "vs_shipped_x_reps_max_err_over_tol": 0.00029573364921499
+       },
+       "liability_pv.bin": {
+        "values": 409500,
+        "within": 409500,
+        "max_err_over_tol": 0.0030484097719543747,
+        "max_rel": 3.048409771954157e-15
+       },
+       "pass": true
       }
      }
     },
@@ -79684,6 +80106,39 @@
        "limit": 0.005,
        "pass": true,
        "max_rel_per_value": 0.11854801762114538
+      },
+      "cross_back_end": {
+       "others": [
+        "codon",
+        "cpp",
+        "dotnet",
+        "julia",
+        "mojo",
+        "rust"
+       ],
+       "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+       "dv01.bin": {
+        "values": 36,
+        "within": 1,
+        "max_err_over_tol": 41109.96388584054,
+        "max_rel": 0.03463203463203463,
+        "vs_shipped_x_reps_max_err_over_tol": 125142.4222287059
+       },
+       "cs01.bin": {
+        "values": 36,
+        "within": 8,
+        "max_err_over_tol": 1106.414937912125,
+        "max_rel": 0.00020956806677373857,
+        "vs_shipped_x_reps_max_err_over_tol": 7549.484937479978
+       },
+       "liability_pv.bin": {
+        "values": 1365000,
+        "within": 475000,
+        "max_err_over_tol": 1837502.1661854584,
+        "max_rel": 1.8375094947560924e-06
+       },
+       "pass": null,
+       "float32": true
       }
      }
     },
@@ -82419,18 +82874,15 @@
  "minutes": 102.55394799289995,
  "predicted_minutes": 97.88416284422429,
  "rechecked": {
-  "time": "2026-12-11T02:17:28Z",
+  "time": "2026-12-11T02:20:12Z",
   "changed": [
-   "julia cases: rerun record taken in: [\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/shipped\"]",
-   "julia cases: rerun record taken in: [\"run\", \"gpu-run\", \"dv01\", \"shipped\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/shipped\"]",
-   "julia cases: rerun record taken in: [\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/twins1050\"]",
-   "julia cases: rerun record taken in: [\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f64/10500\"]",
-   "julia cases: rerun record taken in: [\"run\", \"gpu-run\", \"dv01\", \"twins1050\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/twins1050\"]",
-   "julia cases: rerun record taken in: [\"run\", \"gpu-run\", \"dv01\", \"35000\", \"f32\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/julia/tmp/dv01/gpu-f32/35000\"]",
-   "julia builds: rerun record taken in: [\"build\", \"gpu-build\", \"dv01\", \"f64\"]",
-   "julia builds: rerun record taken in: [\"build\", \"gpu-build\", \"dv01\", \"f32\"]",
-   "julia precision dv01 gpu twins1050 f32 vs own f64: FAIL -> PASS",
-   "julia precision dv01 gpu twins1050 f32 vs reference f64: FAIL -> PASS"
+   "julia dv01 gpu 10500 f64: cross-back-end check: True",
+   "rust dv01 gpu 10500 f64: cross-back-end check: True",
+   "dotnet dv01 gpu 10500 f64: cross-back-end check: True",
+   "codon dv01 gpu 10500 f64: cross-back-end check: True",
+   "mojo dv01 gpu 10500 f64: cross-back-end check: False",
+   "cpp dv01 gpu 10500 f64: cross-back-end check: True",
+   "jax dv01 gpu 10500 f64: cross-back-end check: True"
   ]
  }
 }

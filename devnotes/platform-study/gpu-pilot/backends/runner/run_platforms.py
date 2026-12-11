@@ -2650,6 +2650,7 @@ def main():
     if a.no_report:
         log(f"done in {(time.perf_counter() - t_all) / 60:.1f} min (--no-report: reports not written; run --recheck)")
         return
+    cross = dv01_cross(a.out, R.results)                  # sets the f64 cells' verdicts first (laptop fix 6)
     res_all = {"stage": a.stage, "machine": mach, "cuts": cuts, "platforms": R.results,
                "minutes": (time.perf_counter() - t_all) / 60, "predicted_minutes": total_min(P)}
     with open(os.path.join(a.out, f"results-{a.stage}.json"), "w") as f:
@@ -2669,7 +2670,7 @@ def main():
             f"{res_all['minutes']:.1f} min elapsed against {res_all['predicted_minutes']:.1f} predicted. Anomalies: "
             f"DIAGNOSTICS.md; output agreement: agreement.md; every command: runs.jsonl; machine state at 1 Hz: "
             f"samples.csv.\n\n" + txt + "\n## Pass / fail\n\n" + pass_fail(R.results) + "\n" +
-            combined(R.results, a, cuts).split("\n", 2)[2] + "\n" + asset_table(R.results) + "\n" +
+            combined(R.results, a, cuts).split("\n", 2)[2] + "\n" + cross + "\n" + asset_table(R.results) + "\n" +
             extra_tables(R.results, R.drift) + "\n" + runs_tables(runs) + "\n" + setup_table(a.out)))
     log(f"done in {res_all['minutes']:.1f} min: {a.out}/summary-{a.stage}.md, DIAGNOSTICS.md, agreement.md")
 
@@ -2753,6 +2754,19 @@ def recheck(a):
                     changed.append(f"{name} precision {y['model']} {y['part']} {y['book']} {y['precision']} vs "
                                    f"{y['against']}: {('PASS' if x.get('pass') else 'FAIL') if x else 'not run'} -> "
                                    f"{'PASS' if y.get('pass') else 'FAIL'}")
+    before = {(nm, json.dumps(c.get("_key"))): c.get("check", {}).get("pass")
+              for nm, r in res_all["platforms"].items() for c in r.get("cases", [])}
+    cross = dv01_cross(a.out, res_all["platforms"])
+    for nm, r in res_all["platforms"].items():
+        for c in r.get("cases", []):
+            if "cross_back_end" in c.get("check", {}):
+                k = jkey(c.get("_key", ""))
+                if before.get((nm, json.dumps(c.get("_key")))) != c["check"].get("pass"):
+                    changed.append(f"{nm} {c.get('model')} {c.get('part')} {c.get('book')} {c.get('precision')}: "
+                                   f"cross-back-end check: {c['check'].get('pass')}")
+                J2 = Journal(os.path.join(a.out, nm, "journal.jsonl"), False)
+                if k in J2.done and J2.done[k].get("check") != c["check"]:
+                    rec = dict(J2.done[k]); rec["check"] = c["check"]; J2.put(k, rec)
     res_all["rechecked"] = {"time": D.now_iso(), "changed": changed}
     with open(rp, "w") as f:
         f.write(D.scrub(json.dumps(res_all, indent=1, default=str)))
@@ -2780,11 +2794,109 @@ def recheck(a):
     with open(sp, "w") as f:
         f.write(D.scrub(head.rstrip("\n") + note + "\n## Pass / fail\n\n" + pass_fail(results) + "\n" +
                         combined(results, a, res_all.get("cuts") or []).split("\n", 2)[2] + "\n" +
-                        asset_table(results) + "\n" + extra_tables(results, drift) + "\n" + runs_tables(runs) +
-                        "\n" + setup_table(a.out)))
+                        cross + "\n" + asset_table(results) + "\n" + extra_tables(results, drift) + "\n" +
+                        runs_tables(runs) + "\n" + setup_table(a.out)))
     for ln in changed:
         print(ln)
     print(f"recheck: {len(changed)} verdicts changed; written {rp}, {sp}, DIAGNOSTICS.md, agreement.md")
+
+
+def dv01_cross(out, results):
+    """Laptop fix 6: the DV01 books without a reference (the GPU's 10,500 in f64 and 35,000 in f32, policy n =
+    shipped policy n mod 14): each platform's outputs against the median of the other platforms', per value, with
+    item 1's rule, the shipped book's per-value tolerance carried through the N/14 repeats of the shipped book:
+    dv01 and cs01 within (N/14) x (1e-6 + 1e-7 |shipped reference|), the checker's dv01/cs01 tolerance; each policy's
+    liability_pv within the checker's 1e-12 |its shipped policy's reference| (a per-policy value, no repeats).
+    f64 cells get a verdict (stored in their check as cross_back_end, pass); f32 cells are information (the
+    precision test judges f32). Also information: each platform against N/14 x the shipped reference. Returns the
+    report section (markdown)."""
+    L = ["## DV01 books without a reference: each platform against the median of the others", "",
+         "Per value, with the tolerance of the shipped book carried through the N/14 repeats (laptop fix 6): dv01 and "
+         "cs01 within (N/14) x (1e-6 + 1e-7 x |shipped reference|), liability_pv per policy within 1e-12 x |shipped "
+         "reference|. f64: verdict; f32: information (largest error / tolerance; the precision test judges f32). "
+         "'vs N/14 x shipped' is information: the exact-arithmetic value of the book.", "",
+         "| model | precision | book | platform | others | dv01 within | cs01 within | liability_pv within | "
+         "largest err / tol (dv01, cs01, liability_pv) | vs N/14 x shipped: largest err / tol (dv01, cs01) | "
+         "result |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    rows = 0
+    for m in sorted({c.get("model") for r in results.values() for c in r.get("cases", [])
+                     if c.get("model") in KIT_MODEL and "levels" in sched(c.get("model"))}):
+        s = sched(m)
+        ind = os.path.join(os.path.normpath(os.path.join(BACK, "schedule", s["check"]["inputs_dir"])), "dv01")
+        try:
+            rep = json.load(open(os.path.join(ind, "report.json")))
+            pv_ref = np.array([[[float.fromhex(rep["liability_pv"][f"{mm},{i},{k}"]) for k in [-1] + rep["keys"]]
+                                for mm in rep["months"]] for i in rep["ids"]])
+            ref = {"dv01.bin": np.fromfile(os.path.join(ind, "report_dv01.bin"), "<f8"),
+                   "cs01.bin": np.fromfile(os.path.join(ind, "report_cs01.bin"), "<f8")}
+        except (OSError, KeyError, ValueError) as e:
+            L.append(f"\n(not made for {m}: reference not readable: {type(e).__name__}: {e})")
+            continue
+        P = pv_ref.shape[0]
+        cells = {}
+        for name, r in results.items():
+            for c in r.get("cases", []):
+                b = str(c.get("book"))
+                if c.get("model") != m or not c.get("ok") or b in ("shipped", "twins1050", "timing"):
+                    continue
+                d = os.path.join(out, name, "tmp", m, f"{c['part']}-{c.get('precision')}", b)
+                fs = {f: os.path.join(d, f) for f in ("dv01.bin", "cs01.bin", "liability_pv.bin")}
+                if all(os.path.isfile(p) for p in fs.values()):
+                    cells.setdefault((c["part"], c.get("precision"), b), {})[name] = (c, {f: np.fromfile(p, "<f8")
+                                                                                         for f, p in fs.items()})
+        for (part, prec, b), byp in sorted(cells.items()):
+            N = int(b)
+            reps = N / P
+            tol = {f: reps * (1e-6 + 1e-7 * np.abs(ref[f])) for f in ref}
+            tol["liability_pv.bin"] = 1e-12 * np.abs(np.array([pv_ref[n % P] for n in range(N)]).ravel())
+            for name, (c, V) in sorted(byp.items()):
+                oth = [w for nm, (_, w) in byp.items() if nm != name]
+                if len(oth) < 2:
+                    continue
+                res = {"others": sorted(nm for nm in byp if nm != name), "rule": "median of the others; dv01/cs01 "
+                       "(N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|"}
+                ok_all = True
+                for f in ("dv01.bin", "cs01.bin", "liability_pv.bin"):
+                    x = V[f]
+                    med = np.median(np.array([w[f] for w in oth if w[f].size == x.size]), axis=0) \
+                        if all(w[f].size == x.size for w in oth) else None
+                    if med is None or x.size != tol[f].size:
+                        res[f] = {"error": "sizes differ"}; ok_all = False
+                        continue
+                    err = np.abs(x - med)
+                    ok = (err <= tol[f]) | (x == med)
+                    res[f] = {"values": int(x.size), "within": int(ok.sum()),
+                              "max_err_over_tol": float(np.max(err / np.where(tol[f] > 0, tol[f], 1e-300))),
+                              "max_rel": float(np.max(err / np.maximum(np.abs(med), 1e-300)))}
+                    if f in ref:
+                        e2 = np.abs(x - reps * ref[f])
+                        res[f]["vs_shipped_x_reps_max_err_over_tol"] = float(np.max(e2 / tol[f]))
+                    ok_all &= bool(ok.all())
+                res["pass"] = ok_all if prec == "f64" else None
+                if prec != "f64":
+                    res["float32"] = True
+                chk = c.setdefault("check", {})
+                chk["cross_back_end"] = res
+                if prec == "f64":
+                    chk["pass"] = ok_all
+                    chk["note"] = "no reference for this book: judged against the median of the other platforms (fix 6)"
+
+                def w(f):
+                    q = res.get(f, {})
+                    return f"{q.get('within', '?')}/{q.get('values', '?')}"
+
+                def g(f, k="max_err_over_tol"):
+                    v = res.get(f, {}).get(k)
+                    return "n/a" if v is None else f"{v:.3g}"
+                L.append(f"| {m} | {prec} | {b} | {name} | {len(oth)} | {w('dv01.bin')} | {w('cs01.bin')} | "
+                         f"{w('liability_pv.bin')} | {g('dv01.bin')}, {g('cs01.bin')}, {g('liability_pv.bin')} | "
+                         f"{g('dv01.bin', 'vs_shipped_x_reps_max_err_over_tol')}, "
+                         f"{g('cs01.bin', 'vs_shipped_x_reps_max_err_over_tol')} | "
+                         f"{'pass' if res['pass'] else 'FAIL' if res['pass'] is False else 'information'} |")
+                rows += 1
+    if not rows:
+        L.append("| (no DV01 book without a reference was run by two or more other platforms) |||||||||||")
+    return "\n".join(L) + "\n"
 
 
 def _pkey(x):

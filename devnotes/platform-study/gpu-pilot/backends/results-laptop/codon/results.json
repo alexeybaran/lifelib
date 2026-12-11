@@ -8123,14 +8123,46 @@
    },
    "_key": "[\"run\", \"gpu-run\", \"dv01\", \"10500\", \"f64\", \"~/claude/lifelib/devnotes/platform-study/gpu-pilot/backends/results-laptop/codon/tmp/dv01/gpu-f64/10500\"]",
    "check": {
-    "pass": null,
-    "note": "no reference for this book",
+    "pass": true,
+    "note": "no reference for this book: judged against the median of the other platforms (fix 6)",
     "device_order": {
      "file": "dv01_device.bin",
      "total_dv01_t0_rel": 2.671326209162891e-10,
      "limit": 0.005,
      "pass": true,
      "max_rel_per_value": 3.691561810026964e-07
+    },
+    "cross_back_end": {
+     "others": [
+      "cpp",
+      "dotnet",
+      "jax",
+      "julia",
+      "mojo",
+      "rust"
+     ],
+     "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+     "dv01.bin": {
+      "values": 36,
+      "within": 36,
+      "max_err_over_tol": 0.0,
+      "max_rel": 0.0,
+      "vs_shipped_x_reps_max_err_over_tol": 0.23936702301049026
+     },
+     "cs01.bin": {
+      "values": 36,
+      "within": 36,
+      "max_err_over_tol": 6.289247498711701e-07,
+      "max_rel": 1.0926665024592912e-13,
+      "vs_shipped_x_reps_max_err_over_tol": 0.00029573439345551873
+     },
+     "liability_pv.bin": {
+      "values": 409500,
+      "within": 409500,
+      "max_err_over_tol": 0.00042361589142279904,
+      "max_rel": 4.2361589142277343e-16
+     },
+     "pass": true
     }
    }
   },
@@ -8432,6 +8464,39 @@
      "limit": 0.005,
      "pass": true,
      "max_rel_per_value": 0.07720408759124088
+    },
+    "cross_back_end": {
+     "others": [
+      "cpp",
+      "dotnet",
+      "jax",
+      "julia",
+      "mojo",
+      "rust"
+     ],
+     "rule": "median of the others; dv01/cs01 (N/14) x (1e-6 + 1e-7 |shipped ref|), liability_pv 1e-12 |shipped ref|",
+     "dv01.bin": {
+      "values": 36,
+      "within": 17,
+      "max_err_over_tol": 5910.567630005236,
+      "max_rel": 0.0024271844660194173,
+      "vs_shipped_x_reps_max_err_over_tol": 100587.6156211989
+     },
+     "cs01.bin": {
+      "values": 36,
+      "within": 12,
+      "max_err_over_tol": 352.0717241794126,
+      "max_rel": 3.767359879746657e-05,
+      "vs_shipped_x_reps_max_err_over_tol": 6443.071441763733
+     },
+     "liability_pv.bin": {
+      "values": 1365000,
+      "within": 1325000,
+      "max_err_over_tol": 161987.71678071344,
+      "max_rel": 1.6198800754183767e-07
+     },
+     "pass": null,
+     "float32": true
     }
    }
   },

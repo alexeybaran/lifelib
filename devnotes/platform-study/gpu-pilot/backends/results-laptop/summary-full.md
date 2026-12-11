@@ -37,6 +37,8 @@ Re-judged from the saved outputs at 2026-12-11T02:08:13Z (runner --recheck; noth
 
 Re-judged from the saved outputs at 2026-12-11T02:17:28Z (runner --recheck; nothing was run): 10 verdicts changed (results-full.json: rechecked).
 
+Re-judged from the saved outputs at 2026-12-11T02:20:12Z (runner --recheck; nothing was run): 7 verdicts changed (results-full.json: rechecked).
+
 ## Pass / fail
 
 | platform | data-prep | loop/GPU checks pass | gpu-check-cpu ok | recursive checks pass | precision tests pass | errors |
@@ -45,7 +47,7 @@ Re-judged from the saved outputs at 2026-12-11T02:17:28Z (runner --recheck; noth
 | rust | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
 | dotnet | 3/4 | 45/47 | - | 12/12 | 14/15 | 5 |
 | codon | 4/4 | 47/47 | - | 12/12 | 15/15 | 0 |
-| mojo | 4/4 | 42/47 | - | 3/12 | 12/15 | 9 |
+| mojo | 4/4 | 41/47 | - | 3/12 | 12/15 | 9 |
 | incumbent | 0/0 | 0/0 | - | 12/12 | 0/0 | 0 |
 | cpp | 4/4 | 47/47 | - | 0/0 | 15/15 | 0 |
 | jax | 4/4 | 44/44 | - | 0/0 | 16/16 | 0 |
@@ -96,13 +98,13 @@ Stage `full`. Seconds are the best timed pass (recursive: the kit's warm pass, t
 | platform | recursive 1w | recursive 8w | loop f64 1w | loop f64 8w | loop f32 8w | GPU f32 | GPU f64 | GPU f32 / loop f64 8w |
 |---|---|---|---|---|---|---|---|---|
 | incumbent (baseline) | 6.308 s @ 1,050 (166/s; pass) | 1.361 s @ 1,050 (772/s; pass) | n/a | n/a | n/a | n/a | n/a |  |
-| julia | 13.809 s @ 1,050 (76/s, x0.5; pass) | 2.575 s @ 1,050 (408/s, x0.5; pass) | 3.203 s @ 1,050 (328/s, x2.0; pass) | 0.487 s @ 1,050 (2,156/s, x2.8; pass) | 0.411 s @ 1,050 (2,554/s, x3.3; rel 1.8e-01) | 0.387 s @ 35,000 (90,476/s, x117.2; n/a) | 1.793 s @ 10,500 (5,855/s, x7.6; n/a) | x42.0 |
-| rust | 7.846 s @ 1,050 (134/s, x0.8; pass) | 1.551 s @ 1,050 (677/s, x0.9; pass) | 3.155 s @ 1,050 (333/s, x2.0; pass) | 0.501 s @ 1,050 (2,098/s, x2.7; pass) | 0.462 s @ 1,050 (2,274/s, x2.9; rel 1.7e-01) | 0.817 s @ 35,000 (42,840/s, x55.5; n/a) | 1.456 s @ 10,500 (7,210/s, x9.3; n/a) | x20.4 |
-| dotnet | 9.889 s @ 1,050 (106/s, x0.6; pass) | 1.958 s @ 1,050 (536/s, x0.7; pass) | 4.635 s @ 1,050 (227/s, x1.4; pass) | 0.697 s @ 1,050 (1,506/s, x2.0; pass) | 0.664 s @ 1,050 (1,581/s, x2.0; rel 1.8e-01) | 0.392 s @ 35,000 (89,214/s, x115.6; n/a) | 1.522 s @ 10,500 (6,899/s, x8.9; n/a) | x59.3 |
-| codon | 8.700 s @ 1,050 (121/s, x0.7; pass) | 1.484 s @ 1,050 (708/s, x0.9; pass) | 2.983 s @ 1,050 (352/s, x2.1; pass) | 0.493 s @ 1,050 (2,128/s, x2.8; pass) | 0.476 s @ 1,050 (2,207/s, x2.9; rel 1.7e-01) | 0.625 s @ 35,000 (55,982/s, x72.5; n/a) | 1.920 s @ 10,500 (5,468/s, x7.1; n/a) | x26.3 |
-| mojo | 24.675 s @ 1,050 (43/s, x0.3; pass) | 4.481 s @ 1,050 (234/s, x0.3; pass) | 3.338 s @ 1,050 (315/s, x1.9; pass) | 0.582 s @ 1,050 (1,804/s, x2.3; pass) | 0.511 s @ 1,050 (2,053/s, x2.7; rel 1.7e-01) | 0.908 s @ 35,000 (38,546/s, x49.9; n/a) | 2.731 s @ 10,500 (3,845/s, x5.0; n/a) | x21.4 |
-| cpp | n/a | n/a | 2.888 s @ 1,050 (364/s, x2.2; pass) | 0.454 s @ 1,050 (2,313/s, x3.0; pass) | 0.421 s @ 1,050 (2,492/s, x3.2; rel 1.7e-01) | 0.644 s @ 35,000 (54,329/s, x70.4; n/a) | 2.224 s @ 10,500 (4,722/s, x6.1; n/a) | x23.5 |
-| jax | n/a | n/a | 17.757 s @ 1,050 (59/s, x0.4; pass) | 4.999 s @ 1,050 (210/s, x0.3; pass) | 3.761 s @ 1,050 (279/s, x0.4; rel 1.7e-01) | 6.405 s @ 35,000 (5,464/s, x7.1; n/a) | 9.152 s @ 10,500 (1,147/s, x1.5; n/a) | x26.0 |
+| julia | 13.809 s @ 1,050 (76/s, x0.5; pass) | 2.575 s @ 1,050 (408/s, x0.5; pass) | 3.203 s @ 1,050 (328/s, x2.0; pass) | 0.487 s @ 1,050 (2,156/s, x2.8; pass) | 0.411 s @ 1,050 (2,554/s, x3.3; rel 1.8e-01) | 0.387 s @ 35,000 (90,476/s, x117.2; n/a) | 1.793 s @ 10,500 (5,855/s, x7.6; pass) | x42.0 |
+| rust | 7.846 s @ 1,050 (134/s, x0.8; pass) | 1.551 s @ 1,050 (677/s, x0.9; pass) | 3.155 s @ 1,050 (333/s, x2.0; pass) | 0.501 s @ 1,050 (2,098/s, x2.7; pass) | 0.462 s @ 1,050 (2,274/s, x2.9; rel 1.7e-01) | 0.817 s @ 35,000 (42,840/s, x55.5; n/a) | 1.456 s @ 10,500 (7,210/s, x9.3; pass) | x20.4 |
+| dotnet | 9.889 s @ 1,050 (106/s, x0.6; pass) | 1.958 s @ 1,050 (536/s, x0.7; pass) | 4.635 s @ 1,050 (227/s, x1.4; pass) | 0.697 s @ 1,050 (1,506/s, x2.0; pass) | 0.664 s @ 1,050 (1,581/s, x2.0; rel 1.8e-01) | 0.392 s @ 35,000 (89,214/s, x115.6; n/a) | 1.522 s @ 10,500 (6,899/s, x8.9; pass) | x59.3 |
+| codon | 8.700 s @ 1,050 (121/s, x0.7; pass) | 1.484 s @ 1,050 (708/s, x0.9; pass) | 2.983 s @ 1,050 (352/s, x2.1; pass) | 0.493 s @ 1,050 (2,128/s, x2.8; pass) | 0.476 s @ 1,050 (2,207/s, x2.9; rel 1.7e-01) | 0.625 s @ 35,000 (55,982/s, x72.5; n/a) | 1.920 s @ 10,500 (5,468/s, x7.1; pass) | x26.3 |
+| mojo | 24.675 s @ 1,050 (43/s, x0.3; pass) | 4.481 s @ 1,050 (234/s, x0.3; pass) | 3.338 s @ 1,050 (315/s, x1.9; pass) | 0.582 s @ 1,050 (1,804/s, x2.3; pass) | 0.511 s @ 1,050 (2,053/s, x2.7; rel 1.7e-01) | 0.908 s @ 35,000 (38,546/s, x49.9; n/a) | 2.731 s @ 10,500 (3,845/s, x5.0; FAIL) | x21.4 |
+| cpp | n/a | n/a | 2.888 s @ 1,050 (364/s, x2.2; pass) | 0.454 s @ 1,050 (2,313/s, x3.0; pass) | 0.421 s @ 1,050 (2,492/s, x3.2; rel 1.7e-01) | 0.644 s @ 35,000 (54,329/s, x70.4; n/a) | 2.224 s @ 10,500 (4,722/s, x6.1; pass) | x23.5 |
+| jax | n/a | n/a | 17.757 s @ 1,050 (59/s, x0.4; pass) | 4.999 s @ 1,050 (210/s, x0.3; pass) | 3.761 s @ 1,050 (279/s, x0.4; rel 1.7e-01) | 6.405 s @ 35,000 (5,464/s, x7.1; n/a) | 9.152 s @ 10,500 (1,147/s, x1.5; pass) | x26.0 |
 
 ## GPU: fixed cost and per-policy cost
 
@@ -267,6 +269,27 @@ Device memory per 1,000 policies is derived the same way from the two books' pea
 - jax gpu ulsg 1000000 x1 f64: predicted 47 s
 - jax gpu va 1000000 x1 f64: predicted 75 s
 
+
+## DV01 books without a reference: each platform against the median of the others
+
+Per value, with the tolerance of the shipped book carried through the N/14 repeats (laptop fix 6): dv01 and cs01 within (N/14) x (1e-6 + 1e-7 x |shipped reference|), liability_pv per policy within 1e-12 x |shipped reference|. f64: verdict; f32: information (largest error / tolerance; the precision test judges f32). 'vs N/14 x shipped' is information: the exact-arithmetic value of the book.
+
+| model | precision | book | platform | others | dv01 within | cs01 within | liability_pv within | largest err / tol (dv01, cs01, liability_pv) | vs N/14 x shipped: largest err / tol (dv01, cs01) | result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dv01 | f32 | 35000 | codon | 6 | 17/36 | 12/36 | 1325000/1365000 | 5.91e+03, 352, 1.62e+05 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | cpp | 6 | 17/36 | 12/36 | 1325000/1365000 | 5.91e+03, 176, 1.62e+05 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | dotnet | 6 | 24/36 | 12/36 | 1325000/1365000 | 6.75e+03, 352, 8.1e+04 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | jax | 6 | 1/36 | 8/36 | 475000/1365000 | 4.11e+04, 1.11e+03, 1.84e+06 | 1.25e+05, 7.55e+03 | information |
+| dv01 | f32 | 35000 | julia | 6 | 19/36 | 12/36 | 1292500/1365000 | 1.35e+04, 176, 4.55e+05 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f32 | 35000 | mojo | 6 | 1/36 | 0/36 | 65000/1365000 | 4.54e+04, 9.57e+06, 1e+12 | 1.09e+05, 9.57e+06 | information |
+| dv01 | f32 | 35000 | rust | 6 | 24/36 | 12/36 | 1325000/1365000 | 6.75e+03, 176, 8.1e+04 | 1.01e+05, 6.44e+03 | information |
+| dv01 | f64 | 10500 | codon | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.29e-07, 0.000424 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | cpp | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.21e-07, 0.000424 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | dotnet | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.29e-07, 0.000423 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | jax | 6 | 36/36 | 36/36 | 409500/409500 | 2.83e-05, 6.28e-07, 0.00305 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | julia | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.21e-07, 0.00151 | 0.239, 0.000296 | pass |
+| dv01 | f64 | 10500 | mojo | 6 | 36/36 | 35/36 | 19500/409500 | 0, 3.41e+06, 1e+12 | 0.239, 3.41e+06 | FAIL |
+| dv01 | f64 | 10500 | rust | 6 | 36/36 | 36/36 | 409500/409500 | 0, 6.22e-07, 0.000423 | 0.239, 0.000296 | pass |
 
 ## Asset step
 
