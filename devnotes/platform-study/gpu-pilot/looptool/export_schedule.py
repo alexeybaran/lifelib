@@ -310,9 +310,10 @@ class Exporter:
                    "; constant tests folded]"
         return txt
 
-    def export(self, results):
+    def export(self, results, *, translator=JTrans):
         S, g, m = self.S, self.g, self.g.m
-        g.loop()                       # sets the same derived state the C# loop form uses (chunk_of, exported)
+        if translator is JTrans:
+            g.loop()                   # compatibility check against the C# loop form
         dl = {k: S.delay.get(k, 0) for k in g.month_keys}
         dmax = max(dl.values()) if dl else 0
         fields = []
@@ -330,7 +331,7 @@ class Exporter:
         for k in S.const_order:
             i = S.insts[k]
             consts.append({"name": i.name, "type": TY[i.type], "formula": self.formula(i),
-                           **JTrans(self, i, "init").body(i.type)})
+                           **translator(self, i, "init").body(i.type)})
         month = []
         for k in g.month_keys:
             i = S.insts[k]
@@ -339,7 +340,7 @@ class Exporter:
                 e["ring_depth"] = S.hist_depth[k]
                 e["ring_size"] = ring_size(S.hist_depth[k])
             e["formula"] = self.formula(i)
-            e.update(JTrans(self, i, "month").body(i.type))
+            e.update(translator(self, i, "month").body(i.type))
             month.append(e)
         fkeys = [k for k in S.month_order if k in S.func_needed] + [k for k in S.func_needed if k not in S.month_order]
         pure = []
@@ -347,12 +348,12 @@ class Exporter:
             i = S.insts[k]
             pure.append({"name": i.name, "type": TY[i.type], "params": ["t"] + list(i.generic),
                          "month_cached": bool(k in S.lazy and not i.generic), "formula": self.formula(i),
-                         **JTrans(self, i, "func").body(i.type)})
+                         **translator(self, i, "func").body(i.type)})
         keyed = []
         for k in g._keyed_order():
             i = S.insts[k]
             keyed.append({"name": i.name, "type": TY[i.type], "params": list(i.cell.params),
-                          "formula": self.formula(i), **JTrans(self, i, "keyed").body(i.type)})
+                          "formula": self.formula(i), **translator(self, i, "keyed").body(i.type)})
         rewrites = []
         for i in S.insts.values():
             for r in getattr(i.fdef, "_rewrites", []):

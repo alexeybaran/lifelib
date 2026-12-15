@@ -223,6 +223,13 @@ function ex(g::G, n, b::B)
     P = fp(g, n)
     E(k) = ex(g, n[k], b)[1]
     F(k) = (x = ex(g, n[k], b); conv(x[1], x[2], P))
+    if op == "native"
+        code = n["julia"]
+        for (i, arg) in enumerate(n["args"])
+            code = replace(code, "{$(i-1)}" => ex(g, arg, b)[1])
+        end
+        return code, nothing
+    end
     if op == "const"
         v = n["value"]
         ty == "f64" && return flit(v, P), P
@@ -348,7 +355,9 @@ end
 function stmts(g::G, io, L, b::B, ind, rtype)
     for s in L
         k = s["s"]
-        if k == "let"
+        if k == "native_assign"
+            println(io, ind, "l_", jid(s["name"]), " = ", ex(g, s["x"], b)[1])
+        elseif k == "let"
             x, px = ex(g, s["x"], b)
             println(io, ind, "l_", jid(s["name"]), " = ", conv(x, px, get(b.lfp, s["name"], nothing)))
         elseif k == "set_param"

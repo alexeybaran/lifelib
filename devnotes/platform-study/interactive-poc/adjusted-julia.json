@@ -1,0 +1,21 @@
+{
+  "myga": {},
+  "ulsg": {
+    "is_lapsed": "0c1b99d9b22fecd6ba18c7b93ee9248a3a34c407212c764dafa3566766173fcf",
+    "mort_improve_factor": "648534067839e7c1ddb2f919f9ee46a3e2f9be7355064089def3151796b57277",
+    "pols_lapse_grace": "cff9c14bd90a3ee1f70f9eb26bb637dfcfe57107e67f67333e172910199dc5ce"
+  },
+  "va": {
+    "asset_charge_pp": "6783b4f363fe0bf7fc2646fa9bcdb43e7db2d86679d32bc836018fda9135bd8f",
+    "av_pp": "99ea6ae0917ea23b6120c2d201f14d99de1da8ccfc1938eb4e0c3bd27194dfe5",
+    "av_pp_at": "e0bb9a979e8e9a60705b814cb74f7ae8d9c74a431f19d3f9ebf7ae069e007060",
+    "av_pp_init": "06d58d172dff3c0ab0a4ee212c7126db699f03a6b55c6be40eaa79296225578c",
+    "bonus_pp": "d3096f59ee82000cb70e276c2ff5207f1a350ab85e74e190808c2ade368a7030",
+    "fund_expense_pp": "8073ac5f0c8d555060a544667ccaca90cc9d889242ed3d631780327a8d275568",
+    "lapse_wd_factor": "8b052168252b28f5e0d52b65cb056ba549499a358c6f674f1813cda8379ab424",
+    "phi_glwb": "ed9706622c5c3d85d6674fd9e27a77a7942df647d9f50b9fbe6d8acab8d63c18",
+    "rb_prior_anniv_pp": "ab26423ed0fa0cc58f436d1e65c8a8994557b22e0976d5fec281e77201b9e3c7",
+    "sa_pp": "bef968d85682356a06922742364162531a30a616e41bc94110c56ad06075ad09",
+    "sa_pp_at": "163654b282ddcc55c2f0d0a1c9f9713bfa0f4bb2e8aa27572ef6342de1a62dc9"
+  }
+}

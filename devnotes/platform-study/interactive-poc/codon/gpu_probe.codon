@@ -1,0 +1,12 @@
+# Smoke test of Codon's native NVPTX toolchain, GPU driver and host/device transfer.
+import gpu
+
+@gpu.kernel
+def update(xs):
+    i = gpu.thread.x
+    xs[i] = xs[i] * 2.0
+
+values = [1.0, 3.0]
+update(values, grid=1, block=2)
+assert values == [2.0, 6.0]
+print("native Codon GPU probe passed")

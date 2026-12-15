@@ -87,11 +87,12 @@ def unsupported(inst, model):
     return sorted(set(out))
 
 
-def build(cfg, base_dir):
-    m = Model(cfg, base_dir)
+def build(cfg, base_dir, *, model=None, prepare_types=None):
+    m = Model(cfg, base_dir) if model is None else model
     problems = []
     insts, roots = specialise(m, problems)
-    type_warnings = TypeInfer(m, insts).run()
+    type_warnings = (TypeInfer(m, insts).run() if prepare_types is None
+                     else prepare_types(m, insts))
     an = Analyzer(m, insts)
     tp = m.time_param
     lookback_bounds = cfg.get("lookback_bounds", {})

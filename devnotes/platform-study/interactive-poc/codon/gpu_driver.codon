@@ -1,0 +1,104 @@
+# Device storage is private to each policy. The final reduction stays on device per chunk.
+@gpu.kernel
+def project_chunk(book: Book, rows: Ptr[int], first: int, n: int, si: Ptr[int], sf: Ptr[Real],
+                  sb: Ptr[bool], per_policy: Ptr[float], discrete: Ptr[int], errors: Ptr[int]):
+    lane = gpu.block.x * gpu.block.dim.x + gpu.thread.x
+    if lane < n:
+        st = State(book, si + lane * STATE_I, sf + lane * STATE_F, sb + lane * STATE_B)
+        results = per_policy + lane * (NQ * T)
+        for k in range(NQ * T):
+            results[k] = 0.0
+        dp = Ptr[int]()
+        if discrete:
+            dp = discrete + lane * (NDISC * T)
+            for k in range(NDISC * T):
+                dp[k] = 0
+        run_policy(st, rows[first + lane], results, dp)
+        errors[lane] = st.err
+
+@gpu.kernel
+def reduce_chunk(n: int, per_policy: Ptr[float], totals: Ptr[float]):
+    index = gpu.block.x * gpu.block.dim.x + gpu.thread.x
+    if index < NQ * T:
+        total = 0.0
+        for lane in range(n):
+            total += per_policy[lane * (NQ * T) + index]
+        totals[index] = total
+
+def gpu_main():
+    inputs = sys.argv[1]
+    book = sys.argv[2]
+    output = sys.argv[3]
+    reps = int(sys.argv[4])
+    shipped = book == "shipped"
+    n = P if shipped else (TIMING if book == "timing" else int(book))
+    chunk = min(n, 256)
+    width = NQ * T
+    before = now()
+    load_data(inputs)
+    device_book = upload_book()
+    rows = [i % P for i in range(n)]
+    if not shipped:
+        rows.sort(key=lambda i: -SHIPPED_HORIZONS[i])
+    device_rows = gpu.Memory._alloc(n, int)
+    device_rows._write(rows._ptr, n)
+    h2d = now() - before
+    si = gpu.Memory._alloc(chunk * STATE_I, int)
+    sf = gpu.Memory._alloc(chunk * STATE_F, Real)
+    sb = gpu.Memory._alloc(chunk * STATE_B, bool)
+    values = gpu.Memory._alloc(chunk * width, float)
+    discrete = gpu.Memory._alloc(chunk * NDISC * T if shipped else 0, int)
+    sums = gpu.Memory._alloc(width, float)
+    errors = gpu.Memory._alloc(chunk, int)
+    host = Ptr[float](chunk * width if shipped else width)
+    discrete_host = Ptr[int](chunk * NDISC * T if shipped else 0)
+    error_host = Ptr[int](chunk)
+    totals = [0.0] * width
+    runs = list[float]()
+    transfer_s = list[float]()
+    for rep in range(reps + 1):
+        for k in range(width):
+            totals[k] = 0.0
+        computation = 0.0
+        transfer = 0.0
+        for first in range(0, n, chunk):
+            count = min(n - first, chunk)
+            start = now()
+            project_chunk(device_book, Ptr[int](device_rows.ptr), first, count, Ptr[int](si.ptr), Ptr[Real](sf.ptr),
+                          Ptr[bool](sb.ptr), Ptr[float](values.ptr), Ptr[int](discrete.ptr),
+                          Ptr[int](errors.ptr), grid=(count + 127) // 128, block=128)
+            if not shipped:
+                reduce_chunk(count, Ptr[float](values.ptr), Ptr[float](sums.ptr),
+                             grid=(width + 127) // 128, block=128)
+            # A synchronous one-word transfer waits for the default stream.
+            errors._read(error_host, 1)
+            computation += now() - start
+            start = now()
+            errors._read(error_host, count)
+            for i in range(count):
+                if error_host[i]:
+                    raise ValueError(f"GPU policy {first + i} error flags: {error_host[i]}")
+            if shipped:
+                values._read(host, n * width)
+                discrete._read(discrete_host, n * NDISC * T)
+            else:
+                sums._read(host, width)
+                for k in range(width):
+                    totals[k] += host[k]
+            transfer += now() - start
+        runs.append(computation)
+        transfer_s.append(transfer)
+    if shipped:
+        path = output + "/" + SHIPPED_OUT
+        write_bytes(path, host.as_byte(), n * width * 8)
+        write_bytes(output + "/discrete_shipped.bin", discrete_host.as_byte(), n * NDISC * T * 8)
+    else:
+        path = output + "/" + (TIMING_OUT if book == "timing" else f"totals_{n}.bin")
+        write_bytes(path, totals._ptr.as_byte(), width * 8)
+    best = min(runs[1:])
+    print('{"route":"native","policies":' + str(n) + ',"chunk":' + str(chunk)
+          + ',"warmup_s":' + str(runs[0]) + ',"runs_s":' + str(runs[1:])
+          + ',"best_s":' + str(best) + ',"policies_per_s":' + str(n / best)
+          + ',"h2d_s":' + str(h2d) + ',"download_and_reduce_s":' + str(transfer_s[1:]) + '}')
+
+gpu_main()

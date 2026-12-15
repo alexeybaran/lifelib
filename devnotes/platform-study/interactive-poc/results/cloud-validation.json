@@ -1,0 +1,105 @@
+{
+  "lifelib_commit": "9786dece10b87b5c17a573eb98f1e4895248ac88",
+  "toolkit_commit": "cac62ffaca21f09b3815764fb4bd4c7c3d3231f7",
+  "julia_version": "1.13.4",
+  "codon_version": "0.20.8",
+  "cuda_jl_version": "6.6.0",
+  "conditions": "Shared Linux workspace, concurrent builds, no visible NVIDIA device",
+  "models": {
+    "myga": {
+      "recursive_fp64_bit_equal": 110880,
+      "optimized_fp64_pass": 110880,
+      "optimized_fp32_shipped_pass": true
+    },
+    "ulsg": {
+      "recursive_fp64_bit_equal": 102195,
+      "optimized_fp64_pass": 102195,
+      "optimized_fp32_shipped_pass": true
+    },
+    "va": {
+      "recursive_fp64_bit_equal": 338100,
+      "optimized_fp64_pass": 338100,
+      "optimized_fp32_shipped_pass": true
+    }
+  },
+  "julia_myga_recursive_incremental": {
+    "first_method_replacement_s": 0.778131813,
+    "first_edited_query_compile_s": 0.074335931,
+    "dependency_edit_and_query_s": 0.091044492,
+    "assumption_query_compile_s": 0.0
+  },
+  "julia_myga_package_image": {
+    "build_s": 17.532547236,
+    "artifact_bytes": 6289082,
+    "artifact_load_s": 0.050390169,
+    "shipped_residual_compile_s": 0.009375114,
+    "two_worker_timing_residual_compile_s": 7.939133047
+  },
+  "codon_myga_optimized_release_edits": {
+    "arithmetic_edit_build_s": 8.994266207,
+    "dependency_edit_build_s": 8.903623532,
+    "artifact_bytes": 196352,
+    "assumption_edit_to_result_s": 0.090369363,
+    "restored_to_result_s": 0.018834672
+  },
+  "codon_myga_in_memory_optimized": {
+    "model_registration_s": 22.707500941,
+    "combined_compile_and_run_s": 17.274844379,
+    "best_internal_pass_s": 0.001744327
+  },
+  "gpu_device_execution": "unverified",
+  "gpu_compile": {
+    "julia_cuda_ptx": "MYGA, ULSG and VA in FP32 and FP64",
+    "codon_native_binaries": "MYGA, ULSG and VA in FP32 and FP64",
+    "codon_device_layout_cpu": "MYGA FP64, all 110880 shipped reference values"
+  },
+  "codon_myga_recursive_jit_dispatch": {
+    "initial_compile_and_data_loading_s": 15.403261048,
+    "warm_repeat_query_s": 4.1422e-05,
+    "assumption_edit_and_query_s": 0.008051122,
+    "arithmetic_edit_and_query_s": 33.070325095,
+    "dependency_edit_and_query_s": 44.307209049
+  },
+  "myga_intermediate_cells": {
+    "julia_equal": 43177,
+    "codon_equal": 43177
+  },
+  "julia_va_timing_inline_modes": {
+    "automatic": {
+      "cold_compile_s": 22.700436734,
+      "warm_pass_s": 7.463485949
+    },
+    "forced": {
+      "cold_compile_s": 99.804166691,
+      "warm_pass_s": 1.788959035
+    }
+  },
+  "optimized_revision_checks": {
+    "julia": [
+      "myga",
+      "ulsg",
+      "va"
+    ],
+    "codon": [
+      "myga",
+      "ulsg",
+      "va"
+    ]
+  },
+  "julia_va_optimized_auto_edits": {
+    "arithmetic_edit_s": 14.20857152,
+    "dependency_edit_s": 16.108172891
+  },
+  "production_reload_fp64": {
+    "julia": [
+      "myga",
+      "ulsg",
+      "va"
+    ],
+    "codon": [
+      "myga",
+      "ulsg",
+      "va"
+    ]
+  }
+}

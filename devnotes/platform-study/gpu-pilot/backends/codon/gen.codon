@@ -194,6 +194,11 @@ class Gen:
         P = self.fp(n)
         cg = self.lang == "codon"
         st = "st" if cg else "s"
+        if op == "native":
+            code = sv(n, "codon")
+            for i, arg in enumerate(n["args"].values()):
+                code = code.replace("{" + str(i) + "}", self.E(arg))
+            return code
         if op == "const":
             if ty == "f64":
                 return self.flit(n["value"], P)
@@ -427,7 +432,9 @@ class Gen:
         semi = "" if cg else ";"
         for s in L.values():
             k = sv(s, "s")
-            if k == "let":
+            if k == "native_assign":
+                out.append(f"{I}l_{sv(s, 'name')} = {self.E(s['x'])}" + semi)
+            elif k == "let":
                 x = self.C(s["x"], self.lfp.get(sv(s, "name"), 0))
                 out.append(f"{I}l_{sv(s, 'name')} = {x}" + semi)
             elif k == "set_param":

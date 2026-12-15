@@ -1,0 +1,28 @@
+# Evaluate the cached scalar cells captured by the pilot's live modelx reference.
+def check_cells(inputs: str):
+    spec = load_json(inputs + "/cells.json")
+    names = [name.as_str() for name in spec["cells"].values()]
+    nargs = spec["nargs"]
+    rows = read_f64(inputs + "/cells_Projection.bin")
+    load_refs(inputs)
+    load_data(inputs)
+    reset_items(1)
+    count = len(rows) // 6
+    mismatches = 0
+    exact = 0
+    for i in range(count):
+        row = 6 * i
+        cell = names[int(rows[row])]
+        policy = int(rows[row + 1])
+        args = [int(rows[row + 2 + j]) for j in range(nargs[cell].as_int())]
+        reference = rows[row + 5]
+        actual = get_Projection(0, policy).call_cell(cell, args)
+        if actual == reference or (actual != actual and reference != reference):
+            exact += 1
+        elif actual != actual or reference != reference or abs(actual - reference) > 1e-6 + 1e-10 * abs(reference):
+            mismatches += 1
+            if mismatches <= 5:
+                print(f"{cell}{args} at policy {policy}: {actual} vs {reference}")
+    print('{"cells":' + str(count) + ',"exact":' + str(exact) + ',"mismatches":' + str(mismatches) + '}')
+    if mismatches:
+        raise ValueError(f"{mismatches} reference cell values failed")
