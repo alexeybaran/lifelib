@@ -1,0 +1,168 @@
+// This template is combined with the native model's Roslyn-rewritten cells.
+
+public struct KernelInputs
+{
+    public ProductData Data;
+    public ProductAssumptions Assumptions;
+    public ArrayView<FormulaStep> Steps;
+    public ArrayView<ReadSlot> Reads;
+    public ArrayView<OutputSlot> Outputs;
+    public ArrayView<NativeStudy.Device.Span> Spans;
+    public ArrayView<REAL> Scratch;
+    public ArrayView<double> Series;
+    public ArrayView<int> Errors;
+    public int Slots, Months, Width, First;
+}
+
+public static class DeviceKernel
+{
+    public static void Replay(Index1D index, KernelInputs input)
+    {
+        int row = (input.First + index.X) % (int)input.Spans.Length;
+        var span = input.Spans[row];
+        var policy = new DevicePolicy {
+            Assumptions = input.Assumptions, Data = input.Data, PolicyRow = row,
+            Reads = input.Reads, Scratch = input.Scratch, Base = input.Slots * index.X,
+        };
+        int terminal = span.FirstOutput;
+        for (int i = span.First; i < span.Last; i++)
+        {
+            var step = input.Steps[i];
+            policy.Cursor = step.ReadStart;
+            policy.Limit = step.ReadEnd;
+            var value = policy.Evaluate(step.Key);
+            if (policy.Failed != 0 || policy.Cursor != policy.Limit || (i == span.HorizonStep && value != span.Horizon))
+            {
+                input.Errors[index] = i + 1;
+                return;
+            }
+            input.Scratch[policy.Base + step.Slot] = value;
+            while (terminal < span.LastOutput && input.Outputs[terminal].AtStep == i)
+            {
+                var output = input.Outputs[terminal++];
+                int address = index.X * input.Width + output.Quantity * input.Months + output.Month;
+                input.Series[address] = input.Scratch[policy.Base + output.Slot];
+            }
+        }
+        input.Errors[index] = 0;
+    }
+
+    public static void Reduce(Index1D i, ArrayView<double> data, ArrayView<double> totals, int count, int width)
+    {
+        double sum = 0;
+        for (int row = 0; row < count; row++) sum += data[row * width + i.X];
+        totals[i] = sum;
+    }
+
+    public static void Run(Accelerator accelerator, InputBook book, Instructions plan,
+                           string bookName, string output, int reps)
+    {
+        const int Capacity = 256;
+        bool shipped = bookName == "shipped";
+        int n = shipped ? book.Policies : bookName == "timing" ? book.TimingPolicies : int.Parse(bookName);
+        int chunks = Math.Min(n, Capacity);
+        int width = book.Months * book.Quantities.Length;
+        using var buffers = new Buffers(accelerator);
+        var watch = Stopwatch.StartNew();
+        var values = buffers.Allocate<double>(chunks * width);
+        var totals = buffers.Allocate<double>(width);
+        var errors = buffers.Allocate<int>(chunks);
+        var input = new KernelInputs {
+            Data = ProductData.Upload(book, buffers), Assumptions = ProductAssumptions.Upload(book, buffers),
+            Steps = buffers.Copy(plan.Steps), Reads = buffers.Copy(plan.Reads), Outputs = buffers.Copy(plan.Outputs),
+            Spans = buffers.Copy(plan.Spans), Scratch = buffers.Allocate<REAL>(chunks * plan.Slots).View,
+            Series = values.View, Errors = errors.View, Slots = plan.Slots, Months = book.Months, Width = width,
+        };
+        accelerator.Synchronize();
+        double h2d = watch.Elapsed.TotalSeconds;
+        watch.Restart();
+        var run = accelerator.LoadAutoGroupedStreamKernel<Index1D, KernelInputs>(Replay);
+        var reduce = accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<double>, ArrayView<double>, int, int>(Reduce);
+        double compile = watch.Elapsed.TotalSeconds;
+        var kernelSeconds = new double[reps + 1];
+        var endToEnd = new double[reps + 1];
+        var report = new double[width];
+        for (int rep = 0; rep <= reps; rep++)
+        {
+            Array.Clear(report);
+            watch.Restart();
+            for (int first = 0; first < n; first += chunks)
+            {
+                input.First = first;
+                int count = Math.Min(chunks, n - first);
+                values.MemSetToZero();
+                accelerator.Synchronize();
+                long start = Stopwatch.GetTimestamp();
+                run(count, input);
+                accelerator.Synchronize();
+                kernelSeconds[rep] += Stopwatch.GetElapsedTime(start).TotalSeconds;
+                if (errors.GetAsArray1D().Take(count).Any(e => e != 0))
+                    throw new InvalidOperationException("GPU execution diverged from its recorded dependencies");
+                if (shipped)
+                {
+                    using var file = File.Create(output);
+                    file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(values.GetAsArray1D().AsSpan()));
+                }
+                else
+                {
+                    reduce(width, values.View, totals.View, count, width);
+                    var part = totals.GetAsArray1D();
+                    for (int i = 0; i < width; i++) report[i] += part[i];
+                }
+            }
+            endToEnd[rep] = watch.Elapsed.TotalSeconds;
+        }
+        if (!shipped)
+        {
+            using var file = File.Create(output);
+            file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(report.AsSpan()));
+        }
+        Console.WriteLine(JsonSerializer.Serialize(new { step = "device_run", policies = n, compile_s = compile,
+            h2d_s = h2d, kernel_s = kernelSeconds, end_to_end_s = endToEnd, allocated_device_bytes = buffers.Bytes }));
+    }
+}
+
+public struct DevicePolicy
+{
+    public ProductData Data;
+    public ProductAssumptions Assumptions;
+    public int PolicyRow;
+    public ArrayView<ReadSlot> Reads;
+    public ArrayView<REAL> Scratch;
+    public int Base, Cursor, Limit, Failed;
+
+    // Compensated expm1/log1p, as in the pilot's portable ILGPU route.
+    public static REAL MonthlyEffectiveRate(REAL rate)
+    {
+        REAL basis = 1 + rate;
+        REAL log = basis == 1 ? rate : basis == 0 ? REAL.NegativeInfinity : XMath.Log(basis) * (rate / (basis - 1));
+        REAL exponent = log / 12;
+        REAL factor = XMath.Exp(exponent);
+        if (factor == 1) return exponent;
+        if (factor == 0 || factor == REAL.PositiveInfinity) return factor - 1;
+        return (factor - 1) * (exponent / XMath.Log(factor));
+    }
+
+    public static long PeriodIndex(long month, long period)
+    {
+        long remainder = month % period;
+        return month / period - (remainder < 0 ? 1 : 0);
+    }
+
+    public static long MonthInPeriod(long month, long period)
+    {
+        long remainder = month % period;
+        return remainder < 0 ? remainder + period : remainder;
+    }
+
+    private REAL Read(CellKey key)
+    {
+        if (Cursor < Limit)
+        {
+            var actual = Reads[Cursor++];
+            if (key.Cell == actual.Key.Cell && key.A == actual.Key.A && key.B == actual.Key.B && key.C == actual.Key.C)
+                return Scratch[Base + actual.Slot];
+        }
+        Failed = 1;
+        return 0;
+    }

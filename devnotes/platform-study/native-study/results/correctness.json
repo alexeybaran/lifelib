@@ -1,0 +1,164 @@
+[
+  {
+    "platform": "cs",
+    "model": "myga",
+    "mode": "recursive",
+    "count": 110880,
+    "exact_value_count": 110880,
+    "max_abs": 0.0,
+    "pass_reference": true
+  },
+  {
+    "platform": "cs",
+    "model": "myga",
+    "mode": "replay",
+    "count": 110880,
+    "exact_value_count": 110880,
+    "max_abs": 0.0,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "myga",
+    "mode": "recursive",
+    "count": 110880,
+    "exact_value_count": 84698,
+    "max_abs": 2.9103830456733704e-11,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "myga",
+    "mode": "replay",
+    "count": 110880,
+    "exact_value_count": 84698,
+    "max_abs": 2.9103830456733704e-11,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "myga",
+    "mode": "device formulas FP64 on host",
+    "count": 110880,
+    "exact_value_count": 84698,
+    "max_abs": 2.9103830456733704e-11,
+    "pass_reference": true
+  },
+  {
+    "platform": "cs",
+    "model": "myga",
+    "mode": "device formulas FP64 on host",
+    "count": 110880,
+    "exact_value_count": 110880,
+    "max_abs": 0.0,
+    "pass_reference": true
+  },
+  {
+    "platform": "cs",
+    "model": "ulsg",
+    "mode": "recursive",
+    "count": 102195,
+    "exact_value_count": 102195,
+    "max_abs": 0.0,
+    "pass_reference": true
+  },
+  {
+    "platform": "cs",
+    "model": "ulsg",
+    "mode": "replay",
+    "count": 102195,
+    "exact_value_count": 102195,
+    "max_abs": 0.0,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "ulsg",
+    "mode": "recursive",
+    "count": 102195,
+    "exact_value_count": 91870,
+    "max_abs": 7.952330633997917e-07,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "ulsg",
+    "mode": "replay",
+    "count": 102195,
+    "exact_value_count": 91870,
+    "max_abs": 7.952330633997917e-07,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "ulsg",
+    "mode": "device formulas FP64 on host",
+    "count": 102195,
+    "exact_value_count": 91870,
+    "max_abs": 7.952330633997917e-07,
+    "pass_reference": true
+  },
+  {
+    "platform": "cs",
+    "model": "ulsg",
+    "mode": "device formulas FP64 on host",
+    "count": 102195,
+    "exact_value_count": 97913,
+    "max_abs": 6.773043423891068e-07,
+    "pass_reference": true
+  },
+  {
+    "platform": "cs",
+    "model": "va",
+    "mode": "recursive",
+    "count": 338100,
+    "exact_value_count": 338100,
+    "max_abs": 0.0,
+    "pass_reference": true
+  },
+  {
+    "platform": "cs",
+    "model": "va",
+    "mode": "replay",
+    "count": 338100,
+    "exact_value_count": 338100,
+    "max_abs": 0.0,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "va",
+    "mode": "recursive",
+    "count": 338100,
+    "exact_value_count": 289835,
+    "max_abs": 1.1823431123048067e-11,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "va",
+    "mode": "replay",
+    "count": 338100,
+    "exact_value_count": 289835,
+    "max_abs": 1.1823431123048067e-11,
+    "pass_reference": true
+  },
+  {
+    "platform": "julia",
+    "model": "va",
+    "mode": "device formulas FP64 on host",
+    "count": 338100,
+    "exact_value_count": 289835,
+    "max_abs": 1.1823431123048067e-11,
+    "pass_reference": true
+  },
+  {
+    "platform": "cs",
+    "model": "va",
+    "mode": "device formulas FP64 on host",
+    "count": 338100,
+    "exact_value_count": 338100,
+    "max_abs": 0.0,
+    "pass_reference": true
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "architecture": "x86_64",
+  "affinity": 3,
+  "gpu_device": false,
+  "cpu_model": "AMD EPYC 9V74",
+  "cpu_cgroup_quota": "200000 100000",
+  "Julia": "1.13.4",
+  "dotnet": "10.0.16 runtime / 10.0.405 SDK",
+  "concurrent_jobs": true
+}
