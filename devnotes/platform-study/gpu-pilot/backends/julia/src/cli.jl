@@ -163,7 +163,7 @@ function loop_build(m, prec)
     is_nested(m) && return nested_loop_build(m, prec)
     GM, meta, gs, ls = model(m, prec)
     M = Base.invokelatest(Host.model_tuple, GM)
-    df, dd, di = Host.layout_data(GM, data_dir(m, meta), GM.P)
+    df, dd, di = Base.invokelatest(Host.layout_data, GM, data_dir(m, meta), M.P)
     t = time_ns()
     Base.invokelatest(Loop.run_book, M, df, dd, di, 1, 1)       # JIT compile of the loop form (one policy)
     bs = ls + (time_ns() - t) / 1e9
@@ -178,7 +178,7 @@ function loop_run(m, book, workers, prec, out)
     GM, meta, _, _ = model(m, prec)
     M = Base.invokelatest(Host.model_tuple, GM)
     N = Host.book_n(meta, book)
-    df, dd, di = Host.layout_data(GM, data_dir(m, meta), GM.P)
+    df, dd, di = Base.invokelatest(Host.layout_data, GM, data_dir(m, meta), M.P)
     shipped = book == "shipped"
     # multi-worker timing books: policies taken longest horizon first (free summation order, 66aa99f7), so the
     # last tasks are short; PILOT_CPU_SORT=0 keeps book order. Per-policy outputs are indexed by book policy.
