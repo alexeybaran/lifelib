@@ -1,0 +1,219 @@
+diff --git a/devnotes/platform-study/native-performance-recovery/jl/NativeCells.jl b/devnotes/platform-study/native-performance-recovery/jl/NativeCells.jl
+--- a/devnotes/platform-study/native-performance-recovery/jl/NativeCells.jl
++++ b/devnotes/platform-study/native-performance-recovery/jl/NativeCells.jl
+@@ -138,7 +138,7 @@
+ hit!(s::Counters) = (s.hits += 1; nothing)
+ miss!(s::Counters) = (s.misses += 1; nothing)
+ 
+-mutable struct Policy{D,A,C}
++mutable struct Policy{D,A,C,R}
+     data::D
+     assumptions::A
+     row::Int
+@@ -151,16 +151,18 @@
+     other_integers::Dict{NTuple{4,Int},Entry{Int}}
+     other_booleans::Dict{NTuple{4,Int},Entry{Bool}}
+     counters::C
+-end
+-
+-function Policy(data, assumptions, row, scalars, indexed, months; counters=nothing)
++    recover_entry::Val{R}
++end
++
++function Policy(data, assumptions, row, scalars, indexed, months;
++                counters=nothing, recover_entry::Bool=true)
+     months >= 0 || throw(ArgumentError("negative cache horizon"))
+     width = months + 1
+     sizes = scalars .+ indexed .* width
+     return Policy(data, assumptions, row, Int32(1), width,
+                   Bank(Float64, sizes[1]), Bank(Int, sizes[2]), Bank(Bool, sizes[3]),
+                   Dict{NTuple{4,Int},Entry{Float64}}(), Dict{NTuple{4,Int},Entry{Int}}(),
+-                  Dict{NTuple{4,Int},Entry{Bool}}(), counters)
++                  Dict{NTuple{4,Int},Entry{Bool}}(), counters, Val(recover_entry))
+ end
+ 
+ function reset!(p::Policy, row)
+@@ -190,11 +192,9 @@
+     state == -p.epoch && throw(Cycle(name, keys))
+     miss!(p.counters)
+     @inbounds bank.epochs[slot] = -p.epoch
++    p.recover_entry isa Val{false} && return fill_dense!(body, p, bank, slot, keys)
+     try
+-        value = body(p, keys...)::T
+-        @inbounds bank.values[slot] = value
+-        @inbounds bank.epochs[slot] = p.epoch
+-        return value
++        return fill_dense!(body, p, bank, slot, keys)
+     catch
+         @inbounds bank.epochs[slot] = 0
+         rethrow()
+@@ -214,14 +214,26 @@
+ @noinline function sparse_miss(body::F, p, bank::Dict{K,Entry{T}}, key, name, keys) where {F,K,T}
+     miss!(p.counters)
+     bank[key] = Entry(-p.epoch, zero(T))
++    p.recover_entry isa Val{false} && return fill_sparse!(body, p, bank, key, keys)
+     try
+-        value = body(p, keys...)::T
+-        bank[key] = Entry(p.epoch, value)
+-        return value
++        return fill_sparse!(body, p, bank, key, keys)
+     catch
+         delete!(bank, key)
+         rethrow()
+     end
++end
++
++@inline function fill_dense!(body::F, p, bank::Bank{T}, slot, keys) where {F,T}
++    value = body(p, keys...)::T
++    @inbounds bank.values[slot] = value
++    @inbounds bank.epochs[slot] = p.epoch
++    return value
++end
++
++@inline function fill_sparse!(body::F, p, bank::Dict{K,Entry{T}}, key, keys) where {F,K,T}
++    value = body(p, keys...)::T
++    bank[key] = Entry(p.epoch, value)
++    return value
+ end
+ 
+ function emit_cells(definitions, helpers, refs)
+diff --git a/devnotes/platform-study/native-performance-recovery/jl/main.jl b/devnotes/platform-study/native-performance-recovery/jl/main.jl
+--- a/devnotes/platform-study/native-performance-recovery/jl/main.jl
++++ b/devnotes/platform-study/native-performance-recovery/jl/main.jl
+@@ -64,12 +64,25 @@
+     end
+ end
+ 
++@inline function checked_policy_call!(f::F, p::NativeCells.Policy, values,
++                                      discrete, ids, i, row) where F
++    try
++        return f(p, values, discrete, ids, i, row)
++    catch
++        NativeCells.reset!(p, row)
++        rethrow()
++    end
++end
++
++@inline checked_policy_call!(f::F, p, values, discrete, ids, i, row) where F =
++    f(p, values, discrete, ids, i, row)
++
+ function verify(f, p, months, policies, q, d, output)
+     values = zeros(months, q, policies)
+     discrete = zeros(Int64, months, d, policies)
+     ids = zeros(Int64, policies)
+     for i in 1:policies
+-        f(p, values, discrete, ids, i, i - 1)
++        checked_policy_call!(f, p, values, discrete, ids, i, i - 1)
+     end
+     all(isfinite, values) || error("nonfinite report")
+     allunique(ids) || error("duplicate IDs")
+@@ -89,7 +102,7 @@
+         ids = zeros(Int64, 1)
+         for i in fld((worker - 1) * policies, count):fld(worker * policies, count)-1
+             fill!(values, 0.0)
+-            f(workers[worker], values, discrete, ids, 1, mod(i, n))
++            checked_policy_call!(f, workers[worker], values, discrete, ids, 1, mod(i, n))
+             @views partials[:, :, worker] .+= values[:, :, 1]
+         end
+     end
+@@ -141,6 +154,11 @@
+     println((; revision, row, name, keys, value=first, first_hits, first_misses,
+               repeat_hits=counts.hits-first_hits, repeat_misses=counts.misses-first_misses))
+ end
++
++# Boundary-only rollback applies to the complete staged, pinned model
++# workload. A Cell handler could intercept an error inside a query and
++# attempt a second call at the same epoch, before our boundary sees it.
++has_attempt(node) = node isa Expr && (node.head === :try || any(has_attempt, node.args))
+ 
+ function execute(m, action, mode, product, dest, source, edits, extra, overrides)
+     months, count = parse.(Int, readlines("shape"))
+@@ -171,16 +189,24 @@
+         append!(continuous, [["lapse_wd_factor"], ["bonus_pp"]])
+     end
+     discrete = reporting ? tsv("discrete") : []
++    recovery = get(ENV, "POC5_JULIA_RECOVERY", "entry")
++    recovery in ("entry", "policy") || error("recovery must be entry or policy")
++    if recovery == "policy"
++        mode == "recursive" || error("policy-boundary ablation requires recursive mode")
++        (has_attempt(Meta.parseall(source)) || has_attempt(Meta.parseall(edits))) &&
++            error("model catches errors before the policy boundary")
++    end
+     if mode == "recursive"
+         code = make_report(m, continuous, discrete)
+-        make_policy = () -> NativeCells.Policy(data, assumptions, 0, m.SCALAR_COUNTS, m.INDEXED_COUNTS, months)
++        make_policy = () -> NativeCells.Policy(data, assumptions, 0, m.SCALAR_COUNTS, m.INDEXED_COUNTS, months;
++                                               recover_entry=recovery == "entry")
+     else
+         code, make_policy = scheduled_report(m, continuous, discrete, data, assumptions, months)
+     end
+     native = sprint(show, Base.remove_linenums!(deepcopy(code)))
+     planner = mode == "cpu" ? join(read.(["loop.jl", "clock.jl"], String)) : ""
+     identity = bytes2hex(sha256(join((source, edits, native, read("NativeCells.jl", String),
+-                                      read("main.jl", String), planner), '\0')))
++                                      read("main.jl", String), planner, recovery), '\0')))
+     if haskey(ENV, "POC5_JULIA_ARTIFACTS")
+         write_artifacts(ENV["POC5_JULIA_ARTIFACTS"], edits, native, identity)
+     end
+diff --git a/devnotes/platform-study/native-performance-recovery/jl/replay.sh b/devnotes/platform-study/native-performance-recovery/jl/replay.sh
+--- a/devnotes/platform-study/native-performance-recovery/jl/replay.sh
++++ b/devnotes/platform-study/native-performance-recovery/jl/replay.sh
+@@ -74,7 +74,7 @@
+ esac
+ cd "$stage"
+ find . -type f -print0 | sort -z | xargs -0 sha256sum > inputs.sha256
+-artifact_env=()
++artifact_env=("POC5_JULIA_RECOVERY=${POC5_JULIA_RECOVERY:-entry}")
+ if [[ -n ${POC5_JULIA_ARTIFACTS:-} ]]; then
+   artifact_env+=("POC5_JULIA_ARTIFACTS=$(realpath -m "$POC5_JULIA_ARTIFACTS")")
+ fi
+diff --git a/devnotes/platform-study/native-performance-recovery/jl/exception_probe.jl b/devnotes/platform-study/native-performance-recovery/jl/exception_probe.jl
+new file mode 100644
+--- /dev/null
++++ b/devnotes/platform-study/native-performance-recovery/jl/exception_probe.jl
+@@ -0,0 +1,45 @@
++include("main.jl")
++
++const RECOVERY_SOURCE = """
++module CacheRecoveryProbe
++using ..NativeCells
++struct Refs end
++@cells begin
++    @cell function failure(t)::Float64
++        t in (1, -1) && throw(DomainError(t, "fee domain"))
++        return 12.5
++    end
++    @cell function cycle(t)::Int
++        return cycle(t)
++    end
++end
++end
++"""
++
++function probe_boundary(m, recover_entry)
++    p = NativeCells.Policy(nothing, m.Refs(), 0, m.SCALAR_COUNTS, m.INDEXED_COUNTS,
++                           2; recover_entry)
++    values = zeros(1, 1, 1)
++    discrete = zeros(Int64, 1, 0, 1)
++    ids = zeros(Int64, 1)
++    for (cell, key, expected) in [(m.failure, 1, DomainError), (m.failure, -1, DomainError),
++                                  (m.cycle, 0, NativeCells.Cycle)]
++        f(policy, values, discrete, ids, i, row) = (values[1] = cell(policy, key))
++        for _ in 1:2
++            try
++                checked_policy_call!(f, p, values, discrete, ids, 1, 0)
++                error("erroneous Cell returned")
++            catch err
++                @assert err isa expected
++            end
++        end
++        @assert m.failure(p, 0) === 12.5
++    end
++    println("recovery at ", recover_entry ? "entry" : "policy boundary",
++            " preserved repeated failure semantics")
++end
++
++probe_model = build_model(RECOVERY_SOURCE, "", "cache-recovery.jl")
++for mode in (true, false)
++    Base.invokelatest(probe_boundary, probe_model, mode)
++end

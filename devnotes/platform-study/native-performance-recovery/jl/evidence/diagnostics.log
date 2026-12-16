@@ -1,0 +1,6 @@
+original (amount = 386.49282151235593, hits = 1, misses = 8)
+changed helper (amount = 483.11602689044497, hits = 1, misses = 8)
+changed lag (amount = 483.11602689044497, hits = 1, misses = 8)
+rollback (amount = 386.49282151235593, hits = 1, misses = 8)
+lag 2 history depth 2 slot count 4
+lag 5 history depth 5 slot count 8

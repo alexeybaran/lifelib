@@ -1,0 +1,18 @@
+{"fault": "stale Policy.dll", "reason": "('stale build manifest',)", "status": "rejected"}
+{"fault": "stale Source.cs", "reason": "('stale build manifest',)", "status": "rejected"}
+{"fault": "stale plan.json", "reason": "('stale build manifest',)", "status": "rejected"}
+{"fault": "incomplete manifest", "reason": "('incomplete build manifest',)", "status": "rejected"}
+{"fault": "nonfinite", "reason": "('values', 'pols_if', 1, (0, 0, 0), 1.0, inf)", "status": "rejected"}
+{"fault": "tiny nonzero", "reason": "('values', 'pols_if', 1, (0, 0, 720), 0.0, 1e-20)", "status": "rejected"}
+{"fault": "reordered rows", "reason": "('values', 'pols_if', 9759, (0, 0, 1), 0.9961464318268703, 0.9960460442120525)", "status": "rejected"}
+{"fault": "duplicate row", "reason": "('values', 'pols_if', 4918, (1, 0, 1), 0.9960460442120525, 0.9961464318268703)", "status": "rejected"}
+{"fault": "swapped IDs", "reason": "('ids', '', 2, (0,), 1, 2)", "status": "rejected"}
+{"fault": "truncated values", "reason": "('byte length', 'values')", "status": "rejected"}
+{"fault": "FP32 bytes", "reason": "('byte length', 'values')", "status": "rejected"}
+{"fault": "widened FP32", "reason": "('values', 'asset_charges', 50685, (0, 3, 0), 108.99577672237166, 108.99577331542969)", "status": "rejected"}
+{"fault": "changed decision", "reason": "('discrete', 'duration_mth', 1, (0, 0, 0), 0, 1)", "status": "rejected"}
+{"fault": "nonzero status flag", "reason": "('flags', '', 1, (0,), 0, 1)", "status": "rejected"}
+{"fault": "missing values file", "reason": "('missing, extra or duplicate result', Counter({'values.bin': 1}), Counter())", "status": "rejected"}
+{"fault": "missing run", "reason": "('missing, extra or duplicate result', Counter({'amount2-2': 1}), Counter())", "status": "rejected"}
+{"fault": "duplicate run", "reason": "('missing, extra or duplicate result', Counter(), Counter({'amount2-2': 1}))", "status": "rejected"}
+{"key": "amount2-2", "language": "cs", "mode": "recursive", "status": "restored"}

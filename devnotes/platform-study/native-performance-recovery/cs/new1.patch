@@ -1,0 +1,19 @@
+--- base.cs
++++ new1.cs
+@@ -2638,6 +2638,7 @@
+     }
+ 
+     // VM-21 §6.C.2 prescribed maintenance expense [R1].
++    private double FeeByAmount(double x) => 0.0175 * x;
+     [Cell("expenses")]
+     public double Expenses(long month)
+     {
+@@ -2648,7 +2649,7 @@
+         double acq = DurationMth(month) == 0 ? Assumptions.ExpenseAcq : 0.0;
+         double per_contract = Assumptions.ExpenseMaint / 12.0 * InflationFactor(month);
+         double per_av = Assumptions.ExpenseAvRate / 12.0 * AvPp(month);
+-        return (acq + per_contract + per_av) * PolsIf(month);
++        return (acq + per_contract + per_av) * PolsIf(month) + (month >= 5 ? FeeByAmount(Premiums(month - 5)) : 0.0);
+     }
+ 
+     // The technical notes' cash flow ledger, summed with the notes' own signs.

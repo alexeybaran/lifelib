@@ -1,0 +1,11 @@
+mode	recursive
+identity	460173763b95ea25e46023af0e5fe08acaef2ccb754f31acc936afc183d9811f
+version	1.13.4
+threads	1
+policies	256
+state_bytes	5881813
+first_seconds	179.558404473
+compile_seconds	139.547189459
+warm_seconds	8.990795056
+warm_allocations_bytes	499072824
+warm_gc_seconds	0.630910067

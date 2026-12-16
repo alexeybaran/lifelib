@@ -1,0 +1,652 @@
+; Function Signature: report!(Main.ScheduledPolicy{NamedTuple{(:ids, :prem), Tuple{Array{Int64, 1}, Array{Float64, 1}}}, var"##Revision#184".Probe.Refs}, Array{Float64, 3}, Array{Int64, 3}, Array{Int64, 1}, Int64, Int64)
+define void @"julia_report!_4894"(ptr noundef nonnull align 8 dereferenceable(136) %"p::ScheduledPolicy", ptr noundef nonnull align 8 dereferenceable(40) %"values::Array", ptr noundef nonnull align 8 dereferenceable(40) %"discrete::Array", ptr noundef nonnull align 8 dereferenceable(24) %"ids::Array", i64 signext %"i::Int64", i64 signext %"row::Int64") local_unnamed_addr #0 {
+top:
+  %jlcallframe1 = alloca [4 x ptr], align 8
+  %gcframe2 = alloca [48 x ptr], align 16
+  call void @llvm.memset.p0.i64(ptr align 16 %gcframe2, i8 0, i64 384, i1 true)
+  %phic3 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 248
+  %0 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 216
+  %.roots.phic357.sroa.9 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 208
+  %.roots.phic357.sroa.13 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 200
+  %.roots.phic357.sroa.5 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 192
+  %phic = getelementptr inbounds nuw i8, ptr %gcframe2, i64 152
+  %.roots.phic4358.sroa.9 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 112
+  %.roots.phic4358.sroa.5 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 104
+  %.roots.phic4358.sroa.0 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 96
+  %1 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 64
+  %.roots.phic357.sroa.0 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 56
+  %.roots.phic4358.sroa.13 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 48
+  %2 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 16
+  %phic1 = alloca i64, align 8
+  %phic2 = alloca i64, align 8
+  %phic5 = alloca i64, align 8
+  %phic6 = alloca i64, align 8
+  %3 = alloca [33 x i64], align 16
+  %4 = alloca [33 x i64], align 16
+  %"new::Tuple269" = alloca [1 x i64], align 8
+  %"new::Tuple325" = alloca [1 x i64], align 8
+  %"new::Tuple327" = alloca [1 x i64], align 8
+  %tls_pgcstack = call ptr asm "movq %fs:0, $0;\0Aaddq $$-8, $0", "=r,~{dirflag},~{fpsr},~{flags}"() #23
+  %tls_pgcstack486 = load ptr, ptr %tls_pgcstack, align 8
+  store i64 184, ptr %gcframe2, align 8
+  %frame.prev = getelementptr inbounds nuw i8, ptr %gcframe2, i64 8
+  %task.gcstack = load ptr, ptr %tls_pgcstack486, align 8
+  store ptr %task.gcstack, ptr %frame.prev, align 8
+  store ptr %gcframe2, ptr %tls_pgcstack486, align 8
+  %"p::ScheduledPolicy.row_ptr" = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 24
+  store i64 %"row::Int64", ptr %"p::ScheduledPolicy.row_ptr", align 8
+  %"p::ScheduledPolicy.epoch_ptr" = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 32
+  %"p::ScheduledPolicy.epoch" = load i32, ptr %"p::ScheduledPolicy.epoch_ptr", align 8
+  %.not = icmp eq i32 %"p::ScheduledPolicy.epoch", 2147483647
+  br i1 %.not, label %L5, label %L11
+
+L5:                                               ; preds = %top
+  %5 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 120
+  %6 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 160
+  %7 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 256
+  %"p::ScheduledPolicy.reals_ptr" = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 40
+  %8 = load atomic ptr, ptr %"p::ScheduledPolicy.reals_ptr" unordered, align 8
+  %9 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 48
+  %10 = load atomic ptr, ptr %9 unordered, align 8
+  %11 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 56
+  %12 = load atomic ptr, ptr %11 unordered, align 8
+  %13 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 64
+  %14 = load atomic ptr, ptr %13 unordered, align 8
+  %"p::ScheduledPolicy.integers_ptr" = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 72
+  %15 = load atomic ptr, ptr %"p::ScheduledPolicy.integers_ptr" unordered, align 8
+  %16 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 80
+  %17 = load atomic ptr, ptr %16 unordered, align 8
+  %18 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 88
+  %19 = load atomic ptr, ptr %18 unordered, align 8
+  %20 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 96
+  %21 = load atomic ptr, ptr %20 unordered, align 8
+  %"p::ScheduledPolicy.booleans_ptr" = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 104
+  %22 = load atomic ptr, ptr %"p::ScheduledPolicy.booleans_ptr" unordered, align 8
+  %23 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 112
+  %24 = load atomic ptr, ptr %23 unordered, align 8
+  %25 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 120
+  %26 = load atomic ptr, ptr %25 unordered, align 8
+  %27 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 128
+  %28 = load atomic ptr, ptr %27 unordered, align 8
+  store ptr %8, ptr %6, align 8
+  %29 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 168
+  store ptr %10, ptr %29, align 8
+  %30 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 176
+  store ptr %12, ptr %30, align 8
+  %31 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 184
+  store ptr %14, ptr %31, align 8
+  store ptr %15, ptr %5, align 8
+  %32 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 128
+  store ptr %17, ptr %32, align 8
+  %33 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 136
+  store ptr %19, ptr %33, align 8
+  %34 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 144
+  store ptr %21, ptr %34, align 8
+  store ptr %22, ptr %7, align 8
+  %35 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 264
+  store ptr %24, ptr %35, align 8
+  %36 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 272
+  store ptr %26, ptr %36, align 8
+  %37 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 280
+  store ptr %28, ptr %37, align 8
+  call void @j_afoldl_4896(ptr nocapture nonnull readonly %6, ptr nocapture nonnull readonly %5, ptr nocapture nonnull readonly %7)
+  br label %L14
+
+L11:                                              ; preds = %top
+  %38 = add i32 %"p::ScheduledPolicy.epoch", 1
+  br label %L14
+
+L14:                                              ; preds = %L11, %L5
+  %storemerge = phi i32 [ 1, %L5 ], [ %38, %L11 ]
+  store i32 %storemerge, ptr %"p::ScheduledPolicy.epoch_ptr", align 8
+  %"p::ScheduledPolicy.reals_ptr8" = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 40
+  %39 = load atomic ptr, ptr %"p::ScheduledPolicy.reals_ptr8" unordered, align 8
+  %40 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 48
+  %41 = load atomic ptr, ptr %40 unordered, align 8
+  %42 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 56
+  %43 = load atomic ptr, ptr %42 unordered, align 8
+  %44 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 64
+  %45 = load atomic ptr, ptr %44 unordered, align 8
+  %"p::ScheduledPolicy.integers_ptr9" = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 72
+  %46 = load atomic ptr, ptr %"p::ScheduledPolicy.integers_ptr9" unordered, align 8
+  %47 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 80
+  %48 = load atomic ptr, ptr %47 unordered, align 8
+  %49 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 88
+  %50 = load atomic ptr, ptr %49 unordered, align 8
+  %51 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 96
+  %52 = load atomic ptr, ptr %51 unordered, align 8
+  %"p::ScheduledPolicy.booleans_ptr10" = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 104
+  %53 = load atomic ptr, ptr %"p::ScheduledPolicy.booleans_ptr10" unordered, align 8
+  %54 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 112
+  %55 = load atomic ptr, ptr %54 unordered, align 8
+  %56 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 120
+  %57 = load atomic ptr, ptr %56 unordered, align 8
+  %58 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 128
+  %59 = load atomic ptr, ptr %58 unordered, align 8
+  store ptr %39, ptr %2, align 8
+  %60 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 24
+  store ptr %41, ptr %60, align 8
+  %61 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 32
+  store ptr %43, ptr %61, align 8
+  %62 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 40
+  store ptr %45, ptr %62, align 8
+  store ptr %46, ptr %1, align 8
+  %63 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 72
+  store ptr %48, ptr %63, align 8
+  %64 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 80
+  store ptr %50, ptr %64, align 8
+  %65 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 88
+  store ptr %52, ptr %65, align 8
+  store ptr %53, ptr %0, align 8
+  %66 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 224
+  store ptr %55, ptr %66, align 8
+  %67 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 232
+  store ptr %57, ptr %67, align 8
+  %68 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 240
+  store ptr %59, ptr %68, align 8
+  call void @j_afoldl_4897(ptr nocapture nonnull readonly %2, ptr nocapture nonnull readonly %1, ptr nocapture nonnull readonly %0)
+  %"values::Array.size_ptr" = getelementptr inbounds nuw i8, ptr %"values::Array", i64 16
+  %"values::Array.size.sroa.0.0.copyload" = load i64, ptr %"values::Array.size_ptr", align 8
+  %"values::Array.size.sroa.2.0.values::Array.size_ptr.sroa_idx" = getelementptr inbounds nuw i8, ptr %"values::Array", i64 24
+  %69 = icmp slt i64 %"values::Array.size.sroa.0.0.copyload", 9
+  br i1 %69, label %L588, label %L25
+
+L25:                                              ; preds = %L14
+  %70 = load atomic ptr, ptr %"p::ScheduledPolicy" unordered, align 8
+  %"p::ScheduledPolicy.row" = load i64, ptr %"p::ScheduledPolicy.row_ptr", align 8
+  %.size_ptr = getelementptr inbounds nuw i8, ptr %70, i64 16
+  %.size_ptr.copyload = load i64, ptr %.size_ptr, align 8
+  %.not359 = icmp ult i64 %"p::ScheduledPolicy.row", %.size_ptr.copyload
+  br i1 %.not359, label %L44, label %L40
+
+L40:                                              ; preds = %L25
+  %71 = add i64 %"p::ScheduledPolicy.row", 1
+  store i64 %71, ptr %"new::Tuple327", align 8
+  %gc_slot_addr_40 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %70, ptr %gc_slot_addr_40, align 8
+  call void @j_throw_boundserror_4916(ptr %70, ptr nocapture nonnull readonly %"new::Tuple327") #13
+  unreachable
+
+L44:                                              ; preds = %L25
+  %72 = add i64 %"i::Int64", -1
+  %"ids::Array.size_ptr" = getelementptr inbounds nuw i8, ptr %"ids::Array", i64 16
+  %"ids::Array.size_ptr.copyload" = load i64, ptr %"ids::Array.size_ptr", align 8
+  %.not360 = icmp ult i64 %72, %"ids::Array.size_ptr.copyload"
+  br i1 %.not360, label %L62, label %L59
+
+L59:                                              ; preds = %L44
+  store i64 %"i::Int64", ptr %"new::Tuple325", align 8
+  call void @j_throw_boundserror_4916(ptr nonnull %"ids::Array", ptr nocapture nonnull readonly %"new::Tuple325") #13
+  unreachable
+
+L62:                                              ; preds = %L44
+  %memoryref_data = load ptr, ptr %70, align 8
+  %memoryref_byteoffset = shl i64 %"p::ScheduledPolicy.row", 3
+  %memoryref_data12 = getelementptr inbounds i8, ptr %memoryref_data, i64 %memoryref_byteoffset
+  %73 = load i64, ptr %memoryref_data12, align 8
+  %memoryref_data14 = load ptr, ptr %"ids::Array", align 8
+  %memoryref_byteoffset17 = shl i64 %72, 3
+  %memoryref_data22 = getelementptr inbounds i8, ptr %memoryref_data14, i64 %memoryref_byteoffset17
+  store i64 %73, ptr %memoryref_data22, align 8
+  br label %L68
+
+L68:                                              ; preds = %L576, %L62
+  %value_phi = phi i64 [ 0, %L62 ], [ %133, %L576 ]
+  %narrow = icmp ugt i64 %value_phi, 8
+  br i1 %narrow, label %L576, label %L78
+
+L78:                                              ; preds = %L68
+  %74 = load atomic ptr, ptr %"p::ScheduledPolicy.reals_ptr8" unordered, align 8
+  %75 = load atomic ptr, ptr %40 unordered, align 8
+  %76 = load atomic ptr, ptr %42 unordered, align 8
+  %77 = load atomic ptr, ptr %44 unordered, align 8
+  store volatile ptr %"p::ScheduledPolicy", ptr %phic, align 8
+  store volatile ptr %74, ptr %.roots.phic357.sroa.0, align 8
+  store volatile ptr %75, ptr %.roots.phic357.sroa.5, align 8
+  store volatile ptr %76, ptr %.roots.phic357.sroa.9, align 8
+  store volatile ptr %77, ptr %.roots.phic357.sroa.13, align 8
+  store volatile i64 1, ptr %phic1, align 8
+  store volatile i64 %value_phi, ptr %phic2, align 8
+  %current_task = getelementptr inbounds i8, ptr %tls_pgcstack486, i64 -152
+  %gc_slot_addr_34 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 288
+  store ptr %76, ptr %gc_slot_addr_34, align 8
+  %gc_slot_addr_35 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 296
+  store ptr %75, ptr %gc_slot_addr_35, align 8
+  %gc_slot_addr_36 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 304
+  store ptr %74, ptr %gc_slot_addr_36, align 8
+  %78 = call i64 @ijl_excstack_state(ptr nonnull %current_task)
+  call void @llvm.lifetime.start.p0(i64 264, ptr nonnull %3)
+  call void @ijl_enter_handler(ptr nonnull %current_task, ptr nonnull %3)
+  %79 = call i32 @__sigsetjmp(ptr nonnull %3, i32 0) #7
+  %80 = icmp eq i32 %79, 0
+  br i1 %80, label %try, label %catch_enter
+
+L135:                                             ; preds = %catch_enter
+  %gc_slot_addr_45 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 376
+  store ptr null, ptr %gc_slot_addr_45, align 8
+  %gc_slot_addr_44 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 368
+  store ptr null, ptr %gc_slot_addr_44, align 8
+  %gc_slot_addr_43 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 360
+  store ptr null, ptr %gc_slot_addr_43, align 8
+  %gc_slot_addr_40393 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr null, ptr %gc_slot_addr_40393, align 8
+  call void @j_rethrow_4921() #13
+  unreachable
+
+L137:                                             ; preds = %catch_enter
+  %gc_slot_addr_42 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 352
+  store ptr %139, ptr %gc_slot_addr_42, align 8
+  %box_Int64304 = call nonnull align 8 dereferenceable(8) ptr @ijl_box_int64(i64 signext %phic1.0.phic1.0.) #24
+  %gc_slot_addr_41 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 344
+  store ptr %box_Int64304, ptr %gc_slot_addr_41, align 8
+  store ptr %.roots.phic357.sroa.13.0..roots.phic357.sroa.13.24., ptr %jlcallframe1, align 8
+  %81 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 8
+  store ptr %139, ptr %81, align 8
+  %82 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 16
+  store ptr %box_Int64304, ptr %82, align 8
+  %83 = call nonnull ptr @ijl_apply_generic(ptr nonnull @"jl_global#4922.jit", ptr nonnull %jlcallframe1, i32 3)
+  %.epoch_ptr305 = getelementptr inbounds nuw i8, ptr %phic.0.phic.0., i64 32
+  %.epoch306 = load i32, ptr %.epoch_ptr305, align 8
+  %84 = sub i32 0, %.epoch306
+  %memoryref_data312 = load ptr, ptr %.roots.phic357.sroa.9.0..roots.phic357.sroa.9.16., align 8
+  %memoryref_offset315 = shl i64 %phic1.0.phic1.0., 2
+  %85 = getelementptr i8, ptr %memoryref_data312, i64 %memoryref_offset315
+  %memoryref_data321 = getelementptr i8, ptr %85, i64 -4
+  store i32 %84, ptr %memoryref_data321, align 4
+  %gc_slot_addr_45394 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 376
+  store ptr null, ptr %gc_slot_addr_45394, align 8
+  %gc_slot_addr_44395 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 368
+  store ptr null, ptr %gc_slot_addr_44395, align 8
+  %gc_slot_addr_43396 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 360
+  store ptr null, ptr %gc_slot_addr_43396, align 8
+  %gc_slot_addr_42397 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 352
+  store ptr null, ptr %gc_slot_addr_42397, align 8
+  %gc_slot_addr_41398 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 344
+  store ptr null, ptr %gc_slot_addr_41398, align 8
+  call void @ijl_restore_excstack(ptr nonnull %current_task, i64 %78)
+  %86 = shl i64 %phic1.0.phic1.0., 3
+  %87 = add i64 %86, -8
+  br label %L178
+
+L178:                                             ; preds = %try, %L137
+  %root_phi57 = phi ptr [ %75, %try ], [ %.roots.phic357.sroa.5.0..roots.phic357.sroa.5.8., %L137 ]
+  %value_phi60 = phi i64 [ 0, %try ], [ %87, %L137 ]
+  %value_phi61 = phi i64 [ %value_phi, %try ], [ %phic2.0.phic2.0., %L137 ]
+  %memoryref_data63 = load ptr, ptr %root_phi57, align 8
+  %memoryref_data71 = getelementptr inbounds i8, ptr %memoryref_data63, i64 %value_phi60
+  store i64 %value_phi61, ptr %memoryref_data71, align 8
+  %88 = load atomic ptr, ptr %"p::ScheduledPolicy.reals_ptr8" unordered, align 8
+  %89 = load atomic ptr, ptr %40 unordered, align 8
+  %90 = load atomic ptr, ptr %42 unordered, align 8
+  %91 = load atomic ptr, ptr %44 unordered, align 8
+  %92 = and i64 %value_phi, 3
+  %93 = add nuw nsw i64 %92, 2
+  store volatile ptr %"p::ScheduledPolicy", ptr %phic3, align 8
+  store volatile ptr %88, ptr %.roots.phic4358.sroa.0, align 8
+  store volatile ptr %89, ptr %.roots.phic4358.sroa.5, align 8
+  store volatile ptr %90, ptr %.roots.phic4358.sroa.9, align 8
+  store volatile ptr %91, ptr %.roots.phic4358.sroa.13, align 8
+  store volatile i64 %93, ptr %phic5, align 8
+  store volatile i64 %value_phi, ptr %phic6, align 8
+  %current_task74 = getelementptr inbounds i8, ptr %tls_pgcstack486, i64 -152
+  %gc_slot_addr_37 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 312
+  store ptr %90, ptr %gc_slot_addr_37, align 8
+  %gc_slot_addr_38 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 320
+  store ptr %89, ptr %gc_slot_addr_38, align 8
+  %gc_slot_addr_39 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 328
+  store ptr %88, ptr %gc_slot_addr_39, align 8
+  %94 = call i64 @ijl_excstack_state(ptr nonnull %current_task74)
+  call void @llvm.lifetime.start.p0(i64 264, ptr nonnull %4)
+  call void @ijl_enter_handler(ptr nonnull %current_task74, ptr nonnull %4)
+  %95 = call i32 @__sigsetjmp(ptr nonnull %4, i32 0) #7
+  %96 = icmp eq i32 %95, 0
+  br i1 %96, label %try76, label %catch_enter77
+
+L214:                                             ; preds = %try76
+  %97 = add nuw nsw i64 %value_phi, 1
+  store i64 %97, ptr %"new::Tuple269", align 8
+  %gc_slot_addr_40399 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %143, ptr %gc_slot_addr_40399, align 8
+  call void @j_throw_boundserror_4900(ptr %143, ptr nocapture nonnull readonly %"new::Tuple269") #13
+  unreachable
+
+L218:                                             ; preds = %try76
+  %memoryref_data83 = load ptr, ptr %143, align 8
+  %memoryref_byteoffset86 = shl nuw nsw i64 %value_phi, 3
+  %memoryref_data91 = getelementptr inbounds nuw i8, ptr %memoryref_data83, i64 %memoryref_byteoffset86
+  %98 = load double, ptr %memoryref_data91, align 8
+  %memoryref_data96 = load ptr, ptr %88, align 8
+  %memoryref_offset98 = add nuw nsw i64 %92, 1
+  %memoryref_byteoffset99 = shl nuw nsw i64 %memoryref_offset98, 3
+  %memoryref_data104 = getelementptr inbounds nuw i8, ptr %memoryref_data96, i64 %memoryref_byteoffset99
+  store double %98, ptr %memoryref_data104, align 8
+  %"p::ScheduledPolicy.epoch106" = load i32, ptr %"p::ScheduledPolicy.epoch_ptr", align 8
+  %memoryref_data111 = load ptr, ptr %90, align 8
+  %memoryref_byteoffset114 = shl nuw nsw i64 %memoryref_offset98, 2
+  %memoryref_data119 = getelementptr inbounds nuw i8, ptr %memoryref_data111, i64 %memoryref_byteoffset114
+  store i32 %"p::ScheduledPolicy.epoch106", ptr %memoryref_data119, align 4
+  call void @ijl_pop_handler_noexcept(ptr nonnull %current_task74, i32 1)
+  call void @llvm.lifetime.end.p0(i64 264, ptr nonnull %4)
+  store volatile ptr null, ptr %phic3, align 8
+  store volatile ptr null, ptr %.roots.phic4358.sroa.0, align 8
+  store volatile ptr null, ptr %.roots.phic4358.sroa.5, align 8
+  store volatile ptr null, ptr %.roots.phic4358.sroa.9, align 8
+  store volatile ptr null, ptr %.roots.phic4358.sroa.13, align 8
+  br label %L310
+
+L310:                                             ; preds = %catch_enter77, %L218
+  %root_phi122 = phi ptr [ %89, %L218 ], [ %.roots.phic4358.sroa.5.0..roots.phic4358.sroa.5.8., %catch_enter77 ]
+  %value_phi125 = phi i64 [ %93, %L218 ], [ %phic5.0.phic5.0., %catch_enter77 ]
+  %value_phi126 = phi i64 [ %value_phi, %L218 ], [ %phic6.0.phic6.0., %catch_enter77 ]
+  %memoryref_data128 = load ptr, ptr %root_phi122, align 8
+  %memoryref_offset130 = shl i64 %value_phi125, 3
+  %99 = getelementptr i8, ptr %memoryref_data128, i64 %memoryref_offset130
+  %memoryref_data136 = getelementptr i8, ptr %99, i64 -8
+  store i64 %value_phi126, ptr %memoryref_data136, align 8
+  %100 = load atomic ptr, ptr %"p::ScheduledPolicy.reals_ptr8" unordered, align 8
+  %101 = load atomic ptr, ptr %40 unordered, align 8
+  %memoryref_data145 = load ptr, ptr %101, align 8
+  %102 = load i64, ptr %memoryref_data145, align 8
+  %.not362 = icmp eq i64 %102, %value_phi
+  br i1 %.not362, label %L356, label %L507
+
+L356:                                             ; preds = %L310
+  %"p::ScheduledPolicy.epoch140" = load i32, ptr %"p::ScheduledPolicy.epoch_ptr", align 8
+  %103 = load atomic ptr, ptr %44 unordered, align 8
+  %104 = load atomic ptr, ptr %42 unordered, align 8
+  %memoryref_data158 = load ptr, ptr %104, align 8
+  %105 = load i32, ptr %memoryref_data158, align 4
+  %.not363 = icmp eq i32 %105, %"p::ScheduledPolicy.epoch140"
+  br i1 %.not363, label %L372, label %L385
+
+L372:                                             ; preds = %L356
+  %memoryref_data171 = load ptr, ptr %100, align 8
+  %106 = load double, ptr %memoryref_data171, align 8
+  %memoryref_data190 = load ptr, ptr %"values::Array", align 8
+  %"values::Array.size189.sroa.0.0.copyload" = load i64, ptr %"values::Array.size_ptr", align 8
+  %"values::Array.size189.sroa.2.0.copyload" = load i64, ptr %"values::Array.size.sroa.2.0.values::Array.size_ptr.sroa_idx", align 8
+  %107 = mul i64 %"values::Array.size189.sroa.0.0.copyload", %"values::Array.size189.sroa.2.0.copyload"
+  %108 = mul i64 %72, %107
+  %memoryref_offset192 = add i64 %value_phi, %108
+  %memoryref_byteoffset193 = shl i64 %memoryref_offset192, 3
+  %memoryref_data198 = getelementptr inbounds i8, ptr %memoryref_data190, i64 %memoryref_byteoffset193
+  store double %106, ptr %memoryref_data198, align 8
+  br label %L576
+
+L385:                                             ; preds = %L356
+  %109 = sub i32 0, %"p::ScheduledPolicy.epoch140"
+  %.not364 = icmp eq i32 %105, %109
+  br i1 %.not364, label %L388, label %L504
+
+L388:                                             ; preds = %L385
+  %.count_ptr = getelementptr inbounds nuw i8, ptr %103, i64 32
+  %.count = load i64, ptr %.count_ptr, align 8
+  %.not365 = icmp eq i64 %.count, 0
+  br i1 %.not365, label %L481, label %L393
+
+L393:                                             ; preds = %L388
+  %.keys_ptr = getelementptr inbounds nuw i8, ptr %103, i64 8
+  %.keys = load atomic ptr, ptr %.keys_ptr unordered, align 8
+  %.maxprobe_ptr = getelementptr inbounds nuw i8, ptr %103, i64 56
+  %.maxprobe = load i64, ptr %.maxprobe_ptr, align 8
+  %.unbox = load i64, ptr %.keys, align 8
+  %.not366 = icmp slt i64 %.maxprobe, %.unbox
+  br i1 %.not366, label %L398, label %L478
+
+L398:                                             ; preds = %L393
+  %110 = add i64 %.unbox, -1
+  %111 = and i64 %110, -4630151962165815229
+  %memory_data_ptr236 = getelementptr inbounds nuw i8, ptr %.keys, i64 8
+  br label %L413
+
+L413:                                             ; preds = %L470, %L398
+  %value_phi219.in = phi i64 [ %111, %L398 ], [ %116, %L470 ]
+  %value_phi220 = phi i64 [ 0, %L398 ], [ %117, %L470 ]
+  %value_phi219 = add i64 %value_phi219.in, 1
+  %memoryref_mem225 = load atomic ptr, ptr %103 unordered, align 8
+  %memory_data_ptr222 = getelementptr inbounds nuw i8, ptr %memoryref_mem225, i64 8
+  %memory_data223 = load ptr, ptr %memory_data_ptr222, align 8
+  %memoryref_data227 = getelementptr inbounds i8, ptr %memory_data223, i64 %value_phi219.in
+  %112 = load i8, ptr %memoryref_data227, align 1
+  switch i8 %112, label %L470 [
+    i8 0, label %L481
+    i8 -33, label %L456
+  ]
+
+L456:                                             ; preds = %L413
+  %memory_data237 = load ptr, ptr %memory_data_ptr236, align 8
+  %113 = shl nuw nsw i64 %value_phi219.in, 3
+  %memoryref_data241 = getelementptr inbounds nuw i8, ptr %memory_data237, i64 %113
+  %114 = load i64, ptr %memoryref_data241, align 8
+  %.not369 = icmp eq i64 %114, 1
+  br i1 %.not369, label %L481, label %L470
+
+L470:                                             ; preds = %L456, %L413
+  %.unbox242 = load i64, ptr %.keys, align 8
+  %115 = add i64 %.unbox242, -1
+  %116 = and i64 %value_phi219, %115
+  %117 = add i64 %value_phi220, 1
+  %.not370 = icmp slt i64 %.maxprobe, %117
+  br i1 %.not370, label %L481, label %L413
+
+L478:                                             ; preds = %L393
+  %118 = call [1 x ptr] @j_AssertionError_4905(ptr nonnull @"jl_global#4906.jit")
+  %gc_slot_addr_40400 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  %119 = extractvalue [1 x ptr] %118, 0
+  store ptr %119, ptr %gc_slot_addr_40400, align 8
+  %ptls_field = getelementptr inbounds nuw i8, ptr %tls_pgcstack486, i64 16
+  %ptls_load = load ptr, ptr %ptls_field, align 8
+  %"box::AssertionError" = call noalias nonnull align 8 dereferenceable(16) ptr @ijl_gc_small_alloc(ptr %ptls_load, i32 360, i32 16, i64 139830639016640) #20
+  %"box::AssertionError.tag_addr" = getelementptr inbounds i8, ptr %"box::AssertionError", i64 -8
+  store atomic i64 139830639016640, ptr %"box::AssertionError.tag_addr" unordered, align 8
+  %120 = extractvalue [1 x ptr] %118, 0
+  store ptr %120, ptr %"box::AssertionError", align 8
+  %gc_slot_addr_40401 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr null, ptr %gc_slot_addr_40401, align 8
+  call void @ijl_throw(ptr nonnull %"box::AssertionError")
+  unreachable
+
+L481:                                             ; preds = %L470, %L456, %L413, %L388
+  %value_phi204 = phi i64 [ -1, %L388 ], [ -1, %L413 ], [ %value_phi219, %L456 ], [ -1, %L470 ]
+  %121 = icmp sgt i64 %value_phi204, -1
+  br i1 %121, label %L487, label %L484
+
+L484:                                             ; preds = %L481
+  %box_Int64 = call nonnull align 8 dereferenceable(8) ptr @ijl_box_int64(i64 signext 1) #24
+  %gc_slot_addr_40402 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %box_Int64, ptr %gc_slot_addr_40402, align 8
+  %ptls_field460 = getelementptr inbounds nuw i8, ptr %tls_pgcstack486, i64 16
+  %ptls_load461 = load ptr, ptr %ptls_field460, align 8
+  %"box::KeyError" = call noalias nonnull align 8 dereferenceable(16) ptr @ijl_gc_small_alloc(ptr %ptls_load461, i32 360, i32 16, i64 139830647442016) #20
+  %"box::KeyError.tag_addr" = getelementptr inbounds i8, ptr %"box::KeyError", i64 -8
+  store atomic i64 139830647442016, ptr %"box::KeyError.tag_addr" unordered, align 8
+  store atomic ptr %box_Int64, ptr %"box::KeyError" unordered, align 8
+  %gc_slot_addr_40403 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr null, ptr %gc_slot_addr_40403, align 8
+  call void @ijl_throw(ptr nonnull %"box::KeyError")
+  unreachable
+
+L487:                                             ; preds = %L481
+  %.vals_ptr = getelementptr inbounds nuw i8, ptr %103, i64 16
+  %memoryref_mem209 = load atomic ptr, ptr %.vals_ptr unordered, align 8
+  %memory_data_ptr = getelementptr inbounds nuw i8, ptr %memoryref_mem209, i64 8
+  %memory_data = load ptr, ptr %memory_data_ptr, align 8
+  %122 = shl i64 %value_phi204, 3
+  %123 = getelementptr i8, ptr %memory_data, i64 %122
+  %memoryref_data211 = getelementptr i8, ptr %123, i64 -8
+  %124 = load atomic ptr, ptr %memoryref_data211 unordered, align 8
+  %.not371 = icmp eq ptr %124, null
+  br i1 %.not371, label %fail, label %pass
+
+L504:                                             ; preds = %L385
+  %box_Int64252 = call nonnull align 8 dereferenceable(8) ptr @ijl_box_int64(i64 signext %value_phi) #24
+  %gc_slot_addr_40404 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %box_Int64252, ptr %gc_slot_addr_40404, align 8
+  store ptr @"jl_global#4910.jit", ptr %jlcallframe1, align 8
+  %125 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 8
+  store ptr %box_Int64252, ptr %125, align 8
+  %126 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 16
+  store ptr @"jl_global#4911.jit", ptr %126, align 8
+  %127 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 24
+  store ptr @"jl_sym#expense#4912.jit", ptr %127, align 8
+  %128 = call nonnull ptr @j1_print_to_string_4908(ptr nonnull @"jl_global#4909.jit", ptr nonnull %jlcallframe1, i32 4)
+  %gc_slot_addr_40406 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %128, ptr %gc_slot_addr_40406, align 8
+  call void @j_error_4913(ptr nonnull %128) #13
+  unreachable
+
+L507:                                             ; preds = %L310
+  %box_Int64257 = call nonnull align 8 dereferenceable(8) ptr @ijl_box_int64(i64 signext %value_phi) #24
+  %gc_slot_addr_40407 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %box_Int64257, ptr %gc_slot_addr_40407, align 8
+  store ptr @"jl_global#4915.jit", ptr %jlcallframe1, align 8
+  %129 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 8
+  store ptr %box_Int64257, ptr %129, align 8
+  %130 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 16
+  store ptr @"jl_global#4911.jit", ptr %130, align 8
+  %131 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 24
+  store ptr @"jl_sym#expense#4912.jit", ptr %131, align 8
+  %132 = call nonnull ptr @j1_print_to_string_4908(ptr nonnull @"jl_global#4909.jit", ptr nonnull %jlcallframe1, i32 4)
+  %gc_slot_addr_40409 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %132, ptr %gc_slot_addr_40409, align 8
+  call void @j_error_4913(ptr nonnull %132) #13
+  unreachable
+
+L576:                                             ; preds = %L372, %L68
+  %.not372 = icmp eq i64 %value_phi, 8
+  %133 = add i64 %value_phi, 1
+  br i1 %.not372, label %L587, label %L68
+
+L587:                                             ; preds = %L576
+  %134 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 8
+  %frame.prev485 = load ptr, ptr %134, align 8
+  store ptr %frame.prev485, ptr %tls_pgcstack486, align 8
+  ret void
+
+L588:                                             ; preds = %L14
+  store ptr @"jl_global#4923.jit", ptr %jlcallframe1, align 8
+  %135 = getelementptr inbounds nuw i8, ptr %jlcallframe1, i64 8
+  store ptr @"jl_global#4924.jit", ptr %135, align 8
+  %136 = call nonnull ptr @j1_print_to_string_4908(ptr nonnull @"jl_global#4909.jit", ptr nonnull %jlcallframe1, i32 2)
+  %gc_slot_addr_40410 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %136, ptr %gc_slot_addr_40410, align 8
+  call void @j_error_4913(ptr nonnull %136) #13
+  unreachable
+
+try:                                              ; preds = %L78
+  %137 = getelementptr inbounds nuw i8, ptr %tls_pgcstack486, i64 32
+  store ptr %3, ptr %137, align 8
+  %138 = call double @j_scheduled_step_1_4898(ptr nonnull %"p::ScheduledPolicy", i64 signext %value_phi)
+  %memoryref_data32 = load ptr, ptr %74, align 8
+  store double %138, ptr %memoryref_data32, align 8
+  %"p::ScheduledPolicy.epoch42" = load i32, ptr %"p::ScheduledPolicy.epoch_ptr", align 8
+  %memoryref_data47 = load ptr, ptr %76, align 8
+  store i32 %"p::ScheduledPolicy.epoch42", ptr %memoryref_data47, align 4
+  call void @ijl_pop_handler_noexcept(ptr nonnull %current_task, i32 1)
+  call void @llvm.lifetime.end.p0(i64 264, ptr nonnull %3)
+  store volatile ptr null, ptr %phic, align 8
+  store volatile ptr null, ptr %.roots.phic357.sroa.0, align 8
+  store volatile ptr null, ptr %.roots.phic357.sroa.5, align 8
+  store volatile ptr null, ptr %.roots.phic357.sroa.9, align 8
+  store volatile ptr null, ptr %.roots.phic357.sroa.13, align 8
+  br label %L178
+
+catch_enter:                                      ; preds = %L78
+  call void @ijl_pop_handler(ptr nonnull %current_task, i32 1)
+  call void @llvm.lifetime.end.p0(i64 264, ptr nonnull %3)
+  %phic.0.phic.0. = load volatile ptr, ptr %phic, align 8
+  store volatile ptr null, ptr %phic, align 8
+  %.roots.phic357.sroa.0.0..roots.phic357.sroa.0.0. = load volatile ptr, ptr %.roots.phic357.sroa.0, align 8
+  %.roots.phic357.sroa.5.0..roots.phic357.sroa.5.8. = load volatile ptr, ptr %.roots.phic357.sroa.5, align 8
+  %.roots.phic357.sroa.9.0..roots.phic357.sroa.9.16. = load volatile ptr, ptr %.roots.phic357.sroa.9, align 8
+  %.roots.phic357.sroa.13.0..roots.phic357.sroa.13.24. = load volatile ptr, ptr %.roots.phic357.sroa.13, align 8
+  store volatile ptr null, ptr %.roots.phic357.sroa.0, align 8
+  store volatile ptr null, ptr %.roots.phic357.sroa.5, align 8
+  store volatile ptr null, ptr %.roots.phic357.sroa.9, align 8
+  store volatile ptr null, ptr %.roots.phic357.sroa.13, align 8
+  %phic1.0.phic1.0. = load volatile i64, ptr %phic1, align 8
+  %phic2.0.phic2.0. = load volatile i64, ptr %phic2, align 8
+  %gc_slot_addr_45411 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 376
+  store ptr %.roots.phic357.sroa.9.0..roots.phic357.sroa.9.16., ptr %gc_slot_addr_45411, align 8
+  %gc_slot_addr_44412 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 368
+  store ptr %phic.0.phic.0., ptr %gc_slot_addr_44412, align 8
+  %gc_slot_addr_43413 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 360
+  store ptr %.roots.phic357.sroa.13.0..roots.phic357.sroa.13.24., ptr %gc_slot_addr_43413, align 8
+  %gc_slot_addr_40414 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %.roots.phic357.sroa.5.0..roots.phic357.sroa.5.8., ptr %gc_slot_addr_40414, align 8
+  %139 = call ptr @ijl_current_exception(ptr nonnull %current_task)
+  %.tag_addr = getelementptr inbounds i8, ptr %139, i64 -8
+  %.tag = load atomic volatile i64, ptr %.tag_addr unordered, align 8
+  %140 = and i64 %.tag, -16
+  %exactly_isa = icmp ne i64 %140, ptrtoint (ptr @"+Core.InterruptException#4918.jit" to i64)
+  %exactly_isa298 = icmp ne i64 %140, ptrtoint (ptr @"+Core.OutOfMemoryError#4919.jit" to i64)
+  %or.cond.not382 = select i1 %exactly_isa, i1 %exactly_isa298, i1 false
+  %exactly_isa301 = icmp ne i64 %140, ptrtoint (ptr @"+Core.StackOverflowError#4920.jit" to i64)
+  %or.cond381 = select i1 %or.cond.not382, i1 %exactly_isa301, i1 false
+  br i1 %or.cond381, label %L137, label %L135
+
+try76:                                            ; preds = %L178
+  %141 = getelementptr inbounds nuw i8, ptr %tls_pgcstack486, i64 32
+  store ptr %4, ptr %141, align 8
+  %142 = getelementptr inbounds nuw i8, ptr %"p::ScheduledPolicy", i64 8
+  %143 = load atomic ptr, ptr %142 unordered, align 8
+  %.size_ptr79 = getelementptr inbounds nuw i8, ptr %143, i64 16
+  %.size_ptr79.copyload = load i64, ptr %.size_ptr79, align 8
+  %.not361 = icmp ult i64 %value_phi, %.size_ptr79.copyload
+  br i1 %.not361, label %L218, label %L214
+
+catch_enter77:                                    ; preds = %L178
+  call void @ijl_pop_handler(ptr nonnull %current_task74, i32 1)
+  call void @llvm.lifetime.end.p0(i64 264, ptr nonnull %4)
+  %phic3.0.phic3.0. = load volatile ptr, ptr %phic3, align 8
+  store volatile ptr null, ptr %phic3, align 8
+  %.roots.phic4358.sroa.0.0..roots.phic4358.sroa.0.0. = load volatile ptr, ptr %.roots.phic4358.sroa.0, align 8
+  %.roots.phic4358.sroa.5.0..roots.phic4358.sroa.5.8. = load volatile ptr, ptr %.roots.phic4358.sroa.5, align 8
+  %.roots.phic4358.sroa.9.0..roots.phic4358.sroa.9.16. = load volatile ptr, ptr %.roots.phic4358.sroa.9, align 8
+  %.roots.phic4358.sroa.13.0..roots.phic4358.sroa.13.24. = load volatile ptr, ptr %.roots.phic4358.sroa.13, align 8
+  store volatile ptr null, ptr %.roots.phic4358.sroa.0, align 8
+  store volatile ptr null, ptr %.roots.phic4358.sroa.5, align 8
+  store volatile ptr null, ptr %.roots.phic4358.sroa.9, align 8
+  store volatile ptr null, ptr %.roots.phic4358.sroa.13, align 8
+  %phic5.0.phic5.0. = load volatile i64, ptr %phic5, align 8
+  %phic6.0.phic6.0. = load volatile i64, ptr %phic6, align 8
+  %gc_slot_addr_44415 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 368
+  store ptr %.roots.phic4358.sroa.5.0..roots.phic4358.sroa.5.8., ptr %gc_slot_addr_44415, align 8
+  %gc_slot_addr_43416 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 360
+  store ptr %.roots.phic4358.sroa.9.0..roots.phic4358.sroa.9.16., ptr %gc_slot_addr_43416, align 8
+  %gc_slot_addr_42417 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 352
+  store ptr %phic3.0.phic3.0., ptr %gc_slot_addr_42417, align 8
+  %gc_slot_addr_41418 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 344
+  store ptr %.roots.phic4358.sroa.13.0..roots.phic4358.sroa.13.24., ptr %gc_slot_addr_41418, align 8
+  %144 = call ptr @ijl_current_exception(ptr nonnull %current_task74)
+  %gc_slot_addr_40419 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr %144, ptr %gc_slot_addr_40419, align 8
+  %145 = call nonnull ptr @"j_setindex!_4917"(ptr %.roots.phic4358.sroa.13.0..roots.phic4358.sroa.13.24., ptr readonly %144, i64 signext %phic5.0.phic5.0.)
+  %.epoch_ptr = getelementptr inbounds nuw i8, ptr %phic3.0.phic3.0., i64 32
+  %.epoch = load i32, ptr %.epoch_ptr, align 8
+  %146 = sub i32 0, %.epoch
+  %memoryref_data277 = load ptr, ptr %.roots.phic4358.sroa.9.0..roots.phic4358.sroa.9.16., align 8
+  %memoryref_offset280 = shl i64 %phic5.0.phic5.0., 2
+  %147 = getelementptr i8, ptr %memoryref_data277, i64 %memoryref_offset280
+  %memoryref_data286 = getelementptr i8, ptr %147, i64 -4
+  store i32 %146, ptr %memoryref_data286, align 4
+  %gc_slot_addr_43420 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 360
+  store ptr null, ptr %gc_slot_addr_43420, align 8
+  %gc_slot_addr_42421 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 352
+  store ptr null, ptr %gc_slot_addr_42421, align 8
+  %gc_slot_addr_41422 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 344
+  store ptr null, ptr %gc_slot_addr_41422, align 8
+  %gc_slot_addr_40423 = getelementptr inbounds nuw i8, ptr %gcframe2, i64 336
+  store ptr null, ptr %gc_slot_addr_40423, align 8
+  call void @ijl_restore_excstack(ptr nonnull %current_task74, i64 %94)
+  br label %L310
+
+fail:                                             ; preds = %L487
+  %jl_undefref_exception = load ptr, ptr @jl_undefref_exception, align 8
+  call void @ijl_throw(ptr nonnull %jl_undefref_exception)
+  unreachable
+
+pass:                                             ; preds = %L487
+  call void @ijl_throw(ptr nonnull %124)
+  unreachable
+}

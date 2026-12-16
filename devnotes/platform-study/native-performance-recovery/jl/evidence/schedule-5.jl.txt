@@ -1,0 +1,59 @@
+begin
+    function fee_by_amount(p::ScheduledPolicy, x::Real)::Float64
+        begin
+            return 1.0 * p.assumptions.rate * x
+        end
+    end
+    function scheduled_step_1(p::ScheduledPolicy, t::Int)::Float64
+        begin
+            return if t < 5
+                    0.0
+                else
+                    fee_by_amount(p, read_step(p.reals, 2 + (t - 5) & 7, t - 5, p.epoch, :premium))
+                end
+        end
+    end
+    function scheduled_step_2(p::ScheduledPolicy, t::Int)::Float64
+        begin
+            return p.data.prem[t + 1]
+        end
+    end
+    function scheduled_leaf_proj_len(p::ScheduledPolicy)::Int
+        begin
+            return 9
+        end
+    end
+    function scheduled_leaf_point_id(p::ScheduledPolicy)::Int
+        begin
+            return p.data.ids[p.row + 1]
+        end
+    end
+    function report!(p::ScheduledPolicy, values, discrete, ids, i, row)
+        reset_schedule!(p, row)
+        horizon = scheduled_leaf_proj_len(p)
+        0 <= horizon <= size(values, 1) || error("invalid projection length $(horizon)")
+        ids[i] = scheduled_leaf_point_id(p)
+        for tick = 0:(horizon + 0) - 1
+            begin
+                t = tick - 0
+                if 0 <= t < horizon + 0
+                    write_step!(scheduled_step_1, p, p.reals, 1 + t & 0, t)
+                end
+            end
+            begin
+                t = tick - 0
+                if 0 <= t < horizon + 0
+                    write_step!(scheduled_step_2, p, p.reals, 2 + t & 7, t)
+                end
+            end
+            begin
+                t = tick - 0
+                if 0 <= t < horizon
+                    #= /workspace/lifelib/devnotes/platform-study/native-performance-recovery/jl/loop.jl:519 =# @inbounds values[t + 1, 1, i] = read_step(p.reals, 1 + t & 0, t, p.epoch, :expense)
+                end
+            end
+        end
+        return nothing
+    end
+    const SCHEDULE_PLAN = $(QuoteNode(Tuple{Instance, Int64, Int64, Int64, @NamedTuple{field::Symbol, offset::Int64, length::Int64}, Vector{Tuple{Instance, Int64, Int64}}}[(Instance(:expense, ()), 0, 0, 0, (field = :reals, offset = 1, length = 1), [(Instance(:premium, ()), -5, -5)]), (Instance(:premium, ()), 0, 0, 5, (field = :reals, offset = 2, length = 8), [])]))
+end

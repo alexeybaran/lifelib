@@ -1,0 +1,57 @@
+{
+  "identity": {
+    "image": "1f3f7739b2be8eb22a3d09d741324f7a443054407f43a937108bc5df1e234e0c",
+    "plan": "555d17bcf488b5c4358a14ffe040307b70ff50c3ac9ed1c3cb87d82cfc2d1422"
+  },
+  "invocation": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "command": [
+      "bash",
+      "/workspace/lifelib/devnotes/platform-study/native-performance-recovery/cs/replay.sh",
+      "ulsg-base"
+    ],
+    "exit": 0,
+    "load": [
+      5.41015625,
+      13.71142578125,
+      12.36669921875
+    ],
+    "settings": {
+      "DOTNET_TC_QuickJitForLoops": null,
+      "DOTNET_TieredCompilation": null,
+      "DOTNET_TieredPGO": null,
+      "DOTNET_gcServer": null,
+      "JULIA_DEPOT_PATH": "/workspace/scratch/poc5/julia-depot:",
+      "JULIA_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "PILOT_CPU_SORT": null,
+      "PILOT_DATA": null,
+      "PILOT_HOIST": null,
+      "PILOT_PIN": null,
+      "PILOT_REPS": null,
+      "PILOT_SORT": null,
+      "PILOT_SPEED": null,
+      "PILOT_VARIANT": null
+    },
+    "start_unix": 1797438181.7427092,
+    "usage": {
+      "peak_kib": 239480,
+      "system_s": 3.475025,
+      "user_s": 12.580675,
+      "wall_s": 11.083822175000023
+    },
+    "wall_s": 11.156172592000075
+  },
+  "shipped": {
+    "max_abs_error": 0.0,
+    "output_sha256": "69e6ff243f220f0c82784155f11becaaac52d73121009007722644824d326d49",
+    "strict_errors": 0,
+    "values": 102195
+  }
+}

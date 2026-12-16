@@ -1,0 +1,41 @@
+MethodInstance for Main.var"##Revision#144".VA.expenses(::Main.NativeCells.Policy{Main.var"##Revision#144".VA.Data, Main.var"##Revision#144".VA.Refs, Nothing}, ::Int64)
+  from expenses(policy::Main.NativeCells.Policy, t::Int64) @ Main.var"##Revision#144".VA ~/NativeCells.jl:283
+Arguments
+  #self#::Core.Const(Main.var"##Revision#144".VA.expenses)
+  policy::Main.NativeCells.Policy{Main.var"##Revision#144".VA.Data, Main.var"##Revision#144".VA.Refs, Nothing}
+  t::Int64
+Locals
+  @_4::Bool
+Body::Float64
+1 ─       nothing
+│   %2  = Main.var"##Revision#144".VA.:<=::Core.Const(<=)
+│   %3  = (%2)(0, t)::Bool
+└──       goto #3 if not %3
+2 ─ %5  = Main.var"##Revision#144".VA.:<::Core.Const(<)
+│   %6  = Base.getproperty(policy, :width)::Int64
+│         (@_4 = (%5)(t, %6))
+└──       goto #4
+3 ─       (@_4 = false)
+4 ┄ %10 = @_4::Bool
+└──       goto #6 if not %10
+5 ─ %12 = Main.var"##Revision#144".VA.NativeCells::Core.Const(Main.NativeCells)
+│   %13 = Base.getproperty(%12, :dense)::Core.Const(Main.NativeCells.dense)
+│   %14 = Main.var"##Revision#144".VA.:(var"##expenses#195")::Core.Const(Main.var"##Revision#144".VA.var"##expenses#195")
+│   %15 = Base.getproperty(policy, :reals)::Main.NativeCells.Bank{Float64}
+│   %16 = Main.var"##Revision#144".VA.:+::Core.Const(+)
+│   %17 = Main.var"##Revision#144".VA.:*::Core.Const(*)
+│   %18 = Base.getproperty(policy, :width)::Int64
+│   %19 = (%17)(136, %18)::Int64
+│   %20 = Main.var"##Revision#144".VA.:*::Core.Const(*)
+│   %21 = (%20)(1, t)::Int64
+│   %22 = (%16)(23, %19, %21)::Int64
+│   %23 = (%13)(%14, policy, %15, %22, :expenses, t)::Float64
+└──       return %23
+6 ─ %25 = Main.var"##Revision#144".VA.NativeCells::Core.Const(Main.NativeCells)
+│   %26 = Base.getproperty(%25, :sparse)::Core.Const(Main.NativeCells.sparse)
+│   %27 = Main.var"##Revision#144".VA.:(var"##expenses#195")::Core.Const(Main.var"##Revision#144".VA.var"##expenses#195")
+│   %28 = Base.getproperty(policy, :other_reals)::Dict{NTuple{4, Int64}, Main.NativeCells.Entry{Float64}}
+│   %29 = Core.tuple(51, t, 0, 0)::Core.PartialStruct(NTuple{4, Int64}, Union{Nothing, Bool}[0, 0, 0, 0], Any[Core.Const(51), Int64, Core.Const(0), Core.Const(0)])
+│   %30 = (%26)(%27, policy, %28, %29, :expenses, t)::Float64
+└──       return %30
+

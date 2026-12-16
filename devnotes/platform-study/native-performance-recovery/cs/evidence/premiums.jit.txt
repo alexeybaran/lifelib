@@ -1,0 +1,111 @@
+; Assembly listing for method NativeStudy.Models.Projection:FillPremiums(long,long):double:this (FullOpts)
+; Emitting BLENDED_CODE for generic X64 + VEX + EVEX on Unix
+; FullOpts code
+; optimized code
+; optimized using Synthesized PGO
+; rbp based frame
+; fully interruptible
+; with Synthesized PGO: fgCalledCount is 100
+; No PGO data
+; 0 inlinees with PGO data; 1 single block inlinees; 0 inlinees without PGO data
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbp
+       push     r15
+       push     r14
+       push     rbx
+       sub      rsp, 24
+       lea      rbp, [rsp+0x30]
+       mov      gword ptr [rbp-0x28], rdi
+       mov      qword ptr [rbp-0x20], rsi
+       mov      rbx, rdx
+ 
+G_M000_IG02:                ;; offset=0x001A
+       cmp      byte  ptr [rdi], dil
+       mov      rax, gword ptr [rdi+0x0B68]
+       mov      rcx, rax
+       mov      edx, dword ptr [rcx+0x08]
+       cmp      rsi, rdx
+       jae      G_M000_IG07
+       mov      rcx, qword ptr [rcx+8*rsi+0x10]
+       mov      rdx, qword ptr [rdi+0x08]
+       neg      rdx
+       cmp      rcx, rdx
+       je       SHORT G_M000_IG06
+       mov      qword ptr [rax+8*rsi+0x10], rdx
+ 
+G_M000_IG03:                ;; offset=0x0049
+       mov      rsi, rbx
+       call     NativeStudy.Models.Projection:ComputePremiums(long):double:this
+       mov      rdi, gword ptr [rbp-0x28]
+       mov      rax, gword ptr [rdi+0x0B70]
+       mov      ecx, dword ptr [rax+0x08]
+       mov      rsi, qword ptr [rbp-0x20]
+       cmp      rsi, rcx
+       jae      SHORT G_M000_IG04
+       vmovsd   qword ptr [rax+8*rsi+0x10], xmm0
+       mov      rax, gword ptr [rdi+0x0B68]
+       mov      rcx, qword ptr [rdi+0x08]
+       mov      edx, dword ptr [rax+0x08]
+       cmp      rsi, rdx
+       jae      SHORT G_M000_IG04
+       mov      qword ptr [rax+8*rsi+0x10], rcx
+       jmp      SHORT G_M000_IG05
+ 
+G_M000_IG04:                ;; offset=0x0088
+       call     CORINFO_HELP_RNGCHKFAIL
+       int3     
+ 
+G_M000_IG05:                ;; offset=0x008E
+       add      rsp, 24
+       pop      rbx
+       pop      r14
+       pop      r15
+       pop      rbp
+       ret      
+ 
+G_M000_IG06:                ;; offset=0x0099
+       mov      rdi, 0x7FF8B3B5B418
+       call     CORINFO_HELP_NEWSFAST
+       mov      r15, rax
+       mov      edi, 0x4968
+       mov      rsi, 0x7FF8B3FBC010
+       call     [CORINFO_HELP_STRCNS]
+       mov      r14, rax
+       mov      rdi, rbx
+       call     [System.Number:Int64ToDecStr(long):System.String]
+       mov      rsi, rax
+       mov      rdi, r14
+       call     [System.String:Concat(System.String,System.String):System.String]
+       mov      rsi, rax
+       mov      rdi, r15
+       call     [System.InvalidOperationException:.ctor(System.String):this]
+       mov      rdi, r15
+       call     CORINFO_HELP_THROW
+       int3     
+ 
+G_M000_IG07:                ;; offset=0x00ED
+       call     CORINFO_HELP_RNGCHKFAIL
+       int3     
+ 
+G_M000_IG08:                ;; offset=0x00F3
+       push     rax
+ 
+G_M000_IG09:                ;; offset=0x00F4
+       mov      rdi, gword ptr [rbp-0x28]
+       mov      rax, gword ptr [rdi+0x0B68]
+       mov      ecx, dword ptr [rax+0x08]
+       mov      rsi, qword ptr [rbp-0x20]
+       cmp      rsi, rcx
+       jae      SHORT G_M000_IG10
+       xor      ecx, ecx
+       mov      qword ptr [rax+8*rsi+0x10], rcx
+       call     CORINFO_HELP_RETHROW
+       int3     
+ 
+G_M000_IG10:                ;; offset=0x0118
+       call     CORINFO_HELP_RNGCHKFAIL
+       int3     
+ 
+; Total bytes of code 286
+

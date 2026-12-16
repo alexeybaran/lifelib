@@ -1,0 +1,850 @@
+ Count  Overhead File                    Line Function
+ =====  ======== ====                    ==== ========
+     1         0 …ysdeps/x86_64/start.S  123 [unknown function]
+     1         0 …4-linux-gnu/libc.so.6    ? __libc_start_main
+     1         0 …a-ci/cli/loader_exe.c   58 main
+     1         0 @juliasrc/jlapi.c      1152 jl_repl_entrypoint
+     1         0 @juliasrc/jlapi.c       985 true_main
+     1         0 @julialib/julia/sys.so    ? jfptr__start_59257.1
+     1         0 @Base/client.jl         577 _start()
+     1         0 @Base/client.jl         344 exec_options(opts::Base.JLOptions)
+     1         0 @Base/Base.jl           309 include(mod::Module, _path::Strin…
+     1         0 @Base/loading.jl       3151 _include(mapexpr::Function, mod::…
+     1         0 @Base/loading.jl       3091 include_string(mapexpr::typeof(id…
+     1         0 @Base/boot.jl           489 eval(m::Module, e::Any)
+     1         0 @juliasrc/toplevel.c    799 ijl_toplevel_eval_in
+     1         0 @juliasrc/toplevel.c    754 ijl_toplevel_eval
+     1         0 @juliasrc/toplevel.c    683 jl_toplevel_eval_flex
+     1         0 @juliasrc/toplevel.c    585 jl_eval_toplevel_stmts
+     1         0 @juliasrc/toplevel.c    742 jl_toplevel_eval_flex
+     1         0 @juliasrc/interpreter.c  884 jl_interpret_toplevel_thunk
+     1         0 @juliasrc/interpreter.c  679 eval_body
+     1         0 @juliasrc/interpreter.c  194 eval_stmt_value
+     1         0 @juliasrc/interpreter.c  243 eval_value
+     1         0 @juliasrc/interpreter.c  123 do_call
+     1         0 @juliasrc/builtins.c    876 jl_f__apply_iterate
+     1         0 …date.wIHiLxou/main.jl  128 run(::String, ::String, ::String,…
+     1         0 …date.wIHiLxou/main.jl  170 execute(m::Module, action::String…
+     1         0 …e.wIHiLxou/profile.jl   13 profile_case(m::Module, f::Functi…
+     1         0 @Profile/src/Profile.jl   60 macro expansion
+     1         0 …date.wIHiLxou/main.jl   97 cyclic!(f::typeof(Main.var"##Revi…
+     1         0 @Base/reducedim.jl      998 sum
+     1         0 @Base/reducedim.jl      998 #sum#747
+     1         0 @Base/reducedim.jl     1028 _sum
+     1         0 @Base/reducedim.jl     1028 #_sum#773
+     1         0 @Base/reducedim.jl     1029 _sum
+     1         0 @Base/reducedim.jl     1029 #_sum#774
+     1         0 @Base/reducedim.jl      330 mapreduce
+     1         0 @Base/reducedim.jl      330 #mapreduce#740
+     1         0 @Base/reducedim.jl      353 _mapreduce_dim
+     1         0 @Base/reducedim.jl      193 reducedim_init
+     1         0 @Base/reducedim.jl       54 reducedim_initarray
+     1         1 @Base/reducedim.jl       53 reducedim_initarray(A::Array{Floa…
+     1         0 …HiLxou/NativeCells.jl  258 var"##pols_maturity#299"(policy::…
+     1         0 models/va.jl           1820 macro expansion
+     1         1 @Base/special/pow.jl     93 pow_body(x::Float64, y::Float64)
+     1         0 models/va.jl           1661 macro expansion
+     1         1 @Base/essentials.jl       ? var"##prem_scheduled_pm#301"(poli…
+     1         0 models/va.jl           1253 macro expansion
+     1         0 …HiLxou/NativeCells.jl  258 var"##wd_scheduled_pm#360"(policy…
+     1         0 models/va.jl            748 macro expansion
+     1         0 @Base/array.jl          962 getindex
+     1         0 @Base/abstractarray.jl  702 checkbounds
+     1         0 @Base/abstractarray.jl  684 checkbounds
+     1         0 @Base/abstractarray.jl  102 axes
+     1         1 @Base/essentials.jl      10 size
+     1         1 @juliasrc/gf.c         4217 ijl_invoke
+     1         1 @juliasrc/gf.c         4240 sig_match_fast
+     1         1 @Base/range.jl            ? var"##av_pp_at#158"(policy::Main.…
+     1         1 …HiLxou/NativeCells.jl  257 var"##wd_exempt_pp#349"(policy::M…
+     1         1 @juliasrc/gc-stock.c    992 gc_sweep_page
+     1         1 …HiLxou/NativeCells.jl  257 var"##gawa_pp#214"(policy::Main.N…
+     1         0 models/va.jl           1664 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##claim_pp#180"(policy::Main.…
+     1         0 models/va.jl            731 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 premium_single
+     1         0 …HiLxou/NativeCells.jl  258 ##premium_single#306
+     1         0 models/va.jl            197 macro expansion
+     1         0 models/va.jl           1398 macro expansion
+     1         1 …HiLxou/NativeCells.jl  283 gawa_pp(policy::Main.NativeCells.…
+     1         1 …HiLxou/NativeCells.jl  257 var"##moneyness_glwb#274"(policy:…
+     1         0 models/va.jl           1417 macro expansion
+     1         0 …HiLxou/NativeCells.jl  258 var"##wd_excess_pp#348"(policy::M…
+     1         0 models/va.jl            870 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##gwb_pp#232"(policy::Main.Na…
+     1         1 @juliasrc/jltypes.c    1016 typekeyvalue_eq
+     1         0 @juliasrc/gc-stock.c    895 gc_sweep_page
+     1         1 @juliasrc/gc-page-profiler.h   41 gc_page_profile_write_empty_page
+     1         1 @juliasrc/gc-stock.c    775 jl_gc_small_alloc_inner
+     1         0 …HiLxou/NativeCells.jl  190 dense_miss(body::Main.var"##Revis…
+     1         1 …HiLxou/NativeCells.jl  257 var"##mort_rate#276"(policy::Main…
+     1         0 @Base/operators.jl      425 >
+     1         1 @Base/int.jl             83 <
+     1         1 @juliasrc/gc-stock.c    354 maybe_collect
+     1         0 …HiLxou/NativeCells.jl  258 var"##is_year_start#264"(policy::…
+     1         0 models/va.jl            559 macro expansion
+     1         0 models/va.jl           1451 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 alloc
+     1         1 …HiLxou/NativeCells.jl  257 var"##np_pp#282"(policy::Main.Nat…
+     1         0 @juliasrc/gc-stock.c   3267 _jl_gc_collect
+     1         0 @juliasrc/gc-stock.c   1010 gc_sweep_other
+     1         1 @juliasrc/gc-stock.c    665 sweep_malloced_memory
+     1         0 models/va.jl           1560 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##lapse_rate#266"(policy::Mai…
+     1         0 models/va.jl           1403 macro expansion
+     1         0 models/va.jl           1364 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##charge_scale#171"(policy::M…
+     1         0 …HiLxou/NativeCells.jl  258 var"##rollup_rate#319"(policy::Ma…
+     1         0 models/va.jl           1071 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 rollup_pct
+     1         0 …HiLxou/NativeCells.jl  258 ##rollup_pct#318
+     1         0 models/va.jl           1059 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 age_at_entry
+     1         1 …HiLxou/NativeCells.jl  257 var"##withdrawals#364"(policy::Ma…
+     1         0 …HiLxou/NativeCells.jl  258 ##commissions#185
+     1         0 models/va.jl           1920 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##wd_pp_due#359"(policy::Main…
+     1         0 …HiLxou/NativeCells.jl  258 var"##prem_scheduled_pm#301"(poli…
+     1         0 models/va.jl            715 macro expansion
+     1         1 @juliasrc/jltypes.c    1145 lookup_typevalue
+     1         1 @juliasrc/rtutils.c     343 ijl_eh_restore_state_noexcept
+     1         1 @juliasrc/gc-stock.c    729 jl_gc_small_alloc_inner
+     1         0 models/va.jl            898 macro expansion
+     1         1 @juliasrc/jltypes.c    1018 typekeyvalue_eq
+     1         1 @juliasrc/gc-pages.c    104 jl_gc_alloc_page
+     1         0 @Base/special/log.jl    583 _log_ext(xu::UInt64)
+     1         1 …HiLxou/NativeCells.jl  257 var"##pols_if_at#296"(policy::Mai…
+     1         0 @Base/special/pow.jl     28 ^
+     1         0 @Base/float.jl          711 isfinite
+     1         0 @Base/float.jl          708 isnan
+     1         0 @Base/operators.jl      320 !=
+     1         1 @Base/float.jl          621 ==
+     1         0 …HiLxou/NativeCells.jl  258 var"##is_wd_month#261"(policy::Ma…
+     1         0 models/va.jl            764 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##surr_chargeable_pp#338"(pol…
+     1         0 models/va.jl           1875 macro expansion
+     1         0 models/va.jl           1575 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 rb_pp(policy::Main.NativeCells.Po…
+     1         0 models/va.jl           1843 macro expansion
+     1         0 models/va.jl           1371 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 has_wd_by
+     1         0 @juliasrc/gc-stock.c    784 ijl_gc_small_alloc
+     1         0 models/va.jl           1678 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 mort_schedule
+     1         1 @Base/special/log.jl    559 _log_ext(xu::UInt64)
+     1         0 models/va.jl           1450 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##wd_excess_pp#348"(policy::M…
+     1         0 …date.wIHiLxou/main.jl   57 report!(p::Main.NativeCells.Polic…
+     1         0 …HiLxou/NativeCells.jl  283 point_id
+     1         1 …HiLxou/NativeCells.jl    ? surr_charge_rate
+     1         0 …HiLxou/NativeCells.jl  258 var"##gawa_pct_fixed#212"(policy:…
+     1         0 models/va.jl           1349 macro expansion
+     1         0 models/va.jl           1353 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 is_first_wd(policy::Main.NativeCe…
+     1         1 models/va.jl           1896 macro expansion
+     1         1 …HiLxou/NativeCells.jl    ? wd_pp(policy::Main.NativeCells.Po…
+     1         1 @juliasrc/gc-stock.c    989 gc_sweep_page
+     1         1 @juliasrc/gc-stock.c    925 gc_sweep_page
+     1         1 @juliasrc/gc-stock.c    942 gc_sweep_page
+     1         1 …HiLxou/NativeCells.jl  257 var"##wd_chargeable_pp#346"(polic…
+     1         1 @juliasrc/datatype.c   1913 set_nth_field
+     1         1 …HiLxou/NativeCells.jl  257 var"##bonus_pp#165"(policy::Main.…
+     1         0 models/va.jl           1321 macro expansion
+     1         0 models/va.jl           1190 macro expansion
+     1         1 …HiLxou/NativeCells.jl  283 prem_to_av_pp(policy::Main.Native…
+     1         0 models/va.jl           1646 macro expansion
+     1         1 …HiLxou/NativeCells.jl    ? gmdb_guarantee_pp
+     1         1 …HiLxou/NativeCells.jl  257 var"##lapse_rate_mth#268"(policy:…
+     1         0 @juliasrc/gc-stock.c    971 gc_sweep_page
+     1         1 @juliasrc/gc-stock.c    837 gc_update_fragmentation_data_for_…
+     1         0 @juliasrc/jltypes.c    1013 typekeyvalue_eq
+     1         0 …HiLxou/NativeCells.jl  258 var"##rp_reduction_pp#322"(policy…
+     1         0 models/va.jl           1437 macro expansion
+     1         1 @juliasrc/rtutils.c     277 ijl_enter_handler
+     1         0 models/va.jl           1428 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 np_pp(policy::Main.NativeCells.Po…
+     1         0 …HiLxou/NativeCells.jl  258 var"##wd_glwb_pp#352"(policy::Mai…
+     1         0 models/va.jl            835 macro expansion
+     1         0 …HiLxou/NativeCells.jl  258 var"##pols_death#293"(policy::Mai…
+     1         0 models/va.jl           1801 macro expansion
+     1         0 @juliasrc/builtins.c    947 arg_tuple
+     1         0 …HiLxou/NativeCells.jl  258 var"##is_quarterly_anniv#255"(pol…
+     1         0 models/va.jl            554 macro expansion
+     1         0 models/va.jl            936 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##is_anniv#245"(policy::Main.…
+     1         1 …HiLxou/NativeCells.jl  257 var"##wd_glwb_pp#352"(policy::Mai…
+     1         0 @juliasrc/gc-stock.c    813 jl_gc_alloc_
+     1         1 revision.jl               ? macro expansion
+     1         0 models/va.jl           1616 macro expansion
+     1         1 @juliasrc/builtins.c    955 jl_f_tuple
+     1         1 @juliasrc/gc-stock.c    929 gc_sweep_page
+     1         0 models/va.jl            947 macro expansion
+     1         0 models/va.jl           1405 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 has_wd_by(policy::Main.NativeCell…
+     1         1 …HiLxou/NativeCells.jl  257 var"##wd_payment_pp#357"(policy::…
+     1         1 …HiLxou/NativeCells.jl  257 var"##av_pp#157"(policy::Main.Nat…
+     1         0 revision.jl              14 macro expansion
+     1         0 models/va.jl            689 macro expansion
+     1         1 @Base/range.jl          928 iterate
+     1         0 …HiLxou/NativeCells.jl  258 ##duration#191
+     1         0 models/va.jl            529 macro expansion
+     1         0 …HiLxou/NativeCells.jl  283 maturity_mth
+     1         0 @juliasrc/gc-stock.c    762 jl_gc_small_alloc_inner
+     1         0 models/va.jl           1103 macro expansion
+     1         0 @juliasrc/gc-stock.c    715 gc_add_page
+     1         1 …HiLxou/NativeCells.jl  257 var"##premium_pp#305"(policy::Mai…
+     1         1 @juliasrc/gc-stock.c   1288 gc_sweep_pool_parallel
+     1         1 @Base/math.jl             ? var"##rp_reduction_pp#322"(policy…
+     1         1 @juliasrc/rtutils.c     342 ijl_eh_restore_state_noexcept
+     1         1 …HiLxou/NativeCells.jl  257 var"##free_wd_allow#203"(policy::…
+     1         1 …HiLxou/NativeCells.jl  257 var"##age#148"(policy::Main.Nativ…
+     1         0 models/va.jl           1737 macro expansion
+     1         0 @Base/special/log.jl    580 _log_ext(xu::UInt64)
+     1         0 @Base/math.jl            56 two_mul
+     1         1 @juliasrc/gc-stock.c    745 jl_gc_small_alloc_inner
+     1         0 …HiLxou/NativeCells.jl  258 var"##is_anniv#245"(policy::Main.…
+     1         0 models/va.jl            549 macro expansion
+     1         0 models/va.jl            586 macro expansion
+     1         0 models/va.jl            903 macro expansion
+     1         1 @Base/math.jl           857 max
+     1         0 @Base/simdloop.jl        76 macro expansion
+     1         0 @Base/multidimensional.jl  519 simd_index
+     1         1 @juliasrc/rtutils.c     268 ijl_enter_handler
+     1         0 models/va.jl            682 macro expansion
+     1         0 @Base/special/log.jl    564 _log_ext(xu::UInt64)
+     1         1 @Base/essentials.jl     788 reinterpret
+     1         1 …HiLxou/NativeCells.jl  257 var"##wd_free_pp#350"(policy::Mai…
+     1         0 @Base/simdloop.jl        77 macro expansion
+     1         0 @Base/broadcast.jl     1000 macro expansion
+     1         0 @Base/abstractarray.jl 1464 setindex!
+     1         0 @Base/abstractarray.jl 1487 _setindex!
+     1         0 @Base/subarray.jl       387 setindex!
+     1         0 @Base/special/exp.jl    242 exp_impl
+     1         0 @Base/special/exp.jl     78 expm1b_kernel
+     1         0 @Base/math.jl            94 evalpoly
+     1         0 @Base/math.jl            95 macro expansion
+     1         1 @Base/float.jl          497 muladd
+     1         0 models/va.jl           1904 macro expansion
+     1         1 @juliasrc/rtutils.c     362 ijl_pop_handler_noexcept
+     1         1 @juliasrc/jltypes.c    2512 jl_inst_arg_tuple_type
+     1         1 @juliasrc/gc-stock.c    892 gc_sweep_page
+     1         1 @juliasrc/gc-stock.c    931 gc_sweep_page
+     1         0 @juliasrc/gc-stock.c    972 gc_sweep_page
+     1         1 …HiLxou/NativeCells.jl    ? prem_scheduled_pm
+     1         0 @juliasrc/gc-stock.c   3125 _jl_gc_collect
+     1         0 @juliasrc/gc-stock.c   2753 gc_mark_loop
+     1         0 @juliasrc/gc-stock.c   2565 gc_mark_loop_serial
+     1         0 @juliasrc/gc-stock.c   2542 gc_mark_loop_serial_
+     1         0 @juliasrc/gc-stock.c   2342 gc_mark_outrefs
+     1         1 @juliasrc/gc-stock.c   2119 gc_mark_stack
+     1         0 @Base/special/exp.jl    258 exp_impl
+     1         1 @juliasrc/datatype.c   1911 set_nth_field
+     1         0 …HiLxou/NativeCells.jl  258 ##anniv_mth#152
+     1         0 models/va.jl            564 macro expansion
+     1         0 @Base/int.jl            332 mod
+     1         0 models/va.jl           1429 macro expansion
+     1         1 …HiLxou/NativeCells.jl  257 var"##lapse_wd_factor#269"(policy…
+     1         1 @juliasrc/rtutils.c     269 ijl_enter_handler
+     1         1 @juliasrc/gc-stock.c    935 gc_sweep_page
+     1         0 @juliasrc/gc-stock.c   1698 gc_try_claim_and_push
+     1         1 @juliasrc/gc-stock.c    241 gc_try_setmark_tag
+     2         0 models/va.jl           1782 macro expansion
+     2         0 …HiLxou/NativeCells.jl  258 var"##glwb_payment_pp#217"(policy…
+     2         0 …HiLxou/NativeCells.jl  258 var"##premiums#309"(policy::Main.…
+     2         0 models/va.jl           1854 macro expansion
+     2         2 …HiLxou/NativeCells.jl  257 var"##premium_taxes#308"(policy::…
+     2         2 @juliasrc/gc-pages.c    116 jl_gc_alloc_page
+     2         2 @juliasrc/gc-stock.c    742 jl_gc_small_alloc_inner
+     2         2 @juliasrc/gf.c         4237 sig_match_fast
+     2         2 @juliasrc/julia_internal.h  575 jl_gc_szclass
+     2         2 @juliasrc/gc-stock.c   1696 gc_try_claim_and_push
+     2         0 @juliasrc/julia.h      1533 jl_field_isptr
+     2         0 models/va.jl           1541 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 gmdb_wd_factor(policy::Main.Nativ…
+     2         0 …HiLxou/NativeCells.jl  258 var"##gmdb_wd_factor#229"(policy:…
+     2         0 models/va.jl           1504 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 gmdb_wd_excess_pp(policy::Main.Na…
+     2         0 …HiLxou/NativeCells.jl  258 var"##gmdb_dfd_acc_pp#222"(policy…
+     2         0 models/va.jl           1522 macro expansion
+     2         0 models/va.jl           1526 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 gmdb_wd_dfd_pp(policy::Main.Nativ…
+     2         0 …HiLxou/NativeCells.jl  258 var"##is_stepup#258"(policy::Main…
+     2         0 models/va.jl           1244 macro expansion
+     2         1 …HiLxou/NativeCells.jl  283 wd_pp(policy::Main.NativeCells.Po…
+     2         0 models/va.jl           1129 macro expansion
+     2         0 models/va.jl           1691 macro expansion
+     2         0 @juliasrc/gf.c         4405 ijl_apply_generic
+     2         2 @Base/float.jl          494 *
+     2         0 revision.jl              38 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 bb_pp_bef_anniv(policy::Main.Nati…
+     2         0 …HiLxou/NativeCells.jl  258 var"##bb_pp_bef_anniv#161"(policy…
+     2         0 models/va.jl           1186 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 bb_pp(policy::Main.NativeCells.Po…
+     2         0 …HiLxou/NativeCells.jl  258 var"##bb_pp#160"(policy::Main.Nat…
+     2         1 models/va.jl           1317 macro expansion
+     2         0 models/va.jl           1404 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 gawa_pct_fixed(policy::Main.Nativ…
+     2         2 @juliasrc/datatype.c   1917 set_nth_field
+     2         2 @juliasrc/julia.h      1021 jl_to_typeof
+     2         2 @Base/float.jl            ? var"##pols_lapse#298"(policy::Mai…
+     2         2 @juliasrc/jltypes.c    1154 lookup_typevalue
+     2         1 …HiLxou/NativeCells.jl  283 fund_expense_rate
+     2         0 …HiLxou/NativeCells.jl  258 var"##premium_taxes#308"(policy::…
+     2         0 models/va.jl           1925 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 premium_tax_rate
+     2         2 …HiLxou/NativeCells.jl  257 var"##expenses#195"(policy::Main.…
+     2         2 …HiLxou/NativeCells.jl  257 var"##mort_rate_mth#278"(policy::…
+     2         0 …HiLxou/NativeCells.jl  258 ##inflation_factor#239
+     2         0 models/va.jl           1930 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 inflation_factor_for_year
+     2         0 models/va.jl           1586 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 rollup_rate(policy::Main.NativeCe…
+     2         2 @juliasrc/jltypes.c    1006 typekeyvalue_eq
+     2         2 …HiLxou/NativeCells.jl  257 var"##net_cf#280"(policy::Main.Na…
+     2         2 @Base/float.jl          492 +
+     2         2 …HiLxou/NativeCells.jl  257 var"##is_gwb_adj_date#253"(policy…
+     2         0 …HiLxou/NativeCells.jl  283 is_wd_month(policy::Main.NativeCe…
+     2         0 …HiLxou/NativeCells.jl  258 var"##lapse_rate_base#267"(policy…
+     2         0 models/va.jl           1707 macro expansion
+     2         2 …HiLxou/NativeCells.jl  257 var"##fees_gmdb#201"(policy::Main…
+     2         2 @juliasrc/rtutils.c     271 ijl_enter_handler
+     2         0 models/va.jl           1549 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 phi_glwb
+     2         0 …HiLxou/NativeCells.jl  258 var"##phi_glwb#285"(policy::Main.…
+     2         0 models/va.jl           1023 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 phi_glwb_vix
+     2         0 …HiLxou/NativeCells.jl  258 var"##phi_glwb_vix#287"(policy::M…
+     2         0 revision.jl              55 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 vix_sq
+     2         0 …HiLxou/NativeCells.jl  258 var"##vix_sq#344"(policy::Main.Na…
+     2         0 models/va.jl            611 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 scenario_rate
+     2         2 @juliasrc/gf.c         4301 jl_lookup_generic_
+     2         2 …HiLxou/NativeCells.jl  257 var"##sa_pp_at#324"(policy::Main.…
+     2         1 …HiLxou/NativeCells.jl  258 var"##mort_rate_base_at#277"(poli…
+     2         0 …HiLxou/NativeCells.jl  192 dense_miss(body::Main.var"##Revis…
+     2         2 …HiLxou/NativeCells.jl  257 var"##asset_charges#154"(policy::…
+     2         0 models/va.jl           1602 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 is_gmdb_basic
+     2         0 models/va.jl            933 macro expansion
+     2         0 models/va.jl           1883 macro expansion
+     2         0 models/va.jl           1164 macro expansion
+     2         2 @juliasrc/gc-stock.c   1282 gc_sweep_pool_parallel
+     2         2 @juliasrc/gf.c         4234 sig_match_fast
+     2         0 models/va.jl            665 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 subaccount_count
+     2         0 …HiLxou/NativeCells.jl  258 var"##wd_free_pp#350"(policy::Mai…
+     2         0 models/va.jl            923 macro expansion
+     2         1 …HiLxou/NativeCells.jl  283 free_wd_avail(policy::Main.Native…
+     2         0 …HiLxou/NativeCells.jl  258 var"##np_pp#282"(policy::Main.Nat…
+     2         0 …HiLxou/NativeCells.jl  258 var"##age#148"(policy::Main.Nativ…
+     2         0 models/va.jl            534 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 duration
+     2         0 models/va.jl            728 macro expansion
+     2         0 …HiLxou/NativeCells.jl  283 is_quarterly_anniv
+     2         2 @juliasrc/gf.c         4404 ijl_apply_generic
+     2         2 …HiLxou/NativeCells.jl  257 var"##rp_reduction_pp#322"(policy…
+     2         2 @juliasrc/julia.h       134 jl_set_typeof
+     2         2 @juliasrc/jltypes.c    1067 lookup_type_setvalue
+     2         2 @Base/math.jl           853 min
+     2         0 @juliasrc/gf.c         4282 jl_lookup_generic_
+     2         0 …HiLxou/NativeCells.jl  258 ##policy_year#292
+     2         0 models/va.jl            524 macro expansion
+     2         0 models/va.jl            945 macro expansion
+     2         2 @juliasrc/gc-stock.h    161 push_lf_back
+     2         2 @juliasrc/gf.c         3386 jl_method_compiled_callptr
+     2         2 @Base/float.jl          493 -
+     2         0 …date.wIHiLxou/main.jl   94 macro expansion
+     2         0 @Base/broadcast.jl      907 materialize!
+     2         0 @Base/broadcast.jl      910 materialize!
+     2         0 @Base/broadcast.jl      952 copyto!
+     2         0 @Base/broadcast.jl      999 copyto!
+     2         2 @juliasrc/builtins.c    949 arg_tuple
+     3         0 …HiLxou/NativeCells.jl  283 premium_pp
+     3         0 …HiLxou/NativeCells.jl  283 t_entry
+     3         0 …HiLxou/NativeCells.jl  283 stepup_base_pp(policy::Main.Nativ…
+     3         0 @juliasrc/gc-stock.c    711 gc_add_page
+     3         0 @juliasrc/gf.c         4231 sig_match_fast
+     3         0 …HiLxou/NativeCells.jl  258 var"##is_first_wd#249"(policy::Ma…
+     3         0 models/va.jl            789 macro expansion
+     3         0 @juliasrc/gc-stock.c    814 jl_gc_alloc_
+     3         3 …HiLxou/NativeCells.jl  257 var"##asset_charge_pp#153"(policy…
+     3         1 models/va.jl            626 macro expansion
+     3         0 @juliasrc/gc-stock.c   3120 _jl_gc_collect
+     3         0 @juliasrc/gc-stock.c   2905 gc_mark_roots
+     3         0 @Base/special/exp.jl    241 exp_impl
+     3         0 @Base/special/exp.jl    181 table_unpack
+     3         3 @Base/int.jl            398 &
+     3         3 @juliasrc/builtins.c    952 arg_tuple
+     3         0 …HiLxou/NativeCells.jl  283 charge_scale(policy::Main.NativeC…
+     3         3 @juliasrc/jltypes.c    1071 lookup_type_setvalue
+     3         3 @juliasrc/rtutils.c     368 ijl_excstack_state
+     3         0 @juliasrc/gc-stock.c   1289 gc_sweep_pool_parallel
+     3         3 @juliasrc/gc-stock.h    177 try_pop_lf_back
+     3         3 @Base/float.jl          495 /
+     3         3 @Base/essentials.jl       ? var"##wd_scheduled_pm#360"(policy…
+     3         0 …HiLxou/NativeCells.jl  258 var"##charge_income#167"(policy::…
+     3         0 models/va.jl           1891 macro expansion
+     3         0 …HiLxou/NativeCells.jl  258 var"##rb_pp_at#313"(policy::Main.…
+     3         1 …HiLxou/NativeCells.jl  283 is_anniv
+     3         0 models/va.jl           1302 macro expansion
+     3         3 …HiLxou/NativeCells.jl  257 var"##fund_expense_pp#207"(policy…
+     3         0 models/va.jl           1306 macro expansion
+     3         0 …HiLxou/NativeCells.jl  283 is_gwb_adj_date
+     3         3 @juliasrc/julia.h      1019 jl_to_typeof
+     3         1 …HiLxou/NativeCells.jl  283 wd_glwb_pp(policy::Main.NativeCel…
+     3         0 …HiLxou/NativeCells.jl  283 policy_year
+     3         0 …HiLxou/NativeCells.jl  283 maint_fee_pp_due
+     3         3 …HiLxou/NativeCells.jl  257 var"##pols_maturity#299"(policy::…
+     3         3 …HiLxou/NativeCells.jl  257 var"##glwb_payments#218"(policy::…
+     3         0 …HiLxou/NativeCells.jl  258 ##fee_gmdb_pp#198
+     3         0 models/va.jl           1139 macro expansion
+     3         1 …HiLxou/NativeCells.jl  283 fee_gmdb_pp_due
+     3         0 models/va.jl           1603 macro expansion
+     3         3 @juliasrc/rtutils.c     339 ijl_eh_restore_state_noexcept
+     3         0 models/va.jl           1095 macro expansion
+     3         0 @Base/div.jl            336 fld
+     3         0 @Base/div.jl            366 div
+     3         0 @Base/div.jl            325 div
+     3         3 @Base/int.jl            346 div
+     4         4 @juliasrc/gf.c         3380 jl_method_compiled_callptr
+     4         0 @Base/special/log.jl    570 _log_ext(xu::UInt64)
+     4         0 @Base/special/log.jl    547 log_tab_unpack
+     4         0 @Base/int.jl            587 <<
+     4         4 @Base/int.jl            580 <<
+     4         0 models/va.jl            775 macro expansion
+     4         0 models/va.jl            687 macro expansion
+     4         4 @juliasrc/gc-alloc-profiler.h   42 maybe_record_alloc_to_profile
+     4         0 models/va.jl            901 macro expansion
+     4         4 …HiLxou/NativeCells.jl  257 var"##pols_lapse#298"(policy::Mai…
+     4         0 …HiLxou/NativeCells.jl  283 gmdb_dfd_acc_pp(policy::Main.Nati…
+     4         4 @juliasrc/julia_internal.h  588 jl_gc_szclass
+     4         4 @juliasrc/gc-stock.c    737 jl_gc_small_alloc_inner
+     4         4 @juliasrc/gf.c         4193 _jl_invoke
+     4         0 models/va.jl            914 macro expansion
+     4         0 models/va.jl           1772 macro expansion
+     4         0 …HiLxou/NativeCells.jl  258 var"##is_active#244"(policy::Main…
+     4         0 models/va.jl            519 macro expansion
+     4         0 @juliasrc/datatype.c   1882 set_nth_field
+     4         0 @juliasrc/julia.h      1527 jl_field_offset
+     4         4 @juliasrc/julia.h      1438 jl_is_layout_opaque
+     4         0 …HiLxou/NativeCells.jl  258 ##maint_fee_pp#270
+     4         0 models/va.jl           1144 macro expansion
+     4         2 …HiLxou/NativeCells.jl  283 depleted_open
+     4         3 @juliasrc/datatype.c   1914 set_nth_field
+     4         0 …HiLxou/NativeCells.jl  258 var"##expenses#195"(policy::Main.…
+     4         0 revision.jl               6 macro expansion
+     4         0 …HiLxou/NativeCells.jl  283 inflation_factor
+     4         0 …HiLxou/NativeCells.jl  283 lapse_rate_base
+     4         4 @juliasrc/rtutils.c     357 ijl_pop_handler_noexcept
+     4         0 …HiLxou/NativeCells.jl  283 mort_rate_base_at
+     4         4 @juliasrc/rtutils.c     272 ijl_enter_handler
+     4         4 @juliasrc/datatype.c   1928 set_nth_field
+     4         4 @juliasrc/datatype.c   1881 set_nth_field
+     5         0 …HiLxou/NativeCells.jl  283 age
+     5         0 …HiLxou/NativeCells.jl  283 premiums
+     5         0 …HiLxou/NativeCells.jl  283 prem_scheduled_pm
+     5         0 …HiLxou/NativeCells.jl  283 anniv_mth
+     5         0 …HiLxou/NativeCells.jl  258 var"##wd_scheduled_pp#361"(policy…
+     5         0 models/va.jl            756 macro expansion
+     5         0 …HiLxou/NativeCells.jl  283 wd_scheduled_pm
+     5         0 models/va.jl           1379 macro expansion
+     5         0 …HiLxou/NativeCells.jl  283 is_first_wd
+     5         0 …HiLxou/NativeCells.jl  283 gmdb_factor_acc(policy::Main.Nati…
+     5         0 …HiLxou/NativeCells.jl  258 var"##gmdb_factor_acc#224"(policy…
+     5         0 models/va.jl           1537 macro expansion
+     5         0 …HiLxou/NativeCells.jl  283 fee_glwb_pp_due
+     5         0 @Base/special/pow.jl    102 pow_body(x::Float64, y::Float64)
+     5         2 …HiLxou/NativeCells.jl  283 free_wd_used_cum_pp(policy::Main.…
+     5         1 @juliasrc/jltypes.c    1023 typekeyvalue_eq
+     5         0 models/va.jl           1886 macro expansion
+     5         0 …HiLxou/NativeCells.jl  283 maint_fee_pp
+     5         5 @juliasrc/jltypes.c    1072 lookup_type_setvalue
+     5         5 @juliasrc/julia_internal.h  587 jl_gc_szclass
+     5         5 …HiLxou/NativeCells.jl    ? macro expansion
+     5         5 @juliasrc/support/hashing.c   35 int64hash
+     5         0 models/va.jl           1605 macro expansion
+     5         0 …HiLxou/NativeCells.jl  283 np_pp
+     5         0 models/va.jl           1878 macro expansion
+     5         0 …HiLxou/NativeCells.jl  283 fee_gmdb_pp
+     5         5 @juliasrc/support/hashing.c   38 int64hash
+     5         0 models/va.jl            589 macro expansion
+     5         0 models/va.jl           1454 macro expansion
+     5         0 …HiLxou/NativeCells.jl  283 rp_reduction_pp(policy::Main.Nati…
+     6         6 @juliasrc/gf.c         4321 jl_lookup_generic_
+     6         0 @juliasrc/gc-stock.c    714 gc_add_page
+     6         6 @juliasrc/gc-stock.h    350 set_page_metadata
+     6         0 …HiLxou/NativeCells.jl  258 var"##prem_scheduled_pp#302"(poli…
+     6         0 models/va.jl            723 macro expansion
+     6         6 @juliasrc/gc-stock.c    786 ijl_gc_small_alloc
+     6         6 @juliasrc/gc-stock.c    735 jl_gc_small_alloc_inner
+     6         0 models/va.jl           1612 macro expansion
+     6         0 …HiLxou/NativeCells.jl  283 depleted_flag
+     6         6 @juliasrc/datatype.c   1909 set_nth_field
+     6         0 …HiLxou/NativeCells.jl  283 wd_free_pp(policy::Main.NativeCel…
+     6         2 @juliasrc/julia.h      1446 jl_datatype_layout
+     6         0 …HiLxou/NativeCells.jl  283 surr_charge_rate
+     6         6 …HiLxou/NativeCells.jl  257 var"##pols_decr#294"(policy::Main…
+     6         1 …HiLxou/NativeCells.jl  283 wd_excess_pp(policy::Main.NativeC…
+     6         0 models/va.jl            911 macro expansion
+     6         6 …a-ci/cli/loader_exe.c   15 jl_get_pgcstack_static
+     6         1 …HiLxou/NativeCells.jl  283 duration_mth
+     6         6 @juliasrc/rtutils.c     273 ijl_enter_handler
+     6         6 @juliasrc/builtins.c    941 arg_tuple
+     6         0 …HiLxou/NativeCells.jl  181 dense
+     6         0 …HiLxou/NativeCells.jl  258 var"##fees_gmdb#201"(policy::Main…
+     6         2 @juliasrc/gf.c         4215 ijl_invoke
+     6         0 @Base/array.jl          963 getindex
+     6         6 @juliasrc/jltypes.c    2488 jl_inst_arg_tuple_type
+     6         0 @juliasrc/gf.c         4410 ijl_apply_generic
+     6         0 @juliasrc/datatype.c   1893 set_nth_field
+     6         6 @juliasrc/threading.c   266 ijl_get_pgcstack
+     6         6 …HiLxou/NativeCells.jl  257 var"##wd_charge_pp#345"(policy::M…
+     6         0 …HiLxou/NativeCells.jl  258 var"##inv_return_mth#243"(policy:…
+     7         0 revision.jl              31 macro expansion
+     7         0 …HiLxou/NativeCells.jl  283 bonus_end(policy::Main.NativeCell…
+     7         0 …HiLxou/NativeCells.jl  258 var"##bonus_end#163"(policy::Main…
+     7         0 models/va.jl           1334 macro expansion
+     7         0 models/va.jl           1338 macro expansion
+     7         1 …HiLxou/NativeCells.jl  283 is_stepup(policy::Main.NativeCell…
+     7         0 models/va.jl           1907 macro expansion
+     7         0 …HiLxou/NativeCells.jl  283 glwb_payment_pp
+     7         0 …HiLxou/NativeCells.jl  258 var"##wd_pp_due#359"(policy::Main…
+     7         0 models/va.jl            843 macro expansion
+     7         0 …HiLxou/NativeCells.jl  283 wd_scheduled_pp
+     7         0 models/va.jl            701 macro expansion
+     7         7 @juliasrc/gc-stock.c    816 jl_gc_alloc_
+     7         0 …HiLxou/NativeCells.jl  258 var"##db_pp#188"(policy::Main.Nat…
+     7         7 @juliasrc/rtutils.c     341 ijl_eh_restore_state_noexcept
+     7         1 models/va.jl            940 macro expansion
+     7         0 …HiLxou/NativeCells.jl  258 var"##maint_fees#272"(policy::Mai…
+     7         7 @juliasrc/gc-stock.c    763 jl_gc_small_alloc_inner
+     7         0 …HiLxou/NativeCells.jl  283 commissions
+     7         7 @juliasrc/gc-stock.c   1428 gc_sweep_pool
+     7         4 @juliasrc/jltypes.c    1835 typekeyvalue_hash
+     7         0 @Base/operators.jl      653 +
+     7         7 @juliasrc/support/hashing.c   33 int64hash
+     8         7 …4-linux-gnu/libc.so.6    ? [unknown function]
+     8         0 …HiLxou/NativeCells.jl  258 var"##glwb_payments#218"(policy::…
+     8         0 models/va.jl            732 macro expansion
+     8         0 …HiLxou/NativeCells.jl  283 prem_scheduled_pp
+     8         3 …HiLxou/NativeCells.jl  184 dense
+     8         1 …HiLxou/NativeCells.jl  283 charge_income
+     8         8 @juliasrc/rtutils.c     270 ijl_enter_handler
+     8         0 @Base/special/pow.jl     98 pow_body(x::Float64, y::Float64)
+     8         8 @juliasrc/gf.c         4214 ijl_invoke
+     8         0 …HiLxou/NativeCells.jl  258 var"##gawa_pp_at#215"(policy::Mai…
+     8         0 …HiLxou/NativeCells.jl  283 gwb_pp(policy::Main.NativeCells.P…
+     8         0 models/va.jl           1839 macro expansion
+     8         0 models/va.jl           1106 macro expansion
+     8         0 …HiLxou/NativeCells.jl  258 var"##maint_fee_pp_due#271"(polic…
+     8         0 models/va.jl           1111 macro expansion
+     8         0 …HiLxou/NativeCells.jl  258 var"##wd_nonexcess_pp#356"(policy…
+     8         0 models/va.jl            879 macro expansion
+     8         0 …HiLxou/NativeCells.jl  258 var"##rp_pp#320"(policy::Main.Nat…
+     8         8 @juliasrc/jltypes.c    1004 typekeyvalue_eq
+     9         9 …HiLxou/NativeCells.jl    ? dense(body::Main.var"##Revision#1…
+     9         0 …HiLxou/NativeCells.jl  258 var"##bonus_pp#165"(policy::Main.…
+     9         0 models/va.jl           1694 macro expansion
+     9         0 models/va.jl            654 macro expansion
+     9         1 …HiLxou/NativeCells.jl  283 db_pp
+     9         0 models/va.jl           1584 macro expansion
+     9         9 @juliasrc/support/hashing.c   32 int64hash
+     9         9 …HiLxou/NativeCells.jl  257 var"##pols_death#293"(policy::Mai…
+    10         0 models/va.jl           1830 macro expansion
+    10         0 …HiLxou/NativeCells.jl  283 pols_maturity
+    10         0 @juliasrc/gc-stock.c    772 jl_gc_small_alloc_inner
+    10         0 models/va.jl           1301 macro expansion
+    10        10 @juliasrc/rtutils.c     367 ijl_excstack_state
+    10        10 @juliasrc/jltypes.c    1829 typekeyvalue_hash
+    10        10 @Base/int.jl             87 +
+    10         1 …HiLxou/NativeCells.jl  258 var"##fee_gmdb_pp_due#199"(policy…
+    10        10 @juliasrc/jltypes.c    1826 typekeyvalue_hash
+    10        10 @juliasrc/julia.h      1536 jl_field_isptr
+    10         0 …HiLxou/NativeCells.jl  258 var"##free_wd_used_cum_pp#205"(po…
+    10         0 …HiLxou/NativeCells.jl  283 is_year_start
+    10        10 @juliasrc/support/hashing.c   36 int64hash
+    10         0 …HiLxou/NativeCells.jl  283 wd_nonexcess_pp
+    10        10 @juliasrc/support/hashing.c   31 int64hash
+    11         0 models/va.jl           1125 macro expansion
+    11         0 …HiLxou/NativeCells.jl  258 var"##mort_rate#276"(policy::Main…
+    11        11 @juliasrc/support/hashing.c   30 int64hash
+    11         0 …HiLxou/NativeCells.jl  258 var"##premium_pp#305"(policy::Mai…
+    11         0 models/va.jl           1579 macro expansion
+    11         0 …HiLxou/NativeCells.jl  181 dense(body::Main.var"##Revision#1…
+    11         0 …HiLxou/NativeCells.jl  283 maint_fees
+    11         0 @juliasrc/gc-stock.c    801 jl_gc_alloc_
+    11         0 …HiLxou/NativeCells.jl  258 var"##surr_free_pp#339"(policy::M…
+    11         0 models/va.jl            992 macro expansion
+    11         0 …HiLxou/NativeCells.jl  283 free_wd_used_cum_pp
+    11        11 @juliasrc/julia.h      1020 jl_to_typeof
+    11         0 …HiLxou/NativeCells.jl  283 expenses
+    11         0 …HiLxou/NativeCells.jl  283 pols_new_biz
+    12         0 …HiLxou/NativeCells.jl  195 dense_miss(body::Main.var"##Revis…
+    12        12 @juliasrc/gc-stock.c    782 ijl_gc_small_alloc
+    12         0 …HiLxou/NativeCells.jl  258 var"##prem_to_av_pp#304"(policy::…
+    12         0 models/va.jl            737 macro expansion
+    12         0 …HiLxou/NativeCells.jl  283 premium_pp(policy::Main.NativeCel…
+    12         0 …HiLxou/NativeCells.jl  283 premium_taxes
+    12        12 …HiLxou/NativeCells.jl    ? dense_miss(body::Main.var"##Revis…
+    12        12 @juliasrc/gf.c         3381 jl_method_compiled_callptr
+    12         0 @juliasrc/julia_threads.h  351 maybe_collect
+    12        12 @juliasrc/julia_threads.h  358 jl_gc_state_set
+    12         0 models/va.jl            998 macro expansion
+    12         0 …HiLxou/NativeCells.jl  283 surr_free_pp
+    13        13 @Base/int.jl            565 <=
+    13         0 …HiLxou/NativeCells.jl  258 var"##charge_scale#171"(policy::M…
+    13         2 …HiLxou/NativeCells.jl  283 bonus_pp(policy::Main.NativeCells…
+    13        13 @juliasrc/rtutils.c     267 ijl_enter_handler
+    13         0 …HiLxou/NativeCells.jl  283 mort_rate
+    13         0 models/va.jl            848 macro expansion
+    13         0 …HiLxou/NativeCells.jl  283 wd_pp_due(policy::Main.NativeCell…
+    13         1 …HiLxou/NativeCells.jl  283 fees_gmdb
+    13         0 models/va.jl           1826 macro expansion
+    13         0 …HiLxou/NativeCells.jl  283 pols_death
+    14         0 @Base/special/pow.jl     29 ^
+    14         0 models/va.jl           1157 macro expansion
+    14         0 @Base/abstractarray.jl 1398 _to_linear_index
+    14         0 @Base/abstractarray.jl 3074 _sub2ind
+    14         0 @Base/abstractarray.jl 3090 _sub2ind
+    14         0 @Base/abstractarray.jl 3106 _sub2ind_recurse
+    14         0 models/va.jl            902 macro expansion
+    14         0 @juliasrc/datatype.c   1923 set_nth_field
+    14        14 @juliasrc/julia_internal.h  419 memassign_safe
+    14         2 @juliasrc/datatype.c   1887 set_nth_field
+    14         0 models/va.jl            997 macro expansion
+    15         0 …HiLxou/NativeCells.jl  283 charge_scale
+    15         0 …HiLxou/NativeCells.jl  283 glwb_payments
+    15        15 @juliasrc/gc-stock.c    797 jl_gc_alloc_
+    15         1 …HiLxou/NativeCells.jl  283 maint_fee_pp_due(policy::Main.Nat…
+    16         0 @Base/array.jl         1020 setindex!
+    16        10 @Base/array.jl         1025 _setindex!
+    16        11 @juliasrc/gf.c         4322 jl_lookup_generic_
+    16         0 models/va.jl            633 macro expansion
+    16         0 …HiLxou/NativeCells.jl  283 prem_to_av_pp
+    16         0 …HiLxou/NativeCells.jl  258 var"##gwb_pp_at#235"(policy::Main…
+    16        16 @juliasrc/support/hashing.c   34 int64hash
+    17        17 @juliasrc/gc-stock.c    739 jl_gc_small_alloc_inner
+    17         0 …HiLxou/NativeCells.jl  283 fee_gmdb_pp_due(policy::Main.Nati…
+    17         0 …HiLxou/NativeCells.jl  283 rp_pp
+    18        18 @Base/int.jl             88 *
+    18         0 …HiLxou/NativeCells.jl  283 rb_pp_at(policy::Main.NativeCells…
+    19         0 …HiLxou/NativeCells.jl  258 ##fee_glwb_pp#196
+    19         0 models/va.jl           1134 macro expansion
+    20         0 …HiLxou/NativeCells.jl  258 var"##free_wd_allow#203"(policy::…
+    20         0 models/va.jl           1606 macro expansion
+    21         0 …HiLxou/NativeCells.jl  258 var"##fees_glwb#200"(policy::Main…
+    21         0 models/va.jl           1870 macro expansion
+    21         0 …HiLxou/NativeCells.jl  283 fee_glwb_pp
+    21         3 …HiLxou/NativeCells.jl  184 dense(::Main.var"##Revision#144".…
+    21         7 @juliasrc/datatype.c   1551 ijl_box_int32
+    22        22 @juliasrc/gc-stock.c    744 jl_gc_small_alloc_inner
+    22        22 @juliasrc/jltypes.c    1141 lookup_typevalue
+    23         0 models/va.jl            638 macro expansion
+    23         0 …HiLxou/NativeCells.jl  258 var"##rb_pp#312"(policy::Main.Nat…
+    23        23 @juliasrc/gf.c         3384 jl_method_compiled_callptr
+    24         0 …HiLxou/NativeCells.jl  283 fees_glwb
+    24         0 models/va.jl           1098 macro expansion
+    24         0 models/va.jl            918 macro expansion
+    24         0 …HiLxou/NativeCells.jl  283 free_wd_allow
+    25         0 …HiLxou/NativeCells.jl  258 var"##pols_decr#294"(policy::Main…
+    25         3 …HiLxou/NativeCells.jl  283 is_active
+    25         0 …HiLxou/NativeCells.jl  283 rb_pp
+    26         0 @juliasrc/gf.c         4406 ijl_apply_generic
+    26         0 …HiLxou/NativeCells.jl  258 var"##mort_rate_mth#278"(policy::…
+    26         0 models/va.jl           1699 macro expansion
+    26         0 …HiLxou/NativeCells.jl  258 var"##surr_chargeable_pp#338"(pol…
+    27         0 @juliasrc/jltypes.c    1839 typekeyvalue_hash
+    27         0 …HiLxou/NativeCells.jl  258 var"##fee_glwb_pp_due#197"(policy…
+    28         0 …HiLxou/NativeCells.jl  258 var"##moneyness_glwb#274"(policy:…
+    28         0 models/va.jl           1718 macro expansion
+    28         0 models/va.jl           1402 macro expansion
+    28         1 …HiLxou/NativeCells.jl  283 gawa_pp_at(policy::Main.NativeCel…
+    28         0 …HiLxou/NativeCells.jl  283 fee_glwb_pp_due(policy::Main.Nati…
+    28         0 models/va.jl           1778 macro expansion
+    29         0 …HiLxou/NativeCells.jl  258 var"##gwb_pp_aft_bonus#233"(polic…
+    29         0 models/va.jl           1215 macro expansion
+    30        30 @Base/essentials.jl     975 getindex
+    31         1 …HiLxou/NativeCells.jl  283 mort_rate_mth
+    31         0 …HiLxou/NativeCells.jl  196 dense_miss(body::Main.var"##Revis…
+    31         0 models/va.jl            621 macro expansion
+    31         0 …HiLxou/NativeCells.jl  258 var"##gmdb_guarantee_pp#226"(poli…
+    31        13 @juliasrc/jltypes.c    1074 lookup_type_setvalue
+    32         0 models/va.jl           1731 macro expansion
+    32         0 …HiLxou/NativeCells.jl  283 moneyness_glwb
+    32         1 …HiLxou/NativeCells.jl  258 var"##unit_growth#343"(policy::Ma…
+    32         1 …HiLxou/NativeCells.jl  283 gwb_pp_at(policy::Main.NativeCell…
+    32         0 …HiLxou/NativeCells.jl  283 gmdb_guarantee_pp
+    32         0 …HiLxou/NativeCells.jl  258 var"##surr_charge_pp#335"(policy:…
+    32         0 models/va.jl           1004 macro expansion
+    32         0 …HiLxou/NativeCells.jl  283 surr_chargeable_pp
+    33         1 …HiLxou/NativeCells.jl  283 gwb_pp_aft_bonus(policy::Main.Nat…
+    34         0 …HiLxou/NativeCells.jl  258 var"##gwb_pp_aft_stepup#234"(poli…
+    34         0 …HiLxou/NativeCells.jl  258 var"##free_wd_avail#204"(policy::…
+    34         0 …HiLxou/NativeCells.jl  258 var"##moneyness_gmdb#275"(policy:…
+    34         0 models/va.jl           1723 macro expansion
+    34         0 …HiLxou/NativeCells.jl  283 surr_charge_pp
+    35         0 models/va.jl           1305 macro expansion
+    35         0 …HiLxou/NativeCells.jl  283 gwb_pp_aft_stepup(policy::Main.Na…
+    35         1 …HiLxou/NativeCells.jl  258 var"##gawa_pp#214"(policy::Main.N…
+    35         0 models/va.jl            629 macro expansion
+    35         3 …HiLxou/NativeCells.jl  283 sa_pp
+    35         0 …HiLxou/NativeCells.jl  258 var"##surr_benefit_pp#334"(policy…
+    35         0 models/va.jl           1009 macro expansion
+    36         3 models/va.jl              ? macro expansion
+    36         0 models/va.jl           1734 macro expansion
+    36         0 …HiLxou/NativeCells.jl  283 moneyness_gmdb
+    37         0 @Base/array.jl         1031 setindex!
+    37        23 @Base/array.jl         1037 _setindex!
+    37        20 …HiLxou/NativeCells.jl  197 dense_miss(body::Main.var"##Revis…
+    38         0 …HiLxou/NativeCells.jl  283 free_wd_avail
+    39         0 @juliasrc/gf.c         4216 ijl_invoke
+    41         2 …HiLxou/NativeCells.jl  283 gawa_pp
+    41         0 @juliasrc/gf.c         4191 _jl_invoke
+    41         0 models/va.jl           1841 macro expansion
+    41         0 @juliasrc/jltypes.c    1146 lookup_typevalue
+    42         0 models/va.jl            688 macro expansion
+    44         0 …HiLxou/NativeCells.jl  258 var"##gwb_pp#232"(policy::Main.Na…
+    44         2 …HiLxou/NativeCells.jl  283 surr_benefit_pp
+    45         0 …HiLxou/NativeCells.jl  283 pols_decr
+    45        45 @juliasrc/gc-stock.c    926 gc_sweep_page
+    46        46 …HiLxou/NativeCells.jl  189 dense_miss(body::Main.var"##Revis…
+    48         0 models/va.jl           1785 macro expansion
+    48         0 models/va.jl            946 macro expansion
+    48         0 …HiLxou/NativeCells.jl  258 var"##fund_expense_pp#207"(policy…
+    48         0 …HiLxou/NativeCells.jl  182 dense
+    48        48 @juliasrc/gc-stock.c   1425 gc_sweep_pool
+    49         0 …HiLxou/NativeCells.jl  283 gwb_pp
+    51         0 …HiLxou/NativeCells.jl  258 var"##wd_exempt_pp#349"(policy::M…
+    51         0 …HiLxou/NativeCells.jl  258 var"##claim_pp#180"(policy::Main.…
+    52        52 …4-linux-gnu/libc.so.6    ? __sigsetjmp
+    53        53 @juliasrc/gc-stock.h    332 gc_page_data
+    53         0 …HiLxou/NativeCells.jl  258 var"##wd_chargeable_pp#346"(polic…
+    53         0 models/va.jl            952 macro expansion
+    53         0 …HiLxou/NativeCells.jl  283 wd_exempt_pp
+    54         0 …HiLxou/NativeCells.jl  258 var"##charge_pp#169"(policy::Main…
+    54         0 models/va.jl           1149 macro expansion
+    55         3 @juliasrc/gc-stock.c    746 jl_gc_small_alloc_inner
+    55         0 …HiLxou/NativeCells.jl  283 fund_expense_pp
+    57         0 …HiLxou/NativeCells.jl  283 wd_chargeable_pp
+    57         0 @juliasrc/gc-stock.c   1294 gc_sweep_pool_parallel
+    57         1 @juliasrc/gc-stock.c   1002 gc_sweep_pool_page
+    59         5 @juliasrc/jltypes.c    1837 typekeyvalue_hash
+    60         1 …HiLxou/NativeCells.jl  283 inv_return_mth
+    60         0 …HiLxou/NativeCells.jl  258 var"##charge_pp_due#170"(policy::…
+    60         0 models/va.jl           1120 macro expansion
+    60         1 models/va.jl           1780 macro expansion
+    61         1 …HiLxou/NativeCells.jl  283 charge_pp(policy::Main.NativeCell…
+    61         0 models/va.jl            637 macro expansion
+    62        62 @Base/Base_compiler.jl   57 getproperty
+    62         1 …HiLxou/NativeCells.jl  283 charge_pp_due(policy::Main.Native…
+    63         3 @juliasrc/builtins.c    950 arg_tuple
+    63         0 @juliasrc/gc-stock.c   1399 gc_sweep_pool
+    64         0 models/va.jl            702 macro expansion
+    64         0 models/va.jl            659 macro expansion
+    64         0 …HiLxou/NativeCells.jl  258 var"##wd_charge_pp#345"(policy::M…
+    64         0 models/va.jl            979 macro expansion
+    66         0 models/va.jl            642 macro expansion
+    66         0 …HiLxou/NativeCells.jl  283 unit_growth
+    69         0 …HiLxou/NativeCells.jl  283 claim_pp
+    70         0 …HiLxou/NativeCells.jl  258 var"##lapse_dyn_mult#265"(policy:…
+    72         0 …HiLxou/NativeCells.jl  283 lapse_dyn_mult
+    72         0 …HiLxou/NativeCells.jl  258 var"##asset_charge_pp#153"(policy…
+    72         2 …HiLxou/NativeCells.jl  283 subaccount_id
+    72         0 …HiLxou/NativeCells.jl  283 wd_charge_pp
+    74         1 @juliasrc/builtins.c    948 arg_tuple
+    75         4 …HiLxou/NativeCells.jl  283 av_pp_at
+    77         0 …HiLxou/NativeCells.jl  258 var"##asset_charges#154"(policy::…
+    77         0 models/va.jl           1862 macro expansion
+    77         0 …HiLxou/NativeCells.jl  283 asset_charge_pp
+    80        27 @juliasrc/datatype.c   1556 ijl_box_int64
+    81         8 @juliasrc/support/hashing.h   31 bitmix
+    85         0 …HiLxou/NativeCells.jl  283 asset_charges
+    89         0 models/va.jl            658 macro expansion
+    97         0 @juliasrc/gc-stock.c    806 jl_gc_alloc_
+    97         0 @juliasrc/gc-stock.c    792 jl_gc_small_alloc_noinline
+   100         0 …HiLxou/NativeCells.jl  182 dense(::Main.var"##Revision#144".…
+   110         0 models/va.jl           1913 macro expansion
+   110         0 …HiLxou/NativeCells.jl  258 var"##pols_if_at#296"(policy::Mai…
+   110         0 …HiLxou/NativeCells.jl  258 ##pols_if#295
+   110         0 models/va.jl           1766 macro expansion
+   113         0 @juliasrc/jltypes.c    1143 lookup_typevalue
+   114         0 models/va.jl           1915 macro expansion
+   116         0 …HiLxou/NativeCells.jl  283 pols_if
+   118         0 models/va.jl            849 macro expansion
+   118         0 @juliasrc/gc-stock.c   3270 _jl_gc_collect
+   123         0 @juliasrc/gc-stock.c    355 maybe_collect
+   123         0 @juliasrc/gc-stock.c   3578 ijl_gc_collect
+   131         0 …HiLxou/NativeCells.jl  258 var"##wd_pp#358"(policy::Main.Nat…
+   135        27 …HiLxou/NativeCells.jl  193 dense_miss(body::Main.var"##Revis…
+   136         0 @juliasrc/gc-stock.c    734 jl_gc_small_alloc_inner
+   146         1 …HiLxou/NativeCells.jl  283 wd_pp
+   149       149 @Base/promotion.jl      641 ==
+   157         0 models/va.jl            657 macro expansion
+   157         0 …HiLxou/NativeCells.jl  283 sa_pp_at(policy::Main.NativeCells…
+   164         0 …HiLxou/NativeCells.jl  258 var"##net_cf#280"(policy::Main.Na…
+   164         0 models/va.jl           1959 macro expansion
+   166         0 @juliasrc/gc-stock.c    783 ijl_gc_small_alloc
+   172         0 …HiLxou/NativeCells.jl  283 net_cf
+   179         0 models/va.jl           1656 macro expansion
+   179         0 …HiLxou/NativeCells.jl  283 av_pp(policy::Main.NativeCells.Po…
+   180         5 …HiLxou/NativeCells.jl  283 pols_if_at
+   180         0 …HiLxou/NativeCells.jl  258 var"##depleted_flag#189"(policy::…
+   181         2 @juliasrc/jltypes.c    2489 jl_inst_arg_tuple_type
+   181         0 …HiLxou/NativeCells.jl  258 var"##depleted_open#190"(policy::…
+   181         0 models/va.jl           1639 macro expansion
+   182         1 …HiLxou/NativeCells.jl  283 depleted_flag(policy::Main.Native…
+   184         0 models/va.jl            772 macro expansion
+   188         0 models/va.jl            666 macro expansion
+   188         0 …HiLxou/NativeCells.jl  258 var"##is_wd_taken#262"(policy::Ma…
+   189         1 @juliasrc/builtins.c    943 arg_tuple
+   189         0 revision.jl              19 macro expansion
+   190         0 …HiLxou/NativeCells.jl  258 var"##av_pp_at#158"(policy::Main.…
+   190         0 …HiLxou/NativeCells.jl  258 var"##is_wd_year#263"(policy::Mai…
+   191         1 …HiLxou/NativeCells.jl  283 is_wd_year
+   192         1 …HiLxou/NativeCells.jl  283 is_wd_taken(policy::Main.NativeCe…
+   194         0 …HiLxou/NativeCells.jl  258 var"##wd_payment_pp#357"(policy::…
+   194         0 models/va.jl            984 macro expansion
+   194         0 …HiLxou/NativeCells.jl  258 var"##sa_pp_at#324"(policy::Main.…
+   196         0 …HiLxou/NativeCells.jl  258 var"##claims#181"(policy::Main.Na…
+   196         0 …HiLxou/NativeCells.jl  258 var"##lapse_wd_factor#269"(policy…
+   196         0 revision.jl              44 macro expansion
+   196         7 …HiLxou/NativeCells.jl  283 depleted_open(policy::Main.Native…
+   197         0 models/va.jl           1899 macro expansion
+   197         0 …HiLxou/NativeCells.jl  283 wd_payment_pp
+   198         0 …HiLxou/NativeCells.jl  258 var"##withdrawals#364"(policy::Ma…
+   200         0 …HiLxou/NativeCells.jl  283 lapse_wd_factor
+   202         0 …HiLxou/NativeCells.jl  283 withdrawals
+   209         9 …HiLxou/NativeCells.jl  283 av_pp_at(policy::Main.NativeCells…
+   215         2 …HiLxou/NativeCells.jl  283 sa_pp_at
+   260         0 models/va.jl           1753 macro expansion
+   264         0 …HiLxou/NativeCells.jl  283 av_pp
+   276         0 models/va.jl           1756 macro expansion
+   308         2 …HiLxou/NativeCells.jl  283 claims
+   319         0 …HiLxou/NativeCells.jl  258 var"##sa_pp#323"(policy::Main.Nat…
+   398        59 …HiLxou/NativeCells.jl  180 dense(::Main.var"##Revision#144".…
+   419         4 …HiLxou/NativeCells.jl  283 sa_pp(policy::Main.NativeCells.Po…
+   432         0 revision.jl              67 macro expansion
+   433         0 …HiLxou/NativeCells.jl  258 var"##av_pp#157"(policy::Main.Nat…
+   536         0 …HiLxou/NativeCells.jl  258 var"##lapse_rate#266"(policy::Mai…
+   541         0 …HiLxou/NativeCells.jl  283 lapse_rate
+   544         0 …HiLxou/NativeCells.jl  258 var"##lapse_rate_mth#268"(policy:…
+   544         0 models/va.jl           1761 macro expansion
+   550         0 …HiLxou/NativeCells.jl  283 lapse_rate_mth
+   619         0 models/va.jl           1812 macro expansion
+   620         1 …HiLxou/NativeCells.jl  258 var"##pols_lapse#298"(policy::Mai…
+   630         0 …HiLxou/NativeCells.jl  283 pols_lapse
+  1112         9 …HiLxou/NativeCells.jl  186 dense(::Main.var"##Revision#144".…
+  1410        14 …HiLxou/NativeCells.jl  186 dense
+  1412         6 …HiLxou/NativeCells.jl  194 dense_miss(body::Main.var"##Revis…
+  1596         0 …date.wIHiLxou/main.jl   61 report!(p::Main.NativeCells.Polic…
+  1597         0 …date.wIHiLxou/main.jl   93 macro expansion
+  1599         0 @juliasrc/task.c       1287 start_task
+  1599         0 @julialib/julia/sys.so    ? jfptr_YY.threading_runYY.YY.0_179…
+  1599         0 @Base/threadingconstructs.jl  190 (::Base.Threads.var"#threading_ru…
+  1599         0 @Base/threadingconstructs.jl  180 _threads_call(tfun::Base.Threads.…
+  1599         0 @Base/threadingconstructs.jl  258 (::var"#cyclic!##0#cyclic!##1"{va…
+  1599         0 @Base/threadingconstructs.jl  291 (::var"#cyclic!##0#cyclic!##1"{va…
+  1600         0 @juliasrc/julia.h      2319 jl_apply
+  1600        17 [any unknown stackframes]
+Total snapshots: 1600. Utilization: 100% across all threads and tasks. Use the `groupby` kwarg to break down by thread and/or task.

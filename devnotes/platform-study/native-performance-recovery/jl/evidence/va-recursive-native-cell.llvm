@@ -1,0 +1,121 @@
+; Function Signature: expenses(NativeCells.Policy{var"##Revision#144".VA.Data, var"##Revision#144".VA.Refs, Nothing}, Int64)
+define double @julia_expenses_9169(ptr noundef nonnull align 8 dereferenceable(1288) %"policy::Policy", i64 signext %"t::Int64") local_unnamed_addr #0 {
+top:
+  %gcframe1 = alloca [5 x ptr], align 16
+  call void @llvm.memset.p0.i64(ptr align 16 %gcframe1, i8 0, i64 40, i1 true)
+  %0 = getelementptr inbounds nuw i8, ptr %gcframe1, i64 16
+  %"new::Tuple" = alloca [1 x i64], align 8
+  %"new::Tuple21" = alloca [4 x i64], align 8
+  %"new::Tuple23" = alloca [1 x i64], align 8
+  %sret_box = alloca [2 x i64], align 8
+  %thread_ptr = call ptr asm "movq %fs:0, $0", "=r"() #14
+  %tls_ppgcstack = getelementptr inbounds i8, ptr %thread_ptr, i64 -8
+  %tls_pgcstack = load ptr, ptr %tls_ppgcstack, align 8
+  store i64 12, ptr %gcframe1, align 8
+  %frame.prev = getelementptr inbounds nuw i8, ptr %gcframe1, i64 8
+  %task.gcstack = load ptr, ptr %tls_pgcstack, align 8
+  store ptr %task.gcstack, ptr %frame.prev, align 8
+  store ptr %gcframe1, ptr %tls_pgcstack, align 8
+  %1 = icmp slt i64 %"t::Int64", 0
+  %"policy::Policy.width_ptr" = getelementptr inbounds nuw i8, ptr %"policy::Policy", i64 1208
+  %"policy::Policy.width" = load i64, ptr %"policy::Policy.width_ptr", align 8
+  %2 = icmp sge i64 %"t::Int64", %"policy::Policy.width"
+  %narrow.not = select i1 %1, i1 true, i1 %2
+  br i1 %narrow.not, label %L58, label %L9
+
+L9:                                               ; preds = %top
+  %"policy::Policy.reals_ptr" = getelementptr inbounds nuw i8, ptr %"policy::Policy", i64 1216
+  %3 = load atomic ptr, ptr %"policy::Policy.reals_ptr" unordered, align 8
+  %4 = getelementptr inbounds nuw i8, ptr %"policy::Policy", i64 1224
+  %5 = load atomic ptr, ptr %4 unordered, align 8
+  %6 = mul i64 %"policy::Policy.width", 136
+  %7 = add nuw i64 %"t::Int64", 23
+  %8 = add i64 %7, %6
+  store i64 %"t::Int64", ptr %"new::Tuple", align 8
+  %memoryref_data = load ptr, ptr %3, align 8
+  %memoryref_offset = add i64 %8, -1
+  %memoryref_byteoffset = shl i64 %memoryref_offset, 2
+  %memoryref_data3 = getelementptr inbounds i8, ptr %memoryref_data, i64 %memoryref_byteoffset
+  %9 = load i32, ptr %memoryref_data3, align 4
+  %"policy::Policy.epoch_ptr" = getelementptr inbounds nuw i8, ptr %"policy::Policy", i64 1200
+  %"policy::Policy.epoch" = load i32, ptr %"policy::Policy.epoch_ptr", align 8
+  %.not = icmp eq i32 %9, %"policy::Policy.epoch"
+  br i1 %.not, label %L44, label %L54
+
+L44:                                              ; preds = %L9
+  %memoryref_data8 = load ptr, ptr %5, align 8
+  %memoryref_byteoffset11 = shl i64 %memoryref_offset, 3
+  %memoryref_data16 = getelementptr inbounds i8, ptr %memoryref_data8, i64 %memoryref_byteoffset11
+  %10 = load double, ptr %memoryref_data16, align 8
+  br label %common.ret
+
+L54:                                              ; preds = %L9
+  store ptr %3, ptr %0, align 8
+  %11 = getelementptr inbounds nuw i8, ptr %gcframe1, i64 24
+  store ptr %5, ptr %11, align 8
+  %12 = call double @j_dense_miss_9173(ptr nonnull %"policy::Policy", ptr nocapture nonnull readonly %0, i64 signext %8, i32 signext %9, ptr nonnull @"jl_sym#expenses#9174.jit", ptr nocapture nonnull readonly %"new::Tuple")
+  br label %common.ret
+
+common.ret:                                       ; preds = %guard_pass31, %L77, %L54, %L44
+  %common.ret.op = phi double [ %10, %L44 ], [ %12, %L54 ], [ %23, %L77 ], [ %.value_ptr.unbox, %guard_pass31 ]
+  %frame.prev51 = load ptr, ptr %frame.prev, align 8
+  store ptr %frame.prev51, ptr %tls_pgcstack, align 8
+  ret double %common.ret.op
+
+L58:                                              ; preds = %top
+  %"policy::Policy.other_reals_ptr" = getelementptr inbounds nuw i8, ptr %"policy::Policy", i64 1264
+  %"policy::Policy.other_reals" = load atomic ptr, ptr %"policy::Policy.other_reals_ptr" unordered, align 8
+  store i64 51, ptr %"new::Tuple21", align 8
+  %13 = getelementptr inbounds nuw i8, ptr %"new::Tuple21", i64 8
+  store i64 %"t::Int64", ptr %13, align 8
+  %14 = getelementptr inbounds nuw i8, ptr %"new::Tuple21", i64 16
+  call void @llvm.memset.p0.i64(ptr noundef nonnull align 8 dereferenceable(16) %14, i8 0, i64 16, i1 false)
+  store i64 %"t::Int64", ptr %"new::Tuple23", align 8
+  %gc_slot_addr_2 = getelementptr inbounds nuw i8, ptr %gcframe1, i64 32
+  store ptr %"policy::Policy.other_reals", ptr %gc_slot_addr_2, align 8
+  %15 = call { ptr, i8 } @j_get_9176(ptr noalias nocapture noundef nonnull %sret_box, ptr nonnull %"policy::Policy.other_reals", ptr nocapture nonnull readonly %"new::Tuple21")
+  %16 = extractvalue { ptr, i8 } %15, 1
+  %17 = and i8 %16, 127
+  %exactly_isa = icmp eq i8 %17, 1
+  br i1 %exactly_isa, label %L77, label %L65
+
+L65:                                              ; preds = %L58
+  %18 = extractvalue { ptr, i8 } %15, 0
+  %19 = icmp slt i8 %16, 0
+  %20 = select i1 %19, ptr %18, ptr %sret_box
+  %"policy::Policy.epoch_ptr24" = getelementptr inbounds nuw i8, ptr %"policy::Policy", i64 1200
+  %"policy::Policy.epoch25" = load i32, ptr %"policy::Policy.epoch_ptr24", align 8
+  %21 = sub i32 0, %"policy::Policy.epoch25"
+  %.unbox = load i32, ptr %20, align 4
+  %.not36 = icmp eq i32 %.unbox, %21
+  br i1 %.not36, label %L71, label %guard_pass31
+
+L71:                                              ; preds = %L65
+  store ptr null, ptr %gc_slot_addr_2, align 8
+  %ptls_field = getelementptr inbounds nuw i8, ptr %tls_pgcstack, i64 16
+  %ptls_load = load ptr, ptr %ptls_field, align 8
+  %"box::Tuple" = call noalias nonnull align 8 dereferenceable(16) ptr @ijl_gc_small_alloc(ptr %ptls_load, i32 360, i32 16, i64 140173680654576) #10
+  %"box::Tuple.tag_addr" = getelementptr inbounds i8, ptr %"box::Tuple", i64 -8
+  store atomic i64 140173680654576, ptr %"box::Tuple.tag_addr" unordered, align 8
+  store i64 %"t::Int64", ptr %"box::Tuple", align 8
+  store ptr %"box::Tuple", ptr %gc_slot_addr_2, align 8
+  %ptls_load49 = load ptr, ptr %ptls_field, align 8
+  %"box::Cycle" = call noalias nonnull align 8 dereferenceable(32) ptr @ijl_gc_small_alloc(ptr %ptls_load49, i32 408, i32 32, i64 140173602707728) #10
+  %"box::Cycle.tag_addr" = getelementptr inbounds i8, ptr %"box::Cycle", i64 -8
+  store atomic i64 140173602707728, ptr %"box::Cycle.tag_addr" unordered, align 8
+  store atomic ptr @"jl_sym#expenses#9174.jit", ptr %"box::Cycle" unordered, align 8
+  %22 = getelementptr inbounds nuw i8, ptr %"box::Cycle", i64 8
+  store atomic ptr %"box::Tuple", ptr %22 unordered, align 8
+  store ptr null, ptr %gc_slot_addr_2, align 8
+  call void @ijl_throw(ptr nonnull %"box::Cycle")
+  unreachable
+
+L77:                                              ; preds = %L58
+  %23 = call double @j_sparse_miss_9179(ptr nonnull %"policy::Policy", ptr nonnull %"policy::Policy.other_reals", ptr nocapture nonnull readonly %"new::Tuple21", ptr nonnull @"jl_sym#expenses#9174.jit", ptr nocapture nonnull readonly %"new::Tuple23")
+  br label %common.ret
+
+guard_pass31:                                     ; preds = %L65
+  %.sroa.sel = getelementptr inbounds nuw i8, ptr %20, i64 8
+  %.value_ptr.unbox = load double, ptr %.sroa.sel, align 8
+  br label %common.ret
+}

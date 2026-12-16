@@ -1,0 +1,3 @@
+{"path":"va-base.cs","recursive":true,"source":"6F3F5BFFBE424DF5660D43C4679E95696674C64EE5A0241B0DA21DF1FD12D547","plan":"106CC5F7F387BEDBA840639B2EA4EDA91E711C16EB4F1D6CA1DC68941CED5D05","image":"C5D2EDBF72F911A014463DCDDB9D396B68260665E2AEF36144345F24F5AEAF59","bind":4.9171123,"analysis":1.6239843,"generation":0.1675955,"emit":10.520049499999999,"reachable":196,"edges":673}
+{"stage":"initial","row":3,"cell":"Expenses","repeat":0,"value":14.875330387241162,"hits":13189,"misses":5801}
+{"stage":"initial","row":3,"cell":"Expenses","repeat":1,"value":14.875330387241162,"hits":1,"misses":0}

@@ -1,0 +1,434 @@
+diff --git a/devnotes/platform-study/native-performance-recovery/jl/main.jl b/devnotes/platform-study/native-performance-recovery/jl/main.jl
+--- a/devnotes/platform-study/native-performance-recovery/jl/main.jl
++++ b/devnotes/platform-study/native-performance-recovery/jl/main.jl
+@@ -1,6 +1,7 @@
+ using SHA
+ include("NativeCells.jl")
+ include("changes.jl")
++include("models/domains.jl")
+ include("clock.jl")
+ include("loop.jl")
+ 
+@@ -146,7 +147,7 @@
+         code, make_policy = scheduled_report(m, continuous, discrete, data, assumptions, months)
+     end
+     native = sprint(show, Base.remove_linenums!(deepcopy(code)))
+-    planner = mode == "cpu" ? join(read.(["loop.jl", "clock.jl"], String)) : ""
++    planner = mode == "cpu" ? join(read.(["loop.jl", "clock.jl", "models/domains.jl"], String)) : ""
+     identity = bytes2hex(sha256(join((source, edits, native, read("NativeCells.jl", String),
+                                       read("main.jl", String), planner), '\0')))
+     if haskey(ENV, "POC5_JULIA_ARTIFACTS")
+diff --git a/devnotes/platform-study/native-performance-recovery/jl/loop.jl b/devnotes/platform-study/native-performance-recovery/jl/loop.jl
+--- a/devnotes/platform-study/native-performance-recovery/jl/loop.jl
++++ b/devnotes/platform-study/native-performance-recovery/jl/loop.jl
+@@ -119,17 +119,6 @@
+     values = map(arg -> literal(arg, constants), args)
+     any(isnothing, values) && return nothing
+     return getfield(Base, op)(values...)
+-end
+-
+-function affine_offset(node, base, constants)
+-    node === base && return 0
+-    node isa Expr && node.head === :call && length(node.args) == 3 || return nothing
+-    op, left, right = node.args
+-    op in (:+, :-) || return nothing
+-    offset = affine_offset(left, base, constants)
+-    value = literal(right, constants)
+-    offset isa Int && value isa Int || return nothing
+-    return op === :+ ? offset + value : offset - value
+ end
+ 
+ function terminates(node)
+@@ -187,7 +176,36 @@
+                 expression = recurse(rhs)
+                 current[lhs] = bound
+                 return Expr(:(=), lhs, expression)
+-            elseif node.head in (:if, :&&, :||, :for, :while, :let)
++            elseif node.head === :for && node.args[1] isa Expr && node.args[1].head === :(=) &&
++                   node.args[1].args[1] isa Symbol
++                variable, range = node.args[1].args
++                child_env = copy(current)
++                child_env[variable] = iteration_bound(range, current, definitions)
++                header = Expr(:(=), variable, rewrite(range, copy(current)))
++                body = rewrite(node.args[2], child_env)
++                for name in NativeCells.local_names!(Set{Symbol}(), node.args[2])
++                    current[name] = nothing
++                end
++                current[variable] = nothing
++                return Expr(:for, header, body)
++            elseif node.head === :if
++                condition = first(node.args)
++                emitted = rewrite(condition, copy(current))
++                lhs, rhs = copy(current), copy(current)
++                refine_clock!(lhs, condition, true, definitions)
++                refine_clock!(rhs, condition, false, definitions)
++                body = rewrite(node.args[2], lhs)
++                alternate = length(node.args) == 3 ? rewrite(node.args[3], rhs) : nothing
++                for name in NativeCells.local_names!(Set{Symbol}(), node)
++                    current[name] = nothing
++                end
++                if terminates(node.args[2])
++                    merge!(current, rhs)
++                elseif length(node.args) == 3 && terminates(node.args[3])
++                    merge!(current, lhs)
++                end
++                return Expr(:if, emitted, body, alternate)
++            elseif node.head in (:&&, :||, :for, :while, :let)
+                 # A branch may establish local bounds, but they cannot flow
+                 # outside a conditional if they hold on only one path.
+                 child_env = copy(current)
+@@ -267,6 +285,18 @@
+     all_refs = Dict(name => getproperty(assumptions, name) for name in refs
+                     if getproperty(assumptions, name) isa Union{Int,Bool})
+     graph = Dict{Instance,Vector{RelativeEdge}}()
++    function possible_keys(expr, environment)
++        known = literal(expr, environment)
++        known isa Int && return known:known
++        expr isa Expr && expr.head === :call || return nothing
++        key = first(expr.args)
++        haskey(RETURN_DOMAINS, key) || return nothing
++        lo, endpoint = RETURN_DOMAINS[key]
++        hasproperty(data, endpoint) || return nothing
++        hi = getproperty(data, endpoint)::Int
++        0 <= lo <= hi || error("invalid declared key domain for $key")
++        return lo:hi
++    end
+     leaves = Dict{Symbol,Expr}()
+     active = Set{Symbol}()
+     native_helpers = Set{Symbol}()
+@@ -275,6 +305,9 @@
+     pure_active = Set{Symbol}()
+     slots = Dict{Instance,Slot}()
+     anchored = Dict{Tuple{Instance,Int},Slot}()
++    row_anchors = Dict{Tuple{Instance,Symbol},Slot}()
++    ordinal_slots = Dict{Symbol,Slot}()
++    ordinal_steps = Expr[]
+     code = Expr(:block)
+     leaf_name(name) = Symbol(:scheduled_leaf_, name)
+     function anchor_expression(c)
+@@ -361,6 +394,58 @@
+         return method
+     end
+ 
++    function ordinal(name)
++        haskey(ordinal_slots, name) && return
++        c = defs[name]
++        length(c.keys) == 1 || fail(c, "ordinal Cells require exactly one integer key")
++        bound_field, stride = ORDINAL_DOMAINS[name]
++        hasproperty(data, bound_field) || fail(c, "missing ordinal domain bound $bound_field")
++        count = fld(getproperty(data, bound_field)::Int, stride) + 1
++        count > 0 || fail(c, "empty ordinal domain")
++        field = NativeCells.BANKS[findfirst(==(c.result), NativeCells.SCALARS)]
++        ordinal_slots[name] = (; field, offset=0, length=count)
++        return
++    end
++
++    function emit_ordinal(name, slot)
++        def = defs[name]
++        key = only(def.keys)
++        method = Symbol(:scheduled_ordinal_step_, name)
++        query = Symbol(:scheduled_ordinal_read_, name)
++        scope = Dict{Symbol,Any}(all_refs)
++        scope[key] = ClockBound(:logical_month)
++        function replace_call(callee, args, rewrite, environment)
++            if callee === name
++                offsets = offsets_for(only(args), environment, defs)
++                offsets !== nothing && last(offsets) < 0 ||
++                    fail(def, "ordinal recurrence must refer to an earlier key")
++                return Expr(:call, query, :p, rewrite(only(args)))
++            end
++            if haskey(defs, callee)
++                pure(callee) || fail(def, "ordinal prepass requires an acyclic helper: $callee")
++                return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
++            end
++            callee in edited_helpers && return Expr(:call, helper(callee), :p, map(rewrite, args)...)
++            return nothing
++        end
++        lowered = emit_step_body(def, def.body, scope, refs, replace_call; definitions=defs)
++        offset = slot.offset - 1
++        push!(code.args, :(function $query(p::ScheduledPolicy, index::Int)::$(def.result)
++            1 <= index <= $(slot.length) || error($("out-of-domain ordinal key in $name"))
++            return read_step(p.$(slot.field), $offset + index, index, p.epoch, $(QuoteNode(name)))
++        end))
++        push!(code.args, :(function $method(p::ScheduledPolicy, $key::Int)::$(def.result)
++            $lowered
++        end))
++        push!(ordinal_steps, :(for key in 1:$(slot.length)
++            write_step!($method, p, p.$(slot.field), $offset + key, key)
++        end))
++        return
++    end
++
++    has_loop(expr) = expr isa Expr && (expr.head === :for || any(has_loop, expr.args))
++    is_scan(def) = def.result === :Bool && is_timed(def) && has_loop(def.body)
++
+     function body(node, visiting)
+         def = defs[node.name]
+         constants = Dict{Symbol,Any}(all_refs)
+@@ -383,6 +468,10 @@
+             haskey(defs, callee) || return nothing
+             consumer = defs[callee]
+             if !is_timed(consumer)
++                if haskey(ORDINAL_DOMAINS, callee)
++                    ordinal(callee)
++                    return Expr(:call, Symbol(:scheduled_ordinal_read_, callee), :p, map(rewrite, args)...)
++                end
+                 anchor = anchor_expression(consumer)
+                 if anchor !== nothing
+                     name, clock, non_time... = anchor.args
+@@ -400,6 +489,8 @@
+                     return :(read_step(p.$(slot.field), $(slot.offset), $month, p.epoch, $(QuoteNode(name))))
+                 end
+                 pure(callee) && return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
++            end
++            if !is_timed(consumer) || is_scan(consumer)
+                 # A non-month helper can refer back to the caller's clock
+                 # through a statically bounded argument, e.g. a policy year.
+                 callee in nonmonth_stack && fail(consumer, "non-month Cell recurrence requires a separate finite phase")
+@@ -410,6 +501,9 @@
+                     delete!(helper_env, key)
+                 end
+                 merge!(helper_env, Dict(zip(consumer.keys, bound_args)))
++                for (key, value) in environment
++                    startswith(String(key), "clock_residue_") && (helper_env[key] = value)
++                end
+                 helper_body = lower(consumer, helper_env)
+                 delete!(nonmonth_stack, callee)
+                 emitted_args = map(rewrite, args)
+@@ -423,23 +517,61 @@
+                 return Expr(:call, helper_name, :p, emitted_args...)
+             end
+             offsets = offsets_for(first(args), environment, defs)
+-            keys = map(a -> literal(a, environment), args[2:end])
+-            fixed_keys = all(key -> key isa Int, keys)
++            domains = map(a -> possible_keys(a, environment), args[2:end])
++            fixed_keys = all(domain -> domain !== nothing && length(domain) == 1, domains)
+             if (isnothing(offsets) || !fixed_keys) && pure(callee)
+                 return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
+             end
++            if isnothing(offsets) && fixed_keys
++                anchor = first(args)
++                if anchor isa Expr && anchor.head === :call && length(anchor.args) == 1
++                    selector = first(anchor.args)
++                    if haskey(defs, selector) && isempty(defs[selector].keys) &&
++                       defs[selector].result === :Int && pure(selector)
++                        target = Instance(callee, Tuple(only(domain) for domain in domains))
++                        clock = rewrite(anchor)
++                        if visiting
++                            row_anchors[(target, selector)] = (; field=:unused, offset=0, length=1)
++                            push!(graph[node], (target, 0, 0))
++                            visit(target)
++                            return :(nothing)
++                        end
++                        slot = row_anchors[(target, selector)]
++                        return :(read_step(p.$(slot.field), $(slot.offset), $clock, p.epoch, $(QuoteNode(callee))))
++                    end
++                end
++            end
+             isnothing(offsets) && fail(def, "$callee has an unsupported dynamic month: $(first(args))")
+-            fixed_keys || fail(def, "$callee has an unsupported dynamic key: $(args[2:end])")
+-            target = Instance(callee, Tuple(keys))
++            any(isnothing, domains) && fail(def, "$callee has an unsupported dynamic key: $(args[2:end])")
++            multiple = !fixed_keys
++            time = rewrite(first(args))
++            extra = !multiple ? Expr[] : map(rewrite, args[2:end])
++            targets = [Instance(callee, Tuple(values)) for values in Iterators.product(domains...)]
+             if visiting
+-                push!(graph[node], (target, offsets...))
+-                visit(target)
++                for target in targets
++                    push!(graph[node], (target, offsets...))
++                    visit(target)
++                end
+                 return :(nothing)
+             end
+-            month = rewrite(first(args))
+-            slot = slots[target]
+-            return :(read_step(p.$(slot.field), $(slot_index(slot, month)),
+-                               $month, p.epoch, $(QuoteNode(callee))))
++            month = :logical_read_month
++            function read(target)
++                slot = slots[target]
++                return :(read_step(p.$(slot.field), $(slot_index(slot, month)),
++                                   $month, p.epoch, $(QuoteNode(callee))))
++            end
++            if !multiple
++                return :(let $month = $time; $(read(only(targets))); end)
++            end
++            keys = [Symbol(:key_argument_, i) for i in eachindex(extra)]
++            read_code = :(error($("out-of-domain key in $callee")))
++            for target in reverse(targets)
++                condition = reduce((a,b) -> :($a && $b),
++                                   [:($key == $value) for (key,value) in zip(keys,target.keys)])
++                read_code = :(if $condition; $(read(target)); else; $read_code; end)
++            end
++            bindings = Expr(:block, :($month = $time), [:($key = $expr) for (key,expr) in zip(keys,extra)]...)
++            return Expr(:let, bindings, read_code)
+         end
+         bound = lower(def, constants)
+         return bound, [:( $(key) = $(value) ) for (key,value) in zip(def.keys[2:end], node.keys)]
+@@ -482,6 +614,18 @@
+         field = slots[key[1]].field
+         counts[field] += 1
+         anchored[key] = (; field, offset=counts[field], length=1)
++    end
++    for key in sort!(collect(keys(row_anchors)); by=key -> (key[1].name, key[1].keys, key[2]))
++        field = slots[key[1]].field
++        counts[field] += 1
++        row_anchors[key] = (; field, offset=counts[field], length=1)
++    end
++    for name in sort!(collect(keys(ordinal_slots)))
++        prior = ordinal_slots[name]
++        slot = (; field=prior.field, offset=counts[prior.field]+1, length=prior.length)
++        ordinal_slots[name] = slot
++        counts[prior.field] += prior.length
++        emit_ordinal(name, slot)
+     end
+     steps = Expr[]
+     for (id,node) in enumerate(limits.ordered)
+@@ -502,6 +646,13 @@
+                 copy_step!(p.$(slot.field), $(slot_index(slot, :t)), $(state.offset))
+             end))
+         end
++        for ((target, selector), state) in row_anchors
++            node == target || continue
++            clock = leaf(selector)
++            push!(stores, :(if t == $clock(p)
++                copy_step!(p.$(slot.field), $(slot_index(slot, :t)), $(state.offset))
++            end))
++        end
+         push!(steps, quote
+             t = tick - $delay
+             if 0 <= t < horizon + $tail
+@@ -529,6 +680,7 @@
+         horizon = $proj_len(p)
+         0 <= horizon <= size(values, 1) || error("invalid projection length $horizon")
+         ids[i] = $point_id(p)
++        $(ordinal_steps...)
+         for tick in 0:(horizon + $flush - 1)
+             $(steps...)
+         end
+@@ -537,6 +689,9 @@
+     plan = [(node, limits.delays[node], limits.tail[node], limits.depth[node], slots[node], graph[node])
+             for node in limits.ordered]
+     push!(code.args, :(const SCHEDULE_PLAN = $(QuoteNode(plan))))
++    push!(code.args, :(const SCHEDULE_ORDINALS = $(QuoteNode(ordinal_slots))))
++    push!(code.args, :(const SCHEDULE_ANCHORS = $(QuoteNode(anchored))))
++    push!(code.args, :(const SCHEDULE_ROW_ANCHORS = $(QuoteNode(row_anchors))))
+     Core.eval(m, :(const ScheduledPolicy = $ScheduledPolicy))
+     Core.eval(m, :(const read_step = $read_step))
+     Core.eval(m, :(const write_step! = $write_step!))
+diff --git a/devnotes/platform-study/native-performance-recovery/jl/clock.jl b/devnotes/platform-study/native-performance-recovery/jl/clock.jl
+--- a/devnotes/platform-study/native-performance-recovery/jl/clock.jl
++++ b/devnotes/platform-study/native-performance-recovery/jl/clock.jl
+@@ -56,8 +56,20 @@
+             if exact(a)
+                 return ClockBound(getfield(Base, callee)(numerator(a.low), d))
+             end
++            residue = get(environment, residue_key(a, d), nothing)
++            if residue isa Int && a.low == a.high && denominator(a.low) == 1
++                remainder = mod(residue + numerator(a.low), d)
++                return callee === :mod ? ClockBound(remainder) :
++                    scale_bound(shift_bound(a, ClockBound(-remainder)), 1//d)
++            end
+             return callee === :mod ? ClockBound(Dict{Symbol,Rational{Int}}(), 0, d - 1) :
+                 scale_bound(ClockBound(a.terms, a.low - d + 1, a.high), 1//d)
++        end
++    elseif callee in (:min, :max) && length(exprs) == 2
++        a, b = exprs
++        if a.terms == b.terms
++            combine = getfield(Base, callee)
++            return ClockBound(a.terms, combine(a.low, b.low), combine(a.high, b.high))
+         end
+     elseif haskey(defs, callee)
+         def = defs[callee]
+@@ -84,3 +96,77 @@
+     bound.terms == Dict(:logical_month => 1//1) || return nothing
+     return (ceil(Int, bound.low), floor(Int, bound.high))
+ end
++
++function range_endpoint(node, environment, defs; lower)
++    bound = clock_bound(node, environment, defs)
++    bound === nothing || return bound
++    node isa Expr && node.head === :call && length(node.args) == 3 || return nothing
++    op, a, b = node.args
++    if op === (lower ? :max : :min)
++        candidates = [range_endpoint(x, environment, defs; lower) for x in (a, b)]
++        index = findfirst(x -> x !== nothing && haskey(x.terms, :logical_month), candidates)
++        return isnothing(index) ? nothing : candidates[index]
++    elseif op in (:+, :-)
++        left = range_endpoint(a, environment, defs; lower)
++        right = clock_bound(b, environment, defs)
++        left !== nothing && right !== nothing && exact(right) || return nothing
++        return shift_bound(left, scale_bound(right, op === :+ ? 1 : -1))
++    end
++    return nothing
++end
++
++function iteration_bound(range, environment, defs)
++    range isa Expr && range.head === :call && length(range.args) == 3 &&
++        range.args[1] === Symbol(":") || return nothing
++    low = range_endpoint(range.args[2], environment, defs; lower=true)
++    high = range_endpoint(range.args[3], environment, defs; lower=false)
++    low !== nothing && high !== nothing && low.terms == high.terms || return nothing
++    return ClockBound(low.terms, low.low, high.high)
++end
++
++function residue_key(bound, divisor)
++    ordered = sort!(collect(bound.terms); by=first)
++    return Symbol(:clock_residue_, divisor, :_, join(ordered))
++end
++
++# Follow exact Boolean return expressions and preserve only facts implied
++# by the taken branch. Here modular equality supplies a tighter calendar bound.
++function refine_clock!(env, condition, taken, defs; seen=Set{Symbol}())
++    condition isa Expr || return
++    if (condition.head === :&& && taken) || (condition.head === :|| && !taken)
++        foreach(arg -> refine_clock!(env, arg, taken, defs; seen), condition.args)
++        return
++    end
++    condition.head === :call || return
++    op, args... = condition.args
++    if op === :! && length(args) == 1
++        refine_clock!(env, only(args), !taken, defs; seen)
++    elseif op === :(==) && taken && length(args) == 2
++        field, value = args
++        field isa Expr && field.head === :call && field.args[1] === :mod || return
++        clock = clock_bound(field.args[2], env, defs)
++        div = clock_bound(field.args[3], env, defs)
++        residue = clock_bound(value, env, defs)
++        if clock !== nothing && clock.low == clock.high && denominator(clock.low) == 1 &&
++           div !== nothing && exact(div) && div.low > 0 && residue !== nothing && exact(residue)
++            period = numerator(div.low)
++            env[residue_key(clock, period)] = mod(numerator(residue.low - clock.low), period)
++        end
++    elseif haskey(defs, op) && op ∉ seen
++        def = defs[op]
++        def.result === :Bool || return
++        expression = single_return(def)
++        expression === nothing && return
++        local_env = copy(env)
++        for (key, arg) in zip(def.keys, args)
++            local_env[key] = clock_bound(arg, env, defs)
++        end
++        push!(seen, op)
++        refine_clock!(local_env, expression, taken, defs; seen)
++        delete!(seen, op)
++        for (key, value) in local_env
++            startswith(String(key), "clock_residue_") && (env[key] = value)
++        end
++    end
++    return
++end
+diff --git a/devnotes/platform-study/native-performance-recovery/jl/models/domains.jl b/devnotes/platform-study/native-performance-recovery/jl/models/domains.jl
+new file mode 100644
+--- /dev/null
++++ b/devnotes/platform-study/native-performance-recovery/jl/models/domains.jl
+@@ -0,0 +1,7 @@
++# The validated return domain for a fund selector belongs to the input schema.
++# It supplies possible keys, with no producer, edge, or execution-order annotation.
++const RETURN_DOMAINS = Dict(:subaccount_id => (1, :read_last_sub_id))
++
++# A 1-based contract quarter spans three rows of policy-month data.
++# The recurrence and lag are obtained from the native Cell definition.
++const ORDINAL_DOMAINS = Dict(:phi_glwb_vix => (:read_last_mth, 3))

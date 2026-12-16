@@ -1,0 +1,2 @@
+{"command": "initial C# recursive screening", "checkpoint": "two valid VA W1 pairs, interrupted candidate in pair three", "reason": "quiet frozen ULSG timing window", "time": 1797438166.9674728}
+{"command": "prepared control preflight", "checkpoint": "base Julia MYGA and ULSG shipped passed, VA timed out, redundant C++ VA rebuild interrupted", "reason": "quiet frozen ULSG timing window", "time": 1797438166.9675093}

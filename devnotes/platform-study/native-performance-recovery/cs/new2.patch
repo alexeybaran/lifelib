@@ -1,0 +1,11 @@
+--- amount2.cs
++++ new2.cs
+@@ -2638,7 +2638,7 @@
+     }
+ 
+     // VM-21 §6.C.2 prescribed maintenance expense [R1].
+-    private double FeeByAmount(double x) => 0.02 * x;
++    private double FeeByAmount(double x) => 0.0 < x && x < 20000.0 ? 0.03 * x : 0.02 * x;
+     [Cell("expenses")]
+     public double Expenses(long month)
+     {

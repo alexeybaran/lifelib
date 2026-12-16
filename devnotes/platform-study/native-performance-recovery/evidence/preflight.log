@@ -1,0 +1,75 @@
+6e93e366304adc152f8d3ee49565cf81fbb626e8
+dcc22906dfa85cedc9be60ef7c3618f652ecb176
+0925d0bcbf2df6463226c3f0ef8d5129e7c94c1c
+9786dece10b87b5c17a573eb98f1e4895248ac88
+Linux x86_64
+pid 4788's current affinity list: 0-4
+400000 100000
+0-4
+17179869184
+/usr/bin/bash
+/usr/local/bin/git
+/usr/bin/jq
+/usr/bin/patch
+/usr/bin/taskset
+/usr/bin/strace
+/usr/bin/bwrap
+14.2.0
+Python 3.12.14
+asttokens==3.0.2
+libcst==1.9.0
+modelx==0.33.0
+networkx==3.7
+numpy==2.3.5
+pandas==2.2.3
+python-dateutil==4.0.0
+pytz==2026.6
+PyYAML==6.0.3
+tzdata==2026.6
+.NET SDK:
+ Version:           10.0.405
+ Commit:            13555f31c6
+ Workload version:  10.0.400-manifests.66f4e42f
+ MSBuild version:   18.9.25+13555f31c
+
+Runtime Environment:
+ OS Name:     debian
+ OS Version:  13
+ OS Platform: Linux
+ RID:         linux-x64
+ Base Path:   /workspace/scratch/poc5/sdk/dotnet/sdk/10.0.405/
+
+.NET workloads installed:
+There are no installed workloads to display.
+Configured to use workload sets when installing new manifests.
+No workload sets are installed. Run "dotnet workload restore" to install a workload set.
+
+Host:
+  Version:      10.0.16
+  Architecture: x64
+  Commit:       70751fcf86
+
+.NET SDKs installed:
+  10.0.405 [/workspace/scratch/poc5/sdk/dotnet/sdk]
+
+.NET runtimes installed:
+  Microsoft.AspNetCore.App 10.0.16 [/workspace/scratch/poc5/sdk/dotnet/shared/Microsoft.AspNetCore.App]
+  Microsoft.NETCore.App 10.0.16 [/workspace/scratch/poc5/sdk/dotnet/shared/Microsoft.NETCore.App]
+
+Other architectures found:
+  None
+
+Environment variables:
+  DOTNET_CLI_HOME                          [/workspace/scratch/poc5/dotnet-home]
+  DOTNET_CLI_TELEMETRY_OPTOUT              [1]
+  DOTNET_NOLOGO                            [1]
+
+global.json file:
+  Not found
+
+Learn more:
+  https://aka.ms/dotnet/info
+
+Download .NET:
+  https://aka.ms/dotnet/download
+julia version 1.13.4
