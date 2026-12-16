@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/workspace/trial/devnotes/platform-study/next/screen.py", line 60, in <module>
+    if __name__=='__main__': check(sys.argv[1])
+                             ^^^^^^^^^^^^^^^^^^
+  File "/workspace/trial/devnotes/platform-study/next/screen.py", line 51, in check
+    out=run(commands[lang])
+        ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/trial/devnotes/platform-study/next/screen.py", line 50, in run
+    return subprocess.check_output(cmd.split(),cwd=path,text=True,timeout=120)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'mojo'

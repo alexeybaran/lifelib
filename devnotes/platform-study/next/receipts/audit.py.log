@@ -1,0 +1,1 @@
+{"plan": "176e92ff9c654faf8c16fb160233e99b2f16712635cdd5f6dca5018e04e2ce69", "outputs": {"va_results.bin": "6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331", "discrete_shipped.bin": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322"}, "workers": ["cpp", "julia", "dotnet", "rust", "codon"], "status": "PASS", "scope": "archived receipts only"}

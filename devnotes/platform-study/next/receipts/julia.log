@@ -1,0 +1,15 @@
+Rejected ErrorException("unsafe read premiums(t - 2)")
+Rejected ErrorException("unsupported time t + 1")
+Rejected ErrorException("unsupported delta if t >= 2\n    0.02 * premiums(t - 2)\nelse\n    0.0\nend")
+Rejected ErrorException("unsupported rand()")
+Julia 1.13.4
+edges(reader,source,offset,min_t)=[(:expenses, :premiums, -2, 2)] widths=Dict(:premiums => 3, :expenses => 1) order=[:premiums, :expenses]
+capture_including_jit_s=0.996706102
+warm_s=0.000230627 bytes=1840
+warm_s=0.000229966 bytes=1840
+warm_s=0.000202214 bytes=1840
+warm_s=0.000202164 bytes=1840
+warm_s=0.000220932 bytes=1840
+warm_s=0.000203166 bytes=1840
+warm_s=0.000220482 bytes=1840
+{"status": "PASS", "launch_to_verified_s": 23.217628736999984, "edited_sha256": "4addfe50413f272b168adadc15643f16492b1ed4de58ad94e9474b6a26f8590d", "values": 33810, "max_abs": 1.9539925233402755e-14, "changed": 12}

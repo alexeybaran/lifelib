@@ -1,0 +1,12 @@
+{
+ "pin":"3521dcd880a83dc0454998d5a6ff3e2d5dab3893",
+ "scope":["expenses","phi_glwb","phi_glwb_vix","is_wd_year","lapse_wd_factor","av_pp","new helpers"],
+ "common":"verified/experiment.stage, oracle raw, verified/contract.json, shipped C++ FP64 O1 contraction disabled, 1 worker. No timing qualification.",
+ "cases":["base","fee","withdrawal","lag1","lag2","double","guard","credit","three","override","restore"],
+ "faults":["arity","binding","history","mutation","purity","order","short","NaN","stale precision","GPU","helper","flags","width"],
+ "required":"raw 23x20x735, 23x22x735 decisions, independent IDs, guarded lazy calls, trace, per-revision verification. No positive credit for refusal.",
+ "screen":"Same implementer Codex, <=90 minutes per route, three factors, 23 policies x 6 observations each. Nonblind. Small scalar screen separate from VA.",
+ "promotion":"Python to C++ only for repair. No screen finalist. Cap 4h. Shared planner frozen at pin.",
+ "blind":"No independent reviewer assigned. No blind score. Freeze before separate extrapolation.",
+ "stop":"No finalist without full positive and negative coverage. Defer nested, deployment, timing and GPU comparisons on failure."
+}

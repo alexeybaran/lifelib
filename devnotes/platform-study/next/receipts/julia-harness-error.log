@@ -1,0 +1,15 @@
+ERROR: LoadError: ParseError:
+# Error @ /workspace/trial/devnotes/platform-study/verified/build/natived9o8JU/verified/julia/semantic.jl:20:77
+records = map(1:2) do lag
+    edited = replace(source, source *= "\nfee_helper(x::Float64) = 0.01*x\n"
+#                                                                           └ ── Expected `)` or `,`
+Stacktrace:
+ [1] top-level scope
+   @ /workspace/trial/devnotes/platform-study/verified/build/natived9o8JU/verified/julia/semantic.jl:20
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:309
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [4] _start()
+   @ Base ./client.jl:577
+in expression starting at /workspace/trial/devnotes/platform-study/verified/build/natived9o8JU/verified/julia/semantic.jl:20

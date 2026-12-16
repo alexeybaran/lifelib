@@ -1,0 +1,6 @@
+{"rejected":"va.cs: (2643,77)-(2643,107): unsupported FeeHelper(Premiums(month - 2))"}
+{"rejected":"va.cs: (2643,8)-(2643,17): unsupported month = 1"}
+{"lag":0,"width":0,"blocks":9,"edges":["NativeStudy.Models.Projection.IsActive(long) offset 0 at va.cs: (2636,13)-(2636,28)","NativeStudy.Models.Projection.DurationMth(long) offset 0 at va.cs: (2640,21)-(2640,39)","NativeStudy.Models.Projection.InflationFactor(long) offset 0 at va.cs: (2641,64)-(2641,86)","NativeStudy.Models.Projection.AvPp(long) offset 0 at va.cs: (2642,59)-(2642,70)","NativeStudy.Models.Projection.PolsIf(long) offset 0 at va.cs: (2643,47)-(2643,60)"],"Revision":"d642cd8b3e366682bbaca938f821883aa0e07f667ab2c4b171a4ebeb0350fc95","checks":14398,"changed":0,"bind_s":0.035425599999999946,"compile_s":1.2983901000000002,"wall_s":2.4197886}
+Unhandled exception. System.IO.InvalidDataException: va.cs: (2643,77)-(2643,107): unsupported FeeHelper(Premiums(month - 1))
+   at Program.<<Main>$>g__Lower|0_1(String source, <>c__DisplayClass0_0&) in /workspace/trial/devnotes/platform-study/verified/build/native750EBC/verified/roslyn/Program.cs:line 46
+   at Program.<Main>$(String[] args) in /workspace/trial/devnotes/platform-study/verified/build/native750EBC/verified/roslyn/Program.cs:line 139
