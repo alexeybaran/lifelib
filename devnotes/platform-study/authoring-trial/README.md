@@ -1,9 +1,13 @@
 # PoC 3 · authoring trial
 
+[Decision](DECISION.md) · [Coverage](RESULTS.md) · [Timing](TIMING.md) · [Journal](JOURNAL.md) · [Transfer](transfer/README.md)
+
+The full handover command below wraps the [frozen VA replay](replay.sh) with the post-freeze transfer, measurement and archive checks.
+
 From the repository root in an isolated Linux checkout with trusted model code run
 
 ```bash
-bash devnotes/platform-study/authoring-trial/replay.sh
+bash devnotes/platform-study/authoring-trial/run.sh
 ```
 
 Use the [pinned layout](../next/env.sh) with Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0, GNU g++ 14.2 OpenMP, SDK/dn/dotnet 10.0.405 and SDK/jl/bin/julia 1.13.4. Set SDK to an absolute writable directory (default /workspace/sdk). Allow several GB of temporary space. No live modelx dependency. The code at f67d8deb is inherited without changes. Controls write their usual scratch directories. All new trial builds run in fresh private directories. Never load untrusted models.
