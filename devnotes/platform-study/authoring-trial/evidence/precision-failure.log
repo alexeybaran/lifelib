@@ -1,0 +1,29 @@
+amount /tmp/tmp_6lj1whi
+Traceback (most recent call last):
+  File "/tmp/test.py", line 14, in <module>
+    print(e.build(root,'va')['build'],flush=True)
+          ^^^^^^^^^^^^^^^^^^
+  File "/workspace/repo/devnotes/platform-study/verified/experiment.py", line 82, in build
+    plan = json.loads(run(root, sys.executable, "-E", "-s", "derive.py"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/repo/devnotes/platform-study/verified/experiment.py", line 38, in run
+    raise RuntimeError(f"{args}: {p.stdout} {p.stderr}")
+RuntimeError: ('/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-E', '-s', 'derive.py'):  Traceback (most recent call last):
+  File "/tmp/tmp_6lj1whi/derive.py", line 81, in <module>
+    main()
+  File "/tmp/tmp_6lj1whi/derive.py", line 72, in main
+    annotate(plan)
+  File "/tmp/tmp_6lj1whi/precision.py", line 124, in annotate
+    stmts(b["stmts"], bp)
+  File "/tmp/tmp_6lj1whi/precision.py", line 111, in stmts
+    resolve(s["x"], bp, bp)
+  File "/tmp/tmp_6lj1whi/precision.py", line 83, in resolve
+    p = pr(n, bp)
+        ^^^^^^^^^
+  File "/tmp/tmp_6lj1whi/precision.py", line 75, in pr
+    p = join(p, pr(n[k], bp))
+                ^^^^^^^^^^^^
+  File "/tmp/tmp_6lj1whi/precision.py", line 77, in pr
+    raise ValueError(f"floating node {op}")
+ValueError: floating node param
+

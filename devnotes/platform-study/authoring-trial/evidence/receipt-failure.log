@@ -1,0 +1,11 @@
+py lag1 Traceback (most recent call last):
+  File "/workspace/repo/devnotes/platform-study/authoring-trial/worker.py", line 104, in run
+    trial(work,route,case)
+  File "/workspace/repo/devnotes/platform-study/authoring-trial/worker.py", line 87, in trial
+    schedule={x['name']:[x['delay'],x['ring_depth'],x['ring_size']] for x in month},
+                                    ~^^^^^^^^^^^^^^
+KeyError: 'ring_depth'
+
+py base Traceback (most recent call last):
+  File "/workspace/repo/devnotes/platform-study/authoring-trial/worker.py", line 104, in run
+    trial(work,route,case)

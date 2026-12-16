@@ -1,0 +1,140 @@
+{
+  "weak": {
+    "cell": "partial_fee",
+    "line": 3,
+    "id": 6,
+    "month": 1,
+    "error": "eager history"
+  },
+  "typed": {
+    "bound": {
+      "fee_by_amount": {
+        "parameters": {
+          "x": "float"
+        },
+        "returns": "float",
+        "edges": [],
+        "guards": [],
+        "refs": {},
+        "loops": [],
+        "domains": {
+          "x": "scalar"
+        }
+      },
+      "truth": {
+        "parameters": {
+          "x": "bool"
+        },
+        "returns": "bool",
+        "edges": [],
+        "guards": [],
+        "refs": {},
+        "loops": [],
+        "domains": {
+          "x": "scalar"
+        }
+      },
+      "identity": {
+        "parameters": {
+          "x": "int"
+        },
+        "returns": "int",
+        "edges": [],
+        "guards": [],
+        "refs": {},
+        "loops": [],
+        "domains": {
+          "x": "scalar"
+        }
+      }
+    },
+    "rejected": [
+      "probe:2:12 identity expected ['int'], got ['float']",
+      "probe:2:12 identity expected ['int'], got ['bool']",
+      "probe:2:12 truth expected ['bool'], got ['int']",
+      "probe:2:12 fee_by_amount expected ['float'], got []"
+    ],
+    "id": 9007199254740993,
+    "fee": 193.24641075617797,
+    "booleans": [
+      true,
+      false
+    ]
+  },
+  "sessions": [
+    [
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0125,
+        "helper": 1000.0,
+        "net": -731.3503051425673
+      },
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0125,
+        "helper": 1000.0,
+        "net": -731.3503051425673
+      },
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0125,
+        "helper": 1000.0,
+        "net": -731.3503051425673
+      },
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0125,
+        "helper": 1000.0,
+        "net": -731.3503051425673
+      },
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0125,
+        "helper": 1000.0,
+        "net": -731.3503051425673
+      }
+    ],
+    [
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0125,
+        "helper": 1000.0,
+        "net": -731.3503051425673
+      },
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0135,
+        "helper": 2000.0,
+        "net": -1706.464113430984
+      },
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0125,
+        "helper": 1000.0,
+        "net": -731.3503051425673
+      },
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0135,
+        "helper": 2000.0,
+        "net": -1706.464113430984
+      },
+      {
+        "id": 6,
+        "month": 2,
+        "rate": 0.0125,
+        "helper": 1000.0,
+        "net": -731.3503051425673
+      }
+    ]
+  ]
+}

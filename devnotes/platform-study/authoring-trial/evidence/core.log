@@ -1,0 +1,21 @@
+New work directory /workspace/repo/devnotes/platform-study/replay-fQtY12Ol
+# Fresh VA builds
+
+Each row uses one independent O1 build and one shipped worker. Times are descriptive. Build includes staging, lowering and linking. No pass was timed for ranking. Changes are relative to shipped raw values at the specified tolerance.
+
+| Revision | Changed entries | Policies | Continuous errors | Decision errors | Build s |
+|---|---:|---:|---:|---:|---:|
+| [base](receipts/fix-base.json) | 0 | 0 | 0 | 0 | 9.73 |
+| [fee](receipts/fix-fee.json) | 3,824 | 1 | 0 | 0 | 8.86 |
+| [withdrawal](receipts/fix-withdrawal.json) | 55,320 | 17 | 0 | 0 | 9.72 |
+| [lag1](receipts/fix-lag1.json) | 24 | 11 | 0 | 0 | 10.09 |
+| [lag2](receipts/fix-lag2.json) | 24 | 11 | 0 | 0 | 12.79 |
+| [double](receipts/fix-double.json) | 24 | 11 | 0 | 0 | 12.03 |
+| [guard](receipts/fix-guard.json) | 24 | 11 | 0 | 0 | 9.02 |
+| [credit](receipts/fix-credit.json) | 6,125 | 23 | 0 | 0 | 9.32 |
+| [three](receipts/fix-three.json) | 0 | 0 | 0 | 0 | 8.98 |
+| [override](receipts/fix-override.json) | 90,654 | 20 | 0 | 0 | 10.69 |
+| [restore](receipts/fix-restore.json) | 0 | 0 | 0 | 0 | 10.18 |
+| [extra-upstream](receipts/extra-upstream.json) | 3,715 | 1 | 0 | 0 | 16.51 |
+| [extra-credit](receipts/extra-credit.json) | 6,890 | 22 | 0 | 0 | 17.46 |
+| [extra-two](receipts/extra-two.json) | 0 | 0 | 0 | 0 | 36.50 |

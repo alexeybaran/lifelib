@@ -1,0 +1,5 @@
+{"trial": "mutated index", "error": "ValueError: Y:3: reassigned parameter k", "status": "PASS"}
+{"trial": "signature", "error": "ValueError: expenses:1: arity of premiums", "status": "PASS"}
+{"trial": "deleted", "error": "ValueError: commissions:3: unresolved call premiums", "status": "PASS"}
+{"trial": "impure", "error": "ValueError: expenses:1: unresolved call print", "status": "PASS"}
+{"trial": "blind override", "error": "ValueError: av_pp: adjustment would mask a changed definition", "status": "PASS"}

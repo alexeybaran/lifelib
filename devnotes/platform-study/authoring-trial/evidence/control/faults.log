@@ -1,0 +1,14 @@
+{"platform": "cpp", "command": "loop-build", "model": "va", "ok": true, "error": null, "precision": "f32", "generate_s": 0.208, "compile_s": 13.356, "link_s": 0.224, "build_s": 13.580, "wall_s": 13.788, "pgo": "off", "pgo_train_s": 0, "switches": " (defaults: 5a on, 5b on)", "toolchain": {"cxx": "g++ (Debian 14.2.0-19) 14.2.0", "cxxflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE"}}
+trusted ('39f0762a8403eb21b9084fa2d7c155c2e6bcacabfe097055f855ae157dbebcce', '698314420f2089e4280e2fe5a28c012155e58ae1972c95bfaf85c004df3ae71d') e4b70f2d9a288155c11219230e6164935f93f54cc5cf0d3dcef058a4161426b4
+stale FP32 rejected /workspace/repo/devnotes/platform-study/verified/build/tmpxh_14vzf/cpp/build/va/f64/bin/pilot
+unregistered GPU after CPU build rejected kernel.cu
+stale helper rejected /workspace/repo/devnotes/platform-study/verified/build/tmpxh_14vzf/formulas.json
+history rejected partial_fee:2 missing dominating guard
+width rejected ain()
+  File "/workspace/repo/devnotes/platform-study/verified/build/tmpaor3rb8b/derive.py", line 69, in main
+    raise ValueError("unverified position domain")
+ValueError: unverified position domain
+
+{'entries': 1, 'status': 'FAIL', 'violations': 1, 'first': [0], 'reference': 9007199254740993, 'candidate': 9007199254740992}
+{'entries': 1, 'status': 'FAIL', 'violations': 1, 'first': [0], 'reference': True, 'candidate': False}
+strict conversion rejected wrong dtype
