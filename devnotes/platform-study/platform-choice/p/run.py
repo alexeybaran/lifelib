@@ -18,6 +18,37 @@ from oracle import Model
 
 
 def authored(case, original):
+    case = {'new4-3':'new4-2', 'distinct-new1-3':'new1-2'}.get(case, case)
+    case = 'ulsg-base' if case == 'S-alt' else case.removesuffix('-alt')
+    if case == 'ulsg-base' or case.startswith('S-'):
+        if case == 'S-fee':
+            return {'expenses': original['expenses'].rstrip() + ' + grace_fee(t)',
+                    'grace_fee': 'def grace_fee(t: int) -> float: return pols_if(t) / 8.0 if grace_mth(t) > 0 else 0.0'}, {}
+        return {}, {'S-grace': {'grace_months': 3}, 'S-tax': {'premium_tax_rate': 1/64}}.get(case, {})
+    if case in ('V-guard-year', 'V-current-fee'):
+        changes, refs = revision('current' if case == 'V-current-fee' else 'base')
+        if case == 'V-guard-year':
+            changes['expenses'] += ' + activity_fee(t)'
+            changes['activity_fee'] = """def activity_fee(t: int) -> float:
+    if not is_anniv(t) or policy_year(t) == 1:
+        return 1.0 if is_wd_year(t) else 0.0
+    return 0.0"""
+        else:
+            changes['expenses'] += ' + (1.0 if is_wd_year(t) else 0.0)'
+        return changes, refs
+    if case.startswith('V-elif'):
+        case = 'regression-' + ('threshold' if 'threshold' in case else 'guard') + '-elif-2'
+    if case in ('new1-2','new2-2','new3-2','new4-2'):
+        changes, refs = revision('amount2' if case == 'new2-2' else 'base')
+        if case == 'new2-2':
+            changes['fee_by_amount'] = 'def fee_by_amount(x: float) -> float: return 0.03*x if 0.0 < x and x < 20000.0 else 0.02*x'
+        else:
+            changes['expenses'] += ' + ' + {
+                'new1-2': '(0.0175 * premiums(t - 5) if t >= 5 else 0.0)',
+                'new3-2': '(0.0125 * premiums(t - 13) if t >= 13 else 0.0)',
+                'new4-2': '(pols_if(t) / 8.0 if subaccount_count() == 3 and duration_mth(t) == 24 else 0.0)'
+            }[case]
+        return changes, refs
     if case.startswith(('myga-', 'M-', 'V-')) and case not in (
             'myga-base', 'myga-transfer', 'M-forward', 'M-reverse', 'M-cycle',
             'V-upstream', 'V-start', 'V-invalid'):
@@ -139,7 +170,7 @@ def project(p, schema, labels, dest):
     out = np.zeros((n, len(schema['quantities']), h), '<f8')
     decisions = np.zeros((n, len(labels), h), '<i8')
     ids = np.empty(n, '<i8')
-    calls = [schema['calls'][k] for k in schema['quantities']]
+    calls = [(schema.get('calls') or {}).get(k, [k]) for k in schema['quantities']]
     roots = [(p.cells[k], tuple(getattr(p, a, a) if isinstance(a, str) else a for a in args)) for k, *args in calls]
     discrete = [p.cells[k] for k in labels]
     for i in range(n):
@@ -157,24 +188,45 @@ def project(p, schema, labels, dest):
         data.tofile(dest / (name + '.bin'))
 
 
+def identity(folder, product):
+    return {file: e.digest(folder / file)
+            for file in ('effective.json', 'pilot', product + '.json', 'model.h')}
+
+
+def verify_identity(folder, product):
+    if identity(folder, product) != e.read(folder / 'identity.json'):
+        raise ValueError('stale worker, source or schedule')
+
+
 def run(case, mode, dest):
     artifacts = dest.parent / 'artifacts'
     artifacts.mkdir(parents=True, exist_ok=True)
     dest.mkdir(exist_ok=True)
     stage = Path(tempfile.mkdtemp(dir=dest.parent))
     name = 'myga' if case == 'U1' or case.startswith(('myga-', 'M-')) else 'va'
+    if case.startswith(('ulsg-', 'S-')):
+        name = 'ulsg'
     cfg, book, schema = e.stage(stage, name, 'base')
     if case.endswith('-alternate'):
         book = Path(os.environ['POC5_BOOKS']) / (case.split('-')[1] + '-alternate')
+    if os.getenv('P7_BOOK'):
+        book = Path(os.environ['P7_BOOK'])
+        schema = e.read(book / 'results.json')
     model = mx.new_model()
     p = live(model, book, case)
     cells, original = capture(p, stage, artifacts)
     if name == 'va':
         selected = {k: s for k, s in cells.items() if k in lower.ROOTS or k not in original}
         # Annual diagnostic is the running prefix, not year-close truth.
-        p.new_cells('wd_in_year', e.read(stage / 'adjustments.json')['cells']['wd_in_year'])
+        predicate = fn(cells['is_wd_year'])
+        prefix = e.read(stage / 'adjustments.json')['cells']['wd_in_year']
+        if not any(isinstance(stmt, ast.For) for stmt in predicate.body):
+            prefix = 'def wd_in_year(t): return is_wd_year(t)'
+        p.new_cells('wd_in_year', prefix)
         schema['quantities'].extend(lower.EXTRA)
         schema['calls'].update({k: [k] for k in lower.EXTRA})
+    if name == 'ulsg':
+        p.new_cells('grace_expired', 'def grace_expired(t): return grace_months <= grace_mth(t)')
     first = p.net_cf(2)
     before = len(p.net_cf)
     if first != p.net_cf(2) or len(p.net_cf) != before:
@@ -197,10 +249,11 @@ def run(case, mode, dest):
         else:
             typed(stage)
         strict_types(stage)
-        if case.endswith('-alternate'):
-            previous = dest.parents[2] / case.removesuffix('-alternate') / 'cpu/artifacts'
+        if case.endswith('-alternate') or os.getenv('P7_REUSE'):
+            previous = dest.parents[2] / os.getenv('P7_REUSE', case.removesuffix('-alternate')) / 'cpu/artifacts'
             if (previous / 'effective.json').read_bytes() != (artifacts / 'effective.json').read_bytes():
                 raise ValueError('incompatible source for second book')
+            verify_identity(previous, name)
             binary = previous / 'pilot'
             plan = previous / f'{name}.json'
             save(artifacts / 'build.json', dict(reused=e.digest(binary)))
@@ -214,10 +267,16 @@ def run(case, mode, dest):
             raise ValueError('wrong decisions')
         for path in (binary, plan, binary.parent / 'model.h'):
             shutil.copy(path, artifacts)
+        if case.endswith('-alternate') or os.getenv('P7_REUSE'):
+            if identity(artifacts, name) != e.read(previous / 'identity.json'):
+                raise ValueError('artifact changed during copy')
+        save(artifacts / 'identity.json', identity(artifacts, name))
+        binary = artifacts / 'pilot'
         report = stage / 'report'
         report.mkdir()
         result = json.loads(e.run(stage, binary, 'loop-run', 'shipped', '1', report,
                                   PILOT_DATA=str(book), PILOT_REPS='1'))
+        verify_identity(artifacts, name)
         save(artifacts / 'status.json', result)
         if not result['ok'] or result['errors']['flags'] or result['precision'] != 'f64':
             raise ValueError(result)

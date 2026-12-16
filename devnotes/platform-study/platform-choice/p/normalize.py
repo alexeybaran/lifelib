@@ -3,6 +3,9 @@ import ast
 
 
 def normalize(sources):
+    predicate = ast.parse(sources['is_wd_year']).body[0]
+    # annual_split validates the bounded scan before lowering to a prefix.
+    scan = any(isinstance(stmt, ast.For) for stmt in predicate.body)
     result = {}
     for name, source in sources.items():
         f, = ast.parse(source).body
@@ -23,16 +26,24 @@ def normalize(sources):
                     raise ValueError(f'{name}: unsupported partial branch')
                 value = ast.IfExp(branch.test, branch.body[0].value, value)
             f.body = [guard, ast.Return(value)]
-        # A running prefix equals the year predicate only at year close.
-        # Keep calls already dominated by an anniversary guard in place.
-        anniversary = False
-        for stmt in f.body:
-            if ast.unparse(stmt).startswith('if not is_anniv(t) or ') and isinstance(stmt.body[0], ast.Return):
-                anniversary = True
-                continue
-            if not anniversary:
-                for n in ast.walk(stmt):
-                    if isinstance(n, ast.Call) and ast.unparse(n) == 'is_wd_year(t)':
-                        n.args = [ast.parse('anniv_mth(t)', mode='eval').body]
+        # Only the continuation after a terminating guard is dominated
+        # by its false edge. The test and both arms still need traversal.
+        if scan:
+            for stmt in f.body:
+                for node in ast.walk(stmt):
+                    match node:
+                        case ast.Call(ast.Name('is_wd_year'), [ast.Name('t')], []):
+                            node.args = [ast.Call(ast.Name('anniv_mth', ast.Load()), node.args, [])]
+                match stmt:
+                    case ast.If(ast.BoolOp(ast.Or(), terms), [ast.Return()], _):
+                        if any(is_non_anniversary(term) for term in terms):
+                            break
         result[name] = ast.unparse(f)
     return result
+
+
+def is_non_anniversary(term):
+    match term:
+        case ast.UnaryOp(ast.Not(), ast.Call(ast.Name('is_anniv'), [ast.Name('t')], [])):
+            return True
+    return False

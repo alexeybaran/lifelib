@@ -39,7 +39,7 @@ def book_path(root, case):
     return verify.book_path(actual,root/'books',reference)
 
 
-def inspect(root, route, case, mode):
+def inspect(root, route, case, mode, *, book=None, native_key=None):
     w = root / 'screen' / route / case / mode
     row = dict(route=route, case=case, mode=mode, status='missing')
     if not (w / 'status').exists():
@@ -64,10 +64,10 @@ def inspect(root, route, case, mode):
     try:
         row.update(check.validate(report, case, gold=root / 'gold'))
         row.pop('checked_s')
-        check.require(reference.fingerprint(book_path(root,case))==row['input'],'raw input mismatch')
+        check.require(reference.fingerprint(book or book_path(root,case))==row['input'],'raw input mismatch')
         if route == 'C':
             rows = [json.loads(line) for line in logs.splitlines() if line.startswith('{')]
-            key = ('myga-base' if case.startswith('M-') or case == 'U1' else
+            key = native_key or ('myga-base' if case.startswith('M-') or case == 'U1' else
                    'amount2-2' if case.startswith('V-') or case == 'U2' else
                    verify.candidate_key(case))
             running, = [r for r in rows if r.get('key') == key and r.get('mode') == mode]

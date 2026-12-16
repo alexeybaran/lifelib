@@ -1,0 +1,71 @@
+import unittest
+from copy import deepcopy
+from pathlib import Path
+import sys
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'p'))
+from normalize import normalize
+from performance import schedule, summarize, prefer_smaller
+import manifest
+
+
+class Checks(unittest.TestCase):
+    def test_calendar(self):
+        for scan in [False,True]:
+            src = {'is_wd_year':'def is_wd_year(t):\n' + (
+                '    for x in range(12): return True' if scan else '    return is_wd_taken(t)'),
+                'f':'''def f(t):
+    if not is_anniv(t) or policy_year(t) == 1:
+        return is_wd_year(t)
+    return is_wd_year(t)'''}
+            out = normalize(src)['f']
+            self.assertEqual(out.count('anniv_mth(t)'),int(scan))
+            self.assertTrue(out.endswith('return is_wd_year(t)'))
+
+    def test_matrix(self):
+        self.assertEqual(len(manifest.checks),366)
+        self.assertEqual(sum(r['workers']==8 for r in manifest.timing),18)
+        self.assertEqual(manifest.product('U1'),'myga')
+        self.assertEqual(manifest.product('U2'),'va')
+
+    def test_pairs(self):
+        def run(times):
+            return dict(runs_s=times,outputs=['x']*3,verified_output='x',
+                        artifact='a',verified_artifact='a',flags=0)
+        pairs=[dict(block=x['block'],order=x['order']['C'],H=run([4,2,6]),F=run([3,5,1]))
+               for x in schedule(True)]
+        stats=summarize(pairs)
+        self.assertEqual(stats['lower'],2)
+        self.assertEqual(stats['first'],4/3)
+        self.assertEqual(stats['warm_median'],4/3)
+        for group in (pairs[:-1],pairs[:-1]+pairs[:1]):
+            with self.assertRaises(ValueError):
+                summarize(group)
+        for k,v in [('outputs',['x','x','y']),('artifact','stale'),('flags',1)]:
+            bad=deepcopy(pairs)
+            bad[0]['F'][k]=v
+            with self.assertRaises(ValueError):
+                summarize(bad)
+
+    def test_preference(self):
+        self.assertFalse(prefer_smaller([.99]*30,[1]*30))
+        self.assertFalse(prefer_smaller([1]*30,[1.01]*29+[1.03]))
+        self.assertTrue(prefer_smaller([1]*30,[1.02]*30))
+        self.assertFalse(prefer_smaller([1]*29,[1]*29))
+
+class Integrity(unittest.TestCase):
+    def test_artifacts(self):
+        import json
+        import tempfile
+        from run import identity, verify_identity
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            for name in ('effective.json','pilot','va.json','model.h'):
+                (folder/name).write_bytes(b'original')
+            (folder/'identity.json').write_text(json.dumps(identity(folder,'va')))
+            verify_identity(folder,'va')
+            for name in ('effective.json','pilot','va.json','model.h'):
+                (folder/name).write_bytes(b'stale')
+                with self.assertRaisesRegex(ValueError,'stale'):
+                    verify_identity(folder,'va')
+                (folder/name).write_bytes(b'original')

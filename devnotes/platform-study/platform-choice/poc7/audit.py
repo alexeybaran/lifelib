@@ -1,0 +1,60 @@
+"""Reconcile the inherited inventory to immutable Git blobs and staged changes."""
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+HERE=Path(__file__).resolve().parent
+BASE=json.loads((HERE/'freeze.json').read_text())['base']
+STUDY='devnotes/platform-study/'
+
+
+def blob(name):
+    return subprocess.check_output(['git','show',BASE+':'+STUDY+name])
+
+
+def count(data,marker):
+    return sum(bool(line.strip()) and not line.lstrip().startswith(marker)
+               for line in data.decode().splitlines())
+
+
+def reconcile(dest):
+    rows=list(csv.DictReader(io.StringIO(blob('platform-choice/ownership.csv').decode())))
+    for row in rows:
+        path=row['file']
+        data=blob(path)
+        if hashlib.sha256(data).hexdigest()!=row['sha256']:
+            raise ValueError(path)
+        row['bytes']=len(data)
+        row['classification']='D' if path in {'verified/contract.json',*[f'native-study/fixtures/{p}.json'
+                                for p in ('va','ulsg','myga')]} else 'unknown'
+    with (dest/'files.csv').open('w',newline='') as f:
+        writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(rows)
+    patch=blob('platform-choice/release/release.patch')
+    files=[s[6:].decode() for s in patch.splitlines() if s.startswith(b'+++ b/')]
+    with tempfile.TemporaryDirectory() as work:
+        root=Path(work)
+        delta={'cs':0,'jl':0}
+        for name in files:
+            path=root/name
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(blob('native-performance-recovery/'+name))
+        subprocess.run(['git','apply','--no-index','-'],cwd=root,input=patch,check=True)
+        for name in files:
+            marker='//' if name.endswith('.cs') else '#'
+            delta[name[:2]]+=count((root/name).read_bytes(),marker)-count(blob('native-performance-recovery/'+name),marker)
+        delta['cs']+=count(blob('platform-choice/release/Fast.cs'),'//')
+        delta['jl']+=count(blob('platform-choice/release/fast.jl'),'#')
+        if delta!={'cs':117,'jl':63}:
+            raise ValueError(delta)
+        print('Staged historical changes',delta)
+
+
+if __name__=='__main__':
+    reconcile(Path(sys.argv[1]))

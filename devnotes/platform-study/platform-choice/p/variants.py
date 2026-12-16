@@ -8,7 +8,7 @@ import run
 case,mode,dest=sys.argv[1:]
 revision,width=case.rsplit('-',1)
 stage=run.e.stage
-book=Path(os.environ['POC5_BOOKS'])/width
+book=Path(os.environ['POC5_BOOKS'])/('h2' if case == 'h2-3' else width)
 
 
 def prepare(root,product,version):

@@ -187,6 +187,16 @@ function emit_step_body(c, body, constants, references, on_call; definitions=not
                 expression = recurse(rhs)
                 current[lhs] = bound
                 return Expr(:(=), lhs, expression)
+            elseif node.head === :for && Meta.isexpr(node.args[1], :(=)) && node.args[1].args[1] isa Symbol
+                binding, block = node.args
+                index, range = binding.args
+                iter = recurse(range)
+                inner = copy(current)
+                for name in NativeCells.local_names!(Set{Symbol}(), block)
+                    inner[name] = current[name] = nothing
+                end
+                inner[index] = induction_bound(range, current, definitions)
+                return Expr(:for, Expr(:(=), index, iter), rewrite(block, inner))
             elseif node.head in (:if, :&&, :||, :for, :while, :let)
                 # A branch may establish local bounds, but they cannot flow
                 # outside a conditional if they hold on only one path.
@@ -429,7 +439,23 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
             end
             isnothing(offsets) && fail(def, "$callee has an unsupported dynamic month: $(first(args))")
-            fixed_keys || fail(def, "$callee has an unsupported dynamic key: $(args[2:end])")
+            if !fixed_keys
+                # Expand one dynamic compact index into ordinary instance
+                # edges. Only the chosen read observes deferred errors.
+                count(isnothing, keys) == 1 || fail(def, "$callee requires multiple dynamic keys")
+                index = findfirst(isnothing, keys) + 1
+                selector = rewrite(args[index])
+                key = gensym(:key)
+                choice = :(throw(BoundsError()))
+                for k in 0:(NativeCells.COMPACT_KEY_COUNT - 1)
+                    fixed = Any[args...]
+                    fixed[index] = k
+                    value = replace_call(callee, fixed, rewrite, environment)
+                    visiting || (choice = :($key === $k ? $value : $choice))
+                end
+                visiting && return :(nothing)
+                return :(let $key = $selector; $choice; end)
+            end
             target = Instance(callee, Tuple(keys))
             if visiting
                 push!(graph[node], (target, offsets...))

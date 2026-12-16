@@ -84,3 +84,28 @@ function offsets_for(node, environment, defs)
     bound.terms == Dict(:logical_month => 1//1) || return nothing
     return (ceil(Int, bound.low), floor(Int, bound.high))
 end
+
+# For a nonempty integer range, max can only increase the lower
+# endpoint and min can only decrease the upper endpoint.
+function induction_bound(range, env, defs)
+    Meta.isexpr(range, :call, 3) && range.args[1] === :(:) || return nothing
+    function endpoint(x, op)
+        if Meta.isexpr(x, :call, 3) && x.args[1] === :- && x.args[3] isa Int
+            value = endpoint(x.args[2], op)
+            return isnothing(value) ? nothing : shift_bound(value, ClockBound(-x.args[3]))
+        end
+        if Meta.isexpr(x, :call) && x.args[1] === op
+            for arg in x.args[2:end]
+                value = clock_bound(arg, env, defs)
+                if !isnothing(value) && value.terms == ClockBound(:logical_month).terms
+                    return value
+                end
+            end
+        end
+        return clock_bound(x, env, defs)
+    end
+    lo = endpoint(range.args[2], :max)
+    hi = endpoint(range.args[3], :min)
+    (isnothing(lo) || isnothing(hi) || lo.terms != hi.terms || lo.low > hi.high) && return nothing
+    ClockBound(lo.terms, lo.low, hi.high)
+end

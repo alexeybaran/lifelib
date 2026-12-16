@@ -1,0 +1,161 @@
+"""PoC 7 correctness run and offline report verification."""
+import argparse
+import csv
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+P6 = HERE.parent
+sys.path.insert(0,str(P6/'eval'))
+import screen
+from truth import EXTRA, book_for
+import manifest
+
+FREEZE = json.loads((HERE/'freeze.json').read_text())
+assert FREEZE['cases'] == manifest.cases
+BASE = {'V-guard-year':'base-2','V-current-fee':'current-2',
+        'V-elif':'regression-guard-2','V-elif-threshold':'regression-threshold-2'}
+REUSE = {'S-alt':'ulsg-base','S-fee-alt':'S-fee','V-guard-year-alt':'V-guard-year',
+         'V-current-fee-alt':'V-current-fee','V-elif-threshold-alt':'V-elif-threshold'}
+
+
+def options(root, case):
+    if case in EXTRA:
+        key = 'ulsg-base' if case.startswith('S-') else BASE[case.removesuffix('-alt')]
+        return book_for(root,case),key
+    return screen.book_path(root, case),None
+
+
+def inspect(root, route, case, mode):
+    book,key = options(root,case)
+    row = screen.inspect(root,route,case,mode,book=book,native_key=key)
+    if row['status']=='refused':
+        detail = row['reason'].lower()
+        expected = {'M-cycle':('cycle',),'V-invalid':('negative history','month -1','index -1')}
+        if not any(pattern in detail for pattern in expected.get(case,())):
+            row['status']='failed'
+    if row['status']=='pass' and manifest.product(case)=='ulsg':
+        with np.load(root/'gold'/(case+'.npz')) as ref:
+            values = ref['values']
+        columns = json.loads((book/'results.json').read_text())['quantities']
+        path = root/'screen'/route/case/mode/'report/values.bin'
+        actual = np.fromfile(path,'<f8').reshape(values.shape)
+        for label in ('status','grace_mth','is_guar_active'):
+            j = columns.index(label)
+            if not np.array_equal(actual[:,j], values[:,j]):
+                row.update(status='failed', reason=f'inexact {label}')
+    return row
+
+
+def execute(root, route, case, mode, resume):
+    work = root/'screen'/route/case/mode
+    book,key = options(root,case)
+    env = dict(os.environ,RUN=str(root))
+    for name in ('P7_BOOK','P7_REUSE','P6_BASELINE','P6_RELEASE','POC5_JULIA_EDIT'):
+        env.pop(name,None)
+    if case in EXTRA or case.endswith('-alternate') or case in ('new4-3','distinct-new1-3'):
+        env['P7_BOOK']=str(book)
+    if case in REUSE:
+        env['P7_REUSE']=REUSE[case]
+    identity = dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                    inputs=screen.reference.fingerprint(book), adapter=screen.snapshot(route))
+    clean = not subprocess.check_output(['git','status','--porcelain','--',':(top)devnotes/platform-study'])
+    previous = work/'receipt.json'
+    if resume and clean and previous.exists():
+        saved = json.loads(previous.read_text())
+        if saved['identity']==identity and saved['row']==inspect(root,route,case,mode) and saved['row']['status'] in ('pass','refused'):
+            return
+    if work.exists():
+        work.rename(Path(tempfile.mkdtemp(dir=root))/'previous')
+    work.mkdir(parents=True)
+    with (work/'stdout.log').open('w') as out, (work/'stderr.log').open('w') as err:
+        code = subprocess.call(['bash',str(P6/screen.DIRS[route]/'run.sh'),case,mode,str(work/'report')],
+                               env=env,stdout=out,stderr=err)
+    (work/'status').write_text(str(code))
+    row = inspect(root,route,case,mode)
+    attempt = dict(identity=identity,row=row)
+    if clean:
+        previous.write_text(json.dumps(attempt))
+    with (root/'attempts.jsonl').open('a') as f:
+        print(json.dumps(attempt),file=f)
+    print(route,case,mode,row['status'],row.get('reason','')[:140],flush=True)
+
+
+def collect(root):
+    rows = [inspect(root,x['route'],x['case'],x['mode']) for x in manifest.checks]
+    for a,b in zip(rows[::2],rows[1::2]):
+        if a['status']==b['status']=='pass':
+            file = dict(P='effective.json',C='Source.cs',J='revision.jl')[a['route']]
+            if not a['artifacts'].get(file) or a['artifacts'][file]!=b['artifacts'].get(file):
+                for row in (a,b):
+                    row.update(status='failed',reason='mode source mismatch')
+    return rows
+
+
+def write_csv(path,rows):
+    with path.open('w',newline='') as stream:
+        writer=csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def report(dest,rows):
+    coverage=[]
+    for spec,row in zip(manifest.checks,rows,strict=True):
+        if any(spec[k]!=row[k] for k in ('route','case','mode')):
+            raise ValueError('incorrect or duplicate slot')
+        coverage.append(dict(spec,status=row['status'],reason=row.get('reason','')))
+    write_csv(dest/'coverage.csv',coverage)
+    write_csv(dest/'bench.csv',[dict(x,status='unresolved') for x in manifest.timing])
+    write_csv(dest/'score.csv',[dict(route=r,score='',reason='G1-G4 incomplete') for r in manifest.routes])
+    write_csv(dest/'sensitivity.csv',[dict(scenario=k,route=r,score='',status='blocked')
+              for k in FREEZE['weights'] for r in manifest.routes])
+    for route in manifest.routes:
+        print(route,manifest.Counter(x['status'] for x in coverage if x['route']==route))
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('stage',choices=['verify','collect','score'])
+    parser.add_argument('root',type=Path)
+    for name in ('route','case','product','mode'):
+        parser.add_argument('--'+name,action='append',choices=sorted({x[name] for x in manifest.checks}))
+    parser.add_argument('--resume',action='store_true')
+    args=parser.parse_args()
+    root=args.root.resolve()
+    root.mkdir(exist_ok=True,parents=True)
+    if args.stage=='score':
+        report(root,[json.loads(line) for line in (root/'runs.jsonl').read_text().splitlines()])
+        sys.exit(2)
+    if args.stage=='verify':
+        done=set()
+        def visit(route,case,mode):
+            if (route,case,mode) in done:
+                return
+            if case in REUSE:
+                visit(route,REUSE[case],mode)
+            if case.endswith('-alternate') or case=='new4-3':
+                visit(route,screen.verify.candidate_key(case),mode)
+            if route=='C':
+                if case in EXTRA:
+                    visit(route,options(root,case)[1],mode)
+                elif case.startswith('V-') or case=='U2':
+                    visit(route,'amount2-2','recursive')
+            execute(root,route,case,mode,args.resume)
+            done.add((route,case,mode))
+        for x in manifest.checks:
+            if all(not getattr(args,k) or x[k] in getattr(args,k) for k in ('route','case','product','mode')):
+                visit(x['route'],x['case'],x['mode'])
+        if not done:
+            parser.error('empty selection')
+    rows=collect(root)
+    (root/'runs.jsonl').write_text(''.join(json.dumps(x,sort_keys=True)+'\n' for x in rows))
+    report(root,rows)
+    sys.exit(2 if any(x['status']!=('refused' if x['case'] in screen.NEGATIVE else 'pass')
+                      for x in rows if args.stage=='collect' or (x['route'],x['case'],x['mode']) in done) else 0)

@@ -93,7 +93,7 @@ def build_fast(books, shipped, require):
     tape.flush()
 
 
-def raw_report(model, schema, labels, oracle):
+def raw_report(model, schema, labels, oracle, predicate='base'):
     """Keep the raw annual decision and observable running prefix separate."""
     prefix_index = labels.index('wd_in_year')
     raw_labels = [name for name in labels if name != 'wd_in_year']
@@ -106,7 +106,7 @@ def raw_report(model, schema, labels, oracle):
         ids[row] = cells['point_id']()
         for t in range(months):
             cells['net_cf'](t)
-        year, prefix = oracle.ledger(cells, months, 'base')
+        year, prefix = oracle.ledger(cells, months, predicate)
         oracle.require(year.tolist() == [cells['is_wd_year'](t) for t in range(months)],
                        'raw annual decision and independent ledger differ', int(ids[row]))
         annual[row, :months] = year

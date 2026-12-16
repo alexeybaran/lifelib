@@ -2,7 +2,7 @@ from collections import Counter
 import itertools, json
 from pathlib import Path
 
-p6 = Path("devnotes/platform-study/platform-choice")
+p6 = Path(__file__).resolve().parents[1]
 old = json.loads((p6 / "freeze.json").read_text())
 assert len(set(old["cases"])) == len(old["cases"]) == 48
 routes, modes = old["routes"], old["modes"]
@@ -41,4 +41,5 @@ for r, m, p, w in itertools.product(routes, modes, books, (1, 4, 8)):
                            fields=fields, control=controls[r][modes.index(m)], floor=1.0))
 assert Counter(x["workers"] for x in timing) == {1: 36, 4: 36, 8: 18}
 assert len({(x["route"], x["case"], x["mode"], x["workers"]) for x in timing}) == 90
-print(json.dumps(dict(correctness=checks, performance=timing), indent=2))
+if __name__ == "__main__":
+    print(json.dumps(dict(correctness=checks, performance=timing), indent=2))

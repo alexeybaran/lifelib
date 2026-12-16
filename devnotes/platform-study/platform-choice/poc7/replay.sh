@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$here/../../../.."
+p6=$(dirname "$here")
+p5=$PWD/devnotes/platform-study/native-performance-recovery
+action=${1:-all}
+if (($#)); then shift; fi
+export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+export RUN=$(realpath -m "${RUN:?set RUN to a dedicated scratch directory}")
+mkdir -p "$RUN"/{tmp,stages,p4}
+export POC5_HOME=$RUN POC5_OUT=$RUN/native POC4_HOME=$RUN/p4 POC4_GOLD=$RUN/gold
+export POC4_BOOKS=$RUN/books POC5_BOOKS=$RUN/books POC5_JULIA_SCRATCH=$RUN/stages
+export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+unset CS_REUSE_DRIVER CS_EDIT CS_BOOK CS_REUSE CS_CACHE P6_RELEASE P6_BASELINE POC5_JULIA_EDIT
+case "$action" in
+  preflight)
+    git merge-base --is-ancestor "$(jq -r .base "$here/freeze.json")" HEAD
+    test "$(git -C "${KIT:?set KIT to the toolkit checkout}" rev-parse HEAD)" = "$(jq -r .toolkit "$here/freeze.json")"
+    python -m unittest discover -s "$p6/release" -p test_report.py
+    python "$p6/release/report.py"
+    bash "$p5/replay.sh" preflight
+    python "$here/manifest.py" > "$RUN/manifest.json"
+    julia --startup-file=no "$here/test_clock.jl"
+    python -m unittest discover -s "$here" ;;
+  reference)
+    bash "$p6/replay.sh" reference
+    python "$here/ulsg_reference.py" | tee "$RUN/ulsg.log"
+    python "$here/truth.py" "$RUN" > "$RUN/extra.jsonl" ;;
+  verify)
+    if [[ " $* " != *" --route "* || " $* " == *" --route C "* ]]; then
+        bash "$p5/cs/replay.sh" build-driver
+    fi
+    python "$here/trial.py" verify "$RUN" "$@" ;;
+  collect|score) python "$here/trial.py" "$action" "$RUN" "$@" ;;
+  faults)
+    python "$here/probe_va.py" --allow-changes > "$RUN/after-preview.json"
+    python "$here/probe_va.py" --allow-changes --release > "$RUN/after-release.json"
+    python "$p6/eval/faults.py" "$RUN" > "$RUN/faults.jsonl" ;;
+  profile) bash "$p5/replay.sh" profile --out "$RUN" "$@" ;;
+  session) bash "$p6/replay.sh" interactive ;;
+  package) bash "$p6/replay.sh" package ;;
+  audit)
+    python "$here/audit_history.py"
+    python "$here/audit.py" "$RUN" ;;
+  bench)
+    python "$here/performance.py" > "$RUN/blocks.json"
+    echo 'Block orders generated. No qualified builds or matched full-grid controls.' >&2
+    exit 2 ;;
+  all)
+    status=0
+    for stage in preflight reference verify faults profile bench session package audit score; do
+        bash "$here/replay.sh" "$stage" || status=2
+    done
+    exit "$status" ;;
+  *) echo "Unknown stage $action" >&2; exit 64 ;;
+esac
