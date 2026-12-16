@@ -15,6 +15,9 @@ function schedule_syntax(cell, names)
         elseif node.head in (:if, :elseif, :&&, :||)
             condition = node.args[1]
             push!(expressions, Expr(node.head, without_lines(condition)))
+        elseif node.head in (:(=), :(+=), :(-=), :(*=), :(/=))
+            # A local variable can supply a computed month or another key.
+            push!(expressions, without_lines(node))
         end
         foreach(visit, node.args)
     end
@@ -46,7 +49,7 @@ function revise_model(model, old_text, new_text, path)
     names = Set(c.name for c in cells)
     refs = Set(fieldnames(model.Refs))
     edges = [edge for c in cells for edge in NativeCells.dependencies(c, names)]
-    dependency_changed = edges != model.NATIVE_DEPENDENCIES[] ||
+    dependency_changed = edges != model.NATIVE_DEPENDENCIES[] || any(c -> c.result in (:Int, :Bool), changed) ||
         any(schedule_syntax(old, names) != schedule_syntax(new, names) for (old, new) in zip(old_cells, cells))
     # Lower the entire edit before installing methods in the live module.
     methods = [method(cell, names, refs) for cell in changed
