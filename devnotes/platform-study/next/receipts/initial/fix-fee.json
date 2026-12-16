@@ -1,0 +1,112 @@
+{
+  "plan": {
+    "raw": "not schedulable: av_pp: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 9 of the formula): not one assignment per month; fund_expense_pp: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 12 of the formula): not one assignment per month; av_pp_init: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 15 of the formula): not one assignment per month; av_pp_at_BEF_WD: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 9 of the formula): not one assignment per month; av_pp_at_BEF_FEE: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 9 of the formula): not one assignment per month; is_wd_year: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 23 of the formula): not one assignment per month; asset_charge_pp: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 13 of the formula): not one assignment per month; rb_prior_anniv_pp: reads a month that is not t plus a bounded offset of rb_pp_at_BEF_WD, which carries state (month read: t_entry + [0, 0]); sa_pp_at_any_BEF_WD: calls sa_pp with a value for i known only at run time, and sa_pp carries state; sa_pp_any: calls sa_pp with a value for i known only at run time, and sa_pp carries state; sa_pp_at_any_BEF_FEE: calls sa_pp with a value for i known only at run time, and sa_pp carries state; sa_pp_at_any_BEF_INV: calls sa_pp with a value for i known only at run time, and sa_pp carries state",
+    "validation_and_raw_s": 1.8317681450000123,
+    "schedule_s": 2.8053558729999963,
+    "counts": {
+      "constants": 54,
+      "month_cells": 175,
+      "pure_functions": 6,
+      "keyed_functions": 11,
+      "rings": 57,
+      "delayed_cells": 30
+    }
+  },
+  "build": {
+    "platform": "cpp",
+    "command": "loop-build",
+    "model": "va",
+    "ok": true,
+    "error": null,
+    "precision": "f64",
+    "generate_s": 0.057,
+    "compile_s": 4.669,
+    "link_s": 0.071,
+    "build_s": 4.74,
+    "wall_s": 4.797,
+    "pgo": "off",
+    "pgo_train_s": 0,
+    "switches": " (defaults: 5a on, 5b on)",
+    "toolchain": {
+      "cxx": "g++ (Debian 14.2.0-19) 14.2.0",
+      "cxxflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE"
+    }
+  },
+  "build_wall": 9.594709101999968,
+  "run": {
+    "platform": "cpp",
+    "command": "loop-run",
+    "model": "va",
+    "ok": true,
+    "error": null,
+    "book": "shipped",
+    "policies": 23,
+    "workers": 1,
+    "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+    "task_policies": 64,
+    "precision": "f64",
+    "data": "/workspace/trial/devnotes/platform-study/round2/va-inputs",
+    "warmup_s": 0.004626653999991959,
+    "runs_s": [
+      0.004568095000024641
+    ],
+    "best_s": 0.004568095000024641,
+    "policies_per_s": 5034.921559178592,
+    "errors": {
+      "policies": 0,
+      "flags": 0,
+      "first_policy": null,
+      "first_cell_id": null
+    },
+    "out": "/workspace/trial/devnotes/platform-study/verified/build/tmpay97uevi/out",
+    "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+    "toolchain": {
+      "cxx": "g++ 14.2.0",
+      "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE",
+      "cplusplus": 201703,
+      "openmp": 201511
+    }
+  },
+  "source": "ea608df4774efe298e5aad21fbd5b94954365a9f94c1e7653f6d6a221fbe486a",
+  "binary": "aa6d8697ec736ea667ec08ca10af6b7b0523acab59102d0a7a22c9c11de5168d",
+  "header": "80b4692d978a30b96fba20b88efa8f720654d8d6dd5b13d9e443227f76031707",
+  "plan_hash": "72df1eb673b4406a54cdf997b40d9f64ae5ab34ae4d16d7c426a3281fe4a981b",
+  "output": "aadd835e2f41723b3465a0d0246116ef2e10ac4457091e57bd5c9f8241971d6d",
+  "raw_worker": 0,
+  "raw_adjusted": 0,
+  "adjusted_worker": 0,
+  "discrete_worker": 0,
+  "id6_month2": [
+    293.53588656901616,
+    293.53588656901616,
+    293.53588656901616
+  ],
+  "ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "changed": 3824,
+  "policies": 1,
+  "wall": 11.147386933999996
+}

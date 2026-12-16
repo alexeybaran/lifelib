@@ -1,0 +1,2 @@
+raw and worker Int64 9007199254740993 511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf
+reordered input rejected by identity comparison despite matching output [               3                2 9007199254740993] 511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf

@@ -1,0 +1,216 @@
+receipts/base.json f5fe97370fa20426845c804cdbfef439cbadf60aa929df5c3266516d3503b8c2 header lines 4654
+receipts/extra-credit.json ac63584a7d82de110b3e7323bcdd0ec88f781c37ae7f9e82abe19379d402824c header lines 4654
+--- av_pp
++++ extra-credit/av_pp
+@@ -10,2 +10,2 @@
+         total = total + sa_pp(t, subaccount_id(j))
+-    return total
++    return total + (2.5 if t == 1 and subaccount_count() > 2 else 0.0)
+
+receipts/extra-two.json f2f3c8ded78281a784f80c9c748fbdcc4133e8081e3d302a0d5a9e9addba8c8a header lines 4654
+--- av_pp
++++ extra-two/av_pp
+@@ -10,2 +10,2 @@
+         total = total + sa_pp(t, subaccount_id(j))
+-    return total
++    return total + (1.0 if t == 0 and subaccount_count() == 3 else 0.0)
+
+receipts/extra-upstream.json ff697228d2438f515023577325e23f9643cb1db4f0c7324ef201dfef2fbe8aaa header lines 4659
+--- phi_glwb_vix
++++ extra-upstream/phi_glwb_vix
+@@ -21,3 +21,3 @@
+     if k <= 1:
+-        return phi_glwb_curr                                         # noqa: F821
++        return startup_rate(k)                                         # noqa: F821
+     if k == max(duration_mth_init(), 0) // 3 + 1:
+
+--- startup_rate
++++ extra-upstream/startup_rate
+@@ -0,0 +1 @@
++def startup_rate(k): return phi_glwb_curr * 1.04
+
+receipts/fee.json bdba13e2741b129f514cc8f622ed9a0727955d73d87d121b9e671337135a7fa9 header lines 4654
+--- phi_glwb_vix
++++ fee/phi_glwb_vix
+@@ -21,3 +21,3 @@
+     if k <= 1:
+-        return phi_glwb_curr                                         # noqa: F821
++        return phi_glwb_curr + 0.001                                         # noqa: F821
+     if k == max(duration_mth_init(), 0) // 3 + 1:
+
+receipts/fix-base.json 80619847ad0b4dea6f0e5ff0997564c6caaccb7faec9ce645843599d8aca7162 header lines 4654
+	linux-vdso.so.1 (0x00007fe04f48e000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fe04f1c7000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fe04f0d7000)
+	libgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007fe04f082000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fe04f055000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fe04ee5f000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fe04f490000)
+
+generated files ['build.log', 'gen.log', 'kernel.cu', 'meta.h', 'model.h', 'pilot', 'pilot.o', 'pyrt.h']
+source files ['cpp/cloud_runs.sh', 'cpp/cloud_runs_dv01.sh', 'cpp/cloud_runs_precision.sh', 'cpp/cloud_runs_study.sh', 'cpp/find_double_dv01.py', 'cpp/gen.py', 'cpp/host/common.h', 'cpp/host/cudadyn.h', 'cpp/host/json.h', 'cpp/host/nested.h', 'cpp/host/pilot.cpp', 'cpp/kernel_driver.cuh', 'cpp/kernel_dv01.cuh', 'cpp/pyrt.h', 'cpp/run.sh', 'cpp/setup.sh', 'cpp/speed_ab.sh', 'cpp/speed_gate.sh', 'cpp/summarize.py', 'looptool/__init__.py', 'looptool/absint.py', 'looptool/emit_cs.py', 'looptool/emit_cuda.py', 'looptool/emit_ilgpu.py', 'looptool/export_schedule.py', 'looptool/model.py', 'looptool/schedule.py', 'looptool/stable_forms.py']
+receipts/fix-credit.json 62499ee787cbfb3a45c8c2d730aa9ae25be7d3ce65d203bffd16a221c28b5765 header lines 4654
+--- av_pp
++++ fix-credit/av_pp
+@@ -10,2 +10,2 @@
+         total = total + sa_pp(t, subaccount_id(j))
+-    return total
++    return total + (1.0 if t == 0 and subaccount_count() == 3 else 0.0)
+
+receipts/fix-double.json aadb616aa39eba72510478452c14e2277dfc1a5eb34b94979943a74788728b0c header lines 4654
+--- expenses
++++ fix-double/expenses
+@@ -16,2 +16,2 @@
+     per_av = (expense_av_rate / 12.0) * av_pp(t)                     # noqa: F821
+-    return (acq + per_contract + per_av) * pols_if(t)
++    return (acq + per_contract + per_av) * pols_if(t) + (0.02 * premiums(t - 2) if t >= 2 else 0.0)
+
+receipts/fix-fee.json 8ae94ff1afcb9e625a25da8bbdf108a062b3bd59c755ab227940117abed33a3a header lines 4654
+--- phi_glwb_vix
++++ fix-fee/phi_glwb_vix
+@@ -21,3 +21,3 @@
+     if k <= 1:
+-        return phi_glwb_curr                                         # noqa: F821
++        return phi_glwb_curr + 0.001                                         # noqa: F821
+     if k == max(duration_mth_init(), 0) // 3 + 1:
+
+receipts/fix-guard.json d522aa656ce9774f6444d8eca4c60599de288a0f546b4f92fbbfcc12e56ec602 header lines 4671
+--- expenses
++++ fix-guard/expenses
+@@ -16,2 +16,2 @@
+     per_av = (expense_av_rate / 12.0) * av_pp(t)                     # noqa: F821
+-    return (acq + per_contract + per_av) * pols_if(t)
++    return (acq + per_contract + per_av) * pols_if(t) + fee_helper(t)
+
+--- fee_helper
++++ fix-guard/fee_helper
+@@ -0,0 +1,2 @@
++def fee_helper(t):
++    return partial_fee(t) if t >= 2 else 0.0
+
+--- partial_fee
++++ fix-guard/partial_fee
+@@ -0,0 +1,4 @@
++def partial_fee(t):
++    if t < 2:
++        raise ValueError("eager history")
++    return 0.01 * premiums(t - 2)
+
+receipts/fix-lag1.json 65bf1f07ae5cc37a2808ddbdd1fcdf8196d19d5b252f098e97a62bc67d43bfe7 header lines 4654
+--- expenses
++++ fix-lag1/expenses
+@@ -16,2 +16,2 @@
+     per_av = (expense_av_rate / 12.0) * av_pp(t)                     # noqa: F821
+-    return (acq + per_contract + per_av) * pols_if(t)
++    return (acq + per_contract + per_av) * pols_if(t) + (0.01 * premiums(t - 1) if t >= 1 else 0.0)
+
+receipts/fix-lag2.json 1b22b43a553c4fe6b819f55736a18e2ee1a72fa557818bfb8dcb5cc6784d7731 header lines 4654
+--- expenses
++++ fix-lag2/expenses
+@@ -16,2 +16,2 @@
+     per_av = (expense_av_rate / 12.0) * av_pp(t)                     # noqa: F821
+-    return (acq + per_contract + per_av) * pols_if(t)
++    return (acq + per_contract + per_av) * pols_if(t) + (0.01 * premiums(t - 2) if t >= 2 else 0.0)
+
+receipts/fix-override.json 30138ce6ac05c21e8cf32061f15cd71313292c3d11eef3e894f1dd08d5a841a7 header lines 4654
+receipts/fix-restore.json 3c0cb80e082998eae369a0be17a5d774203f9d3b2002081441bc91c29dd4008b header lines 4654
+receipts/fix-three.json 27c1086ee2e65ef280c7331df11c3f1288134ccdc951a1bf3becdb686287e5a0 header lines 4654
+receipts/fix-withdrawal.json 4394890922be755faee8d9e61eefd18554f06cf9bdf09e0119148f0a5bd39e75 header lines 4440
+--- is_wd_year
++++ fix-withdrawal/is_wd_year
+@@ -1,26 +1 @@
+-def is_wd_year(t):
+-    """True when any withdrawal falls in the contract year containing month t.
+-
+-    Drives the VM-21 withdrawal-year surrender factor ``kappa`` [R1] and the rule that
+-    *any* withdrawal in a Contract Year kills that year's bonus [S1].
+-
+-    The year's months on the books are scanned by an explicit loop, from its first month,
+-    or :func:`t_entry` if later, to its last inside the frame; where the year opened before
+-    the valuation date, its months before ``t = 0`` are the model point's
+-    :func:`wd_this_year_init`, which answers True for the year by itself. ``VA_US_S``
+-    scans from ``t = 0``, as though no year had begun before its frame. It is read at a
+-    year's last month only, by :func:`bonus_pp` at the anniversary and by
+-    :func:`lapse_wd_factor` at :func:`anniv_mth`, so the scan reaches no month after its
+-    own. Called at another month of the year, as C4's full sweep calls every cell at
+-    every month, it answers the same and scans the year's months after it, inside the
+-    frame: a read past ``t + 1`` that no cell of the model makes. False outside cover.
+-    """
+-    if not is_active(t):
+-        return False
+-    first = t_of_month(12 * (policy_year(t) - 1))
+-    if first < t_entry() and wd_this_year_init():
+-        return True
+-    for u in range(max(t_entry(), first), min(first + 12, proj_len())):
+-        if is_wd_taken(u):
+-            return True
+-    return False
++def is_wd_year(t): return False
+
+receipts/lag2.json 7488dd66961029d8c5fd3a521b73012e1e05a57a2ecffe5568db66e8da32794e header lines 4654
+--- expenses
++++ lag2/expenses
+@@ -16,2 +16,2 @@
+     per_av = (expense_av_rate / 12.0) * av_pp(t)                     # noqa: F821
+-    return (acq + per_contract + per_av) * pols_if(t)
++    return (acq + per_contract + per_av) * pols_if(t) + (0.01 * premiums(t - 2) if t >= 2 else 0.0)
+
+receipts/spike0.01.json 9a6a57cdfb50f9bc4fec733c98d3929c03fea7c812d19f75859f2de33f7b1da5 header lines 4671
+--- expenses
++++ spike0.01/expenses
+@@ -16,2 +16,2 @@
+     per_av = (expense_av_rate / 12.0) * av_pp(t)                     # noqa: F821
+-    return (acq + per_contract + per_av) * pols_if(t)
++    return (acq + per_contract + per_av) * pols_if(t) + fee_helper(t)
+
+--- fee_helper
++++ spike0.01/fee_helper
+@@ -0,0 +1,2 @@
++def fee_helper(t):
++    return 0.01 * premiums(t - 2) if t >= 2 else 0.0
+
+receipts/spike0.02.json ed71649e37dba9d25eb636ece7b627993c98e7cd9531a6da77dd2e2671ce1fbc header lines 4671
+--- expenses
++++ spike0.02/expenses
+@@ -16,2 +16,2 @@
+     per_av = (expense_av_rate / 12.0) * av_pp(t)                     # noqa: F821
+-    return (acq + per_contract + per_av) * pols_if(t)
++    return (acq + per_contract + per_av) * pols_if(t) + fee_helper(t)
+
+--- fee_helper
++++ spike0.02/fee_helper
+@@ -0,0 +1,2 @@
++def fee_helper(t):
++    return 0.02 * premiums(t - 2) if t >= 2 else 0.0
+
+receipts/withdrawal.json 48dce374c0c08ddd2db46a3df3928309ad17a20ec3fe11246277d2f77a260f04 header lines 4654
+--- is_wd_year
++++ withdrawal/is_wd_year
+@@ -1,26 +1 @@
+-def is_wd_year(t):
+-    """True when any withdrawal falls in the contract year containing month t.
+-
+-    Drives the VM-21 withdrawal-year surrender factor ``kappa`` [R1] and the rule that
+-    *any* withdrawal in a Contract Year kills that year's bonus [S1].
+-
+-    The year's months on the books are scanned by an explicit loop, from its first month,
+-    or :func:`t_entry` if later, to its last inside the frame; where the year opened before
+-    the valuation date, its months before ``t = 0`` are the model point's
+-    :func:`wd_this_year_init`, which answers True for the year by itself. ``VA_US_S``
+-    scans from ``t = 0``, as though no year had begun before its frame. It is read at a
+-    year's last month only, by :func:`bonus_pp` at the anniversary and by
+-    :func:`lapse_wd_factor` at :func:`anniv_mth`, so the scan reaches no month after its
+-    own. Called at another month of the year, as C4's full sweep calls every cell at
+-    every month, it answers the same and scans the year's months after it, inside the
+-    frame: a read past ``t + 1`` that no cell of the model makes. False outside cover.
+-    """
+-    if not is_active(t):
+-        return False
+-    first = t_of_month(12 * (policy_year(t) - 1))
+-    if first < t_entry() and wd_this_year_init():
+-        return True
+-    for u in range(max(t_entry(), first), min(first + 12, proj_len())):
+-        if is_wd_taken(u):
+-            return True
+-    return False
++def is_wd_year(t): return False

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/trial/devnotes/platform-study/next/regression.py", line 62, in <module>
+    trial(sys.argv[1],__import__('repair') if len(sys.argv)>2 else None)
+  File "/workspace/trial/devnotes/platform-study/next/regression.py", line 38, in trial
+    assert r['ok'] and r['errors']['flags']==0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
