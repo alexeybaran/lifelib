@@ -16,11 +16,11 @@ function fast_project!(program::FastMonthProgram, output, workspace, data, assum
     return nothing
 end
 
-function compile_fast(model, text, path, inputs; probes=inputs, report=true)
+function compile_fast(model, text, path, inputs; probes=inputs, report=true, container=nothing)
     schedule = month_schedule(model, inputs, probes; report)
     start = time_ns()
     native = replace(text, "@cells begin" => "const DEVICE_REAL = Float64\nconst DEVICE_HOST = true\n@staticdevicecells begin"; count=1)
-    fast = load_model(native, path)
+    fast = container === nothing ? load_model(native, path) : Base.include_string(container, native, path)
     statement, widths = Base.invokelatest(NativeCells.device_month_program, model, inputs, schedule, Float64; host_module=fast)
     Core.eval(fast, statement)
     report && emit(Dict("step"=>"loop_generation", "seconds"=>elapsed(start), "typed_slots"=>sum(widths)))

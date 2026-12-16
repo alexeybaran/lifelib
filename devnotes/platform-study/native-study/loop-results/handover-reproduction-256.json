@@ -1,0 +1,56 @@
+[
+  {
+    "platform": "cs",
+    "model": "myga",
+    "workers": 1,
+    "book": "256",
+    "baseline_policies_s": 7819.109782133945,
+    "bridge_policies_s": 6814.36446734828,
+    "bit_equal": true
+  },
+  {
+    "platform": "julia",
+    "model": "myga",
+    "workers": 1,
+    "book": "256",
+    "baseline_policies_s": 14325.96208488636,
+    "bridge_policies_s": 16524.620555014237,
+    "bit_equal": true
+  },
+  {
+    "platform": "cs",
+    "model": "va",
+    "workers": 1,
+    "book": "256",
+    "baseline_policies_s": 2816.411759399224,
+    "bridge_policies_s": 3034.8725827714075,
+    "bit_equal": true
+  },
+  {
+    "platform": "julia",
+    "model": "va",
+    "workers": 1,
+    "book": "256",
+    "baseline_policies_s": 7328.557766454838,
+    "bridge_policies_s": 6676.500769792715,
+    "bit_equal": true
+  },
+  {
+    "platform": "cs",
+    "model": "ulsg",
+    "workers": 1,
+    "book": "256",
+    "baseline_policies_s": 7792.879864842241,
+    "bridge_policies_s": 8394.24076387591,
+    "bit_equal": true
+  },
+  {
+    "platform": "julia",
+    "model": "ulsg",
+    "workers": 1,
+    "book": "256",
+    "baseline_policies_s": 14976.066665960763,
+    "bridge_policies_s": 14832.901856192815,
+    "bit_equal": true
+  }
+]

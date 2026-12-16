@@ -6,8 +6,6 @@ module Loop
 
 using ..RT
 
-const TUPLE_REDUCTION = get(ENV, "PILOT_LOOP_TUNED", "0") == "1"
-
 mutable struct WorkerOut
     tot::Matrix{Float64}
     cnt::Int
@@ -52,7 +50,7 @@ function policies!(M, ctx0, w::WorkerOut, lo, hi, pp, disc, ord = nothing)
         if tonly
             for t0 in DM:L-1
                 qv, _ = M.month_ng(ctx, k, t0, L)
-                for q in (TUPLE_REDUCTION ? eachindex(qv) : 1:M.Q)
+                for q in 1:M.Q
                     @inbounds tot[q, t0 - M.QDELAY[q] + 1] += qv[q]
                 end
             end

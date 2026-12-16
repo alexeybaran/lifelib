@@ -1,9 +1,11 @@
 # Benchmark and validation records
 
+- `handover-reproduction-256.jsonl` and `handover-reproduction-256.json` record the original C# and Julia loops compiled through both compilation routes on all three products. The check file confirms bit-identical totals for each pair.
+
 - `native-ordered-va-256.jsonl` captures controlled one-worker VA runs of the ordered and typed-recursive Cell engines, including all warm repetitions.
 - `va-recursive-timing.jsonl` records the one-worker VA timing-book comparison with the original recursive drivers. The original C# route uses its published dynamic PGO configuration.
 - `julia-final-va-256.jsonl` records the original Julia loop baseline and the preceding Julia prototype runs on the same book.
-- `handover-driver-va-256.jsonl` and `handover-driver-environment.json` record paired runs with and without the two original-driver changes.
+- `handover-driver-va-256.jsonl` and `handover-driver-environment.json` archive the superseded driver experiments. The reproduction uses the original loop drivers.
 - `handover-julia-inmemory.jsonl` records the original Julia handover backend compiled in memory and checked against the MYGA shipped reference.
 
 - `environment.json` identifies the machine, CPU affinity and quota for the serial CPU comparison.

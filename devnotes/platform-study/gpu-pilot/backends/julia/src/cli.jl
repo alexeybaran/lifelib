@@ -175,7 +175,7 @@ function loop_run(m, book, workers, prec, out)
     is_nested(m) && return nested_loop_run(m, book, workers, prec, out)
     W = parse(Int, workers)
     W == Threads.nthreads() || W == 1 || error("run.sh starts Julia with -t WORKERS; have $(Threads.nthreads())")
-    GM, meta, _, _ = model(m, prec)
+    GM, meta, generate_s, code_load_s = model(m, prec)
     M = Base.invokelatest(Host.model_tuple, GM)
     N = Host.book_n(meta, book)
     df, dd, di = Base.invokelatest(Host.layout_data, GM, data_dir(m, meta), M.P)
@@ -197,6 +197,7 @@ function loop_run(m, book, workers, prec, out)
     path = write_outputs(meta, GM, book, out, tot, pp, disc)
     best = minimum(runs)
     return Dict("book" => book, "policies" => N, "workers" => W, "precision" => prec, "warmup_s" => warm,
+                "generate_s" => generate_s, "code_load_s" => code_load_s,
                 "runs_s" => runs, "best_s" => best, "policies_per_s" => N / best,
                 "errors" => Host.errs_json(w.cnt, w.flags, w.firstp, w.cell), "out" => path,
                 "toolchain" => toolchain() * "; workers = Julia threads (-t W), tasks from an atomic counter")

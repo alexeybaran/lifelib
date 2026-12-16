@@ -3,6 +3,12 @@ using System.Text.Json;
 using System.Runtime;
 using NativeStudy;
 
+if (args is ["pilot-compile", var generator, var schedule, var runtime, var output])
+{
+    try { PilotCompiler.Compile(generator, schedule, runtime, output); return 0; }
+    catch (Exception error) { Console.Error.WriteLine(error.GetBaseException()); return 1; }
+}
+
 if (args.Length != 1)
 {
     Console.Error.WriteLine("Expected a JSON request on stdin with the requested action as the argument.");

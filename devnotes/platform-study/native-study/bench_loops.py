@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import study
 
 PILOT = study.ROOT.parent / "gpu-pilot/backends"
-BACKENDS = ("julia", "cs", "cpp", "rust", "codon", "mojo", "cs-hoist", "cs-speed", "cs-tuned", "julia-tuned")
+BACKENDS = ("julia", "cs", "cpp", "rust", "codon", "mojo", "cs-hoist", "cs-speed", "cs-roslyn", "julia-memory")
 
 
 def run_command(args, env):
@@ -31,9 +31,11 @@ def run_command(args, env):
 
 def pilot(backend, model, book, workers, reps, root, codon, builds):
     params = SimpleNamespace(book=book, workers=workers, reps=reps, pilot_hoist=backend in ("cs-hoist", "cs-speed"))
-    if backend in ("julia", "cs", "cs-hoist", "cs-speed", "cs-tuned", "julia-tuned"):
+    if backend in ("julia", "cs", "cs-hoist", "cs-speed", "cs-roslyn", "julia-memory"):
         build = root / backend
-        params.pilot_loop_tuned = backend.endswith("-tuned")
+        params.pilot_roslyn = backend == "cs-roslyn"
+        params.pilot_in_memory = backend == "julia-memory"
+        params.pilot_reference = root / "cs/cs/toolchain"
         if backend == "cs-speed":
             copied = build / "source/dotnet-speed"
             patch = PILOT / "results-laptop/dotnet-speed/dotnet-speed.diff"
@@ -224,9 +226,11 @@ def main():
     workers = args.workers or (1, 2)
     builds = {}
     recursive_checks = []
+    handover_checks = []
     for model in args.model or study.MODELS:
         for w in workers:
             recursive_results = {}
+            handover_results = {}
             jobs = [(p, mode) for p in platforms for mode in args.mode or ("fast",)]
             jobs += [(p, "pilot") for p in args.pilot or ()]
             jobs += [(p, "pilot-recursive") for p in args.pilot_recursive or ()]
@@ -251,6 +255,22 @@ def main():
                     metric = row["metrics"][-1]
                     seconds = min(metric["WarmSeconds"]) if mode == "native-recursive" else metric["warm_run_s"]
                     recursive_results[backend, mode] = seconds
+                if mode == "pilot" and "metrics" in row:
+                    handover_results[backend] = row["metrics"][-1]
+            for baseline, bridge in (("cs", "cs-roslyn"), ("julia", "julia-memory")):
+                if not {baseline, bridge}.issubset(args.pilot or ()):
+                    continue
+                original, candidate = handover_results.get(baseline), handover_results.get(bridge)
+                checked = dict(platform=baseline, model=model, workers=w, book=args.book, bit_equal=False)
+                if original and candidate:
+                    left, right = Path(original["out"]), Path(candidate["out"])
+                    equal = left.read_bytes() == right.read_bytes()
+                    if args.book == "shipped":
+                        discrete = "discrete_shipped.bin"
+                        equal = equal and left.with_name(discrete).read_bytes() == right.with_name(discrete).read_bytes()
+                    checked.update(baseline_policies_s=original["policies_per_s"],
+                                   bridge_policies_s=candidate["policies_per_s"], bit_equal=equal)
+                handover_checks.append(checked)
             for backend in sorted(set(platforms) & set(args.pilot_recursive or ())):
                 native_s = recursive_results.get((backend, "native-recursive"))
                 pilot_s = recursive_results.get((backend, "pilot-recursive"))
@@ -264,6 +284,10 @@ def main():
             print(json.dumps(check))
     if args.require_recursive_parity and not all(check["passed"] for check in recursive_checks):
         raise SystemExit(1)
+    if handover_checks:
+        (root / "handover-reproduction.json").write_text(json.dumps(handover_checks, indent=2) + "\n")
+        if not all(check["bit_equal"] for check in handover_checks):
+            raise SystemExit("The reproduced handover output differs from the original build")
 
 
 if __name__ == "__main__":

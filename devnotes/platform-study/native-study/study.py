@@ -270,11 +270,13 @@ def pilot(lang, model, args, base):
                PILOT_HOIST="1" if args.pilot_hoist else "0", PILOT_CPU_SORT="0", PILOT_PIN="0",
                DOTNET_TieredCompilation="0")
     env["PILOT_SPEED"] = getattr(args, "pilot_speed", "")
-    env["PILOT_LOOP_TUNED"] = "1" if getattr(args, "pilot_loop_tuned", False) else "0"
+    phases = {}
     arguments = ["loop-run", model, args.book, str(args.workers), "f64", str(out)]
     if lang == "julia":
         native, julia_env = process("julia", "run", args.workers)
         env.update(JULIA_DEPOT_PATH=julia_env["JULIA_DEPOT_PATH"], PILOT_DATA=str(inputs(model)))
+        if getattr(args, "pilot_in_memory", False):
+            env["PILOT_IN_MEMORY"] = "1"
         command = native[:native.index(str(ROOT / "julia/run.jl"))] + [str(backend / "src/cli.jl")] + arguments
     else:
         dotnet = env.get("STUDY_DOTNET") or shutil.which("dotnet")
@@ -284,7 +286,31 @@ def pilot(lang, model, args, base):
         prepared = Path(env["PILOT_BUILD_DIR"]) / model / "prepared_dir"
         prepared.parent.mkdir(parents=True, exist_ok=True)
         prepared.write_text(str(inputs(model)) + "\n")
-        command = ["bash", str(backend / "run.sh")] + arguments
+        script = ["bash", str(backend / "run.sh")]
+        command = script + arguments
+        if getattr(args, "pilot_roslyn", False):
+            runtime = "loop-f64/bin/Release/net10.0/Backend.runtimeconfig.json"
+            reference = args.pilot_reference / model / runtime
+            if reference.is_file():
+                phases["bootstrap_reused"] = True
+            else:
+                bootstrap = subprocess.run(script + ["loop-build", model, "f64"], env=env, text=True, capture_output=True)
+                if bootstrap.returncode:
+                    raise RuntimeError(bootstrap.stderr or bootstrap.stdout)
+                phases["bootstrap"] = json.loads(bootstrap.stdout.splitlines()[-1])
+                reference = Path(env["PILOT_BUILD_DIR"]) / model / runtime
+            bridge, _ = process("cs", "pilot-compile")
+            artifact = out / "Backend.dll"
+            emit = subprocess.run(bridge + [str(backend / "gen/Gen/bin/Release/net10.0/Gen.dll"),
+                                  str(backend.parent / "schedule" / f"{model}.json"), str(backend / "src"),
+                                  str(artifact)], env=env, text=True, capture_output=True)
+            if emit.returncode:
+                raise RuntimeError(emit.stderr or emit.stdout)
+            phases["roslyn"] = json.loads(emit.stdout)
+            config = out / "Backend.runtimeconfig.json"
+            shutil.copyfile(reference, config)
+            command = [dotnet, "exec", "--runtimeconfig", str(config), str(artifact), str(inputs(model)),
+                       args.book, str(args.workers), str(out), model]
     start = time.perf_counter()
     run = subprocess.run(command, capture_output=True, text=True, env=env)
     wall = time.perf_counter() - start
@@ -296,7 +322,7 @@ def pilot(lang, model, args, base):
         raise ValueError(f"Pilot failed: {result}")
     verify(model, {"book":args.book, "output":result["out"]})
     return dict(platform=lang, model=model, action="pilot", book=args.book, hoist=args.pilot_hoist,
-                wall_s=wall, metrics=[result])
+                wall_s=wall, build_phases=phases, metrics=[result])
 
 
 def precision(lang, model, base, mode, reps, action):

@@ -1,6 +1,6 @@
 # Native actuarial modelling in Julia and C#
 
-The study implements MYGA, ULSG and VA as native recursive Cells. Each product has one formula file per language. The same definitions drive interactive evaluation, ordered CPU month loops and GPU kernels. The runtime uses the published pilot books and adds the model-point fields needed for the statutory, tax and reconciliation Cells. See the [current performance and compiler assessment](FAST-LOOP-REPORT.md).
+The handover reproduction executes the published MYGA, ULSG and VA schedules through the original C# and Julia loop drivers, with Roslyn and Julia in-memory compilation routes. The separate native Cell study has one editable formula file per product and language for interactive evaluation, ordered CPU month loops and GPU kernels. Both use the published pilot books. See the [performance and compiler assessment](FAST-LOOP-REPORT.md).
 
 ## Set up
 
@@ -51,13 +51,23 @@ MYGA.check_av_roll_fwd(p)
 
 ## Verify and benchmark
 
+Run the published handover loops through both compilation routes on the same book. The C# route calls the original `Gen.Emit`, parses its unchanged source with Roslyn, and writes a managed assembly that runs in a fresh process. Julia loads the original emitted program with `include_string` and runs it through the handover’s existing native loop driver.
+
+```sh
+python bench_loops.py --book 256 --workers 1 --reps 3 \
+  --pilot cs --pilot cs-roslyn --pilot julia --pilot julia-memory \
+  --out build/handover-reproduction
+```
+
+The ordered native Cell prototypes have separate correctness and performance checks.
+
 ```sh
 python study.py run --mode fast --out build/fast-check
 python study.py demo --mode fast --out build/fast-edits
 python check_native_loop.py --points 128 --out build/loop-regressions
 python bench_loops.py --book 256 --workers 1 --workers 2 --reps 3 \
   --mode fast --mode native-recursive \
-  --pilot julia --pilot cs --pilot julia-tuned --pilot cs-tuned --pilot cs-hoist --pilot cs-speed \
+  --pilot julia --pilot cs \
   --platform julia --platform cs --out build/loop-comparison
 python study.py audit --out build/audit
 ```
@@ -71,15 +81,6 @@ python bench_loops.py --book timing --workers 1 --mode native-recursive \
   --platform cs --platform julia --pilot-recursive cs --pilot-recursive julia \
   --pilot-toolkit /path/to/modelx-benchmark-toolkit --require-recursive-parity \
   --out build/recursive-comparison
-```
-
-Run the C# cache-slot ablation or the Julia VA sampling pass on the same book with these commands.
-
-```sh
-STUDY_CS_INLINE_SINGLE_USE=0 python bench_loops.py --platform cs --mode static \
-  --model va --book 256 --workers 1 --out build/cache-ablation
-python study.py run --platform julia --model va --mode static --book 256 --profile \
-  --out build/julia-va-profile
 ```
 
 ## Production and GPU routes

@@ -1,0 +1,22 @@
+[
+  {
+    "platform": "cs",
+    "model": "va",
+    "workers": 1,
+    "book": "timing",
+    "native_warm_s": 6.1008475,
+    "handover_warm_s": 4.755199899999999,
+    "throughput_ratio": 0.7794326771813258,
+    "passed": false
+  },
+  {
+    "platform": "julia",
+    "model": "va",
+    "workers": 1,
+    "book": "timing",
+    "native_warm_s": 43.721244208,
+    "handover_warm_s": 5.421969890594482,
+    "throughput_ratio": 0.12401225053888984,
+    "passed": false
+  }
+]

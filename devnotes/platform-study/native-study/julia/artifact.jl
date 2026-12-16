@@ -15,13 +15,22 @@ function build_image(request)
     for file in ("run.jl", "NativeCells.jl", "NativeLoop.jl", "TemporalSchedule.jl", "StaticDevice.jl", "FastMonth.jl", "revise.jl", "artifact.jl")
         cp(joinpath(@__DIR__, file), joinpath(source_dir, file); force=true)
     end
+    mode = request["mode"]
+    calibration = "book($(repr(request["inputs"])), $(repr(get(request, "supplement", nothing))))"
+    fast_container = mode == "fast" ? "module FastCode\nimport ..NativeCells\nend" : ""
+    compile_program = if mode == "fast"
+        "compile_fast(PRODUCT, read(path, String), path, $calibration; container=FastCode)"
+    else
+        "compile_projection(PRODUCT, read(path, String), path, $calibration, $(repr(mode)))"
+    end
     statement = """
     module $name
     include("run.jl")
     const PRODUCT = include("model.jl")
-    const PROGRAM = if $(request["mode"] in ("loop", "static", "fast", "native-recursive"))
+    $fast_container
+    const PROGRAM = if $(mode in ("loop", "static", "fast", "native-recursive"))
         path = joinpath(@__DIR__, "model.jl")
-        compile_projection(PRODUCT, read(path, String), path, book($(repr(request["inputs"])), $(repr(get(request, "supplement", nothing)))), $(repr(request["mode"])))
+        $compile_program
     end
     function project(req)
         run_projection(PRODUCT, book(req["inputs"], get(req, "supplement", nothing)), req, PROGRAM)
