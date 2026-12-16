@@ -58,6 +58,9 @@ if [[ -n ${POC5_JULIA_EDIT:-} ]]; then
   cp "$POC5_JULIA_EDIT" "$stage/models/override.jl"
 fi
 cp -r "$dataset" "$stage/data"
+if [[ $action == verify && ${P7_REUSE:-} != "" ]]; then
+    cp -r "$book/data" "$stage/baseline"
+fi
 jq -r 'to_entries[] | [.key,.value.kind,.value.dtype,.value.value,.value.shape[]?]|@tsv' "$book/data.json" > "$stage/schema"
 jq -r '.refs|to_entries[] | [.key,.value.kind,.value.value]|@tsv' "$book/refs.json" > "$stage/refs"
 jq -r '.assumptions|to_entries[] | [.key,"number",.value]|@tsv' "$fixture" >> "$stage/refs"

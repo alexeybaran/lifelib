@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -56,5 +57,33 @@ def reconcile(dest):
         print('Staged historical changes',delta)
 
 
+def runtimes(dest):
+    kit=Path(os.environ['KIT'])
+    pin=json.loads((HERE/'freeze.json').read_text())['toolkit']
+    sources = {
+        'pilot/dotnet/src/Runtime/Runtime.cs':486,
+        'pilot/dotnet/src/Runtime/Util.cs':131,
+        'gpu-pilot/backends/dotnet/src/R.cs':243,
+        'pilot/julia/PilotCore/src/PilotCore.jl':7,
+        'pilot/julia/src/Cells.jl':686,
+        'pilot/julia/src/Common.jl':40,
+        'pilot/julia/src/ModelIO.jl':79,
+        'pilot/julia/src/proj_driver.jl':115,
+    }
+    with (dest/'runtime.csv').open('w',newline='') as f:
+        writer=csv.writer(f,lineterminator='\n')
+        writer.writerow(['route','revision','path','sha256','inherited_lines','owner'])
+        for path,expected in sources.items():
+            toolkit=path.startswith('pilot/')
+            data=subprocess.check_output(['git','-C',kit,'show',pin+':'+path]) if toolkit else blob(path)
+            cs=path.endswith('.cs')
+            measured=count(data,'//' if cs else '#')
+            if measured!=expected:
+                raise ValueError((path,measured,expected))
+            writer.writerow(['C' if cs else 'J',pin if toolkit else BASE,path,
+                             hashlib.sha256(data).hexdigest(),measured,'unknown'])
+
+
 if __name__=='__main__':
     reconcile(Path(sys.argv[1]))
+    runtimes(Path(sys.argv[1]))

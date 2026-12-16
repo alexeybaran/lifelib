@@ -37,7 +37,7 @@ case "$action" in
     python "$here/probe_va.py" --allow-changes > "$RUN/after-preview.json"
     python "$here/probe_va.py" --allow-changes --release > "$RUN/after-release.json"
     python "$p6/eval/faults.py" "$RUN" > "$RUN/faults.jsonl" ;;
-  profile) bash "$p5/replay.sh" profile --out "$RUN" "$@" ;;
+  profile) bash "$here/jit.sh"; python "$here/diagnostics.py" "$RUN" ;;
   session) bash "$p6/replay.sh" interactive ;;
   package) bash "$p6/replay.sh" package ;;
   audit)

@@ -69,3 +69,37 @@ class Integrity(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'stale'):
                     verify_identity(folder,'va')
                 (folder/name).write_bytes(b'original')
+
+class Grid(unittest.TestCase):
+    def test_incomplete_and_duplicate(self):
+        from performance import results
+        grid=manifest.timing
+        self.assertEqual(len(results(grid,[])),90)
+        for bad in (grid[:-1], grid[:-1]+grid[:1]):
+            with self.assertRaises(ValueError):
+                results(bad,[])
+        pair=dict(grid[0],block=0)
+        for bad in (dict(pair,fields=13),dict(pair,product='va'),dict(pair,floor=.90)):
+            with self.assertRaises(ValueError):
+                results(grid,[bad])
+        with self.assertRaises(ValueError):
+            results(grid,[pair,pair])
+
+class Ownership(unittest.TestCase):
+    def test_shared_and_owned(self):
+        from ownership import reconcile,credit
+        for language in ('py','cs','jl'):
+            for planner in ('planner','adapter'):
+                files={planner:range(1,121),language:range(1,31),'fixture':range(1,901)}
+                spans=[dict(source=name,first=1,last=len(lines),role='D' if name=='fixture' else 'E3',
+                            owner='study',routes='PCJ',rules=['time']) for name,lines in files.items()]
+                totals=reconcile(files,spans,'PCJ')
+                for result in totals.values():
+                    self.assertEqual(result['E'],150)
+                    self.assertEqual(result['rules'],1)
+                for bad in (spans[:-1],spans+spans[:1],[dict(spans[0],owner='')]+spans[1:]):
+                    with self.assertRaises(ValueError):
+                        reconcile(files,bad,'PCJ')
+                after=reconcile(files,[dict(spans[0],role='I')]+spans[1:],'PCJ')
+                with self.assertRaises(ValueError):
+                    credit(totals['P'],after['P'],0)

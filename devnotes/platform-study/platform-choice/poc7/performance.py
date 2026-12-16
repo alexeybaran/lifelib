@@ -66,3 +66,42 @@ def prefer_smaller(recovery,slowdown):
 
 if __name__ == '__main__':
     print(json.dumps(dict(screen=schedule(False),confirm=schedule(True)),indent=2))
+
+
+def results(grid, records):
+    """Join independently verified pair receipts to the exact frozen workloads."""
+    def key(row):
+        return tuple(row[k] for k in ('route','product','case','mode','workers'))
+    index = {key(spec): spec for spec in grid}
+    if len(index)!=90 or len(grid)!=90:
+        raise ValueError('incomplete timing matrix')
+    observed = {}
+    for pair in records:
+        if key(pair) not in index:
+            raise ValueError("unregistered workload")
+        spec = index[key(pair)]
+        if any(pair[k]!=v for k,v in spec.items()):
+            raise ValueError('wrong control, dimensions or floor')
+        group = observed.setdefault(key(pair),[])
+        if pair['block'] in {p['block'] for p in group}:
+            raise ValueError('duplicate block')
+        group.append(pair)
+    output=[]
+    for spec in grid:
+        pairs = observed.get(key(spec),[])
+        row = dict(spec,pairs=len(pairs),median='',lower='',upper='',status='unresolved')
+        if pairs:
+            if len(pairs)>RULES['pairs']:
+                raise ValueError('unregistered extra observations')
+            for pair in pairs:
+                for side in ('H','F'):
+                    passes(pair[side])
+            if len(pairs)==RULES['pairs']:
+                stats=summarize(pairs)
+                row.update({name:stats[name] for name in ('median','lower','upper')})
+                if stats['upper']<RULES['floor']:
+                    row['status']='below requirement'
+                elif stats['lower']>=RULES['floor'] and all(p['bias_review']=='clear' for p in pairs):
+                    row['status']='confirmed'
+        output.append(row)
+    return output

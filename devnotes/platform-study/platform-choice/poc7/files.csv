@@ -1,0 +1,129 @@
+route,file,role,physical,excluding_blank_and_line_comments,reachable,sha256,bytes,classification
+P,end-to-end-trial/py/models.py,authored,28,24,unverified,b041629ac78aa4311549d7aac3db0126cb2af1d11a77a468ef5e7cb75aaa40b2,1073,unknown
+P,end-to-end-trial/py/revealed.py,authored,24,20,unverified,8c66313156ec8c1522f989930b1ae3da07b71ee7cc0fe0ce377c26256d7f0428,807,unknown
+P,authoring-trial/py/model.py,authored,70,65,unverified,edcf8ff7316cbb0585e82fdc5ddf31dd6c4443f5e6fbd650bf1926013bb13cbf,3144,unknown
+P,end-to-end-trial/py/compiler.py,compiler,118,104,unverified,1f23046e622e140be9676cb3aa853f43cbe446406d929bf67158ce5517be6ee4,5378,unknown
+P,authoring-trial/lower.py,compiler,171,156,unverified,d5b0f4a3bb8fc8cab08c767e3a79f2cc40dfb5d378be9d6b2ee1bd67d37ae710,7036,unknown
+P,verified/derive.py,compiler,81,72,unverified,1a276254b9c3fce707882cfd7cd571d0d6245753ba14902d710448617ce60ef3,3440,unknown
+P,gpu-pilot/looptool/model.py,inherited scheduler,481,424,unverified,df5007e40203d387c6c5a294efba14f94d6e09d641c774f24f1e512b08634bed,20802,unknown
+P,gpu-pilot/looptool/schedule.py,inherited scheduler,385,337,unverified,3006061fdc98049176058ca39c7da2498abcccf03418877fe0497a48bc6ff569,20229,unknown
+P,gpu-pilot/looptool/stable_forms.py,inherited scheduler,138,115,unverified,8047a5983adf2c63f3f7dd24b33c41ba104c68ff3766ff0cb51e4f4de347b653,7671,unknown
+P,gpu-pilot/looptool/absint.py,inherited scheduler,297,246,unverified,c4bd0bbf3891252de479853c6087256797c2ec8de998a1c315b72281ae59ba82,12093,unknown
+P,gpu-pilot/looptool/emit_cs.py,inherited scheduler,867,805,unverified,da98e3f289858f2dc38edab1cabc317cc433d12e9247b63b216b8bcf6f5d5d39,45426,unknown
+P,gpu-pilot/looptool/export_schedule.py,inherited scheduler,404,370,unverified,07b6b36062749469215fd81f1cb46f58ef10e46b5b21fb5c8e7a966740b6a538,19672,unknown
+P,gpu-pilot/backends/reference/precision.py,inherited emitter,128,117,unverified,eb8df79e1f7948f31cd982fd3283f7341591db00606ae8385b87b93db716ea80,6226,unknown
+P,gpu-pilot/backends/cpp/gen.py,inherited emitter,496,448,unverified,7d598f247729834ffbbfba9f471600ab06f01128bc6d52ccb20c9b489ae562e9,25558,unknown
+P,gpu-pilot/backends/cpp/pyrt.h,inherited runtime,245,214,unverified,cd302e21c6245e1cc22dde9c7b495c8d9db979d56ffbb083922d32f3cb96b48f,10371,unknown
+P,gpu-pilot/backends/cpp/kernel_driver.cuh,inherited runtime,77,69,unverified,5e602c3450b9bd01ef00b4664c5f6e82d68b88cc138641279d4646d47dc9e181,3940,unknown
+P,gpu-pilot/backends/cpp/host/common.h,inherited runtime,291,255,unverified,01991d3ee63760fd69be2c25c8ce1e7c8f97349bae7f7fd06c5219f1803cbb3c,10941,unknown
+P,gpu-pilot/backends/cpp/host/cudadyn.h,inherited runtime,226,208,unverified,2ade852695a99d9b4b1daf1c84d3cf8ea518f42f2f9bdf0c7817b871eaea5f64,10578,unknown
+P,gpu-pilot/backends/cpp/host/json.h,inherited runtime,107,102,unverified,fcdd8315ffb0bbf034229d3c44bb74df48f595931775721c4d329f6a99810651,3971,unknown
+P,gpu-pilot/backends/cpp/host/pilot.cpp,inherited runtime,634,574,unverified,287dfa68b157f61d9abce46ca7e15391151bbe6b794e02de133a59eb88fba28d,32120,unknown
+P,gpu-pilot/backends/cpp/run.sh,inherited runtime,121,90,unverified,b4035d16a623ff9414db00456e965eed4f95cbe77669a8fd6e60801559130c56,8499,unknown
+P,end-to-end-trial/py/run.py,adapter,125,114,unverified,abf7895c9ff6bf7008a0a0dfd6cd0a0a88e3df8fbf05e7d7c42af63cab832ffe,5253,unknown
+P,end-to-end-trial/py/live.py,adapter,82,70,unverified,7ec9053a6b42ff5e8b87cdd6008d98fddeb27b125caf9ae98538c5abb10c3664,3379,unknown
+P,end-to-end-trial/py/release.py,adapter,64,59,unverified,63cdbf1d541369b7829a6c0cd3f8e9416079a2a9ed49cb04062276c6ab19142c,2818,unknown
+P,verified/oracle.py,inherited adapter,67,58,unverified,a7605e79967bca82d909b3828a3ddac839a1ccc83a1430e766ffafdc03e1e343,2612,unknown
+P,verified/experiment.py,inherited adapter,213,184,unverified,e2cc391062d08fbe33198fc0bf5d587846be56b4b5dee4db5e9b396bc56be185,9224,unknown
+P,next/acceptance.py,inherited adapter,43,39,unverified,a98ba9dc9f1ce554b3ddeb99b0675a212d7cd7f21190ba60cc3e552d28c53689,2051,unknown
+P,next/regression.py,inherited adapter,72,69,unverified,3520ba0f178cf58e5e5447183265a936633960d35e48b0620b4d37200acc81dc,3529,unknown
+P,authoring-trial/worker.py,inherited adapter,116,103,unverified,471bc28a4112dd1638ae7c15831b7eb1d47229d30e1367b0dba79e40338eafb9,4759,unknown
+P,authoring-trial/fixtures.py,inherited adapter,57,51,unverified,988e4f94d079a5b23fd87f7adfa17dac2e1ad5fe10cbc412e8a13f85a54d1344,2150,unknown
+P,end-to-end-trial/py/checks.py,test,60,52,unverified,225a922d3d19a311cc45770fca6967c49ab1ab4587ad4c0ddebd867da2beaffb,2308,unknown
+P,end-to-end-trial/py/sessions.py,test,28,24,unverified,61dfc7e1a07b732c7415198a7c80d59c2475f02fdcf4eb525eed7bcd8a5883d9,1046,unknown
+P,end-to-end-trial/py/baseline.py,test,36,31,unverified,b444f18f1d3ae429943c641ba12f693c95271110e6f80cf41a246f7048e57822,1309,unknown
+P,end-to-end-trial/py/type_probe.py,test,81,72,unverified,057b34bd5c600073d1b150a745b54817fc29b39abe5b995174ab0db6ef06810f,3705,unknown
+P,end-to-end-trial/py/inventory.py,test,33,33,unverified,747ac5aefb07f836cc7e31ae8a3e0ae2dce8a3e51e6665bac33b58f120d26737,2024,unknown
+P,end-to-end-trial/py/isolate.sh,operations,44,42,unverified,ac8c44145ba94c9e5c79376b3d9c2ca9f177aca0c38e87dde6929689ae8679f3,2546,unknown
+P,end-to-end-trial/py/replay.sh,operations,33,32,unverified,2c99761bea2a57b701618d1b06eb3a9cba4a3f3da5e2fcf45b0e38f828ccc294,1067,unknown
+C,native-performance-recovery/cs/Compiler.cs,"binding, compilation, revision and emission",173,166,unverified,7bdadb100a8f4bad9783c4dbf3f4b7f9f8e6b7f641579bca9535f48579983ac8,10142,unknown
+C,native-performance-recovery/cs/Models.cs,native source changes and composition,129,125,unverified,36ea5b0d89ab33ebf593659fd5bf002bc9f1dd57af1c888aaa3189cb30bbff55,6871,unknown
+C,native-performance-recovery/cs/Program.cs,"report runner, schemas and data",100,99,unverified,483d9baa24b44cd01fdd872873c4c66bdfd57d99b9e101d5e16ca6fa94bb7dd8,6219,unknown
+C,native-performance-recovery/cs/Query.cs,interactive revision and query runner,49,46,unverified,9f231272bb5b803830db4662d9fd75c56229ddccb2009acadf2a589a60c490f6,2492,unknown
+C,native-performance-recovery/cs/RecursiveEmitter.cs,typed memo rewriting and report emission,131,126,unverified,c6e7b6ef68c7e534547920538f4e41250946a8b6d437fb72c86028c2166edafe,5977,unknown
+C,native-performance-recovery/cs/Runtime.cs,typed storage and data boundary,97,85,unverified,c429837f0d15ce55fe45e6c70ecfa18010da4d582499b496ee7057cb02d2535b,3623,unknown
+C,native-performance-recovery/cs/ScheduledEmitter.cs,"dependency extraction, scheduling, storage and emission",623,581,unverified,6b6625e006465e425e92b871dd47bb965244eaed7b65bc4811577810daa595aa,36808,unknown
+C,native-performance-recovery/cs/Timing.cs,benchmark driver,81,80,unverified,cc2c65be5336a2bbb98721288f7824e7aed7cf3cdc0ba68877b9c72063faad1e,4180,unknown
+C,native-performance-recovery/cs/Trial.csproj,"build, diagnostics and examples",14,14,unverified,7b63f1b02a48c0b5ffc70e62a21653907be1b54a89b48c0bbaa888f2ff0d3550,668,unknown
+C,native-performance-recovery/cs/exception-ablation.py,"build, diagnostics and examples",164,145,unverified,5e6978ff9d790992635da64cd5a486a9fa21b35dd41e327a058d03e6384c8c0a,8686,unknown
+C,native-performance-recovery/cs/isolated.sh,"build, diagnostics and examples",30,28,unverified,9f27c90455fc93f6add8e47db2f02caa55902b467be6135ec256a547afa2496c,1858,unknown
+C,native-performance-recovery/cs/models/h1.cs,model formulas and model-only edits,2940,2491,unverified,255b2accfc034273eafc9f9a71e9de5b62410c4bfb08b29c93c4b799f7745399,101048,unknown
+C,native-performance-recovery/cs/models/h2.cs,model formulas and model-only edits,2940,2490,unverified,e324cb1a3347d3dc10b567ed011d29d05a6b11d06a178d3dc1dead9966296108,100966,unknown
+C,native-performance-recovery/cs/models/myga.cs,model formulas and model-only edits,1808,1511,unverified,339e15d1f8ec37b98a5ee02bf6e1d490fd876693376aa6a413caa99edef2595e,61302,unknown
+C,native-performance-recovery/cs/models/ulsg.cs,model formulas and model-only edits,1780,1463,unverified,e5f62a06187246fd35aba42de400b124b8f8caed7bdc03b290352e9b07cda716,60524,unknown
+C,native-performance-recovery/cs/models/va.cs,model formulas and model-only edits,2943,2492,unverified,c72ed5d89490c920106110d0053fc48eb8071616cb3179e42e83234ca4a865bb,101047,unknown
+C,native-performance-recovery/cs/new1.patch,model formulas and model-only edits,19,17,unverified,34b012faa2d7e58d5f670d4f97a09917b62e3bdeeb77959d1b6d0c0f58398729,776,unknown
+C,native-performance-recovery/cs/new2.patch,model formulas and model-only edits,11,10,unverified,ecef7be80ba82bcaeb96c9aa616133d59e8b40cbdcccf7f2784228267c6e547b,334,unknown
+C,native-performance-recovery/cs/new3.patch,model formulas and model-only edits,19,17,unverified,daf3e5625da4b3b2e46c7f9d4c5865b640ffb2db873f0c501a533615e5f88cfa,778,unknown
+C,native-performance-recovery/cs/new4.patch,model formulas and model-only edits,19,17,unverified,1899a0f171fd4990b7f21d4f85c762fd7bddef155922f1514b26d3a92ebe1b12,833,unknown
+C,native-performance-recovery/cs/probes.sh,"build, diagnostics and examples",11,10,unverified,1488dd9c53f7ad3acffc7e277d8cee34aaeb8fc379175b383823b6894eba2c5e,713,unknown
+C,native-performance-recovery/cs/replay.sh,"build, diagnostics and examples",63,62,unverified,239542c7a015372201e956f0dc4ac8025252b676fd86e21a0214fc4cdb78a76b,2709,unknown
+C,native-study/cs/InputBook.cs,book and reference schemas,131,122,unverified,75341768972391b37e6b5b0d3eb96cf07a65a49c4df295658c3c7fc21cab4255,6641,unknown
+C,native-study/fixtures/myga.json,typed assumption and numeric supplements,590,590,unverified,c1068b1c4ac194369c3e5ec73cefe4a5f8cfdb47e6992e813e9c6ac5c64de0af,19851,D
+C,native-study/fixtures/ulsg.json,typed assumption and numeric supplements,267,267,unverified,0844b608eae1cbd2b91b2003a1fc4bb6e121947bfbc2d7a031166b4fd8b96f78,7528,D
+C,native-study/fixtures/va.json,typed assumption and numeric supplements,1095,1095,unverified,41a4ac2bd9312704c9b3e587494baf7c565e752a53f6308d0d20306652b15bab,36449,D
+C,verified/contract.json,diagnostic contract,94,94,unverified,018dc78c9cc418da6420be18ede3e4a42ba45a7715f3b29e10fcb19766a26046,1715,D
+J,native-performance-recovery/jl/NativeCells.jl,"syntax capture, typed memo and specialization",301,268,unverified,ce9ffe5578f82f98b0e6e4e0b75390152f0ca5fd5ab958a490d20d44b5b6abac,10503,unknown
+J,native-performance-recovery/jl/changes.jl,native source changes and composition,105,103,unverified,2766ef101405c3b9873e4d7f40be5321474235468818fde20c61011d208ba56a,5053,unknown
+J,native-performance-recovery/jl/clock.jl,dependency planning and emission,86,76,unverified,95c7e8a15f1224c9be2a01816d48caaeaf68d1d7ad34a7a5669f4acf92823fc4,3559,unknown
+J,native-performance-recovery/jl/diagnostics.jl,"build, diagnostics and examples",146,138,unverified,57a6a39ea82a958e55f9be29d2066ac6488ae7130ebe38b5cccfd60f6b9ca5cd,4978,unknown
+J,native-performance-recovery/jl/loop.jl,"dependency extraction, scheduling, storage and emission",546,508,unverified,779afac8f90bf0b2ce162ce5c9c289aba000d9910123faf458ac347589a71a23,22695,unknown
+J,native-performance-recovery/jl/main.jl,"data boundary, revision, report and benchmark runner",228,214,unverified,f83467010c96b76b4916543bfa5eadab133a9edb47f980598b3f61a090671a58,10288,unknown
+J,native-performance-recovery/jl/models/annual.jl,model formulas and model-only edits,15,15,unverified,4c2fa98778d74fc80186de56373f4db339fa8aeeb89c0d996c159ba458343c23,370,unknown
+J,native-performance-recovery/jl/models/h1.jl,model formulas and model-only edits,88,87,unverified,4698de8407917e509ac4070ba4ad12878594322c6f00453755e901359a6db50a,2764,unknown
+J,native-performance-recovery/jl/models/h2.jl,model formulas and model-only edits,85,84,unverified,23826c7b3be025805d5de8e834d76a0afb489b75cb669d01d579f1b480ecaaa0,2673,unknown
+J,native-performance-recovery/jl/profile.jl,"build, diagnostics and examples",44,43,unverified,42cce4ada8f236dcb7ed2037337f956302b6091ff0c22f310238aad520067a2e,2007,unknown
+J,native-performance-recovery/jl/replay.sh,"build, diagnostics and examples",85,81,unverified,a2dee05513e827502ff4090dbb3d261a93599011c03b81cef8f34fd7a8d4d5ec,3701,unknown
+J,native-study/julia/models/myga.jl,authored model formulas,1311,1014,unverified,12cd4666f9d1de5ec1fef796b86f7a6799949a3d079d4387eae445f5f6a8c987,46885,unknown
+J,native-study/julia/models/ulsg.jl,authored model formulas,1289,971,unverified,e69c9c3c5925cccc58416704151012dc5d3f07a0850cf8215d6b663920722ecd,45907,unknown
+J,native-study/julia/models/va.jl,authored model formulas,2171,1720,unverified,17c939034fe8ebac0b44b0cd6d14e4f9c81e8a77239a9707796c7dd1a6146dc4,79020,unknown
+J,native-study/fixtures/myga.json,typed assumption and numeric supplements,590,590,unverified,c1068b1c4ac194369c3e5ec73cefe4a5f8cfdb47e6992e813e9c6ac5c64de0af,19851,D
+J,native-study/fixtures/ulsg.json,typed assumption and numeric supplements,267,267,unverified,0844b608eae1cbd2b91b2003a1fc4bb6e121947bfbc2d7a031166b4fd8b96f78,7528,D
+J,native-study/fixtures/va.json,typed assumption and numeric supplements,1095,1095,unverified,41a4ac2bd9312704c9b3e587494baf7c565e752a53f6308d0d20306652b15bab,36449,D
+J,verified/contract.json,diagnostic contract,94,94,unverified,018dc78c9cc418da6420be18ede3e4a42ba45a7715f3b29e10fcb19766a26046,1715,D
+C,platform-choice/cs/Resident.cs,candidate adapter,111,109,unverified,1a73a52cf372843a83e518ff34927d9eae087d76d4ba72efd50f4ff4ea4d7091,4753,unknown
+C,platform-choice/cs/edit.py,candidate adapter,33,28,unverified,5e1a120bec3586a436cf4dad47fd0c3c25f13c36d4c69a0eb2272c2e60764388,1297,unknown
+C,platform-choice/cs/isolate.py,candidate adapter,42,40,unverified,fc444472a25623f7f9fc5a43af6d66dc2d66d81b700652fede0e8a8a35d4884c,2235,unknown
+C,platform-choice/cs/matrix.py,candidate adapter,29,28,unverified,d1afe4f573669c5ba575972c7b1431593a623dd39d4bc78f2b8405d3527fc314,1315,unknown
+C,platform-choice/cs/package.py,candidate adapter,86,77,unverified,3386063647e32169c3060c58a0ec00fb4a1597c2832caaa8cab5f3a156554e48,4069,unknown
+C,platform-choice/cs/resident.sh,candidate adapter,13,11,unverified,928e04e198901ccb9e7095153855ebfd3966668988e83ee4150a7691182152c5,603,unknown
+C,platform-choice/cs/run.sh,candidate adapter,45,44,unverified,a13d50f71a438e098a92bfd031512d6a31a16bad91440044281113408e6c824d,1689,unknown
+shared,platform-choice/eval/alternate.py,evaluation/orchestration,54,48,unverified,501f9661d63e9f999b1e71d1809bab7a795b7cb3a2a0125b96de47fc11e30b40,2519,unknown
+shared,platform-choice/eval/application.py,evaluation/orchestration,97,86,unverified,b9635be1cb5c21f1242ee1ee1c9dc286e33e58904ba40969b70bc11b8c7ef4f1,3733,unknown
+shared,platform-choice/eval/audit_blocks.py,evaluation/orchestration,52,51,unverified,d5845fe0992c77bdf89ee6f73bb8c2154428866a53aeef77aec6ba8ea30adddf,2451,unknown
+shared,platform-choice/eval/audit_pair.py,evaluation/orchestration,61,51,unverified,0cff1054efa19313d0df1deac06ec631b61ce5d1210349e5d045ea1b384ba482,2795,unknown
+shared,platform-choice/eval/boundary.py,evaluation/orchestration,125,116,unverified,2d78e50c5da0c01b2fe1e0eeb1cedd01f2feb911528de95af9a51e88d97e9554,5255,unknown
+shared,platform-choice/eval/bridges.py,evaluation/orchestration,73,64,unverified,b8b23c88db841bdb16b2fa3f87b99f37e5254b74da3aed26c1c511ad2f34372f,3185,unknown
+shared,platform-choice/eval/economics.py,evaluation/orchestration,35,30,unverified,8bbb644da85b35ec7cf4ecc9e53dace42aca8fb18568735a870dec1bb62af4f6,1476,unknown
+shared,platform-choice/eval/faults.py,evaluation/orchestration,110,98,unverified,676246dc226d095438e7d551b53998a5ae8f9397a05c13241300c458ee852bf7,4522,unknown
+shared,platform-choice/eval/gold.py,evaluation/orchestration,131,120,unverified,6de2e7616a9d553982d36f19396dbd28c9d755ffc4d21922ccda692d22184f13,5592,unknown
+shared,platform-choice/eval/latency.py,evaluation/orchestration,66,58,unverified,6a53d3a778700e21f59a0030b35bacfea84b317e15e2083d791164456d3d9874,2744,unknown
+shared,platform-choice/eval/live_keys.py,evaluation/orchestration,27,25,unverified,72f53be63fee62aacdad20e1ba50629cae4140d69b1eacad5600fc7a78384eb4,1024,unknown
+shared,platform-choice/eval/orders.py,evaluation/orchestration,44,42,unverified,aff96135f5e083c8bc4ccb96ab00b7133a569aafb0fd33377ec090a9e3f121b4,2561,unknown
+shared,platform-choice/eval/paired.py,evaluation/orchestration,138,122,unverified,433bf7a903b23bcb3b5c8d73a5fc775936f81021b743da47a0ce209c21665cf8,6794,unknown
+shared,platform-choice/eval/score.py,evaluation/orchestration,322,287,unverified,9daef225aa14b2183a60111b09ecfbf60edc77617f9a7d9c4dcf6f0ac946befc,15641,unknown
+shared,platform-choice/eval/screen.py,evaluation/orchestration,167,151,unverified,23753125c8230a6d12c9694a6fccc4d7eef2343e54680cbb05409f33c2d22c85,7976,unknown
+shared,platform-choice/eval/statistics_p6.py,evaluation/orchestration,76,69,unverified,6c4e4b2d2010404407dbb64971c1e2ddc75d8e841adcc0ed285188d7612518f7,3568,unknown
+shared,platform-choice/eval/test_evidence.py,evaluation/orchestration,43,37,unverified,7ee79006247c410837bcd96d9464500ce4c151755f0bbc4db17bc818a1a7aca6,1723,unknown
+shared,platform-choice/eval/test_paired.py,evaluation/orchestration,15,12,unverified,41cfa591f613e21a996d5d82b46306cfbdf993a5a253134a497a19500bf4db33,634,unknown
+shared,platform-choice/eval/test_score.py,evaluation/orchestration,51,39,unverified,2bcd3919efb7553bd021142ca28ffcc38bf41916bdd8236cb061b72377d6161a,2011,unknown
+shared,platform-choice/eval/triad.py,evaluation/orchestration,138,127,unverified,b9dc44eb1b5028a8474e11909cd02c4e14ea6c84d122ff037a829a22649ffc2b,6356,unknown
+J,platform-choice/jl/edit.jl,candidate adapter,34,34,unverified,a7b3ca0858061f9954eea73a38cb064d1bd91bff3e670fced21dab0cb709c2fb,1290,unknown
+J,platform-choice/jl/isolate.py,candidate adapter,78,69,unverified,b09a8c9536eed2ff6dbeda0c3e83b3c84400ca8d135b566aa07ab7484fcfe03e,3870,unknown
+J,platform-choice/jl/package.py,candidate adapter,151,130,unverified,21f23df5822f8f1f33f491eb22c0543848384a353b4c1c65b1b85bf0f36d309c,7213,unknown
+J,platform-choice/jl/resident.jl,candidate adapter,59,56,unverified,17e3893902925c14590ff864bc5332baf915af50920a50ab8f148725e6d779b0,2412,unknown
+J,platform-choice/jl/resident.py,candidate adapter,35,34,unverified,542f6b0ea8843e7299b73d3751441958edc1929ae07d01147a496b2b8af8d4b2,1718,unknown
+J,platform-choice/jl/run.sh,candidate adapter,17,16,unverified,b640b0ba1e1b0f8a2166b7f1d342a3ff3143670d69460844b0f337f037e6033f,637,unknown
+J,platform-choice/jl/stage.sh,candidate adapter,11,9,unverified,3bdccefe402e67b3189b30b09147cd34ee0131b63ce6ef8bb536e6effc36bb91,533,unknown
+P,platform-choice/p/audit.py,candidate adapter,40,36,unverified,0aeb29cddd51328f7e82a30f3e24860ff801e9aeb2a3b42b4c20258a8fb0f75c,1805,unknown
+P,platform-choice/p/interactive.py,candidate adapter,79,66,unverified,c1b07d97d761973fd545c29f58fd24903d4081f11b9e1abfaa1446f2de440bf1,2753,unknown
+P,platform-choice/p/isolate.sh,candidate adapter,38,35,unverified,5203ef5c7351981af20b88b82bcde1164b149727e05efd6521b0681c62482be8,2208,unknown
+P,platform-choice/p/normalize.py,candidate adapter,38,31,unverified,29def25debe157828f02ac01b37f1995e1ea9dc6cad31fa1f36014404bb20e1b,1920,unknown
+P,platform-choice/p/order.py,candidate adapter,51,45,unverified,276d19289ce4040eb1ab70fffaf45b932eb351b7154f90d94b351533d210c46f,2341,unknown
+P,platform-choice/p/package.py,candidate adapter,75,68,unverified,f8bcfd09a3198b79ad2f6033322c500803573fd9822c1e3b68dd19f5f9be1ec2,3527,unknown
+P,platform-choice/p/regressions.py,candidate adapter,85,75,unverified,7fc6fe375b6b35a77411d2e1755fa138c00d18eb275c33c208f8732905cbd4df,3862,unknown
+P,platform-choice/p/resident.py,candidate adapter,75,65,unverified,1a3731b03d0f102b9f8051e6fb6933090861a2b52d6ae21b9222df1d9260ac89,2743,unknown
+P,platform-choice/p/run.py,candidate adapter,235,214,unverified,c67c626bec02947d3a597d672a8ac0ef6eafe89acaa89bbafe16f6ea098788b2,10630,unknown
+P,platform-choice/p/run.sh,candidate adapter,5,4,unverified,6aa0664f131ea1ee74950e624e35b5ebad4e49c0811104ce3e2e126a2714469e,169,unknown
+P,platform-choice/p/variants.py,candidate adapter,25,19,unverified,ca3d940fc33a80df3ac866b0d30e5047328775b0934ecf19f87c4768a02f79c7,705,unknown
+shared,platform-choice/replay.sh,evaluation/orchestration,101,100,unverified,af67d7c636438bcd8d486f427fd7cdcd530c585ec73680102dc7f2eb7be07acb,4631,unknown

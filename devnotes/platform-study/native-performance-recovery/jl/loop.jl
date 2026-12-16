@@ -181,7 +181,17 @@ function emit_step_body(c, body, constants, references, on_call; definitions=not
             replacement = on_call(node.args[1], args, recurse, current)
             replacement === nothing || return replacement
         elseif definitions !== nothing
-            if node.head === :(=) && node.args[1] isa Symbol
+            if node.head === :block
+                emitted = Expr(:block)
+                for stmt in node.args
+                    push!(emitted.args, recurse(stmt))
+                    if Meta.isexpr(stmt,:if) && terminates(stmt.args[2]) &&
+                            Meta.isexpr(stmt.args[1],:||)
+                        current[Symbol("#guarded_continuation")] = true
+                    end
+                end
+                return emitted
+            elseif node.head === :(=) && node.args[1] isa Symbol
                 lhs, rhs = node.args
                 bound = clock_bound(rhs, current, definitions)
                 expression = recurse(rhs)
@@ -271,8 +281,18 @@ function slot_index(slot, month)
 end
 
 function scheduled_report(m, continuous, discrete, data, assumptions, months)
-    defs = m.DEFINITIONS
-    edited_helpers = Set(h.args[1].args[1].args[1] for h in m.EDIT_HELPERS)
+    defs = copy(m.DEFINITIONS)
+    names = [h.args[1].args[1].args[1] for h in m.EDIT_HELPERS]
+    edited_helpers = Set{Symbol}(names)
+    # A unique typed monthly helper participates in the same graph as a
+    # monthly Cell, including speculative error handling and lazy reads.
+    for (name, method) in zip(names, m.EDIT_HELPERS)
+        count(==(name),names) == 1 || continue
+        signature, result = method.args[1].args
+        signature.args[2:end] == [:(t::Int)] && result in NativeCells.SCALARS || continue
+        defs[name] = NativeCells.cell_def(method,method.args[2].args[1])
+        delete!(edited_helpers,name)
+    end
     refs = Set(fieldnames(typeof(assumptions)))
     all_refs = Dict(name => getproperty(assumptions, name) for name in refs
                     if getproperty(assumptions, name) isa Union{Int,Bool})
@@ -348,6 +368,67 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         return answer
     end
 
+    # A single descending integer recurrence over otherwise stateless
+    # inputs can be unfolded in increasing order. Preserve a speculative
+    # error only if the next iteration actually reads its predecessor.
+    ordinals = Dict{Symbol,Symbol}()
+    function ordinal(c)
+        haskey(ordinals, c.name) && return ordinals[c.name]
+        length(c.keys) == 1 || return nothing
+        key = only(c.keys)
+        statements = filter(x -> !(x isa LineNumberNode), c.body.args)
+        isempty(statements) && return nothing
+        guard = first(statements)
+        Meta.isexpr(guard, :if) && terminates(guard.args[2]) || return nothing
+        test = guard.args[1]
+        Meta.isexpr(test, :call, 3) && test.args[1] === :<= &&
+            test.args[2] === key && test.args[3] isa Int || return nothing
+        start = test.args[3]
+        function eligible(x)
+            x isa Expr || return true
+            if x.head === :call
+                op = first(x.args)
+                op in edited_helpers && return false
+                if op === c.name
+                    return length(x.args)==2 && affine_offset(x.args[2],key,all_refs) == -1
+                end
+                haskey(defs,op) && !pure(op) && return false
+            end
+            return all(eligible,x.args)
+        end
+        eligible(c.body) || return nothing
+        prior, problem = gensym(:prior), gensym(:problem)
+        function replace_call(op, args, rewrite, _)
+            op === c.name && return :(isnothing($problem) ? $prior : throw($problem))
+            haskey(defs,op) || return nothing
+            return Expr(:call, leaf(op), :p, map(rewrite,args)...)
+        end
+        expression = emit_step_body(c,c.body,all_refs,refs,replace_call)
+        step = Symbol(:transition_,c.name)
+        method = Symbol(:ordered_,c.name)
+        push!(code.args, quote
+            function $step(p::ScheduledPolicy, $key::Int, $prior, $problem)::$(c.result)
+                $expression
+            end
+            function $method(p::ScheduledPolicy, stop::Int)::$(c.result)
+                value = zero($(c.result))
+                failure = nothing
+                for index in min($start,stop):stop
+                    try
+                        value = $step(p,index,value,failure)
+                        failure = nothing
+                    catch err
+                        err isa Union{InterruptException,OutOfMemoryError,StackOverflowError} && rethrow()
+                        failure = err
+                    end
+                end
+                isnothing(failure) || throw(failure)
+                return value
+            end
+        end)
+        ordinals[c.name] = method
+    end
+
     function leaf(name)
         haskey(leaves, name) && return leaf_name(name)
         def = defs[name]
@@ -392,7 +473,14 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             callee in edited_helpers && return Expr(:call, helper(callee), :p, map(rewrite, args)...)
             haskey(defs, callee) || return nothing
             consumer = defs[callee]
-            if !is_timed(consumer)
+            # A bounded scan may be consumed under a guard that makes all
+            # its selected months historical. Schedule that use separately
+            # and check the bound at every actual read, including the tail.
+            scan = args == [:t] && consumer.keys == [:t] &&
+                   any(x -> Meta.isexpr(x, :for), consumer.body.args)
+            guarded = scan && isempty(nonmonth_stack) &&
+                      get(environment, Symbol("#guarded_continuation"), false) === true
+            if !is_timed(consumer) || guarded
                 anchor = anchor_expression(consumer)
                 if anchor !== nothing
                     name, clock, non_time... = anchor.args
@@ -410,6 +498,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                     return :(read_step(p.$(slot.field), $(slot.offset), $month, p.epoch, $(QuoteNode(name))))
                 end
                 pure(callee) && return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
+                ordered = ordinal(consumer)
+                isnothing(ordered) || return Expr(:call, ordered, :p, map(rewrite, args)...)
                 # A non-month helper can refer back to the caller's clock
                 # through a statically bounded argument, e.g. a policy year.
                 callee in nonmonth_stack && fail(consumer, "non-month Cell recurrence requires a separate finite phase")
@@ -420,6 +510,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                     delete!(helper_env, key)
                 end
                 merge!(helper_env, Dict(zip(consumer.keys, bound_args)))
+                guarded && (helper_env[Symbol("#history_only")] = true)
                 helper_body = lower(consumer, helper_env)
                 delete!(nonmonth_stack, callee)
                 emitted_args = map(rewrite, args)
@@ -438,7 +529,22 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             if (isnothing(offsets) || !fixed_keys) && pure(callee)
                 return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
             end
-            isnothing(offsets) && fail(def, "$callee has an unsupported dynamic month: $(first(args))")
+            # For a policy-invariant index, retain the whole past and check
+            # the selected month at the exact point of the original read.
+            historical = get(environment, Symbol("#history_only"), false) === true &&
+                         !isnothing(offsets) && offsets[2] > 0
+            checked = isnothing(offsets)
+            if checked
+                index = first(args)
+                Meta.isexpr(index, :call, 1) && haskey(defs, index.args[1]) &&
+                    pure(index.args[1]) && defs[index.args[1]].result === :Int ||
+                    fail(def, "$callee has an unsupported dynamic month: $index")
+                offsets = (-months, 0)
+            end
+            if historical
+                offsets = (min(0,offsets[1]),0)
+                checked = true
+            end
             if !fixed_keys
                 # Expand one dynamic compact index into ordinary instance
                 # edges. Only the chosen read observes deferred errors.
@@ -457,10 +563,23 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 return :(let $key = $selector; $choice; end)
             end
             target = Instance(callee, Tuple(keys))
+            # Month expressions can themselves read scheduled Cells.
+            visiting && rewrite(first(args))
             if visiting
                 push!(graph[node], (target, offsets...))
                 visit(target)
                 return :(nothing)
+            end
+            if checked
+                index = rewrite(first(args))
+                state = slots[target]
+                return quote
+                    let selected = $index
+                        0 <= selected <= t || throw(BoundsError())
+                        read_step(p.$(state.field), $(slot_index(state, :selected)),
+                                  selected, p.epoch, $(QuoteNode(callee)))
+                    end
+                end
             end
             month = rewrite(first(args))
             slot = slots[target]

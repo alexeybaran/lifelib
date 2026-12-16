@@ -2,7 +2,7 @@
 function jobs(product)
     product=="myga" && return [(x,"myga/data","myga-$x",Dict()) for x in ("base","transfer")]
     product=="ulsg" && return [("base","ulsg/data","ulsg-base",Dict())]
-    cases=split("base amount2 annual lag1 lag2 month1 month2 amount1 quarter quarterdoc credit withdrawal current guard preissue override restore fee h1 h2 new1 new2 regression-guard regression-threshold regression-annual")
+    cases=split("base amount2 annual lag1 lag2 month1 month2 amount1 quarter quarterdoc credit withdrawal current guard preissue override restore fee h1 h2 new1 new2 new3 new4 regression-guard regression-threshold regression-annual")
     result=Tuple[]
     for c in cases
         widths=c=="credit" ? (2,3,4) : c in ("quarter","quarterdoc","annual","h2") ? (2,3) : (2,)
@@ -43,6 +43,10 @@ function revision(product,text,case)
     rate=case in ("month2","amount2","override") ? 0.02 : 0.01
     if case=="new1"
         expense=charge("(t >= 5 ? 0.0175*premiums(t - 5) : 0.0)")
+    elseif case=="new3"
+        expense=charge("(t >= 13 ? 0.0125*premiums(t - 13) : 0.0)")
+    elseif case=="new4"
+        expense=charge("(subaccount_count() == 3 && duration_mth(t) == 24 ? pols_if(t)/8.0 : 0.0)")
     elseif case=="new2"
         helper="function fee_by_amount(x::Float64)::Float64; return 0.0 < x < 20000.0 ? 0.03*x : 0.02*x; end"
         expense=charge("(t >= 2 ? fee_by_amount(premiums(t - 2)) : 0.0)")

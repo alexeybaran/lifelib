@@ -65,6 +65,23 @@ function make_report(m, continuous, discrete)
 end
 
 function verify(f, p, months, policies, q, d, output)
+    if isdir("baseline")
+        # Run both books through the same loaded function and policy caches.
+        changed = p.data
+        arrays = map(fieldnames(typeof(changed))) do k
+            original = getproperty(changed,k)
+            file = joinpath("baseline",string(k,".bin"))
+            isfile(file) || return original
+            reshape(copy(reinterpret(eltype(original),read(file))),size(original))
+        end
+        p.data = typeof(changed)(arrays...)
+        verify_book(f,p,months,policies,q,d,joinpath(dirname(output),"baseline"))
+        p.data = changed
+    end
+    verify_book(f,p,months,policies,q,d,output)
+end
+
+function verify_book(f, p, months, policies, q, d, output)
     values = zeros(months, q, policies)
     discrete = zeros(Int64, months, d, policies)
     ids = zeros(Int64, policies)

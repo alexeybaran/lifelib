@@ -16,6 +16,7 @@ sys.path.insert(0,str(P6/'eval'))
 import screen
 from truth import EXTRA, book_for
 import manifest
+import performance
 
 FREEZE = json.loads((HERE/'freeze.json').read_text())
 assert FREEZE['cases'] == manifest.cases
@@ -35,6 +36,12 @@ def options(root, case):
 def inspect(root, route, case, mode):
     book,key = options(root,case)
     row = screen.inspect(root,route,case,mode,book=book,native_key=key)
+    if row['status']=='pass' and route=='J' and case in REUSE:
+        try:
+            proof = screen.check.validate(root/'screen'/route/case/mode/'baseline',REUSE[case],gold=root/'gold')
+            row['baseline_hashes'] = proof['hashes']
+        except Exception as error:
+            row.update(status='failed', reason=f'baseline replay: {error}')
     if row['status']=='refused':
         detail = row['reason'].lower()
         expected = {'M-cycle':('cycle',),'V-invalid':('negative history','month -1','index -1')}
@@ -112,7 +119,21 @@ def report(dest,rows):
             raise ValueError('incorrect or duplicate slot')
         coverage.append(dict(spec,status=row['status'],reason=row.get('reason','')))
     write_csv(dest/'coverage.csv',coverage)
-    write_csv(dest/'bench.csv',[dict(x,status='unresolved') for x in manifest.timing])
+    builds = []
+    for row in rows:
+        if row['status']=='missing':
+            continue
+        artifacts = row.get('artifacts',{})
+        source,binary = {'P':('effective.json','pilot'),'J':('revision.jl','report.jl'),
+                         'C':('Source.cs','Policy.dll')}[row['route']]
+        builds.append(dict(route=row['route'],case=row['case'],mode=row['mode'],
+                           status=row['status'],source_sha256=artifacts.get(source,''),
+                           worker_sha256=artifacts.get(binary,''),engine='unknown',qualified=False))
+    if builds:
+        write_csv(dest/'builds.csv',builds)
+    receipts = dest/'confirmation.jsonl'
+    pairs = [json.loads(line) for line in receipts.read_text().splitlines()] if receipts.exists() else []
+    write_csv(dest/'bench.csv',performance.results(manifest.timing,pairs))
     write_csv(dest/'score.csv',[dict(route=r,score='',reason='G1-G4 incomplete') for r in manifest.routes])
     write_csv(dest/'sensitivity.csv',[dict(scenario=k,route=r,score='',status='blocked')
               for k in FREEZE['weights'] for r in manifest.routes])
