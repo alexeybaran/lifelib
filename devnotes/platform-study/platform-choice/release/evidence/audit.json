@@ -1,0 +1,59 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "controls": {
+    "control/pilot/dotnet/src/Pilot/bin/Release/net10.0/Pilot.dll": "2fb3d01f71583df8f9bdd92ad1fecc7d6059f9c5ccf8bb40031bf6d48b59ccfd",
+    "control/pilot/julia/model/myga.jl": "700f925d74282de00aa96fa47dbb9c001986a7afc4e42f8224567ed5a0da60cf",
+    "handover/devnotes/platform-study/gpu-pilot/backends/dotnet/build/myga/loop-f64/bin/Release/net10.0/Backend.dll": "ced121973f34221110420ae9d741700d9ff5e35ccd027d145080f58492e19d58",
+    "handover/devnotes/platform-study/gpu-pilot/backends/schedule/myga.json": "67af4932f716e922f12080abd6fe82b3df6abc317fbd12c6af4a7b27ae0ecb7b"
+  },
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cs-cpu": {
+    "Generated.cs": "6fa85815b2c3ee9497f46c68319185da66bbdc09908f70db1d4c534b02764dbf",
+    "Policy.dll": "ec488c7923acb379d974bededb1653a8f46f444449fd168c275369a4ad9690bb",
+    "Source.cs": "47c43ff4ef3d0ffc03e82670f229dfa6cc1efbee3176ff1aceba23225dbbd4ff",
+    "plan.json": "f5a755f7432ed2d253bc15d95d099766afc3b87eb65dd75f1eee4427519c0069"
+  },
+  "cs-recursive": {
+    "Generated.cs": "f702f8303bd8e5376eabd638f0ca1287a1b6e709900153c1d772889352a7575b",
+    "Policy.dll": "e8c69bc6baded877fc5ef75142ebf38ec6f57b3ce2c60e2f002c747a5a893343",
+    "Source.cs": "47c43ff4ef3d0ffc03e82670f229dfa6cc1efbee3176ff1aceba23225dbbd4ff",
+    "plan.json": "2657b88348585ebf2ec96745555612f5f4f97e5bbdbc732a78cb9b62a12dd95f"
+  },
+  "gold": {
+    "M-forward": "c60110c94e0cc6cad79568bccbad84a9e88ff94e09ef3e62d8faf17ecff58d54",
+    "M-reverse": "4738d92c869861ae83715ea614d63dac807c5455f500e7a6a500524f72c8943a",
+    "U1": "054df93947e1a38988ee38768b39aa77d7127342cd40fbbb0ea22473c6862f8e",
+    "myga-base": "0b35a5ee1b302a97da162fdd57bcd5babc5ace5341b92a0bd0cbef33005354e3",
+    "myga-transfer": "f825158c0223da1261926291b874733f35c04d1a9f22fa1f750680b22ec5e825"
+  },
+  "jl-cpu": {
+    "code": "c2c65c3589158cd4ca48df41fa35d719a9e24ce273b8bf513ef49d119d570cf4",
+    "inputs": "fb24a9a215397309070a1768fa776e49493f70b5f56938468b4713b58a77337a",
+    "max_abs_error": 2.9103830456733704e-11,
+    "output_sha256": "a02801b0d3c8dab7f850c507fdf6f22ce3a84204786dfe861a047f214684eeb8",
+    "revision": "1cf45388a49451a28d50717057b874947276ba1a82acc58efbd85141b42486db",
+    "strict_errors": 0,
+    "values": 110880
+  },
+  "jl-recursive": {
+    "code": "9a4b8b438a84bcd4e29777bf3f010ac640796263c8baa40158733ac24c5046e5",
+    "inputs": "fb24a9a215397309070a1768fa776e49493f70b5f56938468b4713b58a77337a",
+    "max_abs_error": 2.9103830456733704e-11,
+    "output_sha256": "a02801b0d3c8dab7f850c507fdf6f22ce3a84204786dfe861a047f214684eeb8",
+    "revision": "1cf45388a49451a28d50717057b874947276ba1a82acc58efbd85141b42486db",
+    "strict_errors": 0,
+    "values": 110880
+  },
+  "julia": "julia version 1.13.4",
+  "pins": {
+    "KIT_REVISION": "cac62ffaca21f09b3815764fb4bd4c7c3d3231f7",
+    "LOOP": "0925d0bcbf2df6463226c3f0ef8d5129e7c94c1c"
+  },
+  "quota": "400000 100000",
+  "sdk": "10.0.405"
+}

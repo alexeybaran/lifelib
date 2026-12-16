@@ -2,6 +2,10 @@
 
 Start with [the investment decision](DECISION.md), [the frozen cases](freeze.json) and [the measurement protocol](protocol.md). P is live modelx plus generated C++, C is Roslyn and managed code, J is Julia. The study leaves production modelx/Cython unchanged. The parent of the freeze commit is 4b784c4a1c39709517ed7f3c2a8692457b0b4247.
 
+## Native performance follow-up
+
+See the [C# and Julia release comparison](release/README.md) for the later MYGA transfer measurements using the original toolkit caches and native source-derived loops. The frozen score and historical results below are unchanged.
+
 ## Replay
 
 Run from this directory. The offline calculation reads the checked-in JSONL files, uses Python 3.12 and NumPy, and rewrites only the derived tables. The ownership scan also needs the surrounding repository. No Julia, .NET, network or worker binaries are needed for this step.
