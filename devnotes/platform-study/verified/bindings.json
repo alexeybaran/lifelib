@@ -1,0 +1,32 @@
+{
+  "va": {
+    "overlay": "b5df00a9a9518eef15c45dd2e4ec797f80454a7d3fcc38674c5d6b5544ae4b04",
+    "sources": {
+      "sa_pos": null,
+      "sa_pos_at": null,
+      "sa_pp": "d5ef9e341d1ba654b079a2b91b1fefd052533a73204132a6d417ae7b2e68e780",
+      "sa_pp_at": "9a803344fba46b66d81bf796d167ef2839f099abc6faa149c3db074d73850bb7",
+      "av_pp": "d76027e5386fda19bbd261687f634ac10fc9f076bcffb720fb1adee4b213c898",
+      "av_pp_at": "68b30b9ac6ec3d1173b22e4757646505583fbe0012436aa0a7397c1e736cd8ee",
+      "av_pp_init": "a692df638dd295aeee19541ddbc7652cfc843b47faf752f617c0ab8da1d36397",
+      "fund_expense_pp": "3c283d24647a94abfe87267b200d2c78ebe5012f4fd9de730e57b2e07ed6fdf6",
+      "asset_charge_pp": "5518c98d257d72bd89145e4534991c143859a07b921494e604c157b0d44169dc",
+      "wd_in_year": null,
+      "bonus_pp": "9e0aaa611d93200398db9a1b8156da551cf20aa8357f92b1e47d94257e5cd9c7",
+      "lapse_wd_factor": "41a3659e6239ce975b2270b6bfff83da1888273571edfe88956cda4abfbc3014",
+      "rb_entry_bef_wd": null,
+      "rb_prior_anniv_pp": "e762d08989d13a88262d5d74d2912f4720927b43691efa4dd6e254bfbc4913d6",
+      "phi_glwb_vix_at": null,
+      "phi_glwb": "52cc7562841605199e1a19e8a2c0fe94c44e36cc3c5c8858d24fbb27893ea714"
+    }
+  },
+  "ulsg": {
+    "overlay": "ab7228309a8ab5b5906245d4dc6177c0f43280ca003bc019786d97ee8f3af2ba",
+    "sources": {
+      "mort_improve_factor": "c6679eaf56d59676973be295d57612ac2748cce98a3dea448c5399e7949f8cc7",
+      "grace_expired": null,
+      "is_lapsed": "577e51d58ffafc6644a10e21a7aeca8746c46092aa9254c8649c363df60cf624",
+      "pols_lapse_grace": "d58239c24191f416c9713c779a2e0acafa55a64659a636603b6ba6fc63998470"
+    }
+  }
+}

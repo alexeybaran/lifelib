@@ -1,0 +1,94 @@
+{
+  "smoke": [
+    "va/base",
+    "va/lag2"
+  ],
+  "full": [
+    "va/base",
+    "va/lag1",
+    "va/lag2",
+    "myga/base",
+    "ulsg/base"
+  ],
+  "edit": "add 0.01 * premiums(t - lag) to expenses when active and t >= lag",
+  "compare": [
+    "recursive vs shipped or independently edited raw",
+    "worker vs recursive",
+    "unrelated VA outputs vs shipped"
+  ],
+  "dtype": "<f8",
+  "atol": 1e-06,
+  "rtol": 1e-10,
+  "exact_zero": true,
+  "va_shape": [
+    23,
+    20,
+    735
+  ],
+  "warm_reps": 7,
+  "workers": [
+    1,
+    4
+  ],
+  "compiler_flags": "-ffp-contract=off",
+  "limits_seconds": {
+    "warm": 0.25,
+    "edit": 2,
+    "worker": 15
+  },
+  "discrete": {
+    "va": [
+      "duration_mth",
+      "is_active",
+      "policy_year",
+      "duration",
+      "age",
+      "age_at_anniv",
+      "contract_quarter",
+      "is_anniv",
+      "is_quarterly_anniv",
+      "is_year_start",
+      "anniv_mth",
+      "year_open_mth",
+      "depleted_open",
+      "is_wd_month",
+      "is_wd_taken",
+      "is_first_wd",
+      "has_wd_by",
+      "wd_in_year",
+      "is_stepup",
+      "is_gwb_adj_date",
+      "bonus_end",
+      "depleted_flag"
+    ],
+    "ulsg": [
+      "duration_mth",
+      "duration",
+      "policy_year",
+      "age",
+      "is_active",
+      "is_premium_mth",
+      "is_lapsed",
+      "is_guar_active",
+      "is_guar_supported",
+      "is_shortfall",
+      "grace_mth",
+      "status",
+      "rop_anniversary",
+      "grace_expired"
+    ],
+    "myga": [
+      "duration_mth",
+      "is_active",
+      "duration",
+      "policy_year",
+      "age",
+      "gp_index",
+      "in_gp_window",
+      "surr_charge_id",
+      "surr_charge_year",
+      "mva_term_years",
+      "mva_in_force"
+    ]
+  }
+}

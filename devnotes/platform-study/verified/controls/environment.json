@@ -1,0 +1,14 @@
+{
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cpu_quota": "400000 100000",
+  "gpu": false,
+  "methodology": "bench_loops starts one engine at a time"
+}

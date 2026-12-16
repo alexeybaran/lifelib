@@ -1,0 +1,12 @@
+{"allocated_array_bytes":2956388,"chunk":7,"compile_s":2.0e-8,"end_to_end_s":[19.707405777,0.052308305],"gpu_execution":false,"h2d_s":0.312534471,"kernel_jit_s":[19.414359915,0.0],"kernel_s":[19.526801617999997,0.048713190999999996],"peak_ram_bytes":1011556352,"policies":23,"precision":"Float64","step":"static_device_run"}
+{"baseline":true,"bytes":823200,"requested":7}
+{"allocated_array_bytes":2176604,"chunk":1,"compile_s":2.0e-8,"end_to_end_s":[0.228526295,0.085741405],"gpu_execution":false,"h2d_s":0.074650925,"kernel_jit_s":[0.021420994,0.0],"kernel_s":[0.09296597100000001,0.081506036],"peak_ram_bytes":1011556352,"policies":23,"precision":"Float64","step":"static_device_run"}
+{"baseline":false,"bytes":2704800,"requested":1}
+{"allocated_array_bytes":2566496,"chunk":4,"compile_s":2.0e-8,"end_to_end_s":[0.083314362,0.089562619],"gpu_execution":false,"h2d_s":0.000220139,"kernel_jit_s":[0.0,0.0],"kernel_s":[0.0661378,0.07766575],"peak_ram_bytes":1011556352,"policies":23,"precision":"Float64","step":"static_device_run"}
+{"baseline":false,"bytes":2704800,"requested":4}
+{"allocated_array_bytes":2956388,"chunk":7,"compile_s":3.0e-8,"end_to_end_s":[0.05049162,0.083419299],"gpu_execution":false,"h2d_s":0.000250435,"kernel_jit_s":[0.0,0.0],"kernel_s":[0.043625327,0.05291512],"peak_ram_bytes":1011556352,"policies":23,"precision":"Float64","step":"static_device_run"}
+{"baseline":false,"bytes":2704800,"requested":7}
+{"allocated_array_bytes":5035812,"chunk":23,"compile_s":2.0e-8,"end_to_end_s":[0.048124092,0.144400771],"gpu_execution":false,"h2d_s":0.150600395,"kernel_jit_s":[0.0,0.0],"kernel_s":[0.047038689,0.097048233],"peak_ram_bytes":1011556352,"policies":23,"precision":"Float64","step":"static_device_run"}
+{"baseline":false,"bytes":2704800,"requested":23}
+{"allocated_array_bytes":5035812,"chunk":23,"compile_s":5.0e-8,"end_to_end_s":[0.167144681,0.092099141],"gpu_execution":false,"h2d_s":0.079536817,"kernel_jit_s":[0.0,0.0],"kernel_s":[0.15435004,0.087459066],"peak_ram_bytes":1011556352,"policies":23,"precision":"Float64","step":"static_device_run"}
+{"baseline":false,"bytes":2704800,"requested":24}

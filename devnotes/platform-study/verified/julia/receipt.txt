@@ -1,0 +1,11 @@
+Julia 1.13.4
+edges(reader,source,offset,min_t)=[(:expenses, :premiums, -2, 2)] widths=Dict(:premiums => 3, :expenses => 1) order=[:premiums, :expenses]
+capture_including_jit_s=1.288501208
+warm_s=0.000450143 bytes=1840
+warm_s=0.000302602 bytes=1840
+warm_s=0.000259598 bytes=1840
+warm_s=0.000259939 bytes=1840
+warm_s=0.000282191 bytes=1840
+warm_s=0.000262211 bytes=1840
+warm_s=0.000253399 bytes=1840
+{"status": "PASS", "launch_to_verified_s": 41.88926105200005, "edited_sha256": "4addfe50413f272b168adadc15643f16492b1ed4de58ad94e9474b6a26f8590d", "values": 33810, "max_abs": 1.9539925233402755e-14, "changed": 12}

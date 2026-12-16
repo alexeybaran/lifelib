@@ -1,0 +1,6 @@
+{"model": "myga", "mode": "native-recursive", "backend": "cs", "book": "timing", "sha256": "df79bc73ff2dbdfbc274619952ba572153ef0f3c09a20126fb58b703240d3d0e", "shape": [16, 495], "max_error": 0.0, "failures": 0, "warm_s": 7.8231203}
+{"model": "myga", "mode": "fast", "backend": "cs", "book": "timing", "sha256": "df79bc73ff2dbdfbc274619952ba572153ef0f3c09a20126fb58b703240d3d0e", "shape": [16, 495], "max_error": 0.0, "failures": 0, "warm_s": 5.1993335}
+{"model": "ulsg", "mode": "native-recursive", "backend": "cs", "book": "timing", "sha256": "db462e51a71dcbfd10014137813e2007993e3ca4e85a531ab79498610596e9b0", "shape": [15, 757], "max_error": 0.0, "failures": 0, "warm_s": 8.7938622}
+{"model": "ulsg", "mode": "fast", "backend": "cs", "book": "timing", "sha256": "db462e51a71dcbfd10014137813e2007993e3ca4e85a531ab79498610596e9b0", "shape": [15, 757], "max_error": 0.0, "failures": 0, "warm_s": 5.793932}
+{"model": "va", "mode": "native-recursive", "backend": "cs", "book": "timing", "sha256": "74cc8a9f13c7dd48466bc2ad0de97d6d1ee27e7a476dd9ba71036ca265f2ebf7", "shape": [20, 735], "max_error": 0.0, "failures": 0, "warm_s": 21.0954303}
+{"model": "va", "mode": "fast", "backend": "cs", "book": "timing", "sha256": "74cc8a9f13c7dd48466bc2ad0de97d6d1ee27e7a476dd9ba71036ca265f2ebf7", "shape": [20, 735], "max_error": 0.0, "failures": 0, "warm_s": 10.3336307}

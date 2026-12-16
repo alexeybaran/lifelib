@@ -1,0 +1,1 @@
+{"status": "PASS", "policies": 6, "conversion": [0.0, 0.05], "months": 6932, "outputs": ["pols_if", "pols_death", "pols_conv", "pols_lapse", "pols_maturity", "claims"], "sha256": {"__init__.py": "2d13699c02fdb76002fc4da2213e9d00289dce781d7886def79eb2f0f607a8b2", "model_point_table_sec.csv": "79032196afb4c00d5483696d80d02a55cc99be8e72a3fd0068b7c18e0362785d"}}

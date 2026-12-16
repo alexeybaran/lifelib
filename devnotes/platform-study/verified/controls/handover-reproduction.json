@@ -1,0 +1,29 @@
+[
+  {
+    "platform": "cs",
+    "model": "myga",
+    "workers": 1,
+    "book": "256",
+    "bit_equal": true,
+    "baseline_policies_s": 12494.20434856878,
+    "bridge_policies_s": 10639.137897357255
+  },
+  {
+    "platform": "cs",
+    "model": "ulsg",
+    "workers": 1,
+    "book": "256",
+    "bit_equal": true,
+    "baseline_policies_s": 8615.902397980648,
+    "bridge_policies_s": 13130.090474529676
+  },
+  {
+    "platform": "cs",
+    "model": "va",
+    "workers": 1,
+    "book": "256",
+    "bit_equal": true,
+    "baseline_policies_s": 3796.4283913524478,
+    "bridge_policies_s": 3232.135507281143
+  }
+]

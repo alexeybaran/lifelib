@@ -1,0 +1,412 @@
+{
+ "plan": {
+  "raw": {
+   "constants": 47,
+   "month_cells": 79,
+   "pure_functions": 22,
+   "keyed_functions": 4,
+   "rings": 12,
+   "delayed_cells": 0
+  },
+  "validation_and_raw_s": 0.10872139999997898,
+  "schedule_s": 0.10666502600003014,
+  "counts": {
+   "constants": 47,
+   "month_cells": 79,
+   "pure_functions": 22,
+   "keyed_functions": 4,
+   "rings": 12,
+   "delayed_cells": 0
+  }
+ },
+ "build": {
+  "platform": "cpp",
+  "command": "loop-build",
+  "model": "myga",
+  "ok": true,
+  "error": null,
+  "precision": "f64",
+  "generate_s": 0.052,
+  "compile_s": 3.245,
+  "link_s": 18.185,
+  "build_s": 21.43,
+  "wall_s": 21.483,
+  "pgo": "off",
+  "pgo_train_s": 0,
+  "switches": " (defaults: 5a on, 5b on)",
+  "toolchain": {
+   "cxx": "g++ (Debian 14.2.0-19) 14.2.0",
+   "cxxflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off"
+  }
+ },
+ "checks": {
+  "shipped": {
+   "entries": 110880,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-1myga_results.bin": {
+   "entries": 110880,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-1discrete_shipped.bin": {
+   "entries": 76230,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-4myga_results.bin": {
+   "entries": 110880,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-4discrete_shipped.bin": {
+   "entries": 76230,
+   "status": "PASS",
+   "violations": 0
+  },
+  "256-1totals_256.bin": {
+   "entries": 7920,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "256-4totals_256.bin": {
+   "entries": 7920,
+   "max_abs": 3.2782554626464844e-07,
+   "p95_abs": 7.450580596923828e-08,
+   "status": "PASS",
+   "violations": 0
+  },
+  "timing-1myga_totals.bin": {
+   "entries": 7920,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "timing-4myga_totals.bin": {
+   "entries": 7920,
+   "max_abs": 0.0005636215209960938,
+   "p95_abs": 0.00013900995254516584,
+   "status": "PASS",
+   "violations": 0
+  }
+ },
+ "runs": [
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 1,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/myga-inputs",
+   "warmup_s": 0.000910610000005363,
+   "runs_s": [
+    0.0007173619999889524,
+    0.0005883089999656477,
+    0.0005420900000103757,
+    0.0006703619999939292,
+    0.0006195850000381142,
+    0.0006347979999645759,
+    0.0005614990000140097
+   ],
+   "best_s": 0.0005420900000103757,
+   "policies_per_s": 25825.96985690944,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/myga/base/tmp344nkoti",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.015951142999995227,
+   "median_s": 0.0006195850000381142,
+   "p95_s": 0.0007032619999904454,
+   "hashes": {
+    "myga_results.bin": "69649780918595382865305ade0b042554253b70b4cd9736ba15d64be607661b",
+    "discrete_shipped.bin": "e069394c5072d7537b32ef241cafe107e0f4e436191c1b931d039c87c5b420ef"
+   },
+   "legacy": "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00\nmyga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00\ntiming_myga.json: missing (information)\nshipped: PASS"
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 14,
+   "workers": 4,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/myga-inputs",
+   "warmup_s": 0.04184994799999231,
+   "runs_s": [
+    0.07781729399999904,
+    0.03208465700004126,
+    0.0659537100000307,
+    0.029908646000023964,
+    0.07196329800001422,
+    0.04397001500001352,
+    0.05225273000002062
+   ],
+   "best_s": 0.029908646000023964,
+   "policies_per_s": 468.092069429983,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/myga/base/tmp6j_l616b",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.45279791699999805,
+   "median_s": 0.05225273000002062,
+   "p95_s": 0.07606109520000359,
+   "hashes": {
+    "myga_results.bin": "69649780918595382865305ade0b042554253b70b4cd9736ba15d64be607661b",
+    "discrete_shipped.bin": "e069394c5072d7537b32ef241cafe107e0f4e436191c1b931d039c87c5b420ef"
+   },
+   "legacy": "pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00\nmyga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00\ntiming_myga.json: missing (information)\nshipped: PASS"
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "256",
+   "policies": 256,
+   "workers": 1,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/myga-inputs",
+   "warmup_s": 0.05120725400001902,
+   "runs_s": [
+    0.012449135999986538,
+    0.013708268000016233,
+    0.013674968999964676,
+    0.013362831999984337,
+    0.03069636800000808,
+    0.009708098999965387,
+    0.008604840000032254
+   ],
+   "best_s": 0.008604840000032254,
+   "policies_per_s": 29750.698444019923,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/myga/base/tmpy3ckk7qh",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.15750197900001695,
+   "median_s": 0.013362831999984337,
+   "p95_s": 0.02559993800001051,
+   "hashes": {
+    "totals_256.bin": "c7abad428198db2a2e899642c409aa90e815f46e95c95b4af212a850c98f2719"
+   }
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "256",
+   "policies": 256,
+   "workers": 4,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/myga-inputs",
+   "warmup_s": 0.06895402699996112,
+   "runs_s": [
+    0.04334420200001432,
+    0.020006049999949482,
+    0.04798503699998946,
+    0.015993363000006866,
+    0.028024053999956777,
+    0.019968865000009828,
+    0.04402390199999218
+   ],
+   "best_s": 0.015993363000006866,
+   "policies_per_s": 16006.63975424619,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/myga/base/tmpvqfrh3sr",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.2938443580000012,
+   "median_s": 0.028024053999956777,
+   "p95_s": 0.04679669649999027,
+   "hashes": {
+    "totals_256.bin": "1c75386745dd759fc92c139209d714a8c329731dc3bbd40975b4f921715f473d"
+   }
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 1,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 1400,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/myga-inputs",
+   "warmup_s": 0.6223660979999863,
+   "runs_s": [
+    0.7022383180000134,
+    0.7087309319999804,
+    0.6532579370000349,
+    0.6486370530000158,
+    0.6503463190000502,
+    0.7221708240000453,
+    0.6870471749999751
+   ],
+   "best_s": 0.6486370530000158,
+   "policies_per_s": 17266.975341909318,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/myga/base/tmp_rmtvcsf",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 5.398690681000062,
+   "median_s": 0.6870471749999751,
+   "p95_s": 0.7181388564000258,
+   "hashes": {
+    "myga_totals.bin": "df79bc73ff2dbdfbc274619952ba572153ef0f3c09a20126fb58b703240d3d0e"
+   },
+   "legacy": "pols_if: 495 of 495 within tolerance, 495 bit-equal, max abs difference 0.000e+00\nmyga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 7920 bit-equal; max abs difference 0.000e+00\ntiming_myga.json: missing (information)\ntiming: PASS"
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "myga",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 11200,
+   "workers": 4,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 350,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/myga-inputs",
+   "warmup_s": 0.6481078859999343,
+   "runs_s": [
+    0.584024349999936,
+    0.4565978120000409,
+    0.35137782700007847,
+    0.31201751100002184,
+    0.2999707280000621,
+    0.3079960459999711,
+    0.3039899940000623
+   ],
+   "best_s": 0.2999707280000621,
+   "policies_per_s": 37336.97642657214,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/myga/base/tmpq6sijbx8",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 3.269724096999994,
+   "median_s": 0.31201751100002184,
+   "p95_s": 0.5457963885999674,
+   "hashes": {
+    "myga_totals.bin": "7423b899e428666773bfc229cff78526b836ec518a4c5c0928bc89c69b66b135"
+   },
+   "legacy": "pols_if: 495 of 495 within tolerance, 0 bit-equal, max abs difference 1.396e-09\nmyga_totals.bin: 7920 of 7920 within tolerance (abs 1e-6 + rel 1e-10); 2964 bit-equal; max abs difference 5.636e-04\ntiming_myga.json: missing (information)\ntiming: PASS"
+  }
+ ],
+ "discrete": [
+  "duration_mth",
+  "is_active",
+  "duration",
+  "policy_year",
+  "age",
+  "gp_index",
+  "in_gp_window",
+  "surr_charge_id",
+  "surr_charge_year",
+  "mva_term_years",
+  "mva_in_force"
+ ],
+ "active": 6063,
+ "padded": 6930,
+ "reference": "69649780918595382865305ade0b042554253b70b4cd9736ba15d64be607661b",
+ "recursive_s": 0.30798765099996217,
+ "cache": {
+  "hits": 1049822,
+  "misses": 521969
+ },
+ "binary_sha256": "7eb55064116cc0be9aa38f810082069e24cb2da1a32264e5c49aeead7082d9d4",
+ "bytes": 321840,
+ "header_bytes": 100555,
+ "dependencies": "linux-vdso.so.1 (0x00007fb5ffee1000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fb5ffc08000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fb5ffb18000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007fb5ffac3000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fb5ffa96000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fb5ff8a0000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fb5ffee3000)"
+}

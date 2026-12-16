@@ -1,0 +1,329 @@
+{
+ "plan": {
+  "raw": "not schedulable: av_pp: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 9 of the formula): not one assignment per month; fund_expense_pp: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 12 of the formula): not one assignment per month; av_pp_init: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 15 of the formula): not one assignment per month; av_pp_at_BEF_WD: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 9 of the formula): not one assignment per month; av_pp_at_BEF_FEE: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 9 of the formula): not one assignment per month; is_wd_year: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 23 of the formula): not one assignment per month; asset_charge_pp: loop or search inside a Cell (a for loop whose range is not constant, or a while loop) (line 13 of the formula): not one assignment per month; rb_prior_anniv_pp: reads a month that is not t plus a bounded offset of rb_pp_at_BEF_WD, which carries state (month read: t_entry + [0, 0]); sa_pp_at_any_BEF_WD: calls sa_pp with a value for i known only at run time, and sa_pp carries state; sa_pp_any: calls sa_pp with a value for i known only at run time, and sa_pp carries state; sa_pp_at_any_BEF_FEE: calls sa_pp with a value for i known only at run time, and sa_pp carries state; sa_pp_at_any_BEF_INV: calls sa_pp with a value for i known only at run time, and sa_pp carries state",
+  "validation_and_raw_s": 1.040974627999958,
+  "schedule_s": 1.7722054380000145,
+  "counts": {
+   "constants": 54,
+   "month_cells": 175,
+   "pure_functions": 6,
+   "keyed_functions": 11,
+   "rings": 57,
+   "delayed_cells": 30
+  }
+ },
+ "build": {
+  "platform": "cpp",
+  "command": "loop-build",
+  "model": "va",
+  "ok": true,
+  "error": null,
+  "precision": "f64",
+  "generate_s": 0.04,
+  "compile_s": 2.533,
+  "link_s": 35.377,
+  "build_s": 37.91,
+  "wall_s": 37.95,
+  "pgo": "off",
+  "pgo_train_s": 0,
+  "switches": " (defaults: 5a on, 5b on)",
+  "toolchain": {
+   "cxx": "g++ (Debian 14.2.0-19) 14.2.0",
+   "cxxflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off"
+  }
+ },
+ "through_build_s": 40.86507485700008,
+ "schedule_sha256": "23ec40c95a675ab8231a5ac8ae8e126bc0c86c97fc22c2025965afab5ab3043c",
+ "checks": {
+  "edited_raw": {
+   "entries": 338100,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "pols_if": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "pols_lapse": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "premiums": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "asset_charges": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "fees_glwb": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "fees_gmdb": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "maint_fees": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "withdrawals": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "glwb_payments": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "claims_death": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "claims_lapse": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "surr_benefit_pp": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "av_pp": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "sa_pp_1": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "fund_expense_pp": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "gwb_pp": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "gawa_pp": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "db_pp": {
+   "entries": 16905,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-1va_results.bin": {
+   "entries": 338100,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-1discrete_shipped.bin": {
+   "entries": 371910,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-4va_results.bin": {
+   "entries": 338100,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-4discrete_shipped.bin": {
+   "entries": 371910,
+   "status": "PASS",
+   "violations": 0
+  }
+ },
+ "runs": [
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "workers": 1,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/va-inputs",
+   "warmup_s": 0.006468185000017002,
+   "runs_s": [
+    0.0020482609999135093,
+    0.023502117000020917,
+    0.00611030999994,
+    0.0023290799999813316,
+    0.00687463100007335,
+    0.006320904999938648,
+    0.0024664860000029876
+   ],
+   "best_s": 0.0020482609999135093,
+   "policies_per_s": 11229.03770611812,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/full2ouz3a_2/va/lag1/tmpz6205rmv",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.08481436900001427,
+   "median_s": 0.00611030999994,
+   "p95_s": 0.018513871200036634,
+   "hashes": {
+    "va_results.bin": "2fd900c97a4ab189f95e897a6d06f13713a3a0b11c441ddbd1e1908a24746b48",
+    "discrete_shipped.bin": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322"
+   }
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "va",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 23,
+   "workers": 4,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/va-inputs",
+   "warmup_s": 0.048999377999962235,
+   "runs_s": [
+    0.011333578000062516,
+    0.024006446999919717,
+    0.01599191899993002,
+    0.015983768000069176,
+    0.040006649000019934,
+    0.023987557999930686,
+    0.023992055000007895
+   ],
+   "best_s": 0.011333578000062516,
+   "policies_per_s": 2029.367954221794,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/full2ouz3a_2/va/lag1/tmpfsbiiwc2",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.24066450800000894,
+   "median_s": 0.023987557999930686,
+   "p95_s": 0.03520658839998986,
+   "hashes": {
+    "va_results.bin": "2fd900c97a4ab189f95e897a6d06f13713a3a0b11c441ddbd1e1908a24746b48",
+    "discrete_shipped.bin": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322"
+   }
+  }
+ ],
+ "discrete": [
+  "duration_mth",
+  "is_active",
+  "policy_year",
+  "duration",
+  "age",
+  "age_at_anniv",
+  "contract_quarter",
+  "is_anniv",
+  "is_quarterly_anniv",
+  "is_year_start",
+  "anniv_mth",
+  "year_open_mth",
+  "depleted_open",
+  "is_wd_month",
+  "is_wd_taken",
+  "is_first_wd",
+  "has_wd_by",
+  "wd_in_year",
+  "is_stepup",
+  "is_gwb_adj_date",
+  "bonus_end",
+  "depleted_flag"
+ ],
+ "active": 14398,
+ "padded": 16905,
+ "reference": "511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf",
+ "recursive_s": 1.7386600170000293,
+ "cache": {
+  "hits": 3988375,
+  "misses": 1590756
+ },
+ "binary_sha256": "c84311aed5cf53534a741d7c6d5b1968be7842fabfe4d479c8fa1b6074bb4bdf",
+ "bytes": 584160,
+ "header_bytes": 224467,
+ "dependencies": "linux-vdso.so.1 (0x00007f0597200000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f0596ee7000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f0596df7000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007f0596da2000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f0596d75000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f0596b7f000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f0597202000)",
+ "wall_s": 44.33328244300003
+}

@@ -1,0 +1,16 @@
+{
+  "scope": "Provisional deterministic engineering probe, synthetic two-currency market. No regulatory or production economic limits.",
+  "closes": [-1,11,23],
+  "tenors_months": [12,24,36,48,60,72,84,96,108,120,180,240],
+  "bumps_bp": [1,25],
+  "rates": "Annually compounded annual zero rates. Linear hat shocks, flat endpoint extension. Bump and reprice, no division by bump.",
+  "currency": "USD reporting, EUR translated at 1.1 USD/EUR",
+  "dv01": "Base PV minus shocked PV. Floating receipts reset on the projected curve.",
+  "cs01": "Base cashflows times shocked minus base discount factors, fixed projected cashflows.",
+  "absolute_usd": 0.000001,
+  "relative": 1e-10,
+  "zeros": "exact",
+  "decisions": "exact",
+  "strategy": "At each close hold or buy/sell one integer lot. Minimize sum of squared DV01 mismatches plus 0.00000001 times lots traded. No short positions. Break exact ties by holding then instrument index, sale before purchase. Cash floor 10 USD. Continuous QP relaxation separately exercises warm starts.",
+  "funding": "Bisection over initial USD cash [10,10000], target final marked surplus 0, bracket tolerance 0.000001 USD, max 50 iterations."
+}

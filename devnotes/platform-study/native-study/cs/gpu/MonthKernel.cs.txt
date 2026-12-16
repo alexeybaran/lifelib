@@ -72,6 +72,7 @@ public static class DeviceKernel
         for (int rep = 0; rep <= reps; rep++)
         {
             Array.Clear(report);
+            using var stream = shipped ? File.Create(output) : null;
             watch.Restart();
             for (int first = 0; first < n; first += capacity)
             {
@@ -96,14 +97,21 @@ public static class DeviceKernel
                     throw new InvalidOperationException($"Missing or invalid scheduled value for policy {first + lane}, " +
                         $"{book.Quantities[index / book.Months]} at month {index % book.Months}");
                 }
-                if (shipped)
-                    Write(output, values.GetAsArray1D());
+                if (stream != null)
+                    stream.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(
+                        values.GetAsArray1D().AsSpan(0, checked(count * width))));
                 else
                 {
                     reduce(width, values.View, totals.View, count, width);
                     var part = totals.GetAsArray1D();
                     for (int i = 0; i < width; i++) report[i] += part[i];
                 }
+            }
+            if (stream != null)
+            {
+                stream.Flush();
+                if (stream.Length != checked((long)n * width * sizeof(double)))
+                    throw new IOException("Incomplete shipped output");
             }
             endToEnd[rep] = watch.Elapsed.TotalSeconds;
         }

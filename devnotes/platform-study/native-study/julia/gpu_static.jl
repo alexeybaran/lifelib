@@ -77,37 +77,46 @@ function run_static_device(project, fields, refs, widths, real, request, spec, r
         kernel_s = 0.0
         jit_s = 0.0
         start = time_ns()
-        for first in 0:chunk:n-1
-            count = min(n-first, chunk)
-            epoch += Int32(1)
-            fill!(series, 0)
-            host || CUDA.synchronize()
-            measured = @timed if host
-                for lane in 1:count
-                    project_lane!(project, data, refs, history..., errors, series, mod(first+lane-1,rows), lane, epoch)
+        stream = shipped ? open(request["output"], "w") : nothing
+        try
+            for first in 0:chunk:n-1
+                count = min(n-first, chunk)
+                epoch += Int32(1)
+                fill!(series, 0)
+                host || CUDA.synchronize()
+                measured = @timed if host
+                    for lane in 1:count
+                        project_lane!(project, data, refs, history..., errors, series, mod(first+lane-1,rows), lane, epoch)
+                    end
+                else
+                    kernel(project, data, refs, history..., errors, series, first, count, rows, epoch;
+                           threads=128, blocks=cld(count,128))
+                    CUDA.synchronize()
                 end
-            else
-                kernel(project, data, refs, history..., errors, series, first, count, rows, epoch;
-                       threads=128, blocks=cld(count,128))
-                CUDA.synchronize()
-            end
-            kernel_s += measured.time
-            jit_s += measured.compile_time
-            results = Array(errors)
-            for i in 1:count
-                flag = results[i]
-                iszero(flag) && continue
-                row = first + i - 1
-                flag < 0 && error("Invalid projection horizon for policy $row")
-                q, month = divrem(flag - 1, months)
-                name = spec["quantities"][q + 1]
-                error("Missing or invalid scheduled value for policy $row, $name at month $month")
+                kernel_s += measured.time
+                jit_s += measured.compile_time
+                results = Array(errors)
+                for i in 1:count
+                    flag = results[i]
+                    iszero(flag) && continue
+                    row = first + i - 1
+                    flag < 0 && error("Invalid projection horizon for policy $row")
+                    q, month = divrem(flag - 1, months)
+                    name = spec["quantities"][q + 1]
+                    error("Missing or invalid scheduled value for policy $row, $name at month $month")
+                end
+                if shipped
+                    write(stream, @view Array(series)[:, :, 1:count])
+                else
+                    totals .+= dropdims(Array(sum(series; dims=3)); dims=3)
+                end
             end
             if shipped
-                write(request["output"], Array(series))
-            else
-                totals .+= dropdims(Array(sum(series; dims=3)); dims=3)
+                position(stream) == n * quantities * months * sizeof(Float64) ||
+                    error("Incomplete shipped output")
             end
+        finally
+            shipped && close(stream)
         end
         push!(kernels, kernel_s)
         push!(kernel_jit, jit_s)

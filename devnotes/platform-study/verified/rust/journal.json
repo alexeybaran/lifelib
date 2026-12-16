@@ -1,0 +1,115 @@
+{
+  "source": "176e92ff9c654faf8c16fb160233e99b2f16712635cdd5f6dca5018e04e2ce69",
+  "flags": "-C target-cpu=native -C llvm-args=-fp-contract=off",
+  "mode": "CPU FP64",
+  "comparisons": {
+    "1/va_results.bin": {
+      "n": 338100,
+      "reference": "6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331",
+      "candidate": "6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331",
+      "max_abs": 0.0
+    },
+    "1/discrete_shipped.bin": {
+      "n": 371910,
+      "reference": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322",
+      "candidate": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322",
+      "max_abs": 0.0
+    },
+    "4/va_results.bin": {
+      "n": 338100,
+      "reference": "6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331",
+      "candidate": "6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331",
+      "max_abs": 0.0
+    },
+    "4/discrete_shipped.bin": {
+      "n": 371910,
+      "reference": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322",
+      "candidate": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322",
+      "max_abs": 0.0
+    }
+  },
+  "build": {
+    "platform": "rust",
+    "command": "loop-build",
+    "model": "va",
+    "ok": true,
+    "error": null,
+    "precision": "f64",
+    "generate_s": 0.09975211200003287,
+    "build_s": 136.44218319699996,
+    "wall_s": 136.55187679199992,
+    "pgo": "off",
+    "pgo_train_s": null,
+    "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+    "parent_seconds": 136.90965454800005
+  },
+  "generated": "90b83e88080a8ad5f821bba659b11683a0c402f25c304d097c24d46300c484f7",
+  "binary_bytes": 1124200,
+  "runs": [
+    {
+      "platform": "rust",
+      "command": "loop-run",
+      "model": "va",
+      "ok": true,
+      "error": null,
+      "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+      "book": "shipped",
+      "policies": 23,
+      "workers": 1,
+      "precision": "f64",
+      "warmup_s": 0.002972,
+      "runs_s": [
+        0.052225,
+        0.004554,
+        0.002862,
+        0.003044,
+        0.002665,
+        0.002825,
+        0.002479
+      ],
+      "best_s": 0.002479,
+      "policies_per_s": 9279.5,
+      "errors": {
+        "policies": 0,
+        "flags": 0,
+        "first_policy": null,
+        "first_cell_id": null
+      },
+      "out": "/workspace/lifelib/devnotes/platform-study/verified/rust/build/tmp8tdrme83/out1/va_results.bin",
+      "parent_seconds": 0.1978687880000507
+    },
+    {
+      "platform": "rust",
+      "command": "loop-run",
+      "model": "va",
+      "ok": true,
+      "error": null,
+      "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07) (host, x86-64); nightly-2026-11-20 nvptx64-nvidia-cuda (kernel); cudarc 0.19.10 (driver API); libm 0.2.15",
+      "book": "shipped",
+      "policies": 23,
+      "workers": 4,
+      "precision": "f64",
+      "warmup_s": 0.011413,
+      "runs_s": [
+        0.007244,
+        0.007915,
+        0.007944,
+        0.007802,
+        0.028534,
+        0.008753,
+        0.010718
+      ],
+      "best_s": 0.007244,
+      "policies_per_s": 3174.8,
+      "errors": {
+        "policies": 0,
+        "flags": 0,
+        "first_policy": null,
+        "first_cell_id": null
+      },
+      "out": "/workspace/lifelib/devnotes/platform-study/verified/rust/build/tmp8tdrme83/out4/va_results.bin",
+      "parent_seconds": 0.1802275480000617
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,26 @@
+{
+ "worker": "635244baf782572bb582d1398e82c37f57063c88a1adb0cd1ce237d89e0794bf",
+ "premium": "a8b66a3f5a972f2556e4370c30ebd8e9155def5ea56b26f0dbef4b2294dcaf81",
+ "funds": "9c91b2ccf4f6bc2d8bec8181148d6da1d7bdfeadbeefed9148e0769bc56c99a3",
+ "checks": {
+  "raw": {
+   "entries": 338100,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "va_results.bin": {
+   "entries": 338100,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "discrete_shipped.bin": {
+   "entries": 371910,
+   "status": "PASS",
+   "violations": 0
+  }
+ }
+}

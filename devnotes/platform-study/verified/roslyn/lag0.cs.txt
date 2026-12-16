@@ -1,0 +1,28 @@
+public sealed partial class Projection {
+    private double Step(long month, double[] ring, bool arg0, long arg1, double arg2, double arg3, double arg4)
+    #line 2636 "va.cs"
+    {
+        if (!arg0)
+        {
+            return 0.0;
+        }
+        double acq = arg1 == 0 ? Assumptions.ExpenseAcq : 0.0;
+        double per_contract = Assumptions.ExpenseMaint / 12.0 * arg2;
+        double per_av = Assumptions.ExpenseAvRate / 12.0 * arg3;
+        return (acq + per_contract + per_av) * arg4;
+    }
+    #line default
+    public double[] Slice() {
+        var output = new double[ProjLen()];
+        var ring = new double[0];
+        for (long month=0; month<output.Length; ++month) {
+            var arg0 = IsActive(month);
+            var arg1 = DurationMth(month);
+            var arg2 = InflationFactor(month);
+            var arg3 = AvPp(month);
+            var arg4 = PolsIf(month);
+            output[month] = Step(month, ring, arg0, arg1, arg2, arg3, arg4);
+        }
+        return output;
+    }
+}

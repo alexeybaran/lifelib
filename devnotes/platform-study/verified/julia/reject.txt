@@ -1,0 +1,4 @@
+Rejected ErrorException("unsafe read premiums(t - 2)")
+Rejected ErrorException("unsupported time t + 1")
+Rejected ErrorException("unsupported delta if t >= 2\n    0.02 * premiums(t - 2)\nelse\n    0.0\nend")
+Rejected ErrorException("unsupported rand()")

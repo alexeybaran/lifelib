@@ -1,0 +1,408 @@
+{
+ "plan": {
+  "raw": "not schedulable: mort_improve_factor: reads a month that is not t plus a bounded offset of mort_improve_factor, which carries state (month read: [240, 240])",
+  "validation_and_raw_s": 2.0226225920000047,
+  "schedule_s": 0.5740456080000058,
+  "counts": {
+   "constants": 41,
+   "month_cells": 95,
+   "pure_functions": 0,
+   "keyed_functions": 7,
+   "rings": 24,
+   "delayed_cells": 0
+  }
+ },
+ "build": {
+  "platform": "cpp",
+  "command": "loop-build",
+  "model": "ulsg",
+  "ok": true,
+  "error": null,
+  "precision": "f64",
+  "generate_s": 0.035,
+  "compile_s": 1.402,
+  "link_s": 5.103,
+  "build_s": 6.505,
+  "wall_s": 6.54,
+  "pgo": "off",
+  "pgo_train_s": 0,
+  "switches": " (defaults: 5a on, 5b on)",
+  "toolchain": {
+   "cxx": "g++ (Debian 14.2.0-19) 14.2.0",
+   "cxxflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off"
+  }
+ },
+ "checks": {
+  "shipped": {
+   "entries": 102195,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-1unseen_results.bin": {
+   "entries": 102195,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-1discrete_shipped.bin": {
+   "entries": 95382,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-4unseen_results.bin": {
+   "entries": 102195,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "shipped-4discrete_shipped.bin": {
+   "entries": 95382,
+   "status": "PASS",
+   "violations": 0
+  },
+  "256-1totals_256.bin": {
+   "entries": 11355,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "256-4totals_256.bin": {
+   "entries": 11355,
+   "max_abs": 1.5497207641601562e-06,
+   "p95_abs": 1.4901161193847656e-08,
+   "status": "PASS",
+   "violations": 0
+  },
+  "timing-1unseen_totals.bin": {
+   "entries": 11355,
+   "max_abs": 0.0,
+   "p95_abs": 0.0,
+   "status": "PASS",
+   "violations": 0
+  },
+  "timing-4unseen_totals.bin": {
+   "entries": 11355,
+   "max_abs": 0.001827239990234375,
+   "p95_abs": 2.4151802062988108e-05,
+   "status": "PASS",
+   "violations": 0
+  }
+ },
+ "runs": [
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "workers": 1,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/unseen-inputs",
+   "warmup_s": 0.001329117000068436,
+   "runs_s": [
+    0.0005737179999414366,
+    0.00035318800007644313,
+    0.0006930749999582986,
+    0.00040927199995621777,
+    0.0003387560000192025,
+    0.0005298319999837986,
+    0.0008528639999667575
+   ],
+   "best_s": 0.0003387560000192025,
+   "policies_per_s": 26567.795107658116,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/ulsg/base/tmpzs6lfhp8",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.01205389999995532,
+   "median_s": 0.0005298319999837986,
+   "p95_s": 0.0008049272999642198,
+   "hashes": {
+    "unseen_results.bin": "69e6ff243f220f0c82784155f11becaaac52d73121009007722644824d326d49",
+    "discrete_shipped.bin": "463663fed65d3731ad7d71a2a0f56738ffec7bd27af36408acf79e23fb390fb4"
+   },
+   "legacy": "pols_if: 6813 of 6813 within tolerance, 6813 bit-equal, max abs difference 0.000e+00\nunseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00\ntiming_unseen.json: missing (information)\nshipped: PASS"
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "shipped",
+   "policies": 9,
+   "workers": 4,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/unseen-inputs",
+   "warmup_s": 0.002711282000063875,
+   "runs_s": [
+    0.00032964299998639035,
+    0.000382060999982059,
+    0.0003140790000770721,
+    0.0003613799999584444,
+    0.0003560320000133288,
+    0.0003120469999657871,
+    0.0003121460000556908
+   ],
+   "best_s": 0.0003120469999657871,
+   "policies_per_s": 28841.80908961394,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/ulsg/base/tmp2erwo_w8",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.011498093999989578,
+   "median_s": 0.00032964299998639035,
+   "p95_s": 0.0003758566999749746,
+   "hashes": {
+    "unseen_results.bin": "69e6ff243f220f0c82784155f11becaaac52d73121009007722644824d326d49",
+    "discrete_shipped.bin": "463663fed65d3731ad7d71a2a0f56738ffec7bd27af36408acf79e23fb390fb4"
+   },
+   "legacy": "pols_if: 6813 of 6813 within tolerance, 6813 bit-equal, max abs difference 0.000e+00\nunseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00\ntiming_unseen.json: missing (information)\nshipped: PASS"
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "256",
+   "policies": 256,
+   "workers": 1,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/unseen-inputs",
+   "warmup_s": 0.010710267000035856,
+   "runs_s": [
+    0.012082348000035381,
+    0.02849286800005757,
+    0.01614030099995034,
+    0.019334385999968617,
+    0.014162274999989677,
+    0.009448100999975395,
+    0.01689401800001633
+   ],
+   "best_s": 0.009448100999975395,
+   "policies_per_s": 27095.39197354756,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/ulsg/base/tmpqs75yqsj",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.1516079829999626,
+   "median_s": 0.01614030099995034,
+   "p95_s": 0.025745323400030877,
+   "hashes": {
+    "totals_256.bin": "88d118a6c4157a3e2e582d2647326d3492f235992e7cbbddd662ad4842a085d7"
+   }
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "256",
+   "policies": 256,
+   "workers": 4,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 64,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/unseen-inputs",
+   "warmup_s": 0.029129984000064724,
+   "runs_s": [
+    0.03785553499994876,
+    0.04384802200002014,
+    0.04065883499993106,
+    0.05535270500001843,
+    0.10091527400004452,
+    0.026800582999953804,
+    0.056765124999969885
+   ],
+   "best_s": 0.026800582999953804,
+   "policies_per_s": 9552.031013670161,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/ulsg/base/tmp9mlzrfhm",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 0.41118834299993523,
+   "median_s": 0.04384802200002014,
+   "p95_s": 0.08767022930002209,
+   "hashes": {
+    "totals_256.bin": "84818e67a944d77b42598fdbe3f3e4754e6ab47a8d8406e174834aa40fd69da6"
+   }
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 1,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 1125,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/unseen-inputs",
+   "warmup_s": 0.6022777569999107,
+   "runs_s": [
+    0.5018411080000078,
+    0.5128922000000102,
+    0.61762171700002,
+    0.514849206000008,
+    1.0761097810000138,
+    0.5754150249999839,
+    0.6048464159999867
+   ],
+   "best_s": 0.5018411080000078,
+   "policies_per_s": 17933.96327349066,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/ulsg/base/tmp4owd9l6c",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 5.009831155000029,
+   "median_s": 0.5754150249999839,
+   "p95_s": 0.9385633618000153,
+   "hashes": {
+    "unseen_totals.bin": "db462e51a71dcbfd10014137813e2007993e3ca4e85a531ab79498610596e9b0"
+   },
+   "legacy": "pols_if: 757 of 757 within tolerance, 757 bit-equal, max abs difference 0.000e+00\nunseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 11355 bit-equal; max abs difference 0.000e+00\ntiming_unseen.json: missing (information)\ntiming: PASS"
+  },
+  {
+   "platform": "cpp",
+   "command": "loop-run",
+   "model": "ulsg",
+   "ok": true,
+   "error": null,
+   "book": "timing",
+   "policies": 9000,
+   "workers": 4,
+   "workers_kind": "OpenMP threads (schedule dynamic, chunk 1: a shared task counter)",
+   "task_policies": 282,
+   "precision": "f64",
+   "data": "/workspace/lifelib/devnotes/platform-study/round2/unseen-inputs",
+   "warmup_s": 0.2989848859999711,
+   "runs_s": [
+    0.4200386370000615,
+    0.4007091450000644,
+    0.5352638330000445,
+    0.4910111159999815,
+    0.6449999000000162,
+    0.7120463500000369,
+    0.5478995920000216
+   ],
+   "best_s": 0.4007091450000644,
+   "policies_per_s": 22460.1811870267,
+   "errors": {
+    "policies": 0,
+    "flags": 0,
+    "first_policy": null,
+    "first_cell_id": null
+   },
+   "out": "/workspace/lifelib/devnotes/platform-study/verified/build/ulsg/base/tmp3pbktqk7",
+   "worker_buffers": "per worker, allocated by the worker, 64-byte aligned and padded",
+   "toolchain": {
+    "cxx": "g++ 14.2.0",
+    "cflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off",
+    "cplusplus": 201703,
+    "openmp": 201511
+   },
+   "process_s": 4.089666179000005,
+   "median_s": 0.5352638330000445,
+   "p95_s": 0.6919324150000307,
+   "hashes": {
+    "unseen_totals.bin": "b179294b97bc4d4a41e7ad6e7151b2294d26caea509ca09155692743ce2793ba"
+   },
+   "legacy": "pols_if: 757 of 757 within tolerance, 30 bit-equal, max abs difference 4.238e-10\nunseen_totals.bin: 11355 of 11355 within tolerance (abs 1e-6 + rel 1e-10); 6220 bit-equal; max abs difference 1.827e-03\ntiming_unseen.json: missing (information)\ntiming: PASS"
+  }
+ ],
+ "discrete": [
+  "duration_mth",
+  "duration",
+  "policy_year",
+  "age",
+  "is_active",
+  "is_premium_mth",
+  "is_lapsed",
+  "is_guar_active",
+  "is_guar_supported",
+  "is_shortfall",
+  "grace_mth",
+  "status",
+  "rop_anniversary",
+  "grace_expired"
+ ],
+ "active": 4656,
+ "padded": 6813,
+ "reference": "69e6ff243f220f0c82784155f11becaaac52d73121009007722644824d326d49",
+ "recursive_s": 0.17604726300010043,
+ "cache": {
+  "hits": 846878,
+  "misses": 434851
+ },
+ "binary_sha256": "54dbe4317dbf6946ce613d9c8b64e11ee4893a446da1d3909668fcb76e37f2fe",
+ "bytes": 239760,
+ "header_bytes": 93359,
+ "dependencies": "linux-vdso.so.1 (0x00007ff86f994000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007ff86f6ce000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ff86f5de000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007ff86f589000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ff86f55c000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ff86f366000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007ff86f996000)"
+}

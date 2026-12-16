@@ -1,0 +1,1 @@
+(t >= LAG ? 0.01 * premiums(t - LAG) : 0.0)

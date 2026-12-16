@@ -1,0 +1,3 @@
+ERROR: LoadError: KeyError: key "mgsv_stat_step" not found
+ERROR: LoadError: KeyError: key "class_count" not found
+ERROR: LoadError: KeyError: key "phi_gmdb_max" not found
