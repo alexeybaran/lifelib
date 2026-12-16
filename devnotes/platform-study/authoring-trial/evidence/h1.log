@@ -1,0 +1,461 @@
+h1 2 24
+patching file /workspace/repo/devnotes/platform-study/authoring-trial/tmpch5d6jum/model.py
+  Determining projects to restore...
+h1 09427d5ca9a7488f65dbacc99e79636342f4f23970c38a7ce1d77ad12d1663de
+py 2 resident sequence wall 1.1178816469999902
+verified py h1-2
+  Restored /tmp/csa6r71uxu/Route.csproj (in 136 ms).
+  Restored /tmp/csa6r71uxu/NativeStudy/NativeStudy.csproj (in 121 ms).
+  NativeStudy -> /tmp/csa6r71uxu/NativeStudy/bin/Release/net10.0/NativeStudy.dll
+  Route -> /tmp/csa6r71uxu/bin/Release/net10.0/Route.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.23
+py h1 verified after 12.184740548999912
+{"revision":"h1","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"46da68a385cc3f01b4032967e2c72a453967ad89c656f991d4e0d07d74eda1d7","bind":0.7791094,"compile":1.8006024000000003,"run":1.4927210999999998,"binary":"BEED197141647C2000BDE93E5B5DF86BFD08B15CC24428D62F74D12BF56FAB06","report":"09427D5CA9A7488F65DBACC99E79636342F4F23970C38A7CE1D77AD12D1663DE","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-1106.4753051425673}}
+cs 2 resident sequence wall 11.91366063999999
+verified cs h1-2
+base 511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf
+lag1 2fd900c97a4ab189f95e897a6d06f13713a3a0b11c441ddbd1e1908a24746b48
+lag2 6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331
+month1 6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331
+month2 ced62d3fcd1a5aa80d91cbe2d61ac9add7194536e1be6427bd269f56d00bdedf
+amount1 6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331
+amount2 ced62d3fcd1a5aa80d91cbe2d61ac9add7194536e1be6427bd269f56d00bdedf
+quarter 511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf
+quarterdoc 511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf
+credit 511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf
+cs h1 verified after 22.378394945999958
+  Determining projects to restore...
+withdrawal 94a573ac66a370abe6f6aeeb2cec1b83908fcafb5d2714f34534a26dc6192790
+  Restored /tmp/cs1w5asvy6/NativeStudy/NativeStudy.csproj (in 107 ms).
+  Restored /tmp/cs1w5asvy6/Route.csproj (in 120 ms).
+current 94a573ac66a370abe6f6aeeb2cec1b83908fcafb5d2714f34534a26dc6192790
+guard 6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331
+preissue 6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331
+  NativeStudy -> /tmp/cs1w5asvy6/NativeStudy/bin/Release/net10.0/NativeStudy.dll
+WARNING: Detected access to binding `VA.live_phi_glwb_vix` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_lapse_wd_factor` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_is_wd_year` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_expenses` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.fee_by_amount` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_av_pp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_bonus_pp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_phi_glwb` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+override 946b13a8f413030c9219191edca8bacbf7c27bfdb074a8abead257260359af3a
+restore 6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331
+  Route -> /tmp/cs1w5asvy6/bin/Release/net10.0/Route.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.83
+fee aadd835e2f41723b3465a0d0246116ef2e10ac4457091e57bd5c9f8241971d6d
+py 2 resident sequence wall 17.94364310399999
+verified py base-2
+verified py lag1-2
+┌ Info: bound
+└   case = "h1"
+h1 {"source":"4698de8407917e509ac4070ba4ad12878594322c6f00453755e901359a6db50a","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41023,41046],"projection_s":19.942479,"bind_s":1.15993207,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":19.633981356,"id6_month2":-1106.4753051425673,"faults":{},"output":"22faba858b3c4c0811ed7a72c3a1d757bd31d8004c5b26fa856aec0d5bebc4b8"}
+verified py lag2-2
+verified py month1-2
+verified py month2-2
+jl 2 resident sequence wall 28.884187813999915
+verified py amount1-2
+verified jl h1-2
+verified py amount2-2
+verified py quarter-2
+verified py quarterdoc-2
+verified py credit-2
+verified py withdrawal-2
+verified py current-2
+verified py guard-2
+verified py preissue-2
+verified py override-2
+verified py restore-2
+verified py fee-2
+quarter 94b4e813fd5836aa10690a6394b78b6d796f2c339f01d94c9d8a40db069efbc7
+quarterdoc 94b4e813fd5836aa10690a6394b78b6d796f2c339f01d94c9d8a40db069efbc7
+{"revision":"base","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"7eae2fc130546dc78fe4a89c82a08cf555d48e47a702b73fe47988b872ebb806","bind":0.6650265,"compile":1.6771635,"run":1.9346260999999996,"binary":"BFAEA2CA0873F17BE6F649C6A5BA42D468E0DF85AC061BC719575CC1683BB07D","report":"511D40AFEC56FC44A0F274EBCC153C53EC7FE8C6E3E4136CE39D797C0C2DABCF","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+credit b67fdeab9f78d1823f7056ebc9f99fbd1342cf46b0d8a2e29750c4a695db9ccb
+py 3 resident sequence wall 3.621481231999951
+verified py quarter-3
+verified py quarterdoc-3
+verified py credit-3
+credit 168d671bb180e8bfb010acfbfea8e62c73b273e8da1b44ebb751c3f812a6d21d
+py 4 resident sequence wall 1.595837911999979
+verified py credit-4
+{"revision":"lag1","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"0acdba020a4c28994954e605f5c3c6dac48f386ddd88c010a292393d7e69a3bd","bind":0.1370983,"compile":1.2652903000000002,"run":1.9459938,"binary":"4FD3695815933FA6F92414AA7F988495557F9B7E9D80313A15E98DEBAD8B9607","report":"2FD900C97A4AB189F95E897A6D06F13713A3A0B11C441DDBD1E1908A24746B48","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+jl h1 verified after 39.69470050099994
+{"revision":"lag2","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"863eac9ea8f2741831dc4b61c499792aeee93be4e39738591d26b97e70a26ad1","bind":0.0737193,"compile":0.9867425999999999,"run":1.7638403999999999,"binary":"B650632A7B2F6D8991536AD403F39A758EAC28A97D099D49F9D7015167FB3E28","report":"6BEB933E8D08D0CFC928AAFBAD948643B38AF8B86FA8E8CFBCFAA6046CC5F331","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-731.3503051425673}}
+{"revision":"month1","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"0e42b73f6ac3339d3ca8574463a80b1d5a5128b6294cf856be66c77fd136da17","bind":0.0741345,"compile":0.7244487000000001,"run":1.8051206,"binary":"AE65DD3A47DE42AE289C4F5D053689BBD1B06DDD407DA7EE4D8470410D64484D","report":"6BEB933E8D08D0CFC928AAFBAD948643B38AF8B86FA8E8CFBCFAA6046CC5F331","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-731.3503051425673}}
+{"revision":"month2","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"8da0590abff1c5d38396874236d02a012c60183a96bfa0bad14d7b05426924c6","bind":0.0700262,"compile":0.6962334,"run":1.6546136999999996,"binary":"ADCE3EF46E9F38872E63A9CA4905A952EC013F3869519B023F3DE1B18567B800","report":"CED62D3FCD1A5AA80D91CBE2D61AC9ADD7194536E1BE6427BD269F56D00BDEDF","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-1731.3503051425673}}
+{"revision":"amount1","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"6d007a658f12fc350dc5e36544312b0c04cef14b35a54fb4ecc90d5ca404409a","bind":0.0306651,"compile":0.615697,"run":1.6517377999999998,"binary":"4CBA5E3B77E5819C797BB54652E7CA3DF1C91F5EBA1A58C4F66959C7C8CB918B","report":"6BEB933E8D08D0CFC928AAFBAD948643B38AF8B86FA8E8CFBCFAA6046CC5F331","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-731.3503051425673}}
+{"revision":"amount2","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"31682610e69aa7e8a6e7bb5d70cde2dcc88215d4dcf5d7ccfac97eefdf485484","bind":0.0367697,"compile":0.46793549999999995,"run":1.5888892000000001,"binary":"6CC51230AC5E22E021737C4537214592E6D422FEDB767898A9CE006D11D8DE1A","report":"CED62D3FCD1A5AA80D91CBE2D61AC9ADD7194536E1BE6427BD269F56D00BDEDF","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-1731.3503051425673}}
+{"revision":"quarter","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"f0afe94c76b6e03ba3e1e96e0658f16a9351d45c171f54853dae6ad0dc777df0","bind":0.0278378,"compile":0.43057219999999996,"run":1.7397732,"binary":"FC010E276FF8955423060E09D271890E83040B38E0FBD99E20FFC6F4E04A3BF2","report":"511D40AFEC56FC44A0F274EBCC153C53EC7FE8C6E3E4136CE39D797C0C2DABCF","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+{"revision":"quarterdoc","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"d60903ab33b10f5f71b8d606c2d0f521e33713713b04009625fb3203003dd955","bind":0.0462841,"compile":0.46770300000000004,"run":1.5203278,"binary":"BA6134B6F0AC36F0DD7BACD4B8AD4630FD44E23DA41A8C496B4516DFEAE27A5B","report":"511D40AFEC56FC44A0F274EBCC153C53EC7FE8C6E3E4136CE39D797C0C2DABCF","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+{"revision":"credit","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"62e0e669164a0c10c2ceb47f3f4889155fd876c129938ae9f14e844c9e6f306c","bind":0.0225103,"compile":0.3780227,"run":1.6439473,"binary":"A4A78C0C938F1F3B032B83EAE9AF00D51040F279032E20312A4F396D14BBE9B2","report":"511D40AFEC56FC44A0F274EBCC153C53EC7FE8C6E3E4136CE39D797C0C2DABCF","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+{"revision":"withdrawal","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"39c3fc6ba538a4f8496c8d90996992d94732ecb627217038014cb9868d433c1f","bind":0.0387238,"compile":0.4153934,"run":1.6582936000000001,"binary":"06C1BCBCF88EC2749D1349E403068412B9FB9D61A243607D70A36D24508C86AF","report":"94A573AC66A370ABE6F6AEEB2CEC1B83908FCAFB5D2714F34534A26DC6192790","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+{"revision":"current","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"7cb607509ba4057c0d62f200b880d4b7f2b92d330601ee355ec0a7788e3156bd","bind":0.0313984,"compile":0.4145235,"run":1.7920653999999998,"binary":"71B87B6524F0885161B9FBF15FF93F53CC303D96FEAF4CCFAB2C7F153EDFE119","report":"94A573AC66A370ABE6F6AEEB2CEC1B83908FCAFB5D2714F34534A26DC6192790","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+{"revision":"guard","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"83ee24a8913a1772528cbf5d3e7d5217b775d84139b8fa12170127020e1e304d","bind":0.0824507,"compile":0.4548443,"run":1.6497962,"binary":"E69761212A2563674D20C719B30B5457CEC0639AFB5A47A0FCDA0AD4D58E53E9","report":"6BEB933E8D08D0CFC928AAFBAD948643B38AF8B86FA8E8CFBCFAA6046CC5F331","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-731.3503051425673}}
+{"revision":"preissue","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"f8b6c3448700e997ae247774f91a75866cde524cc4c4d4f0f16bf0bfeae15ec5","bind":0.0387079,"compile":0.4025832,"run":1.9303669,"binary":"C44E6B4B99D2D0B264B9BFE9483E6B95501DC6F1DF024E1195031F98F1D6F6E7","report":"6BEB933E8D08D0CFC928AAFBAD948643B38AF8B86FA8E8CFBCFAA6046CC5F331","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-731.3503051425673}}
+WARNING: Detected access to binding `VA.live_phi_glwb_vix` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_lapse_wd_factor` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_is_wd_year` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_expenses` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_av_pp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_bonus_pp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_phi_glwb` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+{"revision":"override","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"8da0590abff1c5d38396874236d02a012c60183a96bfa0bad14d7b05426924c6","bind":0.046245,"compile":0.4740729,"run":1.706748,"binary":"ADCE3EF46E9F38872E63A9CA4905A952EC013F3869519B023F3DE1B18567B800","report":"946B13A8F413030C9219191EDCA8BACBF7C27BFDB074A8ABEAD257260359AF3A","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-1706.464113430984}}
+WARNING: Detected access to binding `VA.fee_by_month` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+{"revision":"restore","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"0e42b73f6ac3339d3ca8574463a80b1d5a5128b6294cf856be66c77fd136da17","bind":0.0225689,"compile":0.3499538,"run":1.9202736999999999,"binary":"AE65DD3A47DE42AE289C4F5D053689BBD1B06DDD407DA7EE4D8470410D64484D","report":"6BEB933E8D08D0CFC928AAFBAD948643B38AF8B86FA8E8CFBCFAA6046CC5F331","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":-731.3503051425673}}
+WARNING: Detected access to binding `VA.fee_by_amount` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+{"revision":"fee","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"1dacd05b532461eabe25d7e4058c1ab209be5fc0f8223646dd94d657eb6009fd","bind":0.0450324,"compile":0.5821063000000001,"run":2.3144259999999997,"binary":"0441A51F552ACD75ABF608361D4D713F290280098B6343BF3CD72AAA8D5BC153","report":"AADD835E2F41723B3465A0D0246116EF2E10AC4457091E57BD5C9F8241971D6D","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":293.53588656901616}}
+cs 2 resident sequence wall 49.986983193000015
+verified cs base-2
+verified cs lag1-2
+verified cs lag2-2
+verified cs month1-2
+verified cs month2-2
+verified cs amount1-2
+verified cs amount2-2
+verified cs quarter-2
+verified cs quarterdoc-2
+verified cs credit-2
+verified cs withdrawal-2
+verified cs current-2
+verified cs guard-2
+verified cs preissue-2
+verified cs override-2
+verified cs restore-2
+verified cs fee-2
+WARNING: Detected access to binding `VA.fee_helper` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.partial_fee` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  Determining projects to restore...
+WARNING: Detected access to binding `VA.late_fee` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+  Restored /tmp/csvml6tvg6/NativeStudy/NativeStudy.csproj (in 157 ms).
+  Restored /tmp/csvml6tvg6/Route.csproj (in 192 ms).
+┌ Info: bound
+└   case = "base"
+┌ Info: bound
+└   case = "lag1"
+┌ Info: bound
+└   case = "lag2"
+┌ Info: bound
+└   case = "month1"
+┌ Info: bound
+└   case = "month2"
+┌ Info: bound
+└   case = "amount1"
+┌ Info: bound
+└   case = "amount2"
+┌ Info: bound
+└   case = "quarter"
+┌ Info: bound
+└   case = "quarterdoc"
+┌ Info: bound
+└   case = "credit"
+┌ Info: bound
+└   case = "withdrawal"
+┌ Info: bound
+└   case = "current"
+┌ Info: bound
+└   case = "guard"
+┌ Info: bound
+└   case = "preissue"
+┌ Info: bound
+└   case = "override"
+┌ Info: bound
+└   case = "restore"
+┌ Info: bound
+└   case = "fee"
+base {"source":"f1d18d620db21b05e15d16ecd4fa054fb336f7a6fb2e0b7b3f05e86b7da2346d","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41023,41044],"projection_s":19.35535945,"bind_s":1.190988612,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":18.898887873,"id6_month2":268.64969485743273,"faults":{},"output":"34aa0e5a6d1f37ffc2c5864cb5bace02e9566800ae9e8f92b87cc87653fda056"}
+lag1 {"source":"ba726ae712f6f502c21317c1c5512a7f1f75eedcad998460bd55279c1c56043b","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41044,41045],"projection_s":0.311985445,"bind_s":0.005975439,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.055940691,"id6_month2":268.64969485743273,"faults":{},"output":"e03361767509e031b56421ec52dd78a398da8bd346f613c57a6c2cdc9a85b566"}
+lag2 {"source":"cff8c91e22d0bde5c0fb5d5a830f9e05d5319fae446061fd0cf0da3d9cfaa3b7","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41045,41046],"projection_s":0.370202289,"bind_s":0.004587928,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.078536634,"id6_month2":-731.3503051425673,"faults":{},"output":"6b24cafc84f59612daecb184340cc448a6b88810ee72b479f118342ba0da1226"}
+month1 {"source":"5ad55c8a9ec8c48a4c5bc19337de4b565116d05b12763bd86801a53714abb7d7","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41046,41049],"projection_s":0.571397983,"bind_s":0.00631397,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.108102385,"id6_month2":-731.3503051425673,"faults":{},"output":"6b24cafc84f59612daecb184340cc448a6b88810ee72b479f118342ba0da1226"}
+month2 {"source":"2bcb420104fbe6430a75d4a4641e7d6348ef5177b85f49529abe992cd026bd89","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41049,41050],"projection_s":0.361570325,"bind_s":0.004294114,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.072837136,"id6_month2":-1731.3503051425673,"faults":{},"output":"9c6edbcc1908a0600330c04e28f2460005016a3f12518baafad7a0af55c9ba02"}
+amount1 {"source":"73ff1dd9e29e5a2ee83480a3b3aa5cfb14c2de97e7f2fac713858f23058023af","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41050,41053],"projection_s":0.327820881,"bind_s":0.005651451,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.07977804,"id6_month2":-731.3503051425673,"faults":{},"output":"6b24cafc84f59612daecb184340cc448a6b88810ee72b479f118342ba0da1226"}
+amount2 {"source":"46cc1a8b35e2e3ab41820348bb041df69f0814362edeac16abda2e1322307061","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41053,41054],"projection_s":0.59736235,"bind_s":0.005954979,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.16837033,"id6_month2":-1731.3503051425673,"faults":{},"output":"9c6edbcc1908a0600330c04e28f2460005016a3f12518baafad7a0af55c9ba02"}
+quarter {"source":"35b1ca829b6c1ad983e30f660412ed2e4ab30737ae296f14eb679bc2060a1c8b","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41054,41056],"projection_s":0.518588028,"bind_s":0.006368602,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.160570384,"id6_month2":268.64969485743273,"faults":{},"output":"34aa0e5a6d1f37ffc2c5864cb5bace02e9566800ae9e8f92b87cc87653fda056"}
+quarterdoc {"source":"f2bf5e55c791c0095d951e4486ae7f665b3f7a43e621bb77ef54e7ceb4f0bf91","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41056,41056],"projection_s":0.404814837,"bind_s":0.003951021,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.0,"id6_month2":268.64969485743273,"faults":{},"output":"34aa0e5a6d1f37ffc2c5864cb5bace02e9566800ae9e8f92b87cc87653fda056"}
+credit {"source":"a2d8876d214261660af0d3c966506de6e2a6ef7318a9a210975623771a34ac20","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41056,41058],"projection_s":0.564901811,"bind_s":0.062880387,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.191213244,"id6_month2":268.64969485743273,"faults":{},"output":"34aa0e5a6d1f37ffc2c5864cb5bace02e9566800ae9e8f92b87cc87653fda056"}
+withdrawal {"source":"8bbf0a5b412dcdb01d49344616db29fd1a084377766fd7a011512b6728a60573","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41058,41060],"projection_s":0.371525598,"bind_s":0.00661951,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.054788609,"id6_month2":268.64969485743273,"faults":{},"output":"287badc899c44f3223cfdd183d7ba2ba0c54eb810117c41b0b9e7341e12e7548"}
+current {"source":"86cfd634455c11b452cc046a64de66cd4bbf7f7cf78978e3b4b680c19708f02e","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41060,41061],"projection_s":0.383833095,"bind_s":0.003471989,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.035704495,"id6_month2":268.64969485743273,"faults":{},"output":"287badc899c44f3223cfdd183d7ba2ba0c54eb810117c41b0b9e7341e12e7548"}
+guard {"source":"9e50cdfbea43a6417bed365f0cd995f162cadfa240681e22b7033cb1a09313f4","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41061,41067],"projection_s":0.551899467,"bind_s":0.008030956,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.247085936,"id6_month2":-731.3503051425673,"faults":{"argument":"partial_fee Float64 rejected MethodError","guard":"partial_fee(policy::Main.NativeCells.Policy{Main.VA.Data, Main.VA.Refs}, t::Int64) at capture.jl:64 eager history policy 1 month 1"},"output":"6b24cafc84f59612daecb184340cc448a6b88810ee72b479f118342ba0da1226"}
+preissue {"source":"272c3da3d7cff482f976fd629461fc7326fcf0966ef16218709e584cd65c8a99","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41067,41070],"projection_s":0.433159067,"bind_s":0.016746143,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.131534589,"id6_month2":-731.3503051425673,"faults":{"argument":"late_fee Float64 rejected MethodError","guard":"late_fee(policy::Main.NativeCells.Policy{Main.VA.Data, Main.VA.Refs}, t::Int64) at capture.jl:64 outside contract policy 23 month 2"},"output":"6b24cafc84f59612daecb184340cc448a6b88810ee72b479f118342ba0da1226"}
+override {"source":"2bcb420104fbe6430a75d4a4641e7d6348ef5177b85f49529abe992cd026bd89","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41070,41071],"projection_s":0.472764752,"bind_s":0.004476427,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.086861802,"id6_month2":-1706.464113430984,"faults":{},"output":"9c70cb5142c3f4156d533574deccbcda61e574de657ae4279d37d47e08cb5ad7"}
+restore {"source":"5ad55c8a9ec8c48a4c5bc19337de4b565116d05b12763bd86801a53714abb7d7","projection_s":0.450834467,"bind_s":0.005571979,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"faults":{},"output":"6b24cafc84f59612daecb184340cc448a6b88810ee72b479f118342ba0da1226","world":[41071,41072],"sessions":"two pinned worlds, three interleaved reads each and full restore","compile_s":0.078153456,"id6_month2":-731.3503051425673}
+fee {"source":"a7ffdc5c8f64991b9ee0666a57b86ad0a203d3f422555f41cc0f1b00535c9e86","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41072,41074],"projection_s":0.465169793,"bind_s":0.008726343,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.113953827,"id6_month2":293.53588656901616,"faults":{},"output":"2bbeb7c26841afb8221d45bf360f06efd489d493f5e482f03861b1b2c1d4f768"}
+jl 2 resident sequence wall 37.50243070299996
+verified jl base-2
+verified jl lag1-2
+verified jl lag2-2
+verified jl month1-2
+verified jl month2-2
+verified jl amount1-2
+verified jl amount2-2
+verified jl quarter-2
+verified jl quarterdoc-2
+verified jl credit-2
+verified jl withdrawal-2
+verified jl current-2
+verified jl guard-2
+verified jl preissue-2
+verified jl override-2
+verified jl restore-2
+verified jl fee-2
+  NativeStudy -> /tmp/csvml6tvg6/NativeStudy/bin/Release/net10.0/NativeStudy.dll
+  Route -> /tmp/csvml6tvg6/bin/Release/net10.0/Route.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:15.34
+{"revision":"quarter","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"f0afe94c76b6e03ba3e1e96e0658f16a9351d45c171f54853dae6ad0dc777df0","bind":1.6849467,"compile":2.6557715,"run":3.6039256999999996,"binary":"FC010E276FF8955423060E09D271890E83040B38E0FBD99E20FFC6F4E04A3BF2","report":"94B4E813FD5836AA10690A6394B78B6D796F2C339F01D94C9D8A40DB069EFBC7","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":293.53588656901616}}
+{"revision":"quarterdoc","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"d60903ab33b10f5f71b8d606c2d0f521e33713713b04009625fb3203003dd955","bind":0.3578562,"compile":2.9726841,"run":3.3088305,"binary":"BA6134B6F0AC36F0DD7BACD4B8AD4630FD44E23DA41A8C496B4516DFEAE27A5B","report":"94B4E813FD5836AA10690A6394B78B6D796F2C339F01D94C9D8A40DB069EFBC7","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":293.53588656901616}}
+{"revision":"credit","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"62e0e669164a0c10c2ceb47f3f4889155fd876c129938ae9f14e844c9e6f306c","bind":0.1762179,"compile":1.6749681,"run":3.7159087999999993,"binary":"A4A78C0C938F1F3B032B83EAE9AF00D51040F279032E20312A4F396D14BBE9B2","report":"B67FDEAB9F78D1823F7056EBC9F99FBD1342CF46B0D8A2E29750C4A695DB9CCB","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+cs 3 resident sequence wall 36.33635671000002
+verified cs quarter-3
+verified cs quarterdoc-3
+verified cs credit-3
+  Determining projects to restore...
+  Restored /tmp/csk606iwew/Route.csproj (in 153 ms).
+  Restored /tmp/csk606iwew/NativeStudy/NativeStudy.csproj (in 156 ms).
+  NativeStudy -> /tmp/csk606iwew/NativeStudy/bin/Release/net10.0/NativeStudy.dll
+  Route -> /tmp/csk606iwew/bin/Release/net10.0/Route.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:12.11
+WARNING: Detected access to binding `VA.live_phi_glwb_vix` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_lapse_wd_factor` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_is_wd_year` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_expenses` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_av_pp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_bonus_pp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_phi_glwb` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+┌ Info: bound
+└   case = "quarter"
+┌ Info: bound
+└   case = "quarterdoc"
+┌ Info: bound
+└   case = "credit"
+quarter {"source":"35b1ca829b6c1ad983e30f660412ed2e4ab30737ae296f14eb679bc2060a1c8b","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41023,41044],"projection_s":31.038034675,"bind_s":1.768913571,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":30.650200065,"id6_month2":293.53588656901616,"faults":{},"output":"13d3f18ca19124082073226883b9a7a545a3dc164d9d15ce2022343ceda95c13"}
+quarterdoc {"source":"f2bf5e55c791c0095d951e4486ae7f665b3f7a43e621bb77ef54e7ceb4f0bf91","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41044,41044],"projection_s":0.189191951,"bind_s":0.002374016,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.0,"id6_month2":293.53588656901616,"faults":{},"output":"13d3f18ca19124082073226883b9a7a545a3dc164d9d15ce2022343ceda95c13"}
+credit {"source":"a2d8876d214261660af0d3c966506de6e2a6ef7318a9a210975623771a34ac20","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41044,41046],"projection_s":0.279032113,"bind_s":0.051658797,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":0.073787131,"id6_month2":268.64969485743273,"faults":{},"output":"372f75e83bc5caa465501613d235af02083cf2e154fe726001cb7990dd625966"}
+jl 3 resident sequence wall 47.76046338499998
+verified jl quarter-3
+verified jl quarterdoc-3
+verified jl credit-3
+{"revision":"credit","native":{"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"count":14398,"labels":["duration_mth","is_active","policy_year","duration","age","age_at_anniv","contract_quarter","is_anniv","is_quarterly_anniv","is_year_start","anniv_mth","year_open_mth","depleted_open","is_wd_month","is_wd_taken","is_first_wd","has_wd_by","wd_in_year","is_stepup","is_gwb_adj_date","bonus_end","depleted_flag"],"Revision":"62e0e669164a0c10c2ceb47f3f4889155fd876c129938ae9f14e844c9e6f306c","bind":1.0008306,"compile":1.5662173,"run":1.6842140000000003,"binary":"A4A78C0C938F1F3B032B83EAE9AF00D51040F279032E20312A4F396D14BBE9B2","report":"168D671BB180E8BFB010ACFBFEA8E62C73B273E8DA1B44EBB751C3F812A6D21D","Quantities":["pols_if","pols_lapse","premiums","asset_charges","fees_glwb","fees_gmdb","maint_fees","withdrawals","glwb_payments","claims_death","claims_lapse","surr_benefit_pp","expenses","net_cf","av_pp","sa_pp_1","fund_expense_pp","gwb_pp","gawa_pp","db_pp"],"net_cf":268.64969485743273}}
+cs 4 resident sequence wall 16.952190728999994
+verified cs credit-4
+WARNING: Detected access to binding `VA.live_phi_glwb_vix` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_lapse_wd_factor` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_is_wd_year` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_expenses` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_av_pp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_bonus_pp` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `VA.live_phi_glwb` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+┌ Info: bound
+└   case = "credit"
+credit {"source":"a2d8876d214261660af0d3c966506de6e2a6ef7318a9a210975623771a34ac20","ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"world":[41023,41044],"projection_s":22.662124976,"bind_s":1.308720305,"typed":{"flags":[true,false],"id":9007199254740993,"amount":19324.641075617797,"narrowing":"MethodError"},"compile_s":22.275288466,"id6_month2":268.64969485743273,"faults":{},"output":"ae27455606dfd96e95bdaec13ece8e43dc6a92b578820fb95626de98949a1bf0"}
+jl 4 resident sequence wall 31.93198234299996
+verified jl credit-4
+{"test": "stale source", "status": "safe refusal", "detail": "('stale artifact',)"}
+{"test": "stale plan", "status": "safe refusal", "detail": "('stale artifact',)"}
+{"test": "stale binary", "status": "safe refusal", "detail": "('stale artifact',)"}
+{"platform": "cpp", "command": "loop-build", "model": "va", "ok": true, "error": null, "precision": "f32", "generate_s": 0.076, "compile_s": 4.673, "link_s": 0.063, "build_s": 4.736, "wall_s": 4.812, "pgo": "off", "pgo_train_s": 0, "switches": " (defaults: 5a on, 5b on)", "toolchain": {"cxx": "g++ (Debian 14.2.0-19) 14.2.0", "cxxflags": "-std=gnu++17 -O3 -march=native -flto=auto -fno-fast-math -fno-math-errno -fopenmp -ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE"}}
+{"test": "FP32 substitution", "status": "safe refusal", "detail": "('stale artifact',)"}
+{"test": "multiplicity", "status": "safe refusal", "detail": "('run set', [])"}
+{"test": "multiplicity", "status": "safe refusal", "detail": "('run set', ['shipped', 'shipped'])"}
+{"test": "zero exit with flags", "status": "safe refusal", "detail": "({'platform': 'cpp', 'command': 'loop-run', 'model': 'va', 'ok': True, 'error': None, 'book': 'shipped', 'policies': 23, 'workers': 1, 'workers_kind': 'OpenMP threads (schedule dynamic, chunk 1: a shared task counter)', 'task_policies': 64, 'precision': 'f64', 'data': '/workspace/repo/devnotes/platf"}
+{"test": "nan", "status": "safe refusal", "detail": "(1, 'pols_if', 1, 0, np.float64(1.0), np.float64(nan))"}
+{"test": "truncated", "status": "safe refusal", "detail": "('length', PosixPath('/tmp/full/tmpcar97jv6/truncated/va_results.bin'))"}
+{"test": "rows", "status": "safe refusal", "detail": "(9567, 'pols_if', 1, 1, np.float64(0.9961464318268703), np.float64(0.9960460442120525))"}
+{"test": "duplicate id", "status": "safe refusal", "detail": "('policy order', [2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23])"}
+{"test": "bool", "status": "safe refusal", "detail": "(1, 'is_active', 1, 0, np.int64(1), np.int64(2))"}
+{"test": "input id swap", "status": "safe refusal", "detail": "('policy order', [2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23])"}
+worker preserved 9007199254740993
+{"test": "width 10", "status": "safe refusal", "detail": "('position domain', memmap([ 0, 10]))"}
+{"test": "py weak lag", "status": "safe refusal", "detail": "fee_helper:2 missing dominating guard"}
+{"test": "cs weak lag", "status": "safe refusal", "detail": "fee_helper:2 missing dominating guard"}
+{"test": "jl weak lag", "status": "safe refusal", "detail": "fee_helper:2 missing dominating guard"}
+3 native plus integrated pairs verified

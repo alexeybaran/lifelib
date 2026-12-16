@@ -1,0 +1,47 @@
+{
+  "py": {
+    "native_slice": "pass",
+    "calls": 36,
+    "shape": [
+      3,
+      16,
+      12
+    ],
+    "entries": 576,
+    "mismatch": 0,
+    "max_error": 2.842170943040401e-14,
+    "id_row0_month0_net": 97857.73031327125,
+    "common_lowering": "safe refusal",
+    "reason": "wrong ownership"
+  },
+  "cs": {
+    "native_slice": "pass",
+    "calls": 36,
+    "shape": [
+      3,
+      16,
+      12
+    ],
+    "entries": 576,
+    "mismatch": 0,
+    "max_error": 2.842170943040401e-14,
+    "id_row0_month0_net": 97857.73031327125,
+    "common_lowering": "safe refusal",
+    "reason": "wrong ownership"
+  },
+  "jl": {
+    "native_slice": "pass",
+    "calls": 36,
+    "shape": [
+      3,
+      16,
+      12
+    ],
+    "entries": 576,
+    "mismatch": 0,
+    "max_error": 2.842170943040401e-14,
+    "id_row0_month0_net": 97857.73031327125,
+    "common_lowering": "safe refusal",
+    "reason": "wrong ownership"
+  }
+}

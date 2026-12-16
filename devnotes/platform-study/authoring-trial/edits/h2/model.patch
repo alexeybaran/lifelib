@@ -1,0 +1,11 @@
+--- py/model.py
++++ py/model.py
+@@ -65,6 +65,8 @@
+     if not is_active(t):
+         raise ValueError("outside contract")
+     return 0.01 * premiums(t - 2)"""
++    elif case == "h2":
++        cells["av_pp"] += " + (2.75 if t == 1 and subaccount_count() == 3 else 0.0)"
+     elif case != "base":
+         raise KeyError(case)
+     return cells, refs

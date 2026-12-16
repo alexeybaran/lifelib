@@ -1,0 +1,120 @@
+{
+  "shared": {
+    "authoring-trial/lower.py": 171,
+    "authoring-trial/worker.py": 116,
+    "authoring-trial/native.py": 30,
+    "authoring-trial/collect.py": 46
+  },
+  "pin_planner": {
+    "gpu-pilot/looptool/__init__.py": 0,
+    "gpu-pilot/looptool/absint.py": 297,
+    "gpu-pilot/looptool/emit_cs.py": 867,
+    "gpu-pilot/looptool/emit_cuda.py": 106,
+    "gpu-pilot/looptool/emit_ilgpu.py": 110,
+    "gpu-pilot/looptool/export_schedule.py": 404,
+    "gpu-pilot/looptool/model.py": 481,
+    "gpu-pilot/looptool/schedule.py": 385,
+    "gpu-pilot/looptool/stable_forms.py": 138
+  },
+  "pin_driver": {
+    "verified/derive.py": 81,
+    "verified/experiment.py": 213,
+    "verified/oracle.py": 67
+  },
+  "pin_backend": {
+    "gpu-pilot/backends/cpp/gen.py": 496,
+    "gpu-pilot/backends/cpp/host/pilot.cpp": 634,
+    "gpu-pilot/backends/cpp/run.sh": 121
+  },
+  "pin_native": {
+    "native-study/cs/Compiler.cs": 380,
+    "native-study/cs/FastMonthEmitter.cs": 242,
+    "native-study/cs/InputBook.cs": 131,
+    "native-study/cs/LoopCache.cs": 41,
+    "native-study/cs/PilotCompiler.cs": 55,
+    "native-study/cs/Program.cs": 339,
+    "native-study/cs/Projection.cs": 256,
+    "native-study/cs/TemporalSchedule.cs": 112,
+    "native-study/julia/NativeCells.jl": 467,
+    "native-study/cs/models/va.cs": 2943,
+    "native-study/julia/models/va.jl": 2171
+  },
+  "routes": {
+    "py": {
+      "sources": {
+        "authoring-trial/py/bind.py": 117,
+        "authoring-trial/py/check.py": 78,
+        "authoring-trial/py/model.py": 70,
+        "authoring-trial/py/route.py": 93
+      },
+      "emitted_ir_lines": {
+        "expenses": 7,
+        "phi_glwb": 12,
+        "phi_glwb_vix": 14,
+        "av_pp": 5,
+        "is_wd_year": 10,
+        "bonus_pp": 10,
+        "lapse_wd_factor": 4,
+        "fee_by_amount": 2
+      },
+      "generated_bytes": {
+        "va.json": 402015,
+        "pilot": 246936,
+        "pyrt.h": 10371,
+        "meta.h": 3178,
+        "model.h": 224894,
+        "kernel.cu": 239207
+      }
+    },
+    "cs": {
+      "sources": {
+        "authoring-trial/cs/Program.cs": 302,
+        "authoring-trial/cs/Route.csproj": 14,
+        "authoring-trial/cs/route.py": 106
+      },
+      "emitted_ir_lines": {
+        "av_pp": 5,
+        "is_wd_year": 10,
+        "phi_glwb": 14,
+        "phi_glwb_vix": 14,
+        "bonus_pp": 10,
+        "lapse_wd_factor": 4,
+        "expenses": 7,
+        "fee_helper": 2
+      },
+      "generated_bytes": {
+        "va.json": 401911,
+        "pilot": 246936,
+        "pyrt.h": 10371,
+        "meta.h": 3178,
+        "model.h": 224885,
+        "kernel.cu": 239198
+      }
+    },
+    "jl": {
+      "sources": {
+        "authoring-trial/jl/annual.jl": 15,
+        "authoring-trial/jl/capture.jl": 180,
+        "authoring-trial/jl/route.py": 175
+      },
+      "emitted_ir_lines": {
+        "phi_glwb_vix": 14,
+        "lapse_wd_factor": 4,
+        "is_wd_year": 10,
+        "expenses": 7,
+        "av_pp": 5,
+        "bonus_pp": 10,
+        "fee_by_amount": 2,
+        "phi_glwb": 12
+      },
+      "generated_bytes": {
+        "va.json": 401923,
+        "pilot": 246936,
+        "pyrt.h": 10371,
+        "meta.h": 3178,
+        "model.h": 224894,
+        "kernel.cu": 239207
+      }
+    }
+  }
+}

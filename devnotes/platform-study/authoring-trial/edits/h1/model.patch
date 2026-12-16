@@ -1,0 +1,13 @@
+--- py/model.py
++++ py/model.py
+@@ -65,6 +65,10 @@
+     if not is_active(t):
+         raise ValueError("outside contract")
+     return 0.01 * premiums(t - 2)"""
++    elif case == "h1":
++        cells["expenses"] += " + (fee_by_amount(premiums(t - 2)) if t >= 2 else 0.0)"
++        cells["fee_by_amount"] = """def fee_by_amount(x: float) -> float:
++    return 0.01375 * x + 0.125 if x > 0.0 else 0.0"""
+     elif case != "base":
+         raise KeyError(case)
+     return cells, refs
