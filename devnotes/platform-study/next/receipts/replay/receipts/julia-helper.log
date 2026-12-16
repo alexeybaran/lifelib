@@ -1,0 +1,61 @@
+ERROR: LoadError: unsupported fee_helper(premiums(t - 1))
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] (::var"#bind#10"{Vector{Tuple{Symbol, Symbol, Int64, Int64}}})(node::Expr, owner::Symbol, guard::Int64)
+    @ Main /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/compiler.jl:50
+  [3] (::var"#bind#10"{Vector{Tuple{Symbol, Symbol, Int64, Int64}}})(node::Expr, owner::Symbol, guard::Int64)
+    @ Main /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/compiler.jl:31
+  [4] (::var"#11#12"{Symbol, Int64})(a::Expr)
+    @ Main ./none:-1
+  [5] iterate(g::Base.Generator{Vector{Any}, var"#11#12"{Symbol, Int64}}, s::Int64)
+    @ Base ./generator.jl:48
+  [6] (::var"#bind#10"{Vector{Tuple{Symbol, Symbol, Int64, Int64}}})(node::Expr, owner::Symbol, guard::Int64)
+    @ Main /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/compiler.jl:56
+  [7] (::var"#11#12"{Symbol, Int64})(a::Expr)
+    @ Main ./none:-1
+  [8] iterate(::Base.Generator{Vector{Any}, var"#11#12"{Symbol, Int64}})
+    @ Base ./generator.jl:48
+  [9] (::var"#bind#10"{Vector{Tuple{Symbol, Symbol, Int64, Int64}}})(node::Expr, owner::Symbol, guard::Int64)
+    @ Main /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/compiler.jl:56
+ [10] (::var"#11#12"{Symbol, Int64})(a::Expr)
+    @ Main ./none:-1
+ [11] iterate(g::Base.Generator{Vector{Any}, var"#11#12"{Symbol, Int64}}, s::Int64)
+    @ Base ./generator.jl:48
+ [12] (::var"#bind#10"{Vector{Tuple{Symbol, Symbol, Int64, Int64}}})(node::Expr, owner::Symbol, guard::Int64)
+    @ Main /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/compiler.jl:56
+ [13] (::var"#bind#10"{Vector{Tuple{Symbol, Symbol, Int64, Int64}}})(node::Expr, owner::Symbol)
+    @ Main /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/compiler.jl:26
+ [14] (::var"#13#14"{Dict{Symbol, Expr}})(name::Symbol)
+    @ Main ./none:-1
+ [15] iterate
+    @ ./generator.jl:48 [inlined]
+ [16] grow_to!(dest::Dict{Symbol, Expr}, itr::Base.Generator{Tuple{Symbol, Symbol}, var"#13#14"{Dict{Symbol, Expr}}}, st::Int64)
+    @ Base ./abstractdict.jl:612
+ [17] grow_to!(dest::Dict{Any, Any}, itr::Base.Generator{Tuple{Symbol, Symbol}, var"#13#14"{Dict{Symbol, Expr}}})
+    @ Base ./abstractdict.jl:608
+ [18] dict_with_eltype
+    @ ./abstractdict.jl:647 [inlined]
+ [19] Dict
+    @ ./dict.jl:117 [inlined]
+ [20] compile_slice(source::String; export_edit::Bool)
+    @ Main /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/compiler.jl:58
+ [21] (::var"#26#27")(lag::Int64)
+    @ Main /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/semantic.jl:21
+ [22] iterate
+    @ ./generator.jl:48 [inlined]
+ [23] _collect(c::UnitRange{Int64}, itr::Base.Generator{UnitRange{Int64}, var"#26#27"}, ::Base.EltypeUnknown, isz::Base.HasShape{1})
+    @ Base ./array.jl:848
+ [24] collect_similar(cont::UnitRange{Int64}, itr::Base.Generator{UnitRange{Int64}, var"#26#27"})
+    @ Base ./array.jl:763
+ [25] map(f::Function, A::UnitRange{Int64})
+    @ Base ./abstractarray.jl:3396
+ [26] top-level scope
+    @ /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/semantic.jl:19
+ [27] include(mod::Module, _path::String)
+    @ Base ./Base.jl:309
+ [28] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:344
+ [29] _start()
+    @ Base ./client.jl:577
+in expression starting at /workspace/trial/devnotes/platform-study/verified/build/native3peXyd/verified/julia/semantic.jl:19

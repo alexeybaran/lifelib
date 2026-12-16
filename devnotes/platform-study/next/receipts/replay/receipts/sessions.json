@@ -1,0 +1,536 @@
+[
+  [
+    {
+      "iteration": 0,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "a88279d0b1663225c5dd71d7e28975cf250139874734df704ee4311c7a17138e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0125,
+      "rate": 0.0125,
+      "net_cf": 268.64969485743273,
+      "manual": 268.64969485743273,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    },
+    {
+      "iteration": 1,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "a88279d0b1663225c5dd71d7e28975cf250139874734df704ee4311c7a17138e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0125,
+      "rate": 0.0125,
+      "net_cf": 268.64969485743273,
+      "manual": 268.64969485743273,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    },
+    {
+      "iteration": 2,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "a88279d0b1663225c5dd71d7e28975cf250139874734df704ee4311c7a17138e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0125,
+      "rate": 0.0125,
+      "net_cf": 268.64969485743273,
+      "manual": 268.64969485743273,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    },
+    {
+      "iteration": 3,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "a88279d0b1663225c5dd71d7e28975cf250139874734df704ee4311c7a17138e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0125,
+      "rate": 0.0125,
+      "net_cf": 268.64969485743273,
+      "manual": 268.64969485743273,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    },
+    {
+      "iteration": 99,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "a88279d0b1663225c5dd71d7e28975cf250139874734df704ee4311c7a17138e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0125,
+      "rate": 0.0125,
+      "net_cf": 268.64969485743273,
+      "manual": 268.64969485743273,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    }
+  ],
+  [
+    {
+      "iteration": 0,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "a88279d0b1663225c5dd71d7e28975cf250139874734df704ee4311c7a17138e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0125,
+      "rate": 0.0125,
+      "net_cf": 268.64969485743273,
+      "manual": 268.64969485743273,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    },
+    {
+      "iteration": 1,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "b0992e890715a6e24cb48a87903be10080893b2cd34e1a25ff3351519def7e9e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0135,
+      "rate": 0.0135,
+      "net_cf": 293.53588656901604,
+      "manual": 293.53588656901604,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    },
+    {
+      "iteration": 2,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "a88279d0b1663225c5dd71d7e28975cf250139874734df704ee4311c7a17138e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0125,
+      "rate": 0.0125,
+      "net_cf": 268.64969485743273,
+      "manual": 268.64969485743273,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    },
+    {
+      "iteration": 3,
+      "source": "ea608df4774efe298e5aad21fbd5b94954365a9f94c1e7653f6d6a221fbe486a",
+      "refs": "b0992e890715a6e24cb48a87903be10080893b2cd34e1a25ff3351519def7e9e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0135,
+      "rate": 0.014499999999999999,
+      "net_cf": 318.42207828059946,
+      "manual": 318.42207828059946,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr + 0.001                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    },
+    {
+      "iteration": 99,
+      "source": "ae18b3e318b4a9b04ecb2344863d6dffa867b5853096feb9c2a94a2146f0be1f",
+      "refs": "a88279d0b1663225c5dd71d7e28975cf250139874734df704ee4311c7a17138e",
+      "id": 6,
+      "month": 2,
+      "quarter": 1,
+      "branch": "vix",
+      "assumption": 0.0125,
+      "rate": 0.0125,
+      "net_cf": 268.64969485743273,
+      "manual": 268.64969485743273,
+      "lines": {
+        "net_cf": [
+          [
+            9,
+            "investment return entirely, so it does not reconcile to the account value."
+          ],
+          [
+            13,
+            "return (premiums(t) + charge_income(t)"
+          ]
+        ],
+        "phi_glwb": [
+          [
+            14,
+            "return 0.0"
+          ],
+          [
+            16,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            19,
+            "return min(phi_glwb_max,                                     # noqa: F821"
+          ],
+          [
+            22,
+            "return phi_glwb_vix(contract_quarter(t))"
+          ]
+        ],
+        "phi_glwb_vix": [
+          [
+            22,
+            "return phi_glwb_curr                                         # noqa: F821"
+          ],
+          [
+            33,
+            "return min(hi, max(lo, raw))"
+          ]
+        ]
+      }
+    }
+  ]
+]

@@ -25,3 +25,7 @@ Linux x86-64, Python 3.12.14 with NumPy 2.3.5 and SciPy 1.17.0, GNU tools and g+
 - [Fault probes](faults.py) include a freshly built FP32 substitution, changed helper, out-of-domain metadata and invalid history. [MYGA C](flags.py) quarantines the outputs and diagnoses the source by replaying the oracle. [Raw sessions](sessions.py) use 100 synchronized evaluations each, with selected evidence retained. The accounting check expands the charge and benefit totals. A first draft attempted to query output aliases as Cells. The final script calls claims by benefit type.
 
 [Source diffs](receipts/sources.diff) were extracted from 20 original staging directories by matching binary SHA-256, then verifying the exact input and header digest. The file also records the linked libraries and generated file list. After a fresh run, use `python inventory.py` from its new directory while the staging directories still exist. The override changes refs.json, with its construction in regression.py. No stored receipt or expected answer is a generation input.
+
+## Repeatability
+
+A second `bash replay.sh all` completed with exit 0. See the [second tables](receipts/replay/TABLES.md) and [cross-run checks](receipts/repeat.log). Run `python compare_runs.py receipts/replay` here to check the selected fields, scalar observations and traces. Binary digests can vary with absolute staging paths. The comparison includes source, plan, generated model header and numerical output digests. Both runs used the same host and implementer.

@@ -1,0 +1,24 @@
+{"plan": "176e92ff9c654faf8c16fb160233e99b2f16712635cdd5f6dca5018e04e2ce69", "outputs": {"va_results.bin": "6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331", "discrete_shipped.bin": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322"}, "workers": ["cpp", "julia", "dotnet", "rust", "codon"], "status": "PASS", "scope": "archived receipts only"}
+{"plan": "176e92ff9c654faf8c16fb160233e99b2f16712635cdd5f6dca5018e04e2ce69", "outputs": {"va_results.bin": "6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331", "discrete_shipped.bin": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322"}, "workers": ["cpp", "julia", "dotnet", "rust", "codon"], "status": "PASS", "scope": "archived receipts only"}
+{"plan": "176e92ff9c654faf8c16fb160233e99b2f16712635cdd5f6dca5018e04e2ce69", "outputs": {"va_results.bin": "6beb933e8d08d0cfc928aafbad948643b38af8b86fa8e8cfbcfaa6046cc5f331", "discrete_shipped.bin": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322"}, "workers": ["cpp", "julia", "dotnet", "rust", "codon"], "status": "PASS", "scope": "archived receipts only"}
+rejected (PosixPath('/tmp/tmpt1zcscnb/verified/evidence/smoke/va-lag2.json'), [], [('shipped', 1)])
+rejected (PosixPath('/tmp/tmpt1zcscnb/verified/evidence/smoke/va-lag2.json'), [('shipped', 1), ('shipped', 1)], [('shipped', 1)])
+rejected (PosixPath('/tmp/tmpt1zcscnb/verified/evidence/smoke/va-lag2.json'), [('shipped', 4)], [('shipped', 1)])
+undiscounted [np.float64(0.08000000000000021), np.float64(0.08000000000000021)] settlement 100.07999999999998
+Traceback (most recent call last):
+  File "/workspace/trial/devnotes/platform-study/replay-kJVDNAsj/checks.py", line 54, in <module>
+    ledger(probe)
+  File "/workspace/trial/devnotes/platform-study/replay-kJVDNAsj/checks.py", line 46, in ledger
+    np.testing.assert_allclose(flows,ref[kind],rtol=0,atol=1e-12)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy/testing/_private/utils.py", line 1711, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy/testing/_private/utils.py", line 919, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError:
+Not equal to tolerance rtol=0, atol=1e-12
+
+Mismatched elements: 2 / 2 (100%)
+Max absolute difference among violations: 100.
+Max relative difference among violations: 1250.
+ ACTUAL: array([ 100.08, -100.08])
+ DESIRED: array([ 0.08, -0.08])
