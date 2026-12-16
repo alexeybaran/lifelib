@@ -38,3 +38,36 @@ The pilot schedules and input binaries match `9786dece`. The repository carried 
 The distinct-book checks preserve the shipped range of product variants, assumption tables and scenarios. They expand per-policy fields, including VA's policy-by-fund opening account matrix, and give the rows distinct policy weights and identifiers. The compiled run calibrates on the original book. The comparison also changes maintenance assumptions and a different conditional boundary per product. This checks changed paths and calibration reuse under a larger evaluation book. It does not sample the full space of future product features.
 
 The device logs distinguish offline compilation from host execution of the generated kernel. Device host execution validates arithmetic and scheduled reads. PTX sizes and successful code generation do not establish achievable occupancy or throughput. These kernels stage per-policy output in chunks before reduction and require a device study to understand the GPU memory and data-transfer trade-offs. Use `--gpu-chunk` to control that allocation during a hardware comparison.
+
+## Interim results
+
+These are the best warm FP64 rates on the checked 256-policy book. Figures are policies per second with one worker. The ULSG and MYGA C# results are from the earlier broad warm-up configuration. The C# VA row includes the later warm-up and accumulation changes. The raw records keep these configurations separate.
+
+| Engine | MYGA | ULSG | VA |
+|---|---:|---:|---:|
+| Native C# static | 1,926 | 1,519 | 1,055 |
+| Native C# replay | 1,200 | 807 | 568 |
+| Original C# loop | 7,387 | 8,584 | 2,930 |
+| Original C# loop with caching and scalar histories | 11,354 | 10,449 | 3,394 |
+| Native Julia static | 729 | 409 | 272 |
+| Native Julia direct loop | 654 | 609 | 378 |
+| Original Julia loop | 15,071 | 14,874 | Pending |
+| Original C++ loop | 16,675 | 17,896 | 10,328 |
+| Original Rust loop | 15,973 | 19,713 | 8,710 |
+| Original Codon loop | 17,117 | 15,747 | 9,940 |
+
+VA's monthly graph has 151 instances in both implementations. Of the 67 instances belonging to cycles, 21 produce values needed by later ticks. Restricting the unconditional warm-up to those producers and writing C# aggregate results directly into worker totals moved C# VA from 583 to 1,055 policies/s. This combined change was 1.8× faster on the checked book. The original C# loop remains 2.8× faster than that checkpoint. The broad scalar-storage ablation recorded 1.55 million overlap reads during three shipped-book passes through VA. Restricting scalar storage to the eligible noncyclic Cells eliminated those overlaps on the measured C# VA run.
+
+The Julia one-worker calibration spent 24.0 of 24.8 seconds in runtime compilation for MYGA and 42.5 of 45.4 seconds for VA. Emitting the monthly program took 0.36 and 0.25 seconds respectively. Julia VA's warm direct loop also beat its retimed version, which indicates additional state warm-up and tagged-cache access still cost more than they save for that implementation. The original Julia loop's MYGA and ULSG throughput shows that these figures reflect the current lowering strategy.
+
+At this checkpoint C# takes less time to build its first monthly program and runs the tested native CPU loops faster. The original compact pilot loops remain the performance standard for both platforms. A platform choice based on CPU/GPU production throughput should wait for a comparison of more aggressive scalar lowering and hardware GPU execution. The original C# scalar-history and memoisation patch gives a concrete target for work on the cost of residual Cell calls and intermediate memory writes.
+
+## Checkpoint status
+
+- Completed original-input FP64 CPU aggregate runs across MYGA, VA and ULSG on both platforms. The journal includes repeat timings and phases for each completed configuration. The Julia VA baseline and two-worker matrix were still in progress at the checkpoint.
+- Completed offline sm_86 PTX compilation for all three models in both platforms and precisions. Early MYGA static-device host execution passed the original FP64 check on both platforms. The C# MYGA host run passed the shipped FP32 precision checker with zero FP32/FP64 discrete differences. The expanded matrix that also checks FP64 discrete output against the original loop remains pending.
+- Completed same-machine CPU reruns of the original C#, C++, Rust and Codon backends on all three products. The Mojo compiler was installed, but the first run was blocked by its default cache path on the read-only home filesystem. The runner now supplies Mojo with the frozen pilot data. Rerunning with a writable `XDG_CACHE_HOME` remains pending.
+- Built the 193,536-byte C# VA assembly and loaded it in a fresh process. Assembly loading took about 5 ms, and the shipped book matched all 338,100 original FP64 results bit for bit. Fresh-process reuse for the other model/platform combinations remains pending.
+- Pending the complete timing-book sweep, distinct-book and changed-signature regression matrix, formula-edit and compilation-reuse timings, and VA profiler captures. No CUDA execution or GPU memory high-water measurements were possible in this environment.
+
+See the [raw checkpoint records](loop-results/README.md) and [reproduction commands](README.md).

@@ -1,0 +1,16 @@
+{"step":"static_schedule","seconds":4.1605533,"instances":92,"flush":0}
+{"step":"device_source_compilation","seconds":1.0792123}
+{"step":"static_device_run","policies":14,"compile_s":51.4634441,"h2d_s":0.0612781,"kernel_s":[0.6069262,0.0261731],"end_to_end_s":[0.6222034,0.0288],"allocated_device_bytes":1694920}
+  pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00
+myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00
+timing_myga.json: missing (information)
+shipped: PASS
+{"step":"static_schedule","seconds":5.1002774,"instances":92,"flush":0}
+{"step":"device_source_compilation","seconds":1.4109519}
+{"step":"static_device_run","policies":14,"compile_s":103.6068723,"h2d_s":0.089697,"kernel_s":[0.2815692,0.0149723],"end_to_end_s":[0.2989537,0.0168696],"allocated_device_bytes":1665568}
+files: timing totals: not compared (missing in both folders)
+(i) monthly totals, shipped book: PASS  worst rel 1.40e-04, at mva_pp month 478, limit 0.001
+(ii) cash-flow sums, shipped book: PASS  worst rel 9.43e-06, at claims_maturity, limit 1e-05
+(iii) state per policy, shipped book: PASS  worst (of policy max) 2.14e-05, at mva_pp policy 10 month 361, limit 0.001
+(iv) discrete outcomes, shipped book: PASS  differing cell values 0, differing discrete quantities 0, cells [], first None
+precision myga: PASS
