@@ -188,13 +188,17 @@ function check_device_on_host(dispatch, data, refs, steps, reads, outputs, spans
               "plan_s"=>plan_s, "seconds"=>elapsed(start), "gpu_execution"=>false))
 end
 
+include("gpu_static.jl")
+
 function gpu_entry(request)
     inputs = book(request["inputs"], get(request, "supplement", nothing))
     path = request["source"]
     text = read(path, String)
     real = request["precision"] == "f32" ? Float32 : Float64
     cpu = load_model(text, path)
-    device_text = replace(text, "@cells begin" => "const DEVICE_REAL = $real\n@devicecells begin"; count=1)
+    static = request["mode"] == "static"
+    accelerator_macro = static ? "@staticdevicecells" : "@devicecells"
+    device_text = replace(text, "@cells begin" => "const DEVICE_REAL = $real\n$accelerator_macro begin"; count=1)
     device = load_model(device_text, path)
-    return Base.invokelatest(gpu_run, device, cpu, inputs, request, real)
+    return Base.invokelatest(static ? gpu_static_entry : gpu_run, device, cpu, inputs, request, real)
 end

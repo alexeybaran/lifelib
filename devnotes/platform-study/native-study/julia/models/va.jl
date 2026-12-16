@@ -790,6 +790,16 @@ const POLICY_FIELDS = (:adj_pp_init, :age_at_entry, :bb_pp_init, :bonus_end_init
     end
 
     # True when any withdrawal falls in the contract year containing month t.
+    # Whether a withdrawal has occurred so far in the contract year.
+    @cell function wd_in_year(t)::Bool
+        is_active(t) || return false
+        is_wd_taken(t) && return true
+        if t == t_entry() || is_year_start(t)
+            return t_of_month(12 * (policy_year(t) - 1)) < t_entry() && wd_this_year_init()
+        end
+        return wd_in_year(t - 1)
+    end
+
     @cell function is_wd_year(t)::Bool
         if !is_active(t)
             return false

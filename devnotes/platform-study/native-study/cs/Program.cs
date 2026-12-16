@@ -23,8 +23,11 @@ try
     InputBook book = InputBook.Load(request.Inputs, request.Supplement);
     double dataSeconds = Stopwatch.GetElapsedTime(begin).TotalSeconds;
     CompilationResult? compiled = null;
+    InputBook? calibration = request.Mode == "static" && request.ProbeInputs is not null
+        ? InputBook.Load(request.ProbeInputs, request.ProbeSupplement) : null;
     byte[] image = args[0] == "artifact" ? File.ReadAllBytes(request.Artifact!)
-        : (compiled = ModelCompiler.Compile(File.ReadAllText(request.Source!))).Image;
+        : (compiled = ModelCompiler.Compile(File.ReadAllText(request.Source!), request.Mode is "loop" or "static" ? book : null,
+                                            request.Mode == "static", probeBook: calibration)).Image;
     if (compiled is not null) ReportBuild(compiled);
     if (args[0] == "build")
     {
@@ -52,16 +55,6 @@ static void ReportBuild(CompilationResult result) => Print(new {
 
 static void Print(object value) => Console.WriteLine(JsonSerializer.Serialize(value));
 
-static (CellKey Length, CellKey[] Roots) Roots(PolicyProjection model, InputBook book)
-{
-    var roots = book.Quantities.Select(q => {
-        var call = book.Calls[q];
-        return new CellKey(model.Resolve(call.Cell), B: (int)call.Arguments.ElementAtOrDefault(0),
-            C: (int)call.Arguments.ElementAtOrDefault(1));
-    }).ToArray();
-    return (new CellKey(model.Resolve("proj_len")), roots);
-}
-
 static void Execute(Request request, InputBook book, ModelAssembly model, double dataSeconds)
 {
     int n = request.Book switch {
@@ -69,23 +62,24 @@ static void Execute(Request request, InputBook book, ModelAssembly model, double
     };
     bool shipped = request.Book == "shipped";
     int width = book.Months * book.Quantities.Length;
-    var templates = new Plan?[book.Policies];
+    Plan?[] templates = request.Mode == "replay" ? new Plan?[book.Policies] : [];
     var start = Stopwatch.GetTimestamp();
     var startJit = JitInfo.GetCompilationTime();
     var worker = model.Create(book);
-    worker.ConfigureCache(book.Months, request.DenseCache);
-    var (length, roots) = Roots(worker, book);
+    bool direct = request.Mode is "loop" or "static";
+    if (!direct) worker.ConfigureCache(book.Months, request.DenseCache);
+    var (length, roots) = direct ? default : ModelRoots.Resolve(worker, book);
     if (request.Mode == "replay")
     {
         for (int i = 0; i < book.Policies; i++)
         {
             worker.Reset(i);
-            templates[i] = worker.Record(length, roots, book.Months);
+            templates[i] = worker.Record(length, roots!, book.Months);
         }
     }
     double planSeconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
     double planCompileSeconds = (JitInfo.GetCompilationTime() - startJit).TotalSeconds;
-    long fallbacks = 0;
+    long fallbacks = 0, collisions = 0;
 
     double[] Project()
     {
@@ -95,13 +89,19 @@ static void Execute(Request request, InputBook book, ModelAssembly model, double
         {
             var policy = model.Create(book);
             policy.ConfigureCache(book.Months, request.Mode == "recursive" && request.DenseCache);
-            var buffer = new double[width];
+            double[] buffer = direct ? [] : new double[width];
             for (int i = w; i < n; i += request.Workers)
             {
                 int row = i % book.Policies;
                 policy.Reset(row);
+                if (direct)
+                {
+                    Span<double> destination = shipped ? values.AsSpan(i * width, width) : parts[w];
+                    policy.ProjectCompiled(book.Months, destination, accumulate: !shipped);
+                    continue;
+                }
                 Array.Clear(buffer);
-                if (templates[row] is { } template)
+                if (templates.Length > 0 && templates[row] is { } template)
                 {
                     try { policy.Replay(template, book.Months, buffer); }
                     catch (ReplanRequired)
@@ -109,14 +109,15 @@ static void Execute(Request request, InputBook book, ModelAssembly model, double
                         Interlocked.Increment(ref fallbacks);
                         policy.Reset(row);
                         Array.Clear(buffer);
-                        policy.Project(length, roots, book.Months, buffer);
+                        policy.Project(length, roots!, book.Months, buffer);
                     }
                 }
-                else policy.Project(length, roots, book.Months, buffer);
+                else policy.Project(length, roots!, book.Months, buffer);
                 if (shipped) buffer.CopyTo(values.AsSpan(i * width, width));
                 else
                     for (int k = 0; k < width; k++) parts[w][k] += buffer[k];
             }
+            Interlocked.Add(ref collisions, policy.CollisionReads);
         });
         if (!shipped)
             foreach (var part in parts)
@@ -140,9 +141,9 @@ static void Execute(Request request, InputBook book, ModelAssembly model, double
     file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(output.AsSpan()));
     Print(new { step = "run", Policies = n, request.Mode, request.Workers, DataSeconds = dataSeconds,
         PlanSeconds = planSeconds, PlanCompileSeconds = planCompileSeconds, ColdSeconds = cold, ColdCompileSeconds = coldCompileSeconds, WarmSeconds = warm,
-        BestPoliciesPerSecond = n / warm.Min(), Fallbacks = fallbacks,
+        BestPoliciesPerSecond = n / warm.Min(), Fallbacks = fallbacks, CollisionReads = collisions,
         PeakRamBytes = Process.GetCurrentProcess().PeakWorkingSet64,
-        MaxPlanSlots = templates.Max(x => x?.Slots ?? 0),
+        MaxPlanSlots = templates.Length == 0 ? 0 : templates.Max(x => x?.Slots ?? 0),
         PlanSteps = templates.Sum(x => x?.Steps.Length ?? 0), PlanReads = templates.Sum(x => x?.Reads.Length ?? 0) });
 }
 
@@ -151,6 +152,7 @@ static void Interactive(Request request)
     InputBook book = InputBook.Load(request.Inputs, request.Supplement);
     // Keep the opening revision and the last two edited revisions loaded in
     // this session. A revert can reuse its native JIT code and cached plans.
+    bool direct = request.Mode is "loop" or "static";
     var revisions = new Dictionary<string, Revision>();
     var plans = new Dictionary<int, Plan>();
     Revision Load(string text, Revision? previous)
@@ -165,11 +167,11 @@ static void Interactive(Request request)
             var model = new ModelAssembly(compiled.Image);
             try { _ = model.Create(book); }
             catch { model.Dispose(); throw; }
-            cached = new Revision(compiled, model);
+            cached = new Revision(compiled, model, text);
             if (revisions.Count == 3)
             {
                 var discard = revisions.Keys.Skip(1).First(k => revisions[k] != previous);
-                revisions[discard].Assembly.Dispose();
+                revisions[discard].Dispose();
                 revisions.Remove(discard);
             }
             revisions.Add(text, cached);
@@ -245,7 +247,7 @@ static void Interactive(Request request)
         }
         catch (Exception error) { Print(new { error = error.GetBaseException().Message }); }
     }
-    foreach (var revision in revisions.Values) revision.Assembly.Dispose();
+    foreach (var revision in revisions.Values) revision.Dispose();
 
     object ProjectOne(JsonElement command)
     {
@@ -253,10 +255,32 @@ static void Interactive(Request request)
         if (row < 0 || row >= book.Policies) throw new ArgumentOutOfRangeException(nameof(row));
         long start = Stopwatch.GetTimestamp();
         var startJit = JitInfo.GetCompilationTime();
+        if (direct)
+        {
+            bool cached = current.Optimised is not null;
+            double lowering = 0;
+            if (!cached)
+            {
+                long buildStart = Stopwatch.GetTimestamp();
+                current.Optimised = new ModelAssembly(ModelCompiler.Compile(current.Source, book,
+                    request.Mode == "static", reportSchedule: false).Image);
+                lowering = Stopwatch.GetElapsedTime(buildStart).TotalSeconds;
+            }
+            var directPolicy = current.Optimised!.Create(book);
+            directPolicy.Reset(row);
+            int index = Array.IndexOf(book.Quantities, command.GetProperty("cell").GetString());
+            int time = command.GetProperty("month").GetInt32();
+            if (index < 0 || (uint)time >= (uint)book.Months) throw new ArgumentException("Unknown output or month");
+            var result = new double[book.Months * book.Quantities.Length];
+            directPolicy.ProjectCompiled(book.Months, result);
+            return new { step = "project", value = result[index * book.Months + time], plan_reused = cached,
+                plan_s = lowering, replan = false, compile_s = (JitInfo.GetCompilationTime() - startJit).TotalSeconds,
+                seconds = Stopwatch.GetElapsedTime(start).TotalSeconds };
+        }
         var policy = current.Assembly.Create(book);
         policy.ConfigureCache(book.Months, request.DenseCache);
         policy.Reset(row);
-        var (horizon, keys) = Roots(policy, book);
+        var (horizon, keys) = ModelRoots.Resolve(policy, book);
         var output = new double[book.Months * keys.Length];
         bool reused = plans.TryGetValue(row, out var plan);
         bool fallback = false;
@@ -293,6 +317,14 @@ static void Interactive(Request request)
 }
 
 internal sealed record Request(string Inputs, string? Supplement, string Output, string? Source, string? Artifact,
-                               string Book = "shipped", string Mode = "recursive", int Workers = 1, int Reps = 3, bool DenseCache = true);
+                               string Book = "shipped", string Mode = "recursive", int Workers = 1, int Reps = 3, bool DenseCache = true, string? ProbeInputs = null, string? ProbeSupplement = null);
 
-internal sealed record Revision(CompilationResult Compilation, ModelAssembly Assembly);
+internal sealed record Revision(CompilationResult Compilation, ModelAssembly Assembly, string Source) : IDisposable
+{
+    public ModelAssembly? Optimised { get; set; }
+    public void Dispose()
+    {
+        Optimised?.Dispose();
+        Assembly.Dispose();
+    }
+}

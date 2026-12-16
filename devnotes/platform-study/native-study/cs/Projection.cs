@@ -38,13 +38,37 @@ public abstract class PolicyProjection
 
     public abstract double Evaluate(CellKey key);
     public abstract int Resolve(string name);
+    public virtual void ProjectCompiled(int months, Span<double> output, bool accumulate = false) =>
+        throw new InvalidOperationException("The selected assembly has no compiled month loop");
+    protected long LoopEpoch { get; private set; }
+    private readonly Dictionary<CellKey, object> collisionValues = new();
+    private readonly HashSet<CellKey> collisionActive = new();
+    public long CollisionReads { get; private set; }
+    protected T RecoverCollision<T>(CellKey key, Func<T> evaluate) where T : unmanaged
+    {
+        CollisionReads++;
+        if (collisionValues.TryGetValue(key, out var saved)) return (T)saved;
+        if (!collisionActive.Add(key)) throw DependencyCycle(key.ToString());
+        try
+        {
+            T value = evaluate();
+            collisionValues.Add(key, value);
+            return value;
+        }
+        finally { collisionActive.Remove(key); }
+    }
+    protected static InvalidOperationException DependencyCycle(string cell) =>
+        new($"Cell dependency cycle or overlapping history slot at {cell}");
 
     public void Reset(int row)
     {
         PolicyRow = row;
         if (++epoch == int.MaxValue) { Array.Clear(denseEpoch); epoch = 1; }
+        LoopEpoch++;
         memo.Clear();
         active.Clear();
+        collisionValues.Clear();
+        collisionActive.Clear();
         recorder = null;
         plan = null;
     }

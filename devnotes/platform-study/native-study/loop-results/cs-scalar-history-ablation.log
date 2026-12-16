@@ -1,0 +1,21 @@
+{"step":"static_schedule","seconds":4.3288336,"instances":92,"state":7,"flush":0,"history":59}
+{"step":"compile","Revision":"339e15d1f8ec37b98a5ee02bf6e1d490fd876693376aa6a413caa99edef2595e","Cells":144,"FlowBlocks":775,"AnalysisSeconds":1.7029447,"GenerationSeconds":0.1010769,"CompileSeconds":1.6687977,"ArtifactBytes":119808,"Edges":{"policy invariant":119,"same month":246,"dynamic month":7,"keyed":6,"offset -1":15,"offset \u002B1":2}}
+{"step":"run","Policies":14,"Mode":"static","Workers":1,"DataSeconds":0.0862059,"PlanSeconds":0.0076534,"PlanCompileSeconds":0.0075833,"ColdSeconds":0.1662136,"ColdCompileSeconds":0.1241381,"WarmSeconds":[0.0063083],"BestPoliciesPerSecond":2219.2983846678185,"Fallbacks":0,"CollisionReads":0,"PeakRamBytes":330768384,"MaxPlanSlots":0,"PlanSteps":0,"PlanReads":0}
+  pols_if: 6930 of 6930 within tolerance, 6930 bit-equal, max abs difference 0.000e+00
+myga_results.bin: 110880 of 110880 within tolerance (abs 1e-6 + rel 1e-10); 110880 bit-equal; max abs difference 0.000e+00
+timing_myga.json: missing (information)
+shipped: PASS
+{"step":"static_schedule","seconds":4.1781555,"instances":94,"state":24,"flush":1,"history":12}
+{"step":"compile","Revision":"e5f62a06187246fd35aba42de400b124b8f8caed7bdc03b290352e9b07cda716","Cells":158,"FlowBlocks":780,"AnalysisSeconds":1.7372254,"GenerationSeconds":0.0828424,"CompileSeconds":1.59171,"ArtifactBytes":129536,"Edges":{"policy invariant":96,"same month":281,"offset -1":24,"keyed":10,"offset -12":2,"dynamic month":4,"offset \u002B1":3}}
+{"step":"run","Policies":9,"Mode":"static","Workers":1,"DataSeconds":0.0472539,"PlanSeconds":0.0069652,"PlanCompileSeconds":0.0068899,"ColdSeconds":0.1695529,"ColdCompileSeconds":0.1588684,"WarmSeconds":[0.0084461],"BestPoliciesPerSecond":1065.5805638105162,"Fallbacks":0,"CollisionReads":0,"PeakRamBytes":382959616,"MaxPlanSlots":0,"PlanSteps":0,"PlanReads":0}
+  pols_if: 6813 of 6813 within tolerance, 6813 bit-equal, max abs difference 0.000e+00
+unseen_results.bin: 102195 of 102195 within tolerance (abs 1e-6 + rel 1e-10); 102195 bit-equal; max abs difference 0.000e+00
+timing_unseen.json: missing (information)
+shipped: PASS
+{"step":"static_schedule","seconds":5.778238,"instances":151,"state":67,"flush":11,"history":11}
+{"step":"compile","Revision":"12d7e5a197cd035fdcf6ff2455f0814b2e478a1e5297b924506ec682c5681027","Cells":221,"FlowBlocks":1480,"AnalysisSeconds":1.5608882,"GenerationSeconds":0.08124,"CompileSeconds":1.3575831,"ArtifactBytes":199168,"Edges":{"policy invariant":216,"keyed":26,"same month":481,"dynamic month":9,"offset -1":38,"offset \u002B1":2}}
+{"step":"run","Policies":23,"Mode":"static","Workers":1,"DataSeconds":0.0847897,"PlanSeconds":0.0108627,"PlanCompileSeconds":0.0107621,"ColdSeconds":0.3754575,"ColdCompileSeconds":0.1908893,"WarmSeconds":[0.2753313],"BestPoliciesPerSecond":83.535725869162,"Fallbacks":0,"CollisionReads":1554828,"PeakRamBytes":488251392,"MaxPlanSlots":0,"PlanSteps":0,"PlanReads":0}
+  pols_if: 16905 of 16905 within tolerance, 16905 bit-equal, max abs difference 0.000e+00
+va_results.bin: 338100 of 338100 within tolerance (abs 1e-6 + rel 1e-10); 338100 bit-equal; max abs difference 0.000e+00
+timing_va.json: missing (information)
+shipped: PASS

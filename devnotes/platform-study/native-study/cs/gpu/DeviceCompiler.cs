@@ -69,7 +69,7 @@ public static class DeviceCompiler
         return $"public struct {declaration.Identifier} {{\n{fields}{upload}}};\n}}\n";
     }
 
-    public static Type Compile(string model, string driver, bool single)
+    public static Type Compile(string model, string driver, bool single, TemporalSchedule? schedule = null, InputBook? book = null)
     {
         var tree = CSharpSyntaxTree.ParseText(model);
         var declarations = tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().ToArray();
@@ -97,17 +97,23 @@ public static class DeviceCompiler
         foreach (var declaration in declarations.Where(c => c != projection))
             code.Append(Fields(declaration, single));
         string real = single ? "float" : "double";
+        Dictionary<CellKey, MonthDeviceCompiler.SlotAddress>? addresses = null;
+        if (schedule is not null)
+            driver = MonthDeviceCompiler.Storage(driver, schedule, formulas, out addresses);
         code.Append(driver.Replace("REAL", real, StringComparison.Ordinal));
         foreach (var method in methods[false])
             code.AppendLine(rewrite.Visit(method)!.NormalizeWhitespace().ToFullString());
         var switchCode = new StringBuilder($"public {real} Evaluate(CellKey key) => key.Cell switch {{\n");
         var keys = new[] { "A", "B", "C" };
+        var rewritten = new MethodDeclarationSyntax[formulas.Length];
         for (int id = 0; id < formulas.Length; id++)
         {
             var formula = (MethodDeclarationSyntax)rewrite.Visit(formulas[id])!;
+            rewritten[id] = formula;
             var method = formula.WithIdentifier(SyntaxFactory.Identifier("Compute" + formula.Identifier.Text))
                 .WithAttributeLists(default);
             code.AppendLine(method.NormalizeWhitespace().ToFullString());
+            if (schedule is not null) continue;
             string actual = string.Concat(formula.ParameterList.Parameters.Select(p => $", (int){p.Identifier.Text}"));
             string declarativeType = formula.ReturnType.ToString();
             string value = $"Read(new CellKey({id}{actual}))";
@@ -117,7 +123,8 @@ public static class DeviceCompiler
             string call = $"Compute{formula.Identifier}({string.Join(", ", keys.Take(formula.ParameterList.Parameters.Count).Select(k => "key." + k))})";
             switchCode.AppendLine($"{id} => " + (declarativeType == "bool" ? $"({call} ? ({real})1 : ({real})0)" : call) + ",");
         }
-        code.Append(switchCode).Append("_ => 0 };\n}\n");
+        if (schedule is null) code.Append(switchCode).Append("_ => 0 };\n}\n");
+        else MonthDeviceCompiler.Append(code, schedule, book!, formulas, rewritten, addresses!);
         var paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
             .Concat(new[]{typeof(DeviceCompiler), typeof(CellKey), typeof(ILGPU.Context), typeof(ILGPU.Algorithms.XMath)}
                 .Select(t => t.Assembly.Location)).Distinct();

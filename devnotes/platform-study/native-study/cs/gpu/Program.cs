@@ -19,7 +19,20 @@ try
     string source = File.ReadAllText(Get("source"));
     string precision = Get("precision");
     var sw = Stopwatch.StartNew();
-    var kernelType = DeviceCompiler.Compile(source, File.ReadAllText(Get("deviceKernel")), precision == "f32");
+    bool scheduled = Get("mode") == "static";
+    InputBook? book = scheduled ? InputBook.Load(Get("inputs"), Get("supplement")) : null;
+    TemporalSchedule? schedule = null;
+    if (scheduled)
+    {
+        var compiled = ModelCompiler.Compile(source);
+        using var probes = new ModelAssembly(compiled.Image);
+        var monthly = ModelCompiler.MonthlyCellIds(source);
+        schedule = TemporalSchedule.Discover(probes.Create(book!), book!, monthly);
+        Console.WriteLine(JsonSerializer.Serialize(new { step = "static_schedule", seconds = sw.Elapsed.TotalSeconds,
+            instances = schedule.Order.Length, flush = schedule.Flush }));
+        sw.Restart();
+    }
+    var kernelType = DeviceCompiler.Compile(source, File.ReadAllText(Get("deviceKernel")), precision == "f32", schedule, book);
     Console.WriteLine(JsonSerializer.Serialize(new { step = "device_source_compilation", seconds = sw.Elapsed.TotalSeconds }));
     if (action == "gpu-build")
     {
@@ -42,7 +55,14 @@ try
         : Context.Create(b => b.Cuda().EnableAlgorithms());
     using Accelerator accelerator = action == "gpu-check-cpu"
         ? context.GetCPUDevice(0).CreateAccelerator(context) : context.GetCudaDevice(0).CreateAccelerator(context);
-    var book = InputBook.Load(Get("inputs"), Get("supplement"));
+    if (scheduled)
+    {
+        int chunk = request.TryGetProperty("gpuChunk", out var requestedChunk) ? requestedChunk.GetInt32() : 256;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(chunk);
+        kernelType.GetMethod("Run")!.Invoke(null, [accelerator, book!, Get("book"), Get("output"), request.GetProperty("reps").GetInt32(), chunk]);
+        return 0;
+    }
+    book = InputBook.Load(Get("inputs"), Get("supplement"));
     sw.Restart();
     var cpu = ModelCompiler.Compile(source);
     using var assembly = new ModelAssembly(cpu.Image);

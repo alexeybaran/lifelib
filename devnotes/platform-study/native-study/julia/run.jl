@@ -1,4 +1,5 @@
 using JSON
+using Profile
 include("NativeCells.jl")
 using .NativeCells
 include("revise.jl")
@@ -77,7 +78,7 @@ function compile_report(model, seconds)
               "generation_s"=>model.NATIVE_GENERATION_NS / 1e9, "cells"=>length(model.CELL_IDS), "edges"=>edges))
 end
 
-function run_projection(model, inputs, request)
+function run_projection(model, inputs, request, compiled=nothing)
     start = time_ns()
     data, assumptions = typed_data(model, inputs), typed_assumptions(model, inputs)
     load_s = elapsed(start)
@@ -90,14 +91,16 @@ function run_projection(model, inputs, request)
     months, count = Int(spec["T"]), length(output_keys)
     workers = Int(request["workers"])
     dense = get(request, "densecache", get(request, "denseCache", true)) ? months : 0
-    trace_policy = NativeCells.Policy(data, assumptions, 0; months=dense, cells=length(model.CELL_IDS))
-    plans = Union{Nothing,NativeCells.Plan}[nothing for _ in 1:policies]
     planning = @timed if request["mode"] == "replay"
-        for row in 0:policies-1
+        trace_policy = NativeCells.Policy(data, assumptions, 0; months=dense, cells=length(model.CELL_IDS))
+        map(0:policies-1) do row
             NativeCells.reset!(trace_policy, row)
-            plans[row + 1] = NativeCells.record!(trace_policy, model, length_key, output_keys, months)
+            NativeCells.record!(trace_policy, model, length_key, output_keys, months)
         end
+    else
+        NativeCells.Plan[]
     end
+    plans = planning.value
     plan_s = planning.time
     fallback = Threads.Atomic{Int}(0)
 
@@ -107,14 +110,25 @@ function run_projection(model, inputs, request)
         Threads.@threads :static for w in 1:workers
             policy = NativeCells.Policy(data, assumptions, 0;
                 months=request["mode"] == "recursive" ? dense : 0, cells=length(model.CELL_IDS))
+            loop_policy = compiled === nothing ? nothing : NativeCells.LoopPolicy(data, assumptions, 0, model.LOOP_SIZES)
             buffer = zeros(months, count)
             for position in w:workers:n
                 row = mod(position - 1, policies)
                 NativeCells.reset!(policy, row)
                 fill!(buffer, 0.0)
-                plan = plans[row + 1]
+                plan = isempty(plans) ? nothing : plans[row + 1]
                 replayed = false
-                if plan !== nothing
+                if compiled !== nothing
+                    NativeCells.reset!(loop_policy, row)
+                    try
+                        compiled(buffer, loop_policy)
+                        replayed = true
+                    catch error
+                        error isa NativeCells.LoopOverlap || rethrow()
+                        Threads.atomic_add!(fallback, 1)
+                        fill!(buffer, 0.0)
+                    end
+                elseif plan !== nothing
                     try
                         NativeCells.replay!(buffer, policy, model.dispatch, plan)
                         replayed = true
@@ -144,20 +158,27 @@ function run_projection(model, inputs, request)
 
     cold = @timed projection()
     warm = [(@timed projection()).time for _ in 1:Int(request["reps"])]
+    if get(request, "profile", false)
+        Profile.clear()
+        Profile.@profile projection()
+        Profile.print(; format=:flat, mincount=3, sortedby=:count)
+    end
     write(request["output"], cold.value)
-    max_slots = maximum(p === nothing ? 0 : p.slots for p in plans)
-    plan_steps = sum(p === nothing ? 0 : length(p.steps) for p in plans)
+    max_slots = maximum(p -> p.slots, plans; init=0)
+    plan_steps = sum(p -> length(p.steps), plans; init=0)
     emit(Dict("step"=>"run", "Policies"=>n, "Mode"=>request["mode"], "Workers"=>workers,
               "DataSeconds"=>load_s, "PlanSeconds"=>plan_s, "PlanCompileSeconds"=>planning.compile_time, "ColdSeconds"=>cold.time,
               "ColdCompileSeconds"=>cold.compile_time, "WarmSeconds"=>warm, "BestPoliciesPerSecond"=>n/minimum(warm),
               "Fallbacks"=>fallback[], "PeakRamBytes"=>Sys.maxrss(), "MaxPlanSlots"=>max_slots, "PlanSteps"=>plan_steps,
-              "PlanReads"=>sum(p === nothing ? 0 : length(p.reads) for p in plans)))
+              "PlanReads"=>sum(p -> length(p.reads), plans; init=0)))
 end
 
-function session(model, text, inputs, path)
+function session(model, text, inputs, path, mode)
     assumptions, data = typed_assumptions(model, inputs), typed_data(model, inputs)
     policies = Dict{Int, NativeCells.Policy}()
     plans = Dict{Int, NativeCells.Plan}()
+    program = nothing
+    direct = mode in ("loop", "static")
     months = Int(inputs.metadata["T"])
     for line in eachline(stdin)
         start = time_ns()
@@ -184,7 +205,18 @@ function session(model, text, inputs, path)
                     end
                     emit(Dict("step"=>action, "value"=>result.value, "seconds"=>elapsed(start), "compile_s"=>result.compile_time))
                 else
-                    result = @timed Base.invokelatest(project_one, model, data, assumptions, row, inputs, months, plans, request)
+                    result = @timed if direct
+                        cached = program !== nothing
+                        lowering_started = time_ns()
+                        if !cached
+                            program = Base.invokelatest(compile_loop, model, inputs, mode == "static"; report=false)
+                        end
+                        lowering = cached ? 0.0 : elapsed(lowering_started)
+                        values = Base.invokelatest(project_compiled_one, program, model, data, assumptions, row, inputs, months, request)
+                        merge(values, Dict("plan_reused"=>cached, "plan_s"=>lowering, "replanned"=>false))
+                    else
+                        Base.invokelatest(project_one, model, data, assumptions, row, inputs, months, plans, request)
+                    end
                     emit(merge(result.value, Dict("step"=>action, "seconds"=>elapsed(start), "compile_s"=>result.compile_time)))
                 end
             elseif action == "inspect"
@@ -211,7 +243,10 @@ function session(model, text, inputs, path)
                 end
                 model, text = replacement, revised
                 empty!(policies)
-                (dependencies || layout) && empty!(plans)
+                if dependencies || layout
+                    empty!(plans)
+                    program = nothing
+                end
                 emit(Dict("step"=>action, "seconds"=>elapsed(start), "changed_cells"=>changed,
                           "dependency_change"=>dependencies, "layout_change"=>layout))
             else
@@ -264,6 +299,39 @@ function project_one(model, data, assumptions, row, inputs, months, plans, reque
                 "replanned"=>fallback, "plan_s"=>plan_s)
 end
 
+function project_compiled_one(program, model, data, assumptions, row, inputs, months, request)
+    names = inputs.metadata["quantities"]
+    q = findfirst(==(request["cell"]), names)
+    q === nothing && error("Unknown projection quantity")
+    out = zeros(months, length(names))
+    policy = NativeCells.LoopPolicy(data, assumptions, row, model.LOOP_SIZES)
+    program(out, policy)
+    return Dict("value"=>out[Int(request["month"]) + 1, q])
+end
+
+function compile_loop(model, inputs, static=false; report=true, probes=inputs)
+    schedule = nothing
+    if static
+        start = time_ns()
+        probes.metadata["quantities"] == inputs.metadata["quantities"] || error("Calibration and production output quantities differ")
+        data, assumptions = typed_data(model, probes), typed_assumptions(model, probes)
+        length_key, output_keys = roots(model, probes)
+        spec = probes.metadata
+        measured = @timed NativeCells.temporal_schedule(model, data, assumptions, length_key, output_keys,
+                                                        Int(spec["T"]), Int(spec["points"]))
+        schedule = measured.value
+        report && emit(Dict("step"=>"static_schedule", "seconds"=>elapsed(start), "instances"=>length(schedule.order),
+                  "discovery_s"=>measured.time, "discovery_jit_s"=>measured.compile_time,
+                  "state"=>count(x -> x.state, schedule.order), "flush"=>schedule.flush,
+                  "warm"=>count(x -> x.state && x.depth > 0, schedule.order),
+                  "history"=>maximum(x -> x.depth, schedule.order)))
+    end
+    start = time_ns()
+    Core.eval(model, NativeCells.month_program(model, inputs, schedule))
+    report && emit(Dict("step"=>"loop_generation", "seconds"=>elapsed(start), "typed_slots"=>sum(model.LOOP_SIZES)))
+    return Base.invokelatest(getfield, model, :compiled_project!)
+end
+
 include("artifact.jl")
 
 function entry(action, request)
@@ -281,9 +349,12 @@ function entry(action, request)
     model = load_model(text, path)
     Base.invokelatest(compile_report, model, elapsed(start))
     if action == "session"
-        Base.invokelatest(session, model, text, inputs, path)
+        Base.invokelatest(session, model, text, inputs, path, request["mode"])
     else
-        Base.invokelatest(run_projection, model, inputs, request)
+        probes = haskey(request, "probeInputs") ? book(request["probeInputs"], get(request, "probeSupplement", nothing)) : inputs
+        program = request["mode"] in ("loop", "static") ?
+            Base.invokelatest(compile_loop, model, inputs, request["mode"] == "static"; probes) : nothing
+        Base.invokelatest(run_projection, model, inputs, request, program)
     end
 end
 

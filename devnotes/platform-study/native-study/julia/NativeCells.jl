@@ -1,6 +1,6 @@
 module NativeCells
 
-export @cells, @devicecells, @cell, modelround
+export @cells, @devicecells, @staticdevicecells, @cell, modelround
 modelround(x, n) = round(x; digits=n)
 
 # Native code sees month and other cell arguments as Int. This compact record
@@ -344,6 +344,8 @@ function dependencies(cell, names)
     return edges
 end
 
+include("NativeLoop.jl")
+
 macro cells(block)
     start = time_ns()
     cells = definitions(block)
@@ -361,6 +363,7 @@ macro cells(block)
         push!(output.args, :(@inline $(c.name)(policy::NativeCells.Policy, $(args...)) =
             $(c.result)(NativeCells.readcell($body, policy, $key, $(c.args...)))))
     end
+    direct_methods!(output, cells, names, refs)
     push!(output.args, build_dispatch(cells, :dispatch))
     push!(output.args, build_dispatch(cells, :query))
     push!(output.args, :(const CELL_IDS = Dict($( [:( $(String(c.name)) => $i ) for (i,c) in enumerate(cells)]... ))))
@@ -380,9 +383,14 @@ function device_expression(x, real, result)
         return :(return NativeCells.reject!(policy, $result))
     elseif x.head === :call && x.args[1] === :modelround
         return Expr(:call, :(NativeCells.device_round), map(a -> device_expression(a, real, result), x.args[2:end])...)
+    elseif x.head === :call && x.args[1] === :/ && length(x.args) == 3
+        return Expr(:call, :(NativeCells.device_div), real, map(a -> device_expression(a, real, result), x.args[2:end])...)
     end
     return Expr(x.head, map(a -> device_expression(a, real, result), x.args)...)
 end
+
+@inline device_div(::Type{T}, a::Integer, b::Integer) where T = T(a) / T(b)
+@inline device_div(::Type, a, b) = a / b
 
 function device_round(x::T, digits) where {T<:AbstractFloat}
     factor = T(10) ^ digits
@@ -453,5 +461,7 @@ macro devicecells(block)
     end))
     return esc(output)
 end
+
+include("StaticDevice.jl")
 
 end

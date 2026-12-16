@@ -1026,6 +1026,17 @@ public sealed partial class Projection(InputBook book) : PolicyProjection
     }
 
     // True when any withdrawal falls in the contract year containing month t.
+    // Whether a withdrawal has occurred so far in the contract year.
+    [Cell("wd_in_year")]
+    public bool WdInYear(long month)
+    {
+        if (!IsActive(month)) return false;
+        if (IsWdTaken(month)) return true;
+        if (month == TEntry() || IsYearStart(month))
+            return TOfMonth(12 * (PolicyYear(month) - 1)) < TEntry() && WdThisYearInit();
+        return WdInYear(month - 1);
+    }
+
     [Cell("is_wd_year")]
     public bool IsWdYear(long month)
     {

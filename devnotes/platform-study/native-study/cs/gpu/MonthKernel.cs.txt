@@ -1,0 +1,147 @@
+// Instantiated with typed stores sized from the retimed month program.
+public struct History<T> where T : unmanaged
+{
+    public T Value;
+    public int Month, Epoch, Valid;
+}
+
+public struct KernelInputs
+{
+    public ProductData Data;
+    public ProductAssumptions Assumptions;
+    public ArrayView<History<REAL>> RealHistory;
+    public ArrayView<History<long>> IntegerHistory;
+    public ArrayView<History<byte>> BooleanHistory;
+    public ArrayView<double> Series;
+    public ArrayView<int> Errors;
+    public int Policies, First, Epoch, Months, Width;
+}
+
+public static class DeviceKernel
+{
+    public static void Replay(Index1D index, KernelInputs input)
+    {
+        var policy = new DevicePolicy {
+            Data = input.Data, Assumptions = input.Assumptions, PolicyRow = (input.First + index.X) % input.Policies,
+            RealHistory = input.RealHistory, IntegerHistory = input.IntegerHistory, BooleanHistory = input.BooleanHistory,
+            RealBase = index.X * REAL_SLOTS, IntegerBase = index.X * INTEGER_SLOTS, BooleanBase = index.X * BOOL_SLOTS,
+            Epoch = input.Epoch, Series = input.Series, OutputBase = index.X * input.Width, Months = input.Months,
+        };
+        input.Errors[index] = policy.Project();
+    }
+
+    public static void Reduce(Index1D i, ArrayView<double> data, ArrayView<double> totals, int count, int width)
+    {
+        double sum = 0;
+        for (int row = 0; row < count; row++) sum += data[row * width + i.X];
+        totals[i] = sum;
+    }
+
+    public static void Run(Accelerator accelerator, InputBook book, string bookName, string output, int reps, int chunk)
+    {
+        bool shipped = bookName == "shipped";
+        int n = shipped ? book.Policies : bookName == "timing" ? book.TimingPolicies : int.Parse(bookName);
+        int capacity = Math.Min(n, chunk);
+        int width = book.Months * book.Quantities.Length;
+        using var buffers = new Buffers(accelerator);
+        var watch = Stopwatch.StartNew();
+        var values = buffers.Allocate<double>(capacity * width);
+        var totals = buffers.Allocate<double>(width);
+        var errors = buffers.Allocate<int>(capacity);
+        var real = buffers.Allocate<History<REAL>>(Math.Max(1, capacity * REAL_SLOTS));
+        var integer = buffers.Allocate<History<long>>(Math.Max(1, capacity * INTEGER_SLOTS));
+        var boolean = buffers.Allocate<History<byte>>(Math.Max(1, capacity * BOOL_SLOTS));
+        real.MemSetToZero();
+        integer.MemSetToZero();
+        boolean.MemSetToZero();
+        var input = new KernelInputs {
+            Data = ProductData.Upload(book, buffers), Assumptions = ProductAssumptions.Upload(book, buffers),
+            Series = values.View, Errors = errors.View, Policies = book.Policies, Months = book.Months, Width = width,
+            RealHistory = real.View, IntegerHistory = integer.View, BooleanHistory = boolean.View,
+        };
+        accelerator.Synchronize();
+        double h2d = watch.Elapsed.TotalSeconds;
+        watch.Restart();
+        var project = accelerator.LoadAutoGroupedStreamKernel<Index1D, KernelInputs>(Replay);
+        var reduce = accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<double>, ArrayView<double>, int, int>(Reduce);
+        double compile = watch.Elapsed.TotalSeconds;
+        var kernelSeconds = new double[reps + 1];
+        var endToEnd = new double[reps + 1];
+        var report = new double[width];
+        for (int rep = 0; rep <= reps; rep++)
+        {
+            Array.Clear(report);
+            watch.Restart();
+            for (int first = 0; first < n; first += capacity)
+            {
+                input.First = first;
+                input.Epoch = checked(input.Epoch + 1);
+                int count = Math.Min(capacity, n - first);
+                values.MemSetToZero();
+                accelerator.Synchronize();
+                long start = Stopwatch.GetTimestamp();
+                project(count, input);
+                accelerator.Synchronize();
+                kernelSeconds[rep] += Stopwatch.GetElapsedTime(start).TotalSeconds;
+                var flags = errors.GetAsArray1D();
+                for (int lane = 0; lane < count; lane++)
+                {
+                    int flag = flags[lane];
+                    if (flag == 0) continue;
+                    if (flag < 0) throw new InvalidOperationException($"Invalid projection horizon for policy {first + lane}");
+                    int index = flag - 1;
+                    throw new InvalidOperationException($"Missing or invalid scheduled value for policy {first + lane}, " +
+                        $"{book.Quantities[index / book.Months]} at month {index % book.Months}");
+                }
+                if (shipped)
+                    Write(output, values.GetAsArray1D());
+                else
+                {
+                    reduce(width, values.View, totals.View, count, width);
+                    var part = totals.GetAsArray1D();
+                    for (int i = 0; i < width; i++) report[i] += part[i];
+                }
+            }
+            endToEnd[rep] = watch.Elapsed.TotalSeconds;
+        }
+        if (!shipped) Write(output, report);
+        Console.WriteLine(JsonSerializer.Serialize(new { step = "static_device_run", policies = n, chunk = capacity, compile_s = compile,
+            h2d_s = h2d, kernel_s = kernelSeconds, end_to_end_s = endToEnd, allocated_device_bytes = buffers.Bytes,
+            gpu_execution = accelerator.AcceleratorType == AcceleratorType.Cuda,
+            peak_ram_bytes = Process.GetCurrentProcess().PeakWorkingSet64 }));
+    }
+
+    private static void Write(string output, double[] values)
+    {
+        using var file = File.Create(output);
+        file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(values.AsSpan()));
+    }
+}
+
+public struct DevicePolicy
+{
+    public ProductData Data;
+    public ProductAssumptions Assumptions;
+    public int PolicyRow, Epoch, Failed, OutputBase, Months;
+    public ArrayView<History<REAL>> RealHistory;
+    public ArrayView<History<long>> IntegerHistory;
+    public ArrayView<History<byte>> BooleanHistory;
+    public ArrayView<double> Series;
+    public int RealBase, IntegerBase, BooleanBase;
+
+    public static REAL MonthlyEffectiveRate(REAL rate)
+    {
+        REAL basis = 1 + rate;
+        REAL log = basis == 1 ? rate : basis == 0 ? REAL.NegativeInfinity : XMath.Log(basis) * (rate / (basis - 1));
+        REAL exponent = log / 12;
+        REAL factor = XMath.Exp(exponent);
+        if (factor == 1) return exponent;
+        if (factor == 0 || factor == REAL.PositiveInfinity) return factor - 1;
+        return (factor - 1) * (exponent / XMath.Log(factor));
+    }
+    public static long PeriodIndex(long month, long period) => month / period - (month % period < 0 ? 1 : 0);
+    public static long MonthInPeriod(long month, long period)
+    {
+        long offset = month % period;
+        return offset < 0 ? offset + period : offset;
+    }

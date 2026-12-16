@@ -44,7 +44,17 @@ public static class ModelCompiler
     private static bool IsCell(ISymbol? method) =>
         method?.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == typeof(CellAttribute).FullName) == true;
 
-    public static CompilationResult Compile(string source)
+    public static IReadOnlySet<int> MonthlyCellIds(string source)
+    {
+        var tree = CSharpSyntaxTree.ParseText(source);
+        var semantic = Create("NativeDependencies", tree).GetSemanticModel(tree);
+        return tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+            .Where(m => IsCell(semantic.GetDeclaredSymbol(m))).Select((m, id) => (m, id))
+            .Where(x => x.m.ParameterList.Parameters.FirstOrDefault()?.Identifier.Text == "month")
+            .Select(x => x.id).ToHashSet();
+    }
+
+    public static CompilationResult Compile(string source, InputBook? loopBook = null, bool schedule = false, bool reportSchedule = true, InputBook? probeBook = null)
     {
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         string revision = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source))).ToLowerInvariant();
@@ -64,6 +74,7 @@ public static class ModelCompiler
             throw new InvalidDataException("Cell identifiers and names must be unique");
         var dependencies = new List<Dependency>();
         int flowBlocks = 0;
+        var histories = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (method, symbol) in declarations)
         {
             if (symbol!.Parameters.Length > 3 || symbol.Parameters.Any(p => p.Type.SpecialType != SpecialType.System_Int64)
@@ -74,11 +85,54 @@ public static class ModelCompiler
             foreach (var call in method.DescendantNodes().OfType<InvocationExpressionSyntax>())
             {
                 if (semantic.GetOperation(call) is not IInvocationOperation op || !IsCell(op.TargetMethod)) continue;
-                dependencies.Add(new(method.Identifier.Text, op.TargetMethod.Name, MonthRelationship(op)));
+                string relation = MonthRelationship(op);
+                dependencies.Add(new(method.Identifier.Text, op.TargetMethod.Name, relation));
+                if (loopBook is not null && relation.StartsWith("offset -", StringComparison.Ordinal))
+                {
+                    var extra = op.Arguments.Skip(1).ToArray();
+                    if (extra.All(a => a.Value.ConstantValue.HasValue || a.Value is IPropertyReferenceOperation
+                            { Instance: IPropertyReferenceOperation { Property.Name: "Assumptions" } }))
+                    {
+                        string args = string.Concat(extra.Select(a => $", {a.Value.Syntax}"));
+                        string step = $"{op.TargetMethod.Name}(month{args});";
+                        histories.TryAdd(step, step);
+                    }
+                    else if (extra.Length == 1 && extra[0].Value.Syntax.ToString() == "i" &&
+                             declarations.Any(d => d.Method.Identifier.Text == "SubaccountId"))
+                    {
+                        string step = $"for (long key = 0; key < SubaccountCount(); key++) {op.TargetMethod.Name}(month, SubaccountId(key));";
+                        histories.TryAdd(step, step);
+                    }
+                }
             }
         }
         double analysis = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalSeconds;
         start = System.Diagnostics.Stopwatch.GetTimestamp();
+        TemporalSchedule? program = null;
+        if (schedule && loopBook is not null)
+        {
+            long probeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            var monthly = declarations.Select((d, id) => (d.Method, id))
+                .Where(x => x.Method.ParameterList.Parameters.FirstOrDefault()?.Identifier.Text == "month")
+                .Select(x => x.id).ToHashSet();
+            var seedImage = Compile(source);
+            using var seed = new ModelAssembly(seedImage.Image);
+            var calibration = probeBook ?? loopBook;
+            if (!calibration.Quantities.SequenceEqual(loopBook.Quantities))
+                throw new ArgumentException("Calibration and production output quantities differ");
+            long discoverStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            var discoverJit = System.Runtime.JitInfo.GetCompilationTime();
+            program = TemporalSchedule.Discover(seed.Create(calibration), calibration, monthly);
+            if (reportSchedule) Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new {
+                step = "static_schedule", seconds = System.Diagnostics.Stopwatch.GetElapsedTime(probeStart).TotalSeconds,
+                seed_compile_s = seedImage.CompileSeconds, discovery_s = System.Diagnostics.Stopwatch.GetElapsedTime(discoverStart).TotalSeconds,
+                discovery_jit_s = (System.Runtime.JitInfo.GetCompilationTime() - discoverJit).TotalSeconds,
+                instances = program.Order.Length, state = program.Order.Count(x => x.CarriesState),
+                warm = program.Order.Count(x => x.CarriesState && x.History > 0), flush = program.Flush, history = program.Order.Max(x => x.History)
+            }));
+            start = System.Diagnostics.Stopwatch.GetTimestamp();
+        }
+        var loop = loopBook is not null;
         var memberSlots = declarations.Select((d, i) => (d.Method, i)).ToDictionary(x => x.Method, x => x.i);
         var renamed = ast.ReplaceNodes(memberSlots.Keys, (original, current) =>
             current.WithIdentifier(SyntaxFactory.Identifier("Compute" + original.Identifier.Text))
@@ -87,6 +141,8 @@ public static class ModelCompiler
         var evaluate = new StringBuilder("public override double Evaluate(CellKey key) => key.Cell switch {\n");
         var resolve = new StringBuilder("public override int Resolve(string name) => name switch {\n");
         string[] keys = ["A", "B", "C"];
+        var nativeNames = identifiers.Select((identifier, i) => (identifier, name: declarations[i].Method.Identifier.Text))
+            .ToDictionary(x => x.identifier, x => x.name);
         for (int i = 0; i < declarations.Length; i++)
         {
             var method = declarations[i].Method;
@@ -96,7 +152,15 @@ public static class ModelCompiler
             string value = $"Read(new CellKey({i}{args}))";
             if (declaredType == "bool") value += " != 0.0";
             else if (declaredType == "long") value = $"(long){value}";
-            wrapper.AppendLine($"public {declaredType} {method.Identifier}{method.ParameterList} => {value};");
+            if (loop)
+            {
+                var variants = program?.Order.Where(x => x.Key.Cell == i).ToArray();
+                int scalarDepth = variants is { Length: 1 } && method.ParameterList.Parameters.Count == 1
+                    && !variants[0].CarriesState && variants[0].History <= 1 ? variants[0].History : -1;
+                AppendDirectCell(wrapper, method, i, scalarDepth);
+            }
+            else
+                wrapper.AppendLine($"public {declaredType} {method.Identifier}{method.ParameterList} => {value};");
             string expression = $"Compute{method.Identifier}({string.Join(", ", keys.Take(parameters.Count).Select(k => "key." + k))})";
             evaluate.AppendLine($"{i} => " + (declaredType == "bool" ? $"({expression} ? 1.0 : 0.0)" : expression) + ",");
             resolve.AppendLine($"\"{identifiers[i]}\" => {i},");
@@ -104,7 +168,9 @@ public static class ModelCompiler
         evaluate.Append("_ => throw new System.ArgumentOutOfRangeException(nameof(key)) };");
         resolve.Append("_ => throw new System.ArgumentException(name) };");
         wrapper.AppendLine($"public override int CellCount => {declarations.Length};");
-        wrapper.Append(evaluate).Append(resolve).Append('}');
+        wrapper.Append(evaluate).Append(resolve);
+        if (loopBook is not null) AppendMonthLoop(wrapper, loopBook, nativeNames, declarations.Select(d => d.Method), histories.Values, program);
+        wrapper.Append('}');
         var compilation = Create(assembly, CSharpSyntaxTree.Create((CSharpSyntaxNode)renamed),
                                   CSharpSyntaxTree.ParseText(wrapper.ToString()));
         double generation = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalSeconds;
@@ -115,6 +181,126 @@ public static class ModelCompiler
             throw new InvalidDataException(string.Join("\n", result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
         return new(output.ToArray(), revision, dependencies.ToArray(), identifiers, declarations.Length, flowBlocks,
                    analysis, generation, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalSeconds);
+    }
+
+    private static void AppendDirectCell(StringBuilder wrapper, MethodDeclarationSyntax method, int index, int scalarDepth)
+    {
+        string name = method.Identifier.Text;
+        string type = method.ReturnType.ToString();
+        string[] args = method.ParameterList.Parameters.Select(p => p.Identifier.Text).ToArray();
+        string values = string.Join(", ", args);
+        string cache = $"cache{index}";
+        bool invariant = args.Length == 0;
+        wrapper.AppendLine(invariant || scalarDepth >= 0
+            ? $"private LoopCache<{type}>.Slot {cache};"
+            : $"private LoopCache<{type}> {cache};");
+        if (scalarDepth == 1) wrapper.AppendLine($"private LoopCache<{type}>.Slot {cache}Odd;");
+        string lookup = args.Length switch {
+            0 => cache,
+            1 when scalarDepth == 0 => cache,
+            1 when scalarDepth == 1 => $"(({values} & 1) == 0 ? ref {cache} : ref {cache}Odd)",
+            1 => $"{cache}.ForMonth({values})",
+            _ => $"{cache}.ForKey({values})",
+        };
+        string keysMatch = string.Concat(args.Select((arg, axis) => $" && slot.{(char)('A' + axis)} == {arg}"));
+        // A guarded active slot catches a true cycle. Overlapping active keys
+        // use the recursive engine via the checked policy fallback.
+        wrapper.AppendLine($$"""
+            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+            public {{type}} {{name}}{{method.ParameterList}}
+            {
+                ref var slot = ref {{lookup}};
+                if (slot.Epoch == LoopEpoch{{keysMatch}}) return slot.Value;
+                return Fill{{index}}(ref slot{{(invariant ? "" : ", " + values)}});
+            }
+            private {{type}} Fill{{index}}(ref LoopCache<{{type}}>.Slot slot{{(invariant ? "" : ", " + string.Join(", ", method.ParameterList.Parameters))}})
+            {
+                if (slot.Epoch == -LoopEpoch)
+                {
+                    if (true{{keysMatch}}) throw DependencyCycle("{{name}}");
+                    return Collide{{index}}({{values}});
+                }
+                {{string.Join(" ", args.Select((arg, axis) => $"slot.{(char)('A' + axis)} = {arg};"))}}
+                slot.Epoch = -LoopEpoch;
+                try
+                {
+                    var value = Compute{{name}}({{values}});
+                    slot.Value = value;
+                    slot.Epoch = LoopEpoch;
+                    return value;
+                }
+                catch { slot.Epoch = 0; throw; }
+            }
+            private {{type}} Collide{{index}}{{method.ParameterList}} => RecoverCollision(
+                new CellKey({{index}}{{string.Concat(args.Select(a => $", checked((int){a})"))}}), () => Compute{{name}}({{values}}));
+            """);
+    }
+
+    private static void AppendMonthLoop(StringBuilder wrapper, InputBook book, Dictionary<string, string> names,
+                                        IEnumerable<MethodDeclarationSyntax> cells, IEnumerable<string> histories, TemporalSchedule? program)
+    {
+        var declarations = cells.ToArray();
+        var returns = declarations.ToDictionary(c => c.Identifier.Text, c => c.ReturnType.ToString());
+        int flush = program?.Flush ?? 0;
+        bool hasSubaccounts = declarations.Any(c => c.Identifier.Text == "SubaccountId");
+        string subaccounts = program is not null && hasSubaccounts ? "ulong funds = 0; for (long j = 0; j < SubaccountCount(); j++) { long id = SubaccountId(j); if ((ulong)id < 64) funds |= 1UL << (int)id; }" : "";
+        wrapper.AppendLine($$"""
+            public override void ProjectCompiled(int months, System.Span<double> output, bool accumulate)
+            {
+                long horizon = {{names["proj_len"]}}();
+                if (horizon < 0 || horizon > months) throw new System.InvalidOperationException("Invalid projection horizon");
+                {{subaccounts}}
+                for (int month = 0; month < horizon + {{flush}}; month++)
+                {
+            """);
+        if (program is null)
+        {
+            foreach (var history in histories) wrapper.AppendLine(history);
+        }
+        else
+        {
+            // Same-tick dependencies are direct calls from these historical
+            // producers and need no unconditional evaluation of their own.
+            foreach (var instance in program.Order.Where(node => node.CarriesState && node.History > 0))
+            {
+                var method = declarations[instance.Key.Cell];
+                string time = $"month - {instance.Delay}";
+                string args = string.Concat(new[]{instance.Key.B, instance.Key.C}
+                    .Take(method.ParameterList.Parameters.Count - 1).Select(a => $", {a}L"));
+                string covered = hasSubaccounts && method.ParameterList.Parameters.ElementAtOrDefault(1)?.Identifier.Text == "i"
+                    && (uint)instance.Key.B < 64 ? $" && (funds & {1UL << instance.Key.B}UL) != 0" : "";
+                wrapper.AppendLine($"if (month >= {instance.Delay} && {time} < horizon + {instance.Tail}{covered}) " +
+                    $"Warm{instance.Key.Cell}({time}{args});");
+            }
+        }
+        for (int i = 0; i < book.Quantities.Length; i++)
+        {
+            var call = book.Calls[book.Quantities[i]];
+            string method = names[call.Cell];
+            string args = string.Concat(call.Arguments.Select(a => $", {a}L"));
+            int delay = program?.OutputDelays[i] ?? 0;
+            string month = delay == 0 ? "month" : $"(month - {delay})";
+            string expression = $"{method}({month}{args})";
+            if (returns[method] == "bool") expression = $"({expression} ? 1.0 : 0.0)";
+            string guard = program is null ? "" : $"if (month >= {delay} && {month} < horizon) ";
+            wrapper.AppendLine($"{guard}{{ ref double destination = ref output[{i} * months + {month}]; double value = {expression}; destination = accumulate ? destination + value : value; }}");
+        }
+        wrapper.AppendLine("} }");
+        if (program is not null)
+        {
+            foreach (int id in program.Order.Where(node => node.CarriesState && node.History > 0).Select(node => node.Key.Cell).Distinct())
+            {
+                var method = declarations[id];
+                string args = string.Join(", ", method.ParameterList.Parameters.Select(p => p.Identifier.Text));
+                wrapper.AppendLine($$"""
+                    private void Warm{{id}}{{method.ParameterList}}
+                    {
+                        try { {{method.Identifier.Text}}({{args}}); }
+                        catch (System.Exception error) when (error is System.ArgumentException or System.ArithmeticException or System.IndexOutOfRangeException) { }
+                    }
+                    """);
+            }
+        }
     }
 
     private static string MonthRelationship(IInvocationOperation op)

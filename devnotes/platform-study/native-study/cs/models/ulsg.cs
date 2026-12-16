@@ -999,6 +999,9 @@ public sealed partial class Projection(InputBook book) : PolicyProjection
         return (month > TEntry() ? GraceMth(month - 1) : (double)GraceMthInit()) + 1.0;
     }
 
+    [Cell("grace_expired")]
+    public bool GraceExpired(long month) => GraceMth(month) >= Assumptions.GraceMonths;
+
     // Whether the policy has terminated for insufficiency at or before BOM of month t.
     [Cell("is_lapsed")]
     public bool IsLapsed(long month)
@@ -1149,9 +1152,15 @@ public sealed partial class Projection(InputBook book) : PolicyProjection
         }
         if (k > Assumptions.MortImproveMaxYears)
         {
-            return MortImproveFactor(12 * Assumptions.MortImproveMaxYears);
+            return MortImproveCappedFactor();
         }
         return MortImproveFactor(month - 12) * (1.0 - MortImproveRate(month - 12));
+    }
+
+    [Cell("mort_improve_capped_factor")]
+    public double MortImproveCappedFactor()
+    {
+        return MortImproveFactor(12 * Assumptions.MortImproveMaxYears);
     }
 
     // The annual best-estimate mortality rate in month t, capped at 1.

@@ -9,6 +9,8 @@ import json
 import math
 import os
 from pathlib import Path
+from types import SimpleNamespace
+from tempfile import TemporaryDirectory
 import platform
 import shutil
 import statistics
@@ -78,7 +80,8 @@ def verify(model, req):
 
 def call(lang, action, req):
     if lang == "cs" and action in ("gpu", "gpu-build", "gpu-check-cpu"):
-        req = dict(req, deviceKernel=str(ROOT / "cs/gpu/DeviceKernel.cs.txt"))
+        driver = "MonthKernel.cs.txt" if req["mode"] == "static" else "DeviceKernel.cs.txt"
+        req = dict(req, deviceKernel=str(ROOT / "cs/gpu" / driver))
     cmd, env = process(lang, action, req["workers"])
     if lang == "julia" and action in ("build", "artifact"):
         env["JULIA_DEPOT_PATH"] = str(Path(req["artifact"]) / "depot") + os.pathsep + env["JULIA_DEPOT_PATH"]
@@ -105,7 +108,7 @@ def call(lang, action, req):
 
 
 @contextmanager
-def session(lang, req):
+def session(lang, req, *, strict=True):
     cmd, env = process(lang, "session", req["workers"])
     with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           text=True, env=env) as child:
@@ -114,7 +117,7 @@ def session(lang, req):
             if not line:
                 raise RuntimeError(f"{lang} session ended with exit {child.poll()}")
             message = json.loads(line)
-            if "error" in message:
+            if strict and "error" in message:
                 raise RuntimeError(message["error"])
             return message
 
@@ -218,8 +221,28 @@ def demo(lang, model, req):
             projection_start = time.perf_counter()
             result = project("formula_dependency" if dependency else "formula")
             assert math.isclose(result["value"], expected, rel_tol=1e-10, abs_tol=1e-6)
-            assert result["plan_reused"] is not dependency, (result, metrics[-5:])
+            # A C# semantic edit emits a fresh managed revision. Julia reuses
+            # the loop function when its dependency and method interfaces hold.
+            if lang != "cs" or req["mode"] not in ("loop", "static"):
+                assert result["plan_reused"] is not dependency, (result, metrics[-5:])
             metrics.append(dict(step="edited_projection", dependency=dependency, seconds=time.perf_counter() - projection_start))
+        if req["mode"] in ("loop", "static"):
+            if lang == "cs":
+                signature = original.replace("InflationFactor(long month)", "InflationFactor(long month, long variant)")
+                signature = signature.replace("InflationFactor(month)", "InflationFactor(month, 1)")
+            else:
+                signature = original.replace("function inflation_factor(t)", "function inflation_factor(t, variant)")
+                signature = signature.replace("inflation_factor(t)", "inflation_factor(t, 1)")
+            if signature == original:
+                raise ValueError("Could not change the native inflation Cell signature")
+            start = time.perf_counter()
+            metrics.append(send(command="reload", source=signature))
+            if lang == "cs":
+                metrics.append(receive())
+            assert math.isclose(query("net_cf", "signature"), net, rel_tol=1e-10, abs_tol=1e-6)
+            metrics.append(dict(step="edit_to_result", change="signature", seconds=time.perf_counter() - start))
+            result = project("signature")
+            assert not result["plan_reused"] and math.isclose(result["value"], net, rel_tol=1e-10, abs_tol=1e-6)
         metrics.append(send(command="reload", source=original))
         if lang == "cs":
             metrics.append(receive())
@@ -233,11 +256,12 @@ def pilot(lang, model, args, base):
     """Rerun the original exported-schedule loop on the same book and machine."""
     out = base / lang / model / f"w{args.workers}"
     out.mkdir(parents=True, exist_ok=True)
-    backend = ROOT.parent / "gpu-pilot/backends" / ("dotnet" if lang == "cs" else "julia")
+    backend = getattr(args, "pilot_backend", ROOT.parent / "gpu-pilot/backends" / ("dotnet" if lang == "cs" else "julia"))
     env = os.environ.copy()
     env.update(PILOT_BUILD_DIR=str(base / lang / "toolchain"), PILOT_REPS=str(args.reps),
                PILOT_HOIST="1" if args.pilot_hoist else "0", PILOT_CPU_SORT="0", PILOT_PIN="0",
                DOTNET_TieredCompilation="0")
+    env["PILOT_SPEED"] = getattr(args, "pilot_speed", "")
     arguments = ["loop-run", model, args.book, str(args.workers), "f64", str(out)]
     if lang == "julia":
         native, julia_env = process("julia", "run", args.workers)
@@ -266,27 +290,81 @@ def pilot(lang, model, args, base):
                 wall_s=wall, metrics=[result])
 
 
+def precision(lang, model, base, mode, reps, action):
+    import numpy as np
+    backend = ROOT.parent / "gpu-pilot/backends"
+    spec = json.loads((inputs(model) / "results.json").read_text())
+    pilot_spec = json.loads((backend / "schedule" / f"{model}.json").read_text())
+    discrete = [c["name"] for c in pilot_spec["month"]["cells"] if c["type"] in ("i64", "bool")]
+    n, months, quantities = spec["points"], spec["T"], len(spec["quantities"])
+    reference_run = pilot(lang, model, SimpleNamespace(book="shipped", workers=1, reps=1, pilot_hoist=False),
+                          base / "precision-reference")
+    original_directory = Path(reference_run["metrics"][-1]["out"]).parent
+    original_state = np.fromfile(original_directory / "discrete_shipped.bin", dtype="<i8").reshape(n, len(discrete), months)
+    checked = []
+    with TemporaryDirectory(prefix=f"native-{model}-") as temporary:
+        fixture = Path(temporary)
+        for path in inputs(model).iterdir():
+            if path.name != "results.json":
+                (fixture / path.name).symlink_to(path)
+        (fixture / "results.json").write_text(json.dumps(dict(spec, quantities=spec["quantities"] + discrete)))
+        for real in ("f64", "f32"):
+            folder = base / real
+            req = request(lang, model, folder, mode, "shipped", 1, reps)
+            run = call(lang, action, dict(req, inputs=str(fixture), precision=real))
+            run["request"]["inputs"] = str(inputs(model))
+            combined = Path(req["output"])
+            actual = np.fromfile(combined, dtype="<f8").reshape(n, quantities + len(discrete), months)
+            if not np.isfinite(actual).all():
+                raise ValueError(f"{lang} {model} {real} produced non-finite output")
+            state = actual[:, quantities:, :]
+            if (state != np.trunc(state)).any():
+                raise ValueError(f"{lang} {model} {real} changed an integer or Boolean Cell to a fractional value")
+            state.astype("<i8").tofile(combined.parent / "discrete_shipped.bin")
+            actual[:, :quantities, :].tofile(combined)
+            if real == "f64":
+                verify(model, req)
+                np.testing.assert_array_equal(state, original_state, err_msg=f"{lang} {model} FP64 discrete Cells vs. original pilot")
+            run["discrete_cells"] = discrete
+            checked.append(run)
+    reference, candidate = [base / real / lang / model / mode for real in ("f64", "f32")]
+    report = candidate / "precision.json"
+    subprocess.run([sys.executable, str(backend / "precision/precision_check.py"), model,
+                    str(reference), str(candidate), "--json", str(report)], check=True)
+    return dict(platform=lang, model=model, action="precision", metrics=checked, reference=reference_run,
+                original_discrete_values=original_state.size, outcome=json.loads(report.read_text()))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("run", "build", "artifact", "demo", "audit", "session", "benchmark", "pilot", "gpu-build", "gpu", "gpu-check-cpu"))
+    parser.add_argument("action", choices=("run", "build", "artifact", "demo", "audit", "session", "benchmark", "pilot", "gpu-build", "gpu", "gpu-check-cpu", "precision"))
     parser.add_argument("--platform", choices=("julia", "cs"), action="append")
     parser.add_argument("--model", choices=MODELS, action="append")
+    parser.add_argument("--cuda", action="store_true", help="Use CUDA hardware when running the precision suite")
     parser.add_argument("--precision", choices=("f32", "f64"), default="f64")
+    parser.add_argument("--gpu-chunk", type=int, default=256, help="Policies per launch in static device mode")
     parser.add_argument("--out", type=Path, default=ROOT / "build")
-    parser.add_argument("--mode", choices=("recursive", "replay"), default="replay")
+    parser.add_argument("--mode", choices=("recursive", "replay", "loop", "static"), default="replay")
     parser.add_argument("--book", default="shipped")
+    parser.add_argument("--inputs", type=Path, help="Use a different book for a single-model CPU run or artefact load")
+    parser.add_argument("--supplement", type=Path, help="Supplement for --inputs, if the model needs one")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--reps", type=int, default=3)
+    parser.add_argument("--profile", action="store_true", help="Sample one additional warm Julia pass")
     parser.add_argument("--dictionary-cache", action="store_true", help="Use the original dictionary cache")
     parser.add_argument("--pilot-hoist", action="store_true", help="Enable runtime math memoization in the original pilot")
     parser.add_argument("--full", action="store_true", help="Also run the full timing book with one and the requested worker counts")
     args = parser.parse_args()
     base = args.out.resolve()
     base.mkdir(parents=True, exist_ok=True)
-    if args.reps <= 0 or args.workers <= 0:
-        parser.error("--reps and --workers must be positive")
+    if args.reps <= 0 or args.workers <= 0 or args.gpu_chunk <= 0:
+        parser.error("--reps, --workers and --gpu-chunk must be positive")
+    if args.precision == "f32" and args.action not in ("gpu-build", "gpu-check-cpu", "gpu", "precision"):
+        parser.error("FP32 is available in the device and precision actions")
     if args.book not in ("shipped", "timing") and (not args.book.isdecimal() or int(args.book) < 1):
         parser.error("--book must be shipped, timing or a positive policy count")
+    if args.inputs and (args.action not in ("run", "artifact") or len(args.model or ()) != 1):
+        parser.error("--inputs requires run or artifact and one --model")
     journal = base / "metrics.jsonl"
 
     def record(entry):
@@ -306,19 +384,28 @@ def main():
             req = request(lang, model, base, args.mode, args.book, args.workers, args.reps)
             req["denseCache"] = not args.dictionary_cache
             req["precision"] = args.precision
-            if args.action == "pilot":
+            req["gpuChunk"] = args.gpu_chunk
+            req["profile"] = args.profile
+            if args.inputs:
+                req["probeInputs"], req["probeSupplement"] = req["inputs"], req["supplement"]
+                req["inputs"] = str(args.inputs.resolve())
+                req["supplement"] = str(args.supplement.resolve()) if args.supplement else None
+            if args.action == "precision":
+                record(precision(lang, model, base, args.mode, args.reps, "gpu" if args.cuda else "gpu-check-cpu"))
+            elif args.action == "pilot":
                 record(pilot(lang, model, args, base))
             elif args.action == "demo":
                 record(demo(lang, model, req))
             elif args.action == "audit":
                 record(audit(lang, model, req))
             elif args.action == "session":
-                with session(lang, req) as (info, send, receive):
+                with session(lang, req, strict=False) as (info, send, receive):
                     print(json.dumps(info), flush=True)
                     for line in sys.stdin:
                         value = json.loads(line)
-                        print(json.dumps(send(**value)), flush=True)
-                        if lang == "cs" and value["command"] == "reload":
+                        reply = send(**value)
+                        print(json.dumps(reply), flush=True)
+                        if lang == "cs" and value["command"] == "reload" and "error" not in reply:
                             print(json.dumps(receive()), flush=True)
                 return
             elif args.action == "benchmark":
@@ -336,7 +423,7 @@ def main():
                         record(result)
             else:
                 result = call(lang, args.action, req)
-                if args.action not in ("build", "gpu-build") and args.precision == "f64":
+                if args.action not in ("build", "gpu-build") and args.precision == "f64" and not args.inputs:
                     verify(model, req)
                 record(result)
 

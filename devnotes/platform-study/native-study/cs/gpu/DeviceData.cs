@@ -19,7 +19,7 @@ public sealed class Buffers(Accelerator accelerator) : IDisposable
     public MemoryBuffer1D<T, Stride1D.Dense> Allocate<T>(int count) where T : unmanaged
     {
         var buffer = accelerator.Allocate1D<T>(count);
-        Bytes += (long)System.Runtime.InteropServices.Marshal.SizeOf<T>() * count;
+        Bytes += (long)System.Runtime.CompilerServices.Unsafe.SizeOf<T>() * count;
         allocations.Add(buffer);
         return buffer;
     }

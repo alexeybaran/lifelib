@@ -1,6 +1,6 @@
 # Native actuarial modelling in Julia and C#
 
-The study implements MYGA, ULSG and VA as native recursive Cells. Each product has one formula file per language. The same definitions drive interactive evaluation, CPU replay and device code generation. The runtime uses the published pilot books and adds the model-point fields needed for the statutory, tax and reconciliation Cells. See [the assessment](REPORT.md) for the architectural decisions, measurements and open items.
+The study implements MYGA, ULSG and VA as native recursive Cells. Each product has one formula file per language. The same definitions drive interactive evaluation, CPU month loops and GPU kernels. The runtime uses the published pilot books and adds the model-point fields needed for the statutory, tax and reconciliation Cells. See the [recursive-to-loop assessment](LOOP-REPORT.md) and the [earlier replay assessment](REPORT.md).
 
 ## Set up
 
@@ -25,7 +25,7 @@ The driver discovers `julia` and `dotnet` on `PATH` if the corresponding variabl
 Use the standalone JSON-lines session, or call the model methods directly in a Julia REPL. Cell keys use book row and projection month numbering from the pilot, starting at zero. Additional Cell keys identify a stage, decrement kind or subaccount as specified in the product source.
 
 ```sh
-python study.py session --platform cs --model va
+python study.py session --platform cs --model va --mode static
 ```
 
 ```json
@@ -38,7 +38,7 @@ python study.py session --platform cs --model va
 {"command":"reload"}
 ```
 
-For Julia, use `{"command":"inspect","cell":"net_cf","args":[24]}` to inspect specialised typed IR. `reload` reads the working model file, or accepts native text in the `source` field. `series` queries any month-indexed Cell with fixed extra keys. `project` runs the same policy through a cached or newly recorded replay plan and returns one element of the pilot output series. A dependency or interface edit invalidates the plan. The replay guard also checks the actual ordered reads and re-records if a value change takes a different path. The Julia session recompiles edited method bodies with stable Cell signatures. The C# session compiles assembly revisions in memory and keeps the original and two recent revisions loaded for reuse.
+For Julia, use `{"command":"inspect","cell":"net_cf","args":[24]}` to inspect specialised typed IR. `reload` reads the working model file or accepts native text in the `source` field. `series` queries any month-indexed Cell with fixed extra keys. In `static` mode, `project` invokes the compiled month program. `loop` uses direct native demand evaluation with simpler history warm-ups. `replay` is the earlier per-policy trace path and remains available for comparison. The Julia session recompiles edited method bodies with stable Cell signatures. The C# session compiles assembly revisions in memory and keeps the original and two recent revisions loaded for reuse.
 
 ```julia
 include("julia/run.jl")
@@ -52,6 +52,13 @@ MYGA.check_av_roll_fwd(p)
 ## Verify and benchmark
 
 ```sh
+python study.py run --mode static --out build/static-check
+python study.py demo --mode static --out build/static-edits
+python check_native_loop.py --points 128 --out build/loop-regressions
+python bench_loops.py --book 256 --workers 1 --workers 2 --reps 3 \
+  --mode static --mode loop --mode recursive --mode replay \
+  --pilot julia --pilot cs --pilot cs-hoist --pilot cs-speed --pilot cpp --pilot rust --pilot codon --pilot mojo \
+  --platform julia --platform cs --out build/loop-comparison
 python study.py benchmark --out build/shipped
 python study.py audit --out build/audit
 python study.py demo --out build/edits
@@ -62,24 +69,26 @@ python study.py pilot --book 256 --workers 2 --reps 3 --out build/pilot
 python study.py pilot --platform cs --model va --book 256 --pilot-hoist --out build/pilot
 ```
 
-`benchmark` compares recursive and replay evaluation. The fixed-count book repeats the same shipped rows in order. The timing book uses the original repeat counts. `--dictionary-cache` selects the initial recursive lookup implementation for an ablation. The default uses epoch-tagged arrays for simple keys and a dictionary for the remaining keys. The `demo` validates the live result and replay output across an assumption edit, an arithmetic edit, a dependency edit and a source restore. `audit` checks the original contract balance, in-force, guarantee or charge identities across the shipped rows.
+`bench_loops.py` compares the native execution modes with the pinned pilot backends one process at a time. Use each pilot backend's setup instructions and pass `--codon` to specify the pinned Codon compiler. The fixed-count book repeats shipped rows in order. The timing book uses the original repeat counts. `distinct_book.py` creates distinct rows for scaling tests, and `check_native_loop.py` compares static and recursive results on those rows and after temporal and signature edits. `benchmark` reproduces the earlier recursive and replay comparison. `demo` validates the live and optimised outputs across assumption, arithmetic and dependency edits and a source restore. `audit` checks the original contract balance, in-force, guarantee or charge identities across the shipped rows.
 
 ## Production and GPU routes
 
 ```sh
-python study.py build --out build/production
-python study.py artifact --out build/production
+python study.py build --mode static --out build/static-production
+python study.py artifact --mode static --out build/static-production
 
 for precision in f32 f64; do
-  python study.py gpu-build --precision "$precision" --out "build/ptx-$precision"
-  python study.py gpu-check-cpu --precision "$precision" --out "build/check-device-$precision"
+  python study.py gpu-build --mode static --precision "$precision" --out "build/ptx-$precision"
+  python study.py gpu-check-cpu --mode static --precision "$precision" --out "build/check-device-$precision"
   # On a CUDA-equipped system
-  python study.py gpu --precision "$precision" --book timing --out "build/gpu-$precision"
+  python study.py gpu --mode static --precision "$precision" --book timing --gpu-chunk 4096 --out "build/gpu-$precision"
 done
+python study.py precision --mode static --out build/check-precision
+# Use --cuda on a CUDA-equipped system to apply the checks to hardware results.
 ```
 
-Julia builds a workload-precompiled package snapshot with a private depot under its image directory. Keep the image directory in place for reuse with the matching Julia version and CPU target. C# saves a managed assembly loaded by the pinned host. The assembly skips Roslyn in subsequent processes and the runtime JITs its methods. Both routes consume fresh assumptions and regenerate the data-dependent replay plans. Each GPU build writes sm_86 PTX. Runtime GPU execution loads a native kernel through CUDA.jl or ILGPU, including accelerator compilation and data transfers. The host device check exercises the generated arithmetic and replay guard using normal memory for Julia and ILGPU's CPU accelerator for C#.
+Julia builds a workload-precompiled package snapshot with a private depot under its image directory. Keep the image directory in place for reuse with the matching Julia version and CPU target. C# saves a managed assembly loaded by the pinned host. The assembly skips Roslyn in subsequent processes and the runtime JITs its methods. Both static CPU artefacts contain a generated month program and accept fresh assumptions. Each GPU build writes sm_86 PTX. Runtime GPU execution loads a native kernel through CUDA.jl or ILGPU, including accelerator compilation and data transfers. The host device check exercises the scheduled formulas using normal memory for Julia and ILGPU's CPU accelerator for C#.
 
-PTX compilation, CPU execution of device formulas and NVIDIA hardware execution have separate results. FP32 device plans are currently recorded using FP64 host formulas. The device guard rejects a change in dependency order. Use the pilot precision metrics to qualify numerical output for each input and target.
+PTX compilation, CPU execution of device formulas and NVIDIA hardware execution have separate results. Device schedules are calibrated with FP64 host formulas. In static mode, an active dependency missing from the compiled schedule raises a diagnostic. The precision action adds the original discrete Cell set to the output, checks it against the original loop at FP64, and delegates the FP32 comparisons to the pilot precision checker. `--gpu-chunk` controls how many policies share device buffers per launch. The GPU runner reports initial allocation and transfer time separately from the warm kernel and warm end-to-end passes.
 
 To compare FP32 shipped outputs with the checked FP64 device route, run `../gpu-pilot/backends/precision/precision_check.py` with the matching product and result directories. The precision tool identifies missing timing and discrete-cell files independently of its continuous tests. Set `STUDY_JULIA_OPT=1` to repeat the compiler-level ablation, with `3` as the default.

@@ -757,6 +757,10 @@ const POLICY_FIELDS = (:age_at_entry, :av_pp_init, :class_factor, :coi_rate_dp, 
         return (t > t_entry() ? grace_mth(t - 1) : grace_mth_init()) + 1
     end
 
+    @cell function grace_expired(t)::Bool
+        return grace_mth(t) >= grace_months
+    end
+
     # Whether the policy has terminated for insufficiency at or before BOM of month t.
     @cell function is_lapsed(t)::Bool
         if !(0 <= duration_mth(t) <= charges_cease_mth())
@@ -765,7 +769,7 @@ const POLICY_FIELDS = (:age_at_entry, :av_pp_init, :class_factor, :coi_rate_dp, 
         if t == t_entry()
             return false
         end
-        return is_lapsed(t - 1) || grace_mth(t - 1) >= grace_months
+        return is_lapsed(t - 1) || grace_expired(t - 1)
     end
 
     # The worked example's Status column as a code, and why a month is outside cover.
@@ -867,9 +871,13 @@ const POLICY_FIELDS = (:age_at_entry, :av_pp_init, :class_factor, :coi_rate_dp, 
             return 1.0
         end
         if k > mort_improve_max_years
-            return mort_improve_factor(12 * mort_improve_max_years)
+            return mort_improve_capped_factor()
         end
         return mort_improve_factor(t - 12) * (1 - mort_improve_rate(t - 12))
+    end
+
+    @cell function mort_improve_capped_factor()::Float64
+        return mort_improve_factor(12 * mort_improve_max_years)
     end
 
     # The annual best-estimate mortality rate in month t, capped at 1.
