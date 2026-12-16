@@ -66,6 +66,7 @@ public static class DeviceKernel
         var reduce = accelerator.LoadAutoGroupedStreamKernel<Index1D, ArrayView<double>, ArrayView<double>, int, int>(Reduce);
         double compile = watch.Elapsed.TotalSeconds;
         var kernelSeconds = new double[reps + 1];
+        var kernelJit = new double[reps + 1];
         var endToEnd = new double[reps + 1];
         var report = new double[width];
         for (int rep = 0; rep <= reps; rep++)
@@ -79,10 +80,12 @@ public static class DeviceKernel
                 int count = Math.Min(capacity, n - first);
                 values.MemSetToZero();
                 accelerator.Synchronize();
+                var startJit = System.Runtime.JitInfo.GetCompilationTime();
                 long start = Stopwatch.GetTimestamp();
                 project(count, input);
                 accelerator.Synchronize();
                 kernelSeconds[rep] += Stopwatch.GetElapsedTime(start).TotalSeconds;
+                kernelJit[rep] += (System.Runtime.JitInfo.GetCompilationTime() - startJit).TotalSeconds;
                 var flags = errors.GetAsArray1D();
                 for (int lane = 0; lane < count; lane++)
                 {
@@ -106,7 +109,8 @@ public static class DeviceKernel
         }
         if (!shipped) Write(output, report);
         Console.WriteLine(JsonSerializer.Serialize(new { step = "static_device_run", policies = n, chunk = capacity, compile_s = compile,
-            h2d_s = h2d, kernel_s = kernelSeconds, end_to_end_s = endToEnd, allocated_device_bytes = buffers.Bytes,
+            h2d_s = h2d, kernel_s = kernelSeconds, kernel_jit_s = kernelJit,
+            end_to_end_s = endToEnd, allocated_device_bytes = buffers.Bytes,
             gpu_execution = accelerator.AcceleratorType == AcceleratorType.Cuda,
             peak_ram_bytes = Process.GetCurrentProcess().PeakWorkingSet64 }));
     }

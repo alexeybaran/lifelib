@@ -70,19 +70,19 @@ function run_static_device(project, fields, refs, widths, real, request, spec, r
     end
     compile_s = elapsed(start)
     totals = zeros(months, quantities)
-    kernels, end_to_end = Float64[], Float64[]
+    kernels, kernel_jit, end_to_end = Float64[], Float64[], Float64[]
     epoch = Int32(0)
     for _ in 0:Int(request["reps"])
         fill!(totals, 0)
         kernel_s = 0.0
+        jit_s = 0.0
         start = time_ns()
         for first in 0:chunk:n-1
             count = min(n-first, chunk)
             epoch += Int32(1)
             fill!(series, 0)
             host || CUDA.synchronize()
-            t = time_ns()
-            if host
+            measured = @timed if host
                 for lane in 1:count
                     project_lane!(project, data, refs, history..., errors, series, mod(first+lane-1,rows), lane, epoch)
                 end
@@ -91,7 +91,8 @@ function run_static_device(project, fields, refs, widths, real, request, spec, r
                        threads=128, blocks=cld(count,128))
                 CUDA.synchronize()
             end
-            kernel_s += elapsed(t)
+            kernel_s += measured.time
+            jit_s += measured.compile_time
             results = Array(errors)
             for i in 1:count
                 flag = results[i]
@@ -109,11 +110,13 @@ function run_static_device(project, fields, refs, widths, real, request, spec, r
             end
         end
         push!(kernels, kernel_s)
+        push!(kernel_jit, jit_s)
         push!(end_to_end, elapsed(start))
     end
     shipped || write(request["output"], totals)
     emit(Dict("step"=>"static_device_run", "precision"=>string(real), "policies"=>n, "chunk"=>chunk, "compile_s"=>compile_s,
-              "h2d_s"=>h2d, "kernel_s"=>kernels, "end_to_end_s"=>end_to_end, "gpu_execution"=>!host,
+              "h2d_s"=>h2d, "kernel_s"=>kernels, "kernel_jit_s"=>kernel_jit,
+              "end_to_end_s"=>end_to_end, "gpu_execution"=>!host,
               "peak_ram_bytes"=>Sys.maxrss(),
               "allocated_array_bytes"=>sum(sizeof, history)+sizeof(series)+sizeof(errors)+
                    sum(sizeof, (x for x in values(fields) if x isa AbstractArray))))
