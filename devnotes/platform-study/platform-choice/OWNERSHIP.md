@@ -1,0 +1,24 @@
+# Ownership boundary for the screen
+
+[Inventory](ownership.csv) enumerates inherited files from the PoC 4 Python and PoC 5 native inventories, excluding the retired duplicate binder and control bridges, then adds local adapters and evaluation scripts. File paths are relative to the study. Counts exclude blank and whole-line comments and include docstrings and block comments. Each row hashes current bytes. The inventories cover different surfaces. In particular P includes host/device support, and J includes source models from native-study. Shared files are attributable to each route using them. Adding the columns would double count these files. Runtime libraries, SDKs and generated products are outside these source counts. Build scripts and owned emitters stay inside.
+
+There is no defensible count yet of unique code reachable from just the MYGA vertical slice. That needs file-open records, branch coverage of emitters, separation of one-time migration code and per-build code, and review of staged copies. All five size points stay open. The sensitivity table removes them without redistribution. No delegation points are inferred from implementation language.
+
+## Static review of inherited rules
+
+| Concern | P | C | J |
+|---|---|---|---|
+| Binding and overloads | modelx resolves effective formulas. P4 py/compiler.py and the staged looptool/model.py inspect ASTs and infer worker signatures. | Compiler.cs uses Roslyn's semantic model. ScheduledEmitter still selects methods and rewrites calls. | NativeCells.jl discovers signatures in cell_def and binds references in bind. Julia dispatches emitted calls. |
+| Conversions, operators, control flow | Python evaluates live operations. Backends/cpp/gen.py and pyrt.h implement selected mappings. Constant folding and inlining can bypass checks. | Roslyn binds ordinary expressions. Rewritten reads and specialized branches require separate review. | Julia compiles native expressions. loop.jl reduces branches and rewrites calls in emit_step_body. |
+| Guarded fee | authoring-trial/lower.py prepares VA roots and inline_partial inspects guards before exporting. | RecursiveEmitter wraps the method. ScheduledEmitter rewrites lagged reads and generates guarded phases. | emit_cells generates typed memo methods. clock.jl bounds offsets for scheduled_report. |
+| Keyed calculation | lower.py redirects phi_glwb_vix calls by key expression and applies typed_keys before worker emission. | ScheduledEmitter specializes finite phase keys and checks axis bounds before projection. | NativeCells caches indexed values. Scheduled specialization can refuse a dynamic subaccount in av_pp. |
+| Annual truth | annual_split inspects post-scan clauses. lower.py rewrites consumers and stages a withdrawal prefix. Changes to a consumer need future-event tests. | Window detection and phase delays belong to ScheduledEmitter alongside ordinary method emission. | The clock must account for the range of u in is_wd_taken(u). See jl/evidence/va-planner-refusals.tsv in PoC 5. |
+| Storage and errors | looptool/schedule.py orders retimed instances and the C++ runtime owns checked reads. | Capacity, Slot, phase guards, deferred exceptions and demand poisoning remain project code. | temporal_schedule and slot_index control history. ScheduleError reports unsupported transformations. |
+
+These are code paths to inspect when a test fails. A static trace cannot establish that the generated loop executed a given branch. The most consequential shared maintenance problem is proving that a read is available at the right month and key without evaluating an inactive branch. Replacing a type binder leaves that problem in place.
+
+## Reading the provisional scores
+
+Each source key in score.csv resolves within the route in evidence/runs.jsonl. Version is that file's SHA-256. Separate application and package receipts include their own digest in the source field. Missing measurements stay blank with explicit bounds. A checked refusal excludes the positive feature. A failed launch alone leaves capability open. Both P dormant and annual edits and J dependency direction have a one-point ceiling after intervention. P annual still needs a second variation for a firm point.
+
+A checked portfolio plus a policy series and repeated point request establish the dashboard operation. Successful repeated JSON requests establish client interoperability. Trace requires source and the expected 100,000 premium and 2,000 fee. A passing application receipt covers typed import and grouping. Two checked book orders establish relocation. A network namespace additionally establishes offline launch. The manifest earns one point because the operator must still provision a compatible system image and check library availability. Restore and independent clean install remain open. No timing credit is inferred from these functional checks.
