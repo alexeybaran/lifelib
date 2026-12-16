@@ -1,0 +1,30 @@
+{"step":"artifact_load","bytes":193536,"seconds":0.0205234}
+{"step":"run","Policies":1536,"Mode":"static","Workers":1,"DataSeconds":0.3616812,"PlanSeconds":0.0841563,"PlanCompileSeconds":0.0826937,"ColdSeconds":7.716725,"ColdCompileSeconds":0.7817807,"WarmSeconds":[4.7350795,6.7914229,3.9728716,6.8913809,8.4982146],"BestPoliciesPerSecond":386.6221098109488,"Fallbacks":0,"CollisionReads":0,"PeakRamBytes":55275520,"MaxPlanSlots":0,"PlanSteps":0,"PlanReads":0}
+Processing trace data file 'build/profile-cs-va.nettrace' to create a new Speedscope file 'build/profile-cs-va.speedscope.json'.
+Conversion complete
+Top 25 Functions (Exclusive)                                                  Inclusive           Exclusive
+1.  Projection.ProjectCompiled(int32,value class System.Span`1<float64>,bo    97.11%              9.08%
+2.  Projection.ComputePolsIfAt(int64,int64)                                   4.59%               2.49%
+3.  Projection.ComputeSaPpAt(int64,int64,int64)                               5.46%               2.23%
+4.  Projection.ComputeIsWdYear(int64)                                         10.01%              1.97%
+5.  Projection.Fill111(value class Slot<float64>&,int64)                      1.79%               1.79%
+6.  Projection.Fill190(value class Slot<float64>&,int64,int64)                10.9%               1.63%
+7.  Projection.ComputeSurrChargeRate(int64)                                   2.55%               1.57%
+8.  Projection.Fill95(value class Slot<float64>&,int64)                       3.51%               1.52%
+9.  Projection.Fill184(value class Slot<float64>&,int64)                      3.81%               1.48%
+10. Projection.Fill112(value class Slot<float64>&,int64)                      3.28%               1.34%
+11. Projection.Fill183(value class Slot<float64>&,int64)                      2.93%               1.23%
+12. Projection.ComputeAvPpAt(int64,int64)                                     2.6%                1.21%
+13. Projection.Fill140(value class Slot<float64>&,int64)                      3.19%               1.19%
+14. Projection.Fill195(value class Slot<float64>&,int64)                      1.92%               1.19%
+15. Projection.Fill157(value class Slot<float64>&,int64)                      1.97%               1.19%
+16. Projection.Fill154(value class Slot<float64>&,int64)                      4.92%               1.13%
+17. Projection.Fill196(value class Slot<float64>&,int64)                      7.93%               1.08%
+18. Projection.Fill145(value class Slot<float64>&,int64)                      1.77%               1.05%
+19. Projection.Fill101(value class Slot<float64>&,int64)                      1.04%               1.04%
+20. Projection.ComputeAvPp(int64)                                             7.02%               1.02%
+21. Projection.ComputeFundExpensePp(int64)                                    1.83%               1.02%
+22. Projection.ComputeAssetChargePp(int64)                                    1.01%               1.01%
+23. Projection.Fill58(value class Slot<int64>&,int64)                         0.99%               0.99%
+24. Projection.Fill148(value class Slot<float64>&,int64)                      1.17%               0.99%
+25. Projection.Fill62(value class Slot<bool>&,int64)                          0.98%               0.98%

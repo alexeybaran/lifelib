@@ -1,0 +1,17 @@
+[
+  {
+    "model": "myga",
+    "array_files_bit_equal": 51,
+    "scalar_values_equal": 5
+  },
+  {
+    "model": "ulsg",
+    "array_files_bit_equal": 37,
+    "scalar_values_equal": 6
+  },
+  {
+    "model": "va",
+    "array_files_bit_equal": 65,
+    "scalar_values_equal": 5
+  }
+]

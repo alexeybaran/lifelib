@@ -12,3 +12,5 @@ The journals retain the runtime JSON fields and elapsed measurements. Working-di
 - `cs-checkpoint-va-256.jsonl` captures the later C# VA run with historical-producer warm-up and direct accumulation into portfolio totals.
 - `cs-checkpoint-va-artefact.jsonl` captures the C# VA assembly build and verified execution in a fresh process.
 - `cs-myga-host-precision.log` captures the earlier C# MYGA device-host precision check.
+
+The final validation journals capture native shipping and accounting checks, changes to assumptions and formulas, fresh-process artefacts, and the original discrete and FP32 device-host checks. `va-final-ptx-build.jsonl` and `va-final-ptx-images.jsonl` capture the offline VA recompilation after the formula change. `cs-profile-va.log` and `cs-profile-va-aggregate.json` retain the managed VA sampler report and the aggregate weights used in the assessment. `rust-input-parity.json` records the field-level comparison of Rust's native data preparation with the frozen books.

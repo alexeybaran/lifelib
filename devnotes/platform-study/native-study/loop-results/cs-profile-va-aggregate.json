@@ -1,0 +1,11 @@
+{
+  "projection_sample_weight": 37671.15268526173,
+  "cache_fill_exclusive_fraction": 0.6266641324624121,
+  "withdrawal_year": [
+    {
+      "name": "Actuarial_12d7e5a197cd035f!NativeStudy.Models.Projection.ComputeIsWdYear(int64)",
+      "inclusive": 0.10021191517940642,
+      "exclusive": 0.02059204495198266
+    }
+  ]
+}

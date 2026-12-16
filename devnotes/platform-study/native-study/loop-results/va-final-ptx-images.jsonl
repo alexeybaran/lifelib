@@ -1,0 +1,6 @@
+{"precision": "f64", "platform": "cs", "model": "va", "kernel": "Product.dll_Reduce.ptx", "bytes": 1284, "sha256": "dcd9fb0e885ee17396df6cff582658328ac89bd6df4a77f80277ab75e14c4531"}
+{"precision": "f64", "platform": "cs", "model": "va", "kernel": "Product.dll_Replay.ptx", "bytes": 3165453, "sha256": "bb1fdc6e8c7a313407857227823c2242cad06a25e95a2d414f26dee55b036649"}
+{"precision": "f64", "platform": "julia", "model": "va", "kernel": "image.ptx", "bytes": 18946391, "sha256": "b8ecf62644f4f272dff3c9c7bffc6682c572b5a9b401624a0ecc8325e697c634"}
+{"precision": "f32", "platform": "cs", "model": "va", "kernel": "Product.dll_Reduce.ptx", "bytes": 1284, "sha256": "93df0e63d52aff380d90a3e9bd5c889b68c16c6c63b0cfef96fe14dc5b28c214"}
+{"precision": "f32", "platform": "cs", "model": "va", "kernel": "Product.dll_Replay.ptx", "bytes": 2906241, "sha256": "cfa771b8a483c853efe5a770c9a4b40c65f932d395019592235b1d0f59cd2793"}
+{"precision": "f32", "platform": "julia", "model": "va", "kernel": "image.ptx", "bytes": 18927140, "sha256": "3f680bcbfa559e59ebbf9310bd4f5e5d3b64412ee998b5db0e01f94d609cc896"}

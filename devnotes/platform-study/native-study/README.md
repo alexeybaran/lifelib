@@ -71,6 +71,15 @@ python study.py pilot --platform cs --model va --book 256 --pilot-hoist --out bu
 
 `bench_loops.py` compares the native execution modes with the pinned pilot backends one process at a time. Use each pilot backend's setup instructions and pass `--codon` to specify the pinned Codon compiler. The fixed-count book repeats shipped rows in order. The timing book uses the original repeat counts. `distinct_book.py` creates distinct rows for scaling tests, and `check_native_loop.py` compares static and recursive results on those rows and after temporal and signature edits. `benchmark` reproduces the earlier recursive and replay comparison. `demo` validates the live and optimised outputs across assumption, arithmetic and dependency edits and a source restore. `audit` checks the original contract balance, in-force, guarantee or charge identities across the shipped rows.
 
+Run the C# cache-slot ablation or the Julia VA sampling pass on the same book with these commands.
+
+```sh
+STUDY_CS_INLINE_SINGLE_USE=0 python bench_loops.py --platform cs --mode static \
+  --model va --book 256 --workers 1 --out build/cache-ablation
+python study.py run --platform julia --model va --mode static --book 256 --profile \
+  --out build/julia-va-profile
+```
+
 ## Production and GPU routes
 
 ```sh
@@ -90,5 +99,17 @@ python study.py precision --mode static --out build/check-precision
 Julia builds a workload-precompiled package snapshot with a private depot under its image directory. Keep the image directory in place for reuse with the matching Julia version and CPU target. C# saves a managed assembly loaded by the pinned host. The assembly skips Roslyn in subsequent processes and the runtime JITs its methods. Both static CPU artefacts contain a generated month program and accept fresh assumptions. Each GPU build writes sm_86 PTX. Runtime GPU execution loads a native kernel through CUDA.jl or ILGPU, including accelerator compilation and data transfers. The host device check exercises the scheduled formulas using normal memory for Julia and ILGPU's CPU accelerator for C#.
 
 PTX compilation, CPU execution of device formulas and NVIDIA hardware execution have separate results. Device schedules are calibrated with FP64 host formulas. In static mode, an active dependency missing from the compiled schedule raises a diagnostic. The precision action adds the original discrete Cell set to the output, checks it against the original loop at FP64, and delegates the FP32 comparisons to the pilot precision checker. `--gpu-chunk` controls how many policies share device buffers per launch. The GPU runner reports initial allocation and transfer time separately from the warm kernel and warm end-to-end passes.
+
+To check the timing-book results on a CUDA machine, place `precision --cuda` and the two `gpu --book timing` runs in the same precision directories, then pass the model directories to the pilot checker.
+
+```sh
+python study.py precision --mode static --cuda --out build/gpu-precision
+for precision in f32 f64; do
+  python study.py gpu --mode static --precision "$precision" --book timing \
+    --gpu-chunk 4096 --out "build/gpu-precision/$precision"
+done
+python ../gpu-pilot/backends/precision/precision_check.py va \
+  build/gpu-precision/f64/cs/va/static build/gpu-precision/f32/cs/va/static
+```
 
 To compare FP32 shipped outputs with the checked FP64 device route, run `../gpu-pilot/backends/precision/precision_check.py` with the matching product and result directories. The precision tool identifies missing timing and discrete-cell files independently of its continuous tests. Set `STUDY_JULIA_OPT=1` to repeat the compiler-level ablation, with `3` as the default.
