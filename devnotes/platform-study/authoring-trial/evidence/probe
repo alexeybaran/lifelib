@@ -1,0 +1,4 @@
+{"case": "0.01", "book": "shipped", "binary": "8c759d76046c603d59c0242b9fcf23b54d3c9ddbacb5d56f5be39ca995f8345b", "mismatches": 6, "flags": 0, "raw_id6": -731.3503051425673, "worker_id6": -731.3503051425673}
+{"case": "0.02", "book": "shipped", "binary": "698d4d43c231fd36c48e830439018fe77e7d228e363e904f8d28ed0c5508f87a", "mismatches": 6, "flags": 0, "raw_id6": -1731.3503051425673, "worker_id6": -1731.3503051425673}
+{"case": "quarter", "book": "shipped", "binary": "287a7519e144a76a74e696e2dd6efd2be4d2d827c421872a3a91fcdc1fec25c2", "mismatches": 0, "flags": 0, "raw_id6": 268.64969485743273, "worker_id6": 268.64969485743273}
+{"case": "quarter", "book": "three", "binary": "287a7519e144a76a74e696e2dd6efd2be4d2d827c421872a3a91fcdc1fec25c2", "mismatches": 3824, "flags": 0, "raw_id6": 293.53588656901616, "worker_id6": 268.64969485743273}

@@ -1,0 +1,10 @@
+{
+ "pin":"f67d8deb1ee9f222c7ba2a61cf2d5b77bc20b10d",
+ "holdouts_sha256":"22245f1879e4468af33f92de42d5a0c8c66d7badf0952dbe4a1f7cdd10237460",
+ "cases":"base lag1 lag2 month1 month2 amount1 amount2 quarter quarterdoc credit withdrawal current guard preissue override restore fee",
+ "books":"shipped plus width 3 for quarter quarterdoc credit and width 4 for credit, reject 10",
+ "prefix":"inactive/padding false, withdrawal false, current active taken, otherwise prior in-force status or year-to-date taken",
+ "override":"phi_glwb_curr=.0135 plus month2, restore month1",
+ "tests_and_timing":"BRIEF.md sections 3-5. Parallel discovery runs excluded from comparative timing. Four active hours maximum per route, one repair pass. Shared filesystem nonblind.",
+ "fixtures":"fixtures.sha256 plus next/repair.py at pin"
+}
