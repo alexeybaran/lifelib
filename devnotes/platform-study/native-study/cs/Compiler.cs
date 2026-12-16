@@ -143,6 +143,10 @@ public static class ModelCompiler
         string[] keys = ["A", "B", "C"];
         var nativeNames = identifiers.Select((identifier, i) => (identifier, name: declarations[i].Method.Identifier.Text))
             .ToDictionary(x => x.identifier, x => x.name);
+        var reported = loopBook?.Quantities.Select(q => nativeNames[loopBook.Calls[q].Cell]).ToHashSet();
+        var consumers = dependencies.ToLookup(edge => edge.Callee);
+        bool inlineSingleUse = Environment.GetEnvironmentVariable("STUDY_CS_INLINE_SINGLE_USE") != "0";
+        int singleUseCount = 0;
         for (int i = 0; i < declarations.Length; i++)
         {
             var method = declarations[i].Method;
@@ -157,7 +161,11 @@ public static class ModelCompiler
                 var variants = program?.Order.Where(x => x.Key.Cell == i).ToArray();
                 int scalarDepth = variants is { Length: 1 } && method.ParameterList.Parameters.Count == 1
                     && !variants[0].CarriesState && variants[0].History <= 1 ? variants[0].History : -1;
-                AppendDirectCell(wrapper, method, i, scalarDepth);
+                string name = method.Identifier.Text;
+                bool singleUse = inlineSingleUse && scalarDepth == 0 && !reported!.Contains(name)
+                    && consumers[name].Count() == 1 && consumers[name].First().MonthRelationship == "same month";
+                if (singleUse) singleUseCount++;
+                AppendDirectCell(wrapper, method, i, scalarDepth, singleUse);
             }
             else
                 wrapper.AppendLine($"public {declaredType} {method.Identifier}{method.ParameterList} => {value};");
@@ -170,6 +178,9 @@ public static class ModelCompiler
         wrapper.AppendLine($"public override int CellCount => {declarations.Length};");
         wrapper.Append(evaluate).Append(resolve);
         if (loopBook is not null) AppendMonthLoop(wrapper, loopBook, nativeNames, declarations.Select(d => d.Method), histories.Values, program);
+        if (schedule && reportSchedule) Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new {
+            step = "static_storage", direct_single_use_cells = singleUseCount
+        }));
         wrapper.Append('}');
         var compilation = Create(assembly, CSharpSyntaxTree.Create((CSharpSyntaxNode)renamed),
                                   CSharpSyntaxTree.ParseText(wrapper.ToString()));
@@ -183,12 +194,19 @@ public static class ModelCompiler
                    analysis, generation, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalSeconds);
     }
 
-    private static void AppendDirectCell(StringBuilder wrapper, MethodDeclarationSyntax method, int index, int scalarDepth)
+    private static void AppendDirectCell(StringBuilder wrapper, MethodDeclarationSyntax method, int index, int scalarDepth, bool singleUse)
     {
         string name = method.Identifier.Text;
         string type = method.ReturnType.ToString();
         string[] args = method.ParameterList.Parameters.Select(p => p.Identifier.Text).ToArray();
         string values = string.Join(", ", args);
+        if (singleUse)
+        {
+            // A same-month value with a single consumer and no history can
+            // remain in the native expression instead of a tagged cache slot.
+            wrapper.AppendLine($"public {type} {name}{method.ParameterList} => Compute{name}({values});");
+            return;
+        }
         string cache = $"cache{index}";
         bool invariant = args.Length == 0;
         wrapper.AppendLine(invariant || scalarDepth >= 0

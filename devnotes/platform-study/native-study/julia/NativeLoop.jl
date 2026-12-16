@@ -1,10 +1,10 @@
 # Direct native calls implement the demand part of the compiled month loop.
 # Offsets within each typed bank are constants emitted by the Cell macro.
 struct LoopTag
-    a::Int
-    b::Int
-    c::Int
-    epoch::Int
+    a::Int32
+    b::Int32
+    c::Int32
+    epoch::Int32
 end
 
 struct LoopBank{T}
@@ -18,32 +18,33 @@ mutable struct LoopPolicy{D,A}
     data::D
     assumptions::A
     row::Int
-    epoch::Int
+    epoch::Int32
     f64::LoopBank{Float64}
     integer::LoopBank{Int}
     boolean::LoopBank{Bool}
 end
 
 function LoopPolicy(data, assumptions, row, sizes)
-    LoopPolicy(data, assumptions, row, 1, LoopBank(Float64, sizes[1]),
+    LoopPolicy(data, assumptions, row, Int32(1), LoopBank(Float64, sizes[1]),
                LoopBank(Int, sizes[2]), LoopBank(Bool, sizes[3]))
 end
 
 function reset!(policy::LoopPolicy, row)
     policy.row = row
-    policy.epoch += 1
-    if policy.epoch == typemax(Int)
+    if policy.epoch == typemax(Int32)
         for bank in (policy.f64, policy.integer, policy.boolean)
             fill!(bank.tags, LoopTag(0, 0, 0, 0))
         end
-        policy.epoch = 1
+        policy.epoch = Int32(1)
+    else
+        policy.epoch += Int32(1)
     end
 end
 
 @inline function loop_slot(bank::LoopBank{T}, offset, policy, body::F, keys::Vararg{Int,N}) where {T,F,N}
-    a = N == 0 ? 0 : keys[1]
-    b = N < 2 ? 0 : keys[2]
-    c = N < 3 ? 0 : keys[3]
+    a = N == 0 ? Int32(0) : Int32(keys[1])
+    b = N < 2 ? Int32(0) : Int32(keys[2])
+    c = N < 3 ? Int32(0) : Int32(keys[3])
     slot = offset + 1
     if N == 1
         slot += a & 63

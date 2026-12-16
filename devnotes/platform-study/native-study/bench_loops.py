@@ -27,7 +27,7 @@ def run_command(args, env):
     return result, elapsed
 
 
-def pilot(backend, model, book, workers, reps, root, codon):
+def pilot(backend, model, book, workers, reps, root, codon, builds):
     params = SimpleNamespace(book=book, workers=workers, reps=reps, pilot_hoist=backend in ("cs-hoist", "cs-speed"))
     if backend in ("julia", "cs", "cs-hoist", "cs-speed"):
         build = root / backend
@@ -55,6 +55,11 @@ def pilot(backend, model, book, workers, reps, root, codon):
     env = dict(os.environ, PILOT_BUILD_DIR=str(folder / "build"), PILOT_REPS=str(reps))
     if backend == "cpp":
         env["PILOT_DATA"] = str(study.inputs(model))
+    if backend == "rust":
+        frozen = folder / "build/data" / model
+        frozen.parent.mkdir(parents=True, exist_ok=True)
+        if not frozen.exists():
+            frozen.symlink_to(study.inputs(model), target_is_directory=True)
     if backend == "mojo":
         # The Mojo reader expects scalars in a text table and accepts the
         # original column-major arrays without repacking their values.
@@ -72,7 +77,11 @@ def pilot(backend, model, book, workers, reps, root, codon):
         if codon is not None:
             env["PILOT_CODON"] = str(codon.resolve())
     script = ["bash", str(PILOT / backend / "run.sh")]
-    built, build_s = run_command(script + ["loop-build", model, "f64"], env)
+    build_key = (backend, model)
+    reused_build = build_key in builds
+    if not reused_build:
+        builds[build_key] = run_command(script + ["loop-build", model, "f64"], env)
+    built, build_s = builds[build_key]
     result, wall = run_command(script + ["loop-run", model, book, str(workers), "f64", str(output)], env)
     errors = result.get("errors", {})
     if isinstance(errors, dict) and errors.get("policies", 0):
@@ -92,7 +101,7 @@ def pilot(backend, model, book, workers, reps, root, codon):
         chosen = output / filename
     study.verify(model, dict(book=book, output=str(chosen)))
     return dict(platform=backend, model=model, action="pilot", book=book, workers=workers,
-                build_s=build_s, wall_s=wall, build=built, metrics=[result])
+                build_s=build_s, reused_build=reused_build, wall_s=wall, build=built, metrics=[result])
 
 
 def native(backend, mode, model, book, workers, reps, root):
@@ -130,6 +139,7 @@ def main():
     (root / "environment.json").write_text(json.dumps(meta, indent=2) + "\n")
     platforms = args.platform or (() if args.pilot else ("cs", "julia"))
     workers = args.workers or (1, 2)
+    builds = {}
     for model in args.model or study.MODELS:
         for w in workers:
             jobs = [(p, mode) for p in platforms for mode in args.mode or ("static",)]
@@ -138,7 +148,7 @@ def main():
                 print(f"{backend} {model} {mode} {args.book} workers={w}", flush=True)
                 try:
                     if mode == "pilot":
-                        row = pilot(backend, model, args.book, w, args.reps, root / "pilot", args.codon)
+                        row = pilot(backend, model, args.book, w, args.reps, root / "pilot", args.codon, builds)
                     else:
                         row = native(backend, mode, model, args.book, w, args.reps, root / "native")
                     row.update(comparison_backend=backend, comparison_mode=mode, comparison_workers=w)

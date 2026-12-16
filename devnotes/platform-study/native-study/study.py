@@ -87,6 +87,8 @@ def call(lang, action, req):
         env["JULIA_DEPOT_PATH"] = str(Path(req["artifact"]) / "depot") + os.pathsep + env["JULIA_DEPOT_PATH"]
         if action == "artifact":
             cmd[1:1] = ["--compiled-modules=existing", "--pkgimages=existing"]
+    source = None if action == "artifact" else Path(req["source"])
+    source_before = sha256(source.read_bytes()).hexdigest() if source is not None else None
     start = time.perf_counter()
     result = subprocess.run(cmd, input=json.dumps(req) + "\n", text=True, capture_output=True, env=env)
     wall = time.perf_counter() - start
@@ -103,7 +105,9 @@ def call(lang, action, req):
     elif action == "artifact":
         revision = None
     else:
-        revision = sha256(Path(req["source"]).read_bytes()).hexdigest()
+        revision = next((row["Revision"] for row in rows if row.get("step") == "compile" and "Revision" in row), source_before)
+        if revision != sha256(source.read_bytes()).hexdigest():
+            raise RuntimeError(f"Model source changed during {lang} {action}; repeat the measurement on the current revision")
     return dict(platform=lang, action=action, request=req, wall_s=wall, metrics=rows, source_sha256=revision)
 
 

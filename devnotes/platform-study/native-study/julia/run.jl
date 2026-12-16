@@ -354,6 +354,10 @@ function entry(action, request)
         probes = haskey(request, "probeInputs") ? book(request["probeInputs"], get(request, "probeSupplement", nothing)) : inputs
         program = request["mode"] in ("loop", "static") ?
             Base.invokelatest(compile_loop, model, inputs, request["mode"] == "static"; probes) : nothing
+        if action == "compare"
+            recursive = merge(request, Dict("mode"=>"recursive", "output"=>request["recursiveOutput"]))
+            Base.invokelatest(run_projection, model, inputs, recursive)
+        end
         Base.invokelatest(run_projection, model, inputs, request, program)
     end
 end

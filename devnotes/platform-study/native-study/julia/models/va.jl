@@ -789,7 +789,6 @@ const POLICY_FIELDS = (:adj_pp_init, :age_at_entry, :bb_pp_init, :bonus_end_init
         return is_wd_taken(t) && iszero(t > t_entry() ? has_wd_by(t - 1) : has_wd_init())
     end
 
-    # True when any withdrawal falls in the contract year containing month t.
     # Whether a withdrawal has occurred so far in the contract year.
     @cell function wd_in_year(t)::Bool
         is_active(t) || return false
@@ -800,20 +799,9 @@ const POLICY_FIELDS = (:adj_pp_init, :age_at_entry, :bb_pp_init, :bonus_end_init
         return wd_in_year(t - 1)
     end
 
+    # Whether any withdrawal falls in the contract year containing month t.
     @cell function is_wd_year(t)::Bool
-        if !is_active(t)
-            return false
-        end
-        first = t_of_month(12 * (policy_year(t) - 1))
-        if first < t_entry() && wd_this_year_init()
-            return true
-        end
-        for u in max(t_entry(), first):(min(first + 12, proj_len()) - 1)
-            if is_wd_taken(u)
-                return true
-            end
-        end
-        return false
+        return is_active(t) && wd_in_year(min(anniv_mth(t), proj_len() - 1))
     end
 
     # g(a): the GAWA% for attained age a, from *gawa_pct_table.csv* [S3].
@@ -1216,7 +1204,7 @@ const POLICY_FIELDS = (:adj_pp_init, :age_at_entry, :bb_pp_init, :bonus_end_init
         else
             prev_end = is_inforce() ? bonus_end_init() : bonus_period_years
         end
-        if policy_year(t) > prev_end || is_wd_year(t)
+        if policy_year(t) > prev_end || wd_in_year(t)
             return 0.0
         end
         return bonus_pct * bb_pp_bef_anniv(t)
@@ -1754,7 +1742,7 @@ const POLICY_FIELDS = (:adj_pp_init, :age_at_entry, :bb_pp_init, :bonus_end_init
         if !is_active(t)
             return 1.0
         end
-        return is_wd_year(anniv_mth(t)) ? lapse_wd_year_factor : 1.0
+        return is_wd_year(t) ? lapse_wd_year_factor : 1.0
     end
 
     # q^w_annual(t) = min[1, base x lambda* x kappa] **[std] composition** [R1].

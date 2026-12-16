@@ -1025,7 +1025,6 @@ public sealed partial class Projection(InputBook book) : PolicyProjection
         return IsWdTaken(month) && !(month > TEntry() ? HasWdBy(month - 1) : HasWdInit());
     }
 
-    // True when any withdrawal falls in the contract year containing month t.
     // Whether a withdrawal has occurred so far in the contract year.
     [Cell("wd_in_year")]
     public bool WdInYear(long month)
@@ -1037,26 +1036,11 @@ public sealed partial class Projection(InputBook book) : PolicyProjection
         return WdInYear(month - 1);
     }
 
+    // Whether any withdrawal falls in the contract year containing month t.
     [Cell("is_wd_year")]
     public bool IsWdYear(long month)
     {
-        if (!IsActive(month))
-        {
-            return false;
-        }
-        long first = TOfMonth(12 * (PolicyYear(month) - 1));
-        if (first < TEntry() && WdThisYearInit())
-        {
-            return true;
-        }
-        for (long u = Math.Max(TEntry(), first), _end1 = Math.Min(first + 12, ProjLen()); u < _end1; u += 1)
-        {
-            if (IsWdTaken(u))
-            {
-                return true;
-            }
-        }
-        return false;
+        return IsActive(month) && WdInYear(Math.Min(AnnivMth(month), ProjLen() - 1));
     }
 
     // g(a): the GAWA% for attained age a, from *gawa_pct_table.csv* [S3].
@@ -1626,7 +1610,7 @@ public sealed partial class Projection(InputBook book) : PolicyProjection
         {
             prev_end = (double)(IsInforce() ? BonusEndInit() : Assumptions.BonusPeriodYears);
         }
-        if ((double)PolicyYear(month) > prev_end || IsWdYear(month))
+        if (PolicyYear(month) > prev_end || WdInYear(month))
         {
             return 0.0;
         }
@@ -2360,7 +2344,7 @@ public sealed partial class Projection(InputBook book) : PolicyProjection
         {
             return 1.0;
         }
-        return IsWdYear(AnnivMth(month)) ? Assumptions.LapseWdYearFactor : 1.0;
+        return IsWdYear(month) ? Assumptions.LapseWdYearFactor : 1.0;
     }
 
     // q^w_annual(t) = min[1, base x lambda* x kappa] **[std] composition** [R1].

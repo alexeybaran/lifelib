@@ -12,8 +12,7 @@ from distinct_book import make_book
 
 
 def compare(lang, model, base, original, changed, label):
-    outputs = []
-    metrics = []
+    requests = []
     for mode in ('recursive', 'static'):
         req = study.request(lang, model, base / label, mode, 'shipped', 1, 1)
         req.update(changed)
@@ -21,10 +20,14 @@ def compare(lang, model, base, original, changed, label):
         # If the output call interface changed, use that interface in calibration too.
         if label == 'signature':
             req.update(probeInputs=changed['inputs'], probeSupplement=changed['supplement'])
-        entry = study.call(lang, 'run', req)
+        requests.append(req)
+    if lang == 'julia':
+        metrics = [study.call(lang, 'compare', dict(requests[1], recursiveOutput=requests[0]['output']))]
+    else:
+        metrics = [study.call(lang, 'run', req) for req in requests]
+    for entry in metrics:
         entry['case'] = label
-        metrics.append(entry)
-        outputs.append(np.fromfile(req['output'], dtype='<f8'))
+    outputs = [np.fromfile(req['output'], dtype='<f8') for req in requests]
     if not all(np.isfinite(values).all() for values in outputs):
         raise ValueError(f'{lang} {model} {label} produced non-finite results')
     np.testing.assert_allclose(outputs[1], outputs[0], atol=1e-6, rtol=1e-10)
@@ -32,13 +35,13 @@ def compare(lang, model, base, original, changed, label):
                 max_abs=float(np.max(np.abs(outputs[1] - outputs[0]))), journal=metrics)
 
 
-def check(lang, model, out, points):
-    original = study.request(lang, model, out, 'recursive', 'shipped', 1, 1)
-    fixture = Path(original['inputs'])
-    source = Path(original['source']).read_text()
+def check(lang, model, points):
     suffix = '.cs' if lang == 'cs' else '.jl'
     with TemporaryDirectory(prefix='native-edits-') as name:
         root = Path(name)
+        original = study.request(lang, model, root, 'recursive', 'shipped', 1, 1)
+        fixture = Path(original['inputs'])
+        source = Path(original['source']).read_text()
         distinct = root / 'distinct'
         supplement = make_book(model, points, distinct)
         refs = json.loads((distinct / 'refs.json').read_text())
@@ -55,7 +58,7 @@ def check(lang, model, out, points):
         }[model]
         assumptions[branch]['value'] = replacement
         (distinct / 'refs.json').write_text(json.dumps(refs))
-        yield compare(lang, model, out, original,
+        yield compare(lang, model, root, original,
                       dict(inputs=str(distinct), supplement=str(supplement)), 'distinct_assumptions')
 
         revision = root / ('temporal' + suffix)
@@ -66,7 +69,7 @@ def check(lang, model, out, points):
         if change == source:
             raise ValueError('The temporal probe did not find the cash-flow expression')
         revision.write_text(change)
-        yield compare(lang, model, out, original,
+        yield compare(lang, model, root, original,
                       dict(inputs=original['inputs'], supplement=original['supplement'], source=str(revision)), 'temporal')
 
         changed = root / 'signature'
@@ -87,7 +90,7 @@ def check(lang, model, out, points):
         if change == source:
             raise ValueError('The signature probe did not find the expense Cell')
         revision.write_text(change)
-        yield compare(lang, model, out, original,
+        yield compare(lang, model, root, original,
                       dict(inputs=str(changed), supplement=original['supplement'], source=str(revision)), 'signature')
 
 
@@ -104,7 +107,7 @@ def main():
     directory.mkdir(parents=True, exist_ok=True)
     for lang in args.platform or ('cs', 'julia'):
         for model in args.model or study.MODELS:
-            for result in check(lang, model, directory, args.points):
+            for result in check(lang, model, args.points):
                 print(f"{lang} {model} {result['case']}: PASS", flush=True)
                 with (directory / 'checks.jsonl').open('a') as log:
                     log.write(json.dumps(result) + '\n')
