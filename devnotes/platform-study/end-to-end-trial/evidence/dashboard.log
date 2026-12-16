@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/trial/devnotes/platform-study/end-to-end-trial/dashboard.py", line 61, in <module>
+    print(json.dumps(dict(checked=after.size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),**a,**json.loads(job.stdout))))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: dict() got multiple values for keyword argument 'drill'

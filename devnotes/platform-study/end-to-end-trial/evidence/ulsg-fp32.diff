@@ -1,0 +1,111 @@
+--- original
++++ generated
+@@ -673,11 +673,11 @@
+     return (i64)0;
+ }
+ PILOT_DEV float kb_guar_rate_mth(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)(((float)((double)0.0016515813019202241)));
++    return (float)((pow_r(s, ((float)((double)1.02)), ((float)((double)0.08333333333333333))) - ((float)(((i64)1LL)))));
+     return (float)0;
+ }
+ PILOT_DEV float kb_sg_rate_mth(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)(((float)((double)0.004471698917043021)));
++    return (float)((pow_r(s, ((float)((double)1.055)), ((float)((double)0.08333333333333333))) - ((float)(((i64)1LL)))));
+     return (float)0;
+ }
+ PILOT_DEV float kb_naar_factor(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+@@ -689,11 +689,11 @@
+     return (float)0;
+ }
+ PILOT_DEV float kb_loan_rate_mth(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)(((float)((double)0.0040741237836483535)));
++    return (float)((pow_r(s, ((float)((double)1.05)), ((float)((double)0.08333333333333333))) - ((float)(((i64)1LL)))));
+     return (float)0;
+ }
+ PILOT_DEV float kb_loan_cr_rate_mth(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)(((float)((double)0.0024662697723036864)));
++    return (float)((pow_r(s, ((float)((double)1.03)), ((float)((double)0.08333333333333333))) - ((float)(((i64)1LL)))));
+     return (float)0;
+ }
+ PILOT_DEV i64 kb_premium_freq(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+@@ -781,7 +781,7 @@
+     return (float)0;
+ }
+ PILOT_DEV float cb_inv_return_mth(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)(max_r(expm1_r((((float)((double)0.08333333333333333)) * log1p_r(s, s->c_crediting_rate_ann))), s->k_guar_rate_mth));
++    return (float)(max_r((pow_r(s, (((float)(((i64)1LL))) + s->c_crediting_rate_ann), ((float)((double)0.08333333333333333))) - ((float)(((i64)1LL)))), s->k_guar_rate_mth));
+     return (float)0;
+ }
+ PILOT_DEV int cb_is_premium_mth(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+@@ -837,7 +837,7 @@
+     return (float)0;
+ }
+ PILOT_DEV float cb_prem_to_av_pp(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)((s->c_premium_pp - (s->c_premium_pp * s->k_load_prem_rate)));
++    return (float)((s->c_premium_pp * (((float)(((i64)1LL))) - s->k_load_prem_rate)));
+     return (float)0;
+ }
+ PILOT_DEV float cb_prem_to_sg_pp(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+@@ -1095,7 +1095,7 @@
+         if ((t == s->k_t_entry)) {
+             return (float)(s->k_loan_bal_init);
+         } else {
+-            return (float)((hist_loan_bal_pp_at_BEF_INT(s, ((i64)((u64)(t) - (u64)(((i64)1LL)))), t + (0LL)) + (hist_loan_bal_pp_at_BEF_INT(s, ((i64)((u64)(t) - (u64)(((i64)1LL)))), t + (0LL)) * s->k_loan_rate_mth)));
++            return (float)((hist_loan_bal_pp_at_BEF_INT(s, ((i64)((u64)(t) - (u64)(((i64)1LL)))), t + (0LL)) * (((float)(((i64)1LL))) + s->k_loan_rate_mth)));
+         }
+     }
+     return (float)0;
+@@ -1113,7 +1113,7 @@
+     return (float)0;
+ }
+ PILOT_DEV float cb_loan_bal_pp(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)((s->c_loan_bal_pp_at_BEF_INT + (s->c_loan_bal_pp_at_BEF_INT * s->k_loan_rate_mth)));
++    return (float)((s->c_loan_bal_pp_at_BEF_INT * (((float)(((i64)1LL))) + s->k_loan_rate_mth)));
+     return (float)0;
+ }
+ PILOT_DEV float cb_sg_pp_at_BEF_INV(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+@@ -1270,7 +1270,7 @@
+             if ((l_k == ((i64)21LL))) {
+                 return (float)(hist_mort_improve_factor(s, ((i64)((u64)(((i64)((u64)(t) - (u64)(((i64)12LL))))) - (u64)(mod_i(s, t, ((i64)12LL))))), t + (0LL)));
+             } else {
+-                return (float)((hist_mort_improve_factor(s, ((i64)((u64)(t) - (u64)(((i64)12LL)))), t + (0LL)) - (hist_mort_improve_factor(s, ((i64)((u64)(t) - (u64)(((i64)12LL)))), t + (0LL)) * hist_mort_improve_rate(s, ((i64)((u64)(t) - (u64)(((i64)12LL)))), t + (0LL)))));
++                return (float)((hist_mort_improve_factor(s, ((i64)((u64)(t) - (u64)(((i64)12LL)))), t + (0LL)) * (((float)(((i64)1LL))) - hist_mort_improve_rate(s, ((i64)((u64)(t) - (u64)(((i64)12LL)))), t + (0LL)))));
+             }
+         }
+     }
+@@ -1285,7 +1285,7 @@
+     return (float)0;
+ }
+ PILOT_DEV float cb_mort_rate_mth(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)((-(expm1_r((((float)((double)0.08333333333333333)) * log1p_r(s, (-(s->c_mort_rate))))))));
++    return (float)((((float)(((i64)1LL))) - pow_r(s, (((float)(((i64)1LL))) - s->c_mort_rate), ((float)((double)0.08333333333333333)))));
+     return (float)0;
+ }
+ PILOT_DEV float cb_lapse_rate_base(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+@@ -1319,7 +1319,7 @@
+     return (float)0;
+ }
+ PILOT_DEV float cb_lapse_rate_mth(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+-    return (float)((-(expm1_r((((float)((double)0.08333333333333333)) * log1p_r(s, (-(s->c_lapse_rate))))))));
++    return (float)((((float)(((i64)1LL))) - pow_r(s, (((float)(((i64)1LL))) - s->c_lapse_rate), ((float)((double)0.08333333333333333)))));
+     return (float)0;
+ }
+ PILOT_DEV float cb_pols_death(const Book* __restrict__ B, i64 nd, State* s, i64 t) {
+@@ -1330,7 +1330,7 @@
+     if ((!(s->c_is_active))) {
+         return (float)(((float)((double)0.0)));
+     } else {
+-        return (float)(((s->c_pols_if - (s->c_pols_if * s->c_mort_rate_mth)) * s->c_lapse_rate_mth));
++        return (float)(((s->c_pols_if * (((float)(((i64)1LL))) - s->c_mort_rate_mth)) * s->c_lapse_rate_mth));
+     }
+     return (float)0;
+ }
+@@ -1338,7 +1338,7 @@
+     if ((!(s->c_is_active))) {
+         return (float)(((float)((double)0.0)));
+     } else {
+-        return (float)((((s->c_pols_if - (s->c_pols_if * s->c_mort_rate_mth)) - ((s->c_pols_if - (s->c_pols_if * s->c_mort_rate_mth)) * s->c_lapse_rate_mth)) * s->c_rop_rate));
++        return (float)((((s->c_pols_if * (((float)(((i64)1LL))) - s->c_mort_rate_mth)) * (((float)(((i64)1LL))) - s->c_lapse_rate_mth)) * s->c_rop_rate));
+     }
+     return (float)0;
+ }

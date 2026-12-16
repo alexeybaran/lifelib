@@ -1,0 +1,53 @@
+begin
+    function report!(p, values, discrete, ids, i, row)
+        NativeCells.reset!(p, row)
+        ids[i] = point_id(p)
+        h = proj_len(p)
+        0 <= h <= size(values, 1) || error("invalid projection length")
+        for t = 0:h - 1
+            if p.recursive === nothing
+                let policy = p, month = t
+                    loan_bal_pp_at(policy, month, policy.assumptions.BEF_INT)
+                    av_pp_at(policy, month, policy.assumptions.BEF_PREM)
+                    prem_to_av_pp(policy, month)
+                    wd_pp(policy, month)
+                    wd_fee_pp(policy, month)
+                    maint_fee_pp(policy, month)
+                    coi_pp(policy, month)
+                    inv_return_mth(policy, month)
+                    sg_pp_at(policy, month, policy.assumptions.BEF_PREM)
+                    prem_to_sg_pp(policy, month)
+                    sg_maint_fee_pp(policy, month)
+                    sg_coi_pp(policy, month)
+                    grace_mth(policy, month)
+                    is_lapsed(policy, month)
+                    grace_expired(policy, month)
+                    mort_improve_factor(policy, month)
+                    mort_improve_rate(policy, month)
+                    pols_if_at(policy, month, policy.assumptions.BEF_NB)
+                    pols_new_biz(policy, month)
+                    pols_death(policy, month)
+                    pols_lapse(policy, month)
+                    pols_rop(policy, month)
+                    pols_lapse_grace(policy, month)
+                    cum_prem_pp(policy, month)
+                end
+            end
+            values[t + 1, 1, i] = pols_if(p, t)
+            values[t + 1, 2, i] = premiums(p, t)
+            values[t + 1, 3, i] = claims_death(p, t)
+            values[t + 1, 4, i] = claims_lapse(p, t)
+            values[t + 1, 5, i] = claims_refund(p, t)
+            values[t + 1, 6, i] = withdrawals(p, t)
+            values[t + 1, 7, i] = expenses(p, t)
+            values[t + 1, 8, i] = premium_taxes(p, t)
+            values[t + 1, 9, i] = net_cf(p, t)
+            values[t + 1, 10, i] = av_pp(p, t)
+            values[t + 1, 11, i] = sg_pp(p, t)
+            values[t + 1, 12, i] = mth_deduction_forgone_pp(p, t)
+            values[t + 1, 13, i] = status(p, t)
+            values[t + 1, 14, i] = grace_mth(p, t)
+            values[t + 1, 15, i] = is_guar_active(p, t)
+        end
+    end
+end

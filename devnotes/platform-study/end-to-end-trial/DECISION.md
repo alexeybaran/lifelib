@@ -1,0 +1,21 @@
+Fund typed Python → generated C++ for the next compiler milestone because it passed all 62 FP64 reports and retained 105.7% and 98.3% of the matched edited control’s warm CPU throughput at one and four workers.
+
+**Confidence is medium for the next investment and low for a migration decision. Keep modelx/Cython in production.** No route demonstrated every editing, scheduling, transfer, deployment and device requirement. This recommendation buys a bounded experiment. It does not award any official G1–G4 or nested ALM qualification.
+
+The key evidence is the guarded 2% fee on the full 22-column VA report. A private evaluator control and the newly generated release worker both passed the [independent checks](eval/README.md). Over [20 fresh-process pairs per worker count](evidence/timing-py.jsonl), Python exceeded 90% retention in 19 and 17 pairs. The four-worker interval includes parity. The [live binding](py/live.json) also changed an inherited reference, invalidated the affected expense and cash flow, retained premiums and restored the original result. Full MYGA transfer and ULSG passed at FP64. The old annual rule dropped a real clause despite zero flags, a defect that [affected 57,380 values](eval/evidence/regression.jsonl). Every new route passed both regression fixtures.
+
+**C# is the runner-up.** Its strongest result is [12.41 seconds from source through verification](evidence/workflow.jsonl) against Python's 35.36 and Julia's 33.28 in separate clean-process trials. Roslyn substantially reduces conversion code. At four workers, the [reuse estimate](MEASUREMENTS.md#repeated-use-and-crossover) favors C# through 11 extra VA runs per edit and Python from 12 onward. However, the [C# month loop](cs/README.md) still enters demand-driven recursion. A single edited timing pair retained only 12.0% at one worker and 14.5% at four. [Julia](jl/README.md) retained roughly 3.7% in each corresponding pair and required a repair for a stale overload. These are exploratory implementation results. The native timing samples are too few to rank fully optimized architectures.
+
+**Spend the next milestone on one shared typed boundary and an independent publication gate.** First replace the remaining fallbacks for partially inlined helper signatures and dead branches. Keep annual consumers and running diagnostics separate. Require the complete matrix after each change, strict rejection before publication, and a model-only transfer outside the seven VA edit roots. Retest the stable-form pass as a complete new version before accepting FP32. The frozen ULSG build exceeded its state limit, even though its discrete decisions and cash flows passed. The [separate pass-enabled experiment](evidence/precision-stable.jsonl) resolved that failure on ULSG.
+
+**Reversal condition.** Prefer C# if a source-derived implementation without recursive hot-loop calls passes the same correctness, transfer and isolation gates, keeps its checked edit advantage, and retains at least 90% of matched C++ throughput at both worker counts over 20 paired runs. That is a decision sensitivity, not a new veto. The [ownership comparison](COMPILER-OWNERSHIP.md) explains why that result could justify a single-language stack.
+
+For interactive modelling, preserve the existing live environment and test the C# advantage on persistent sessions. For repeated CPU batches, choose the generated Python path for the next trial. Apply the repository's [low GPU weight](../PLATFORM-DECISION-CRITERIA.md) only as a late tie-breaker. For a GPU-heavy workload, delay a platform choice until all three execute the edited model on hardware. The historical laptop results show that C# can be competitive on a prepared schedule. Neither those numbers nor PTX compilation establish end-to-end performance. Hiring supply has zero weight.
+
+[Comparison and gaps](COMPARISON.md) · [Measurements](MEASUREMENTS.md) · [Rebuild and NVIDIA instructions](README.md)
+
+**Fund typed Python → generated C++ next.** The main risk is that a source change outside the bounded lowering rules silently changes the financial meaning. Reproduce the archived decision evidence from the repository root with
+
+```bash
+bash devnotes/platform-study/end-to-end-trial/replay.sh summarize
+```
