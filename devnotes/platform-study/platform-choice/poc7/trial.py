@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -33,6 +34,55 @@ def options(root, case):
     return screen.book_path(root, case),None
 
 
+def history_proof(root, mode):
+    """Tie an indirect exception to the one changed branch and its emitted worker."""
+    base = root/'screen'/'C'
+    work = base/'V-invalid'/mode
+    artifacts = work/'out'/'artifacts'/mode/'amount2'
+    control = screen.inspect(root,'C','amount2-2',mode)
+    if control['status'] != 'pass':
+        return None
+    original = (base/'amount2-2'/mode/'artifacts'/'Source.cs').read_text()
+    guard = 'month >= 2 ? FeeByAmount(Premiums(month - 2))'
+    edit = guard.replace('>= 2','>= 1')
+    if original.count(guard)!=1 or original.replace(guard,edit)!=(artifacts/'Source.cs').read_text():
+        return None
+    identity = json.loads((artifacts/'identity.json').read_text())
+    logs = [json.loads(line) for line in (work/'stdout.log').read_text().splitlines() if line.startswith('{')]
+    files = dict(source='Source.cs',image='Policy.dll',plan='plan.json',
+                 generated='Generated.cs',formulas='Formulas.cs')
+    hashes = {name:screen.verify.digest(artifacts/name) for name in files.values()}
+    if any(identity[k].lower()!=hashes[name] for k,name in files.items()):
+        return None
+    if any(logs[0][k]!=identity[k] for k in ('source','plan','image')):
+        return None
+    failure = logs[-1]
+    if failure['name']!='amount2' or failure['mode']!=mode:
+        return None
+    error = failure['error']
+    if mode=='cpu':
+        code = (artifacts/'Generated.cs').read_text()
+        read = re.search(r'month >= 1 \? FeeByAmount\(Read(\d+)\(month - 2\)\)',code)
+        if (not read or not error.startswith('System.ArgumentOutOfRangeException:') or
+                "(Parameter 'month')" not in error or 'Projection.Run(' not in error):
+            return None
+        slot = read[1]
+        plan = json.loads((artifacts/'plan.json').read_text())
+        methods = [p['method'] for p in plan['order'] if p['Id']==int(slot)]
+        if methods!=['NativeStudy.Models.Projection.Premiums(long)']:
+            return None
+        check = f'private double Read{slot}(long month)\n{{\n    if (month < 0) throw new ArgumentOutOfRangeException(nameof(month));'
+        if check not in code:
+            return None
+    else:
+        if edit not in (artifacts/'Formulas.cs').read_text() or 'by month -' not in error:
+            return None
+        if not re.search(r'Projection\.ComputePremiums\(Int64 month\)\s+at NativeStudy.Models.Projection\.SparsePremiums\(Int64 month\)\s+at NativeStudy.Models.Projection\.ComputeExpenses\(',error):
+            return None
+    return dict(artifacts=hashes,control=control['artifacts']['Source.cs'],
+                failure=error,reason='negative history at month -1 via Expenses -> Premiums (matched control)')
+
+
 def inspect(root, route, case, mode):
     book,key = options(root,case)
     row = screen.inspect(root,route,case,mode,book=book,native_key=key)
@@ -42,6 +92,15 @@ def inspect(root, route, case, mode):
             row['baseline_hashes'] = proof['hashes']
         except Exception as error:
             row.update(status='failed', reason=f'baseline replay: {error}')
+    if row['status']=='refused' and route=='C' and case=='V-invalid':
+        try:
+            proof = history_proof(root,mode)
+        except (OSError,ValueError,KeyError,IndexError):
+            proof = None
+        if not proof:
+            row['status']='failed'
+        else:
+            row.update(proof)
     if row['status']=='refused':
         detail = row['reason'].lower()
         expected = {'M-cycle':('cycle',),'V-invalid':('negative history','month -1','index -1')}
@@ -117,7 +176,7 @@ def report(dest,rows):
     for spec,row in zip(manifest.checks,rows,strict=True):
         if any(spec[k]!=row[k] for k in ('route','case','mode')):
             raise ValueError('incorrect or duplicate slot')
-        coverage.append(dict(spec,status=row['status'],reason=row.get('reason','')))
+        coverage.append(dict(spec,status=row['status'],reason=row.get('reason','').partition('\n')[0]))
     write_csv(dest/'coverage.csv',coverage)
     builds = []
     for row in rows:
@@ -168,6 +227,8 @@ if __name__=='__main__':
                     visit(route,options(root,case)[1],mode)
                 elif case.startswith('V-') or case=='U2':
                     visit(route,'amount2-2','recursive')
+                    if case=='V-invalid':
+                        visit(route,'amount2-2',mode)
             execute(root,route,case,mode,args.resume)
             done.add((route,case,mode))
         for x in manifest.checks:

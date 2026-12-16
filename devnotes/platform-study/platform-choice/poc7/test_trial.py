@@ -103,3 +103,35 @@ class Ownership(unittest.TestCase):
                 after=reconcile(files,[dict(spans[0],role='I')]+spans[1:],'PCJ')
                 with self.assertRaises(ValueError):
                     credit(totals['P'],after['P'],0)
+
+class Instrumentation(unittest.TestCase):
+    def test_native_passes(self):
+        import shutil
+        import tempfile
+        from instrument import instrument
+        native=Path(__file__).resolve().parents[2]/'native-performance-recovery'
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            for name in ('cs/Timing.cs','jl/main.jl'):
+                (folder/name).parent.mkdir()
+                shutil.copyfile(native/name,folder/name)
+            instrument(folder)
+            cs=(folder/'cs/Timing.cs').read_text()
+            jl=(folder/'jl/main.jl').read_text()
+            self.assertIn('SequenceEqual(packed)',cs)
+            self.assertIn('outputs[pass]',cs)
+            self.assertIn('new double[3]',cs)
+            self.assertIn('first.value == pass.value',jl)
+            self.assertIn('for _ in 1:3]',jl)
+
+class Peers(unittest.TestCase):
+    def test_tie_and_reversal(self):
+        import numpy as np
+        from performance import peer_ratios
+        point,intervals=peer_ratios([[[2,1,2]]*20,[[2,2,1]]*20])
+        np.testing.assert_array_equal(point,[[1,1,.5],[1,.5,1]])
+        for endpoint in intervals:
+            np.testing.assert_array_equal(endpoint,point)
+
+    def test_no_nan_preference(self):
+        self.assertFalse(prefer_smaller([1]*29+[float('nan')],[1]*30))

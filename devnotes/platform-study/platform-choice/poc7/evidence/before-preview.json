@@ -1,0 +1,165 @@
+{
+  "reference_commit": "b0413dffbcc49b0dcb2620246971529184e1a861",
+  "changed_files": [],
+  "cases": [
+    {
+      "case": "control",
+      "binary_sha256": "0ace255e47fa230a1880e93dcd6f6b920bd6edd60dde140cbe7a8144d122a5a8",
+      "compiler_flags": "-ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE",
+      "predicate": "def is_wd_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    for u in range(max(t_entry(), first), min(first + 12, proj_len())):\n        if is_wd_taken(u):\n            return True\n    return False",
+      "consumer": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (1.0 if is_wd_year(t) else 0.0)",
+      "normalized": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (1.0 if is_wd_year(anniv_mth(t)) else 0.0)",
+      "books": {
+        "shipped": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true
+        },
+        "alternate": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true
+        }
+      }
+    },
+    {
+      "case": "guard",
+      "binary_sha256": "8636591dad0dbc82c4abe46eff96662cfe7230fb7b3969a3e3f167c7e47797e9",
+      "compiler_flags": "-ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE",
+      "predicate": "def is_wd_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    for u in range(max(t_entry(), first), min(first + 12, proj_len())):\n        if is_wd_taken(u):\n            return True\n    return False",
+      "consumer": "def activity_fee(t: int) -> float:\n    if not is_anniv(t) or policy_year(t) == 1:\n        return 1.0 if is_wd_year(t) else 0.0\n    return 0.0",
+      "normalized": "def activity_fee(t: int) -> float:\n    if not is_anniv(t) or policy_year(t) == 1:\n        return 1.0 if is_wd_year(t) else 0.0\n    return 0.0",
+      "books": {
+        "shipped": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true
+        },
+        "alternate": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 16,
+          "ids": [
+            4
+          ],
+          "by_field": {
+            "expenses": 8,
+            "net_cf": 8
+          },
+          "ledger_agrees": true,
+          "first": {
+            "id": 4,
+            "field": "expenses",
+            "month": 0,
+            "expected": 17.796700756675598,
+            "observed": 16.796700756675598
+          },
+          "policy_4_first_year_withdrawals": [
+            8
+          ],
+          "policy_4_expense_mismatch_months": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "case": "current",
+      "binary_sha256": "adf74b6c91271795dd8bcda306f1217444e5b0906e9e71c922149bf31900c102",
+      "compiler_flags": "-ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE",
+      "predicate": "def is_wd_year(t: int) -> bool: return is_active(t) and is_wd_taken(t)",
+      "consumer": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (1.0 if is_wd_year(t) else 0.0)",
+      "normalized": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (1.0 if is_wd_year(anniv_mth(t)) else 0.0)",
+      "books": {
+        "shipped": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 332,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15,
+            16,
+            17,
+            20,
+            21,
+            23
+          ],
+          "by_field": {
+            "expenses": 166,
+            "net_cf": 166
+          },
+          "ledger_agrees": true,
+          "first": {
+            "id": 1,
+            "field": "expenses",
+            "month": 120,
+            "expected": 10.805586858100616,
+            "observed": 9.805586858100616
+          }
+        },
+        "alternate": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 340,
+          "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15,
+            16,
+            17,
+            20,
+            21,
+            23
+          ],
+          "by_field": {
+            "expenses": 170,
+            "net_cf": 170
+          },
+          "ledger_agrees": true,
+          "first": {
+            "id": 1,
+            "field": "expenses",
+            "month": 120,
+            "expected": 10.805586858100616,
+            "observed": 9.805586858100616
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+id,route,component,symbol,obligation,evidence
+P-scan,P,E3,normalize,Only shift monthly reads for a bounded scan and respect returning guards,evidence/after-release.json
+P-image,P,E8,verify_identity,Match effective source executable plan and header before reuse,test_trial.py
+P-lag,P,E8,capture,Reject a reachable history read before month zero,evidence/runs.jsonl
+C-image,C,E8,Compiler.OpenVerified,Verify the source and all generated files before opening the image,evidence/faults.jsonl
+C-errors,C,E5,ScheduledEmitter,Propagate deferred errors only on consumed paths,evidence/cs-structure.csv
+J-range,J,E3,induction_bound,Bound integer loop variables on nonempty ranges,test_clock.jl
+J-month,J,E3,scheduled_report,Visit dependencies of month arguments during planning,evidence/attempts.jsonl
+J-keys,J,E5,scheduled_report,Select one checked read from the compact key domain,evidence/runs.jsonl
+J-ordinal,J,E3,ordinal,Unfold a descending stateless key recurrence in ascending order,evidence/runs.jsonl
+C-cache,C,E4,RecursiveEmitter.Append,Generate typed lazy memoization and exact sparse keys,evidence/runs.jsonl

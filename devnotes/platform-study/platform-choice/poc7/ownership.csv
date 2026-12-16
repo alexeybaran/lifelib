@@ -1,0 +1,4 @@
+route,origin,sha256,first,last,source_lines,component,rule,reviewed_scope
+P,platform-choice/p/normalize.py,71128aaad5974c7e304436279592a3db21c7050e7ef17f5f8751f0208b372fe6,1,49,38,E3,P-scan,annual time analysis and partial helper normalization
+C,native-performance-recovery/cs/RecursiveEmitter.cs,c6e7b6ef68c7e534547920538f4e41250946a8b6d437fb72c86028c2166edafe,1,131,126,E4,C-cache,typed lazy cache generator including templates
+J,native-performance-recovery/jl/clock.jl,c795c9cf0122e137bb8f762cad7220fad0beca1dc796eaaa59694ce4a2b29668,1,111,98,E3,J-range,symbolic integer clock analysis

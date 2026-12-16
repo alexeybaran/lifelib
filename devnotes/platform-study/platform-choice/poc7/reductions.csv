@@ -1,0 +1,4 @@
+route,component,trial,disposition,verified_engine_saving
+P,E3,Replace the textual anniversary skip with structural scan and control checks,correctness repair only,
+C,E5,Drop per-step exception paths,unsafe historical ablation excluded,
+J,E3,Route unique typed month helpers through existing Cell planning,shared implementation under test,

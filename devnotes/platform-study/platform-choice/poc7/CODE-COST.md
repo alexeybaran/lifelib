@@ -15,3 +15,7 @@ The table shows overlapping checkpoints. Do not add the rows. Python model volum
 Run replay.sh audit to reproduce files.csv and runtime.csv from the pins. Historical roles in files.csv are retained for reconciliation. The classification column is deliberately unknown except for identified fixtures. The counts in runtime.csv use the earlier comment convention. Project runtime dependencies require a reachability review.
 
 The counting policy requires one authoritative source ID per maintained copy. ownership.py checks supplied executable line sets and reviewed spans, charges shared sources in full to each consuming route and checks that claimed savings reconcile to removals. The production closure and reviewed spans are outstanding. In particular P requires review of inherited overlays and compiled recursion, C of overlapping runtime and exception paths, and J of compact memoization, checked histories and the release runtime. Deleting test copies earns no engine credit.
+
+## Reviewed slice
+
+The first span review in ownership.csv covers three different responsibilities. P has 38 lines in normalize.py, including the partial-helper rewrite assigned primarily to planning. C has 126 in the recursive cache generator including its embedded templates. J has 98 in the integer clock analysis. The audit regenerates these rows, including source hashes. This is a check of the counting machinery across languages. These components differ in scope and cannot serve as comparable engine totals.

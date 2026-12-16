@@ -1,0 +1,16 @@
+scenario,route,score,status
+Default,P,,blocked
+Default,C,,blocked
+Default,J,,blocked
+Frequent,P,,blocked
+Frequent,C,,blocked
+Frequent,J,,blocked
+Batch,P,,blocked
+Batch,C,,blocked
+Batch,J,,blocked
+Service,P,,blocked
+Service,C,,blocked
+Service,J,,blocked
+Engine,P,,blocked
+Engine,C,,blocked
+Engine,J,,blocked

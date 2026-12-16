@@ -1,0 +1,90 @@
+{
+  "reference_commit": "b0413dffbcc49b0dcb2620246971529184e1a861",
+  "changed_files": [
+    "platform-choice/p/normalize.py"
+  ],
+  "cases": [
+    {
+      "case": "control",
+      "binary_sha256": "4c4fefa098e2053c18066c772ae824fba08506f67c0fff2571afcc0b4fdea90e",
+      "compiler_flags": "-ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE",
+      "predicate": "def is_wd_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    for u in range(max(t_entry(), first), min(first + 12, proj_len())):\n        if is_wd_taken(u):\n            return True\n    return False",
+      "consumer": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (1.0 if is_wd_year(t) else 0.0)",
+      "normalized": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (1.0 if is_wd_year(anniv_mth(t)) else 0.0)",
+      "books": {
+        "shipped": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true
+        },
+        "alternate": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true
+        }
+      }
+    },
+    {
+      "case": "guard",
+      "binary_sha256": "22964bff588f75a07dd89964c5616cfded9db1e27ec769cff78ba47e52146c64",
+      "compiler_flags": "-ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE",
+      "predicate": "def is_wd_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    for u in range(max(t_entry(), first), min(first + 12, proj_len())):\n        if is_wd_taken(u):\n            return True\n    return False",
+      "consumer": "def activity_fee(t: int) -> float:\n    if not is_anniv(t) or policy_year(t) == 1:\n        return 1.0 if is_wd_year(t) else 0.0\n    return 0.0",
+      "normalized": "def activity_fee(t: int) -> float:\n    if not is_anniv(t) or policy_year(t) == 1:\n        return 1.0 if is_wd_year(anniv_mth(t)) else 0.0\n    return 0.0",
+      "books": {
+        "shipped": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true
+        },
+        "alternate": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true,
+          "policy_4_first_year_withdrawals": [
+            8
+          ],
+          "policy_4_expense_mismatch_months": []
+        }
+      }
+    },
+    {
+      "case": "current",
+      "binary_sha256": "48ffa01d10aee2f4b5cac991289734a931220cdf8bd236fcac06b975826561fe",
+      "compiler_flags": "-ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE",
+      "predicate": "def is_wd_year(t: int) -> bool: return is_active(t) and is_wd_taken(t)",
+      "consumer": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (1.0 if is_wd_year(t) else 0.0)",
+      "normalized": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (1.0 if is_wd_year(t) else 0.0)",
+      "books": {
+        "shipped": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true
+        },
+        "alternate": {
+          "worker_ok": true,
+          "flags": 0,
+          "mismatches": 0,
+          "ids": [],
+          "by_field": {},
+          "ledger_agrees": true
+        }
+      }
+    }
+  ]
+}

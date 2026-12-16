@@ -29,7 +29,8 @@ case "$action" in
     python "$here/truth.py" "$RUN" > "$RUN/extra.jsonl" ;;
   verify)
     if [[ " $* " != *" --route "* || " $* " == *" --route C "* ]]; then
-        bash "$p5/cs/replay.sh" build-driver
+        mkdir -p "$RUN/dotnet-home"
+        HOME="$RUN/dotnet-home" bash "$p5/cs/replay.sh" build-driver
     fi
     python "$here/trial.py" verify "$RUN" "$@" ;;
   collect|score) python "$here/trial.py" "$action" "$RUN" "$@" ;;
@@ -38,7 +39,7 @@ case "$action" in
     python "$here/probe_va.py" --allow-changes --release > "$RUN/after-release.json"
     python "$p6/eval/faults.py" "$RUN" > "$RUN/faults.jsonl" ;;
   profile) bash "$here/jit.sh"; python "$here/diagnostics.py" "$RUN" ;;
-  session) bash "$p6/replay.sh" interactive ;;
+  session) python "$here/session.py" "$RUN" > "$RUN/session7.jsonl"; bash "$p6/replay.sh" interactive ;;
   package) bash "$p6/replay.sh" package ;;
   audit)
     python "$here/audit_history.py"

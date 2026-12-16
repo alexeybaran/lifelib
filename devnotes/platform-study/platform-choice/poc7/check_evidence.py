@@ -31,18 +31,36 @@ def check():
         for name in ('coverage','bench','builds','score','sensitivity'):
             file=name+'.csv'
             require((root/file).read_bytes()==(HERE/file).read_bytes(),file)
+    references = [json.loads(line) for line in (RAW/'references.jsonl').read_text().splitlines()]
+    require([x['case'] for x in references]==[case for case in trial.manifest.cases
+            if case not in trial.screen.NEGATIVE], 'reference inventory')
+    reference={x['case']:x for x in references}
     slots={}
     for spec,row in zip(trial.manifest.checks,reports,strict=True):
         slots[row['route'],row['case'],row['mode']]=row
         if row['status']=='pass':
             require(spec['expected']=='pass','invalid successful case')
+            expected=reference[row['case']]
+            require(row['oracle']==expected['oracle'] and row['input']==expected['inputs'],spec)
+            for name in ('ids','discrete','flags'):
+                require(row['hashes'][name]==expected['digests'][name],spec)
             n,values,discrete={'myga':(14,110880,76230),'va':(23,371910,371910),
                                'ulsg':(9,102195,95382)}[spec['product']]
             require((row['ids'],row['values'],row['discrete'])==(n,values,discrete),spec)
             require(row['flags']==n and row.get('consumer_errors',0)==0,spec)
             require(set(row['hashes'])=={'ids','discrete','flags','values'},spec)
         if row['status']=='refused':
-            require(spec['expected']=='reject',spec)
+            require(spec['expected']=='reject' and row['exit']!=0,spec)
+            reason=row['reason'].lower()
+            if row['case']=='M-cycle':
+                require('cycle' in reason,spec)
+            else:
+                require(any(k in reason for k in ('negative history','month -1','index -1')),spec)
+                if row['route']=='C':
+                    control=slots['C','amount2-2',row['mode']]
+                    require(control['status']=='pass' and row['control']==control['artifacts']['Source.cs'],spec)
+                    marker='Projection.ComputePremiums(' if row['mode']=='recursive' else "Parameter 'month'"
+                    require(marker in row['failure'] and 'Policy.dll' in row['artifacts'],spec)
     for route,file in (('P','pilot'),('C','Policy.dll')):
         for case,base in trial.REUSE.items():
             a,b=(slots[route,key,'cpu'] for key in (case,base))

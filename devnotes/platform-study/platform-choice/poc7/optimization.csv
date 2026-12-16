@@ -1,0 +1,31 @@
+technique,route,mode,starting_point,status
+Typed caches,P,recursive,live modelx,unmeasured
+Typed caches,C,recursive,RecursiveEmitter,unmeasured
+Typed caches,J,recursive,NativeCells.Policy,unmeasured
+Lifetime and reuse,P,both,project,unmeasured
+Lifetime and reuse,C,both,Runtime,unmeasured
+Lifetime and reuse,J,both,reset_schedule!,unmeasured
+Short histories,P,cpu,looptool,unmeasured
+Short histories,C,cpu,ScheduledEmitter,unmeasured
+Short histories,J,cpu,temporal_schedule,unmeasured
+Math reuse,P,both,C++ generator,unmeasured
+Math reuse,C,both,Fast.Power,unmeasured
+Math reuse,J,both,cached_power,unmeasured
+Checked scheduling,P,cpu,annual_split,partial correctness evidence
+Checked scheduling,C,cpu,ScheduledEmitter,partial correctness evidence
+Checked scheduling,J,cpu,scheduled_report,partial correctness evidence
+Input layout,P,both,Projection,unmeasured
+Input layout,C,both,InputBook,unmeasured
+Input layout,J,both,loadbook,unmeasured
+Report reduction,P,both,loop-run,unmeasured
+Report reduction,C,both,Timing.Pass,unmeasured
+Report reduction,J,both,cyclic!,unmeasured
+Parallel execution,P,both,OpenMP,unmeasured
+Parallel execution,C,both,Parallel.For,unmeasured
+Parallel execution,J,both,Threads.@threads,unmeasured
+Compiler settings,P,both,experiment.build,unmeasured
+Compiler settings,C,both,Compiler.Build,unmeasured
+Compiler settings,J,both,replay.sh,unmeasured
+Source safety,P,both,capture and normalize,partial correctness evidence
+Source safety,C,both,Compiler.OpenVerified,partial correctness evidence
+Source safety,J,both,NativeCells.revised,partial correctness evidence

@@ -87,3 +87,5 @@ def runtimes(dest):
 if __name__=='__main__':
     reconcile(Path(sys.argv[1]))
     runtimes(Path(sys.argv[1]))
+    from ownership import reviewed_sources
+    reviewed_sources(Path(sys.argv[1]))

@@ -60,12 +60,32 @@ def summarize(pairs):
 
 
 def prefer_smaller(recovery,slowdown):
-    return (len(recovery)==len(slowdown)==30 and min(recovery)>=RULES['floor']
+    return (len(recovery)==len(slowdown)==30
+            and np.isfinite(recovery).all() and np.isfinite(slowdown).all()
+            and min(slowdown)>0 and min(recovery)>=RULES['floor']
             and max(slowdown)<=RULES['simpler_upper'])
 
 
-if __name__ == '__main__':
-    print(json.dumps(dict(screen=schedule(False),confirm=schedule(True)),indent=2))
+def peer_ratios(elapsed):
+    """Routes x common confirmation blocks x workloads, already reduced to warm medians."""
+    times = np.asarray(elapsed,dtype=float)
+    if times.ndim!=3 or times.shape[1]!=RULES['pairs'] or not times.size:
+        raise ValueError('incomplete paired workloads')
+    if not np.isfinite(times).all() or (times<=0).any():
+        raise ValueError('invalid elapsed time')
+    def ratios(sample):
+        medians=np.median(sample,axis=1)
+        return medians.min(axis=0,keepdims=True)/medians
+    rng=np.random.default_rng(RULES['seed'])
+    blocks=rng.integers(times.shape[1],size=(RULES['bootstrap'],times.shape[1]))
+    # Resample entire blocks across routes and workloads. Re-evaluate the
+    # fastest eligible peer inside each resample, including ties.
+    boot=np.empty((len(blocks),times.shape[0],times.shape[2]))
+    for first in range(0,len(blocks),100):
+        batch=blocks[first:first+100]
+        medians=np.median(times[:,batch,:],axis=2)
+        boot[first:first+len(batch)]=(medians.min(axis=0)/medians).transpose(1,0,2)
+    return ratios(times),np.percentile(boot,[2.5,97.5],axis=0)
 
 
 def results(grid, records):
@@ -105,3 +125,7 @@ def results(grid, records):
                     row['status']='confirmed'
         output.append(row)
     return output
+
+
+if __name__ == '__main__':
+    print(json.dumps(dict(screen=schedule(False),confirm=schedule(True)),indent=2))
