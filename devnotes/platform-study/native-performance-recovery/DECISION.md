@@ -4,7 +4,7 @@ Keep modelx/Cython in production. Continue both native experiments within the cu
 
 ## C#
 
-Continue with **VA dependency and report-cost confirmation**. The C# route can schedule complete base VA, MYGA and ULSG reports from their native formulas. Poisoned demand entry points and independent comparisons provide direct evidence for those executed reports. The full-year withdrawal predicate required an explicit window proof and a separate consumer clock. Confirm that the same executable handles the alternate future event and that it covers the complete edit matrix. Measure the separate report buffer and reduction costs against the original native control using the same output field set. Confidence is high for the independently checked paths and lower for full-matrix speed or edit coverage. [C# evidence](cs/evidence/) [Independent receipts](evidence/)
+Continue with **guarded fast-path emission**. The C# route schedules verified VA, MYGA and ULSG reports from their native formulas. Poisoned demand entry points and independent comparisons provide direct evidence for those executed reports. The ULSG loop retained 15.5% and 11.6% of the original W1 and W4 throughput in the dedicated samples. The same-plan fail-fast variant ran 2.4–2.8 times faster at W1 on the checked book. Prove totality for eligible phases or preserve deferred exception semantics through a checked replay, then rerun the alternate-book and timing gates. Confidence is high for the observed ULSG miss and lower for the remaining products and edits. [C# evidence](cs/evidence/) [Independent receipts](evidence/)
 
 ## Julia
 
