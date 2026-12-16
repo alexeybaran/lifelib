@@ -54,7 +54,8 @@ public static class ModelCompiler
             .Select(x => x.id).ToHashSet();
     }
 
-    public static CompilationResult Compile(string source, InputBook? loopBook = null, bool schedule = false, bool reportSchedule = true, InputBook? probeBook = null)
+    public static CompilationResult Compile(string source, InputBook? loopBook = null, bool schedule = false, bool reportSchedule = true, InputBook? probeBook = null,
+                                            bool fast = false, bool nativeRecursive = false)
     {
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         string revision = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source))).ToLowerInvariant();
@@ -134,10 +135,15 @@ public static class ModelCompiler
         }
         var loop = loopBook is not null;
         var memberSlots = declarations.Select((d, i) => (d.Method, i)).ToDictionary(x => x.Method, x => x.i);
-        var renamed = ast.ReplaceNodes(memberSlots.Keys, (original, current) =>
-            current.WithIdentifier(SyntaxFactory.Identifier("Compute" + original.Identifier.Text))
-                   .WithAttributeLists(default));
-        var wrapper = new StringBuilder("using NativeStudy; namespace NativeStudy.Models; public sealed partial class Projection {\n");
+        var formulaErrors = new FastFormulaErrors();
+        var renamed = ast.ReplaceNodes(memberSlots.Keys, (original, current) => {
+            var computation = current.WithIdentifier(SyntaxFactory.Identifier("Compute" + original.Identifier.Text))
+                .WithAttributeLists(default);
+            return fast ? (MethodDeclarationSyntax)formulaErrors.Visit(computation)! : computation;
+        });
+        var imports = ((CompilationUnitSyntax)ast).Usings.Select(u => u.ToString()).Append("using NativeStudy;").Distinct();
+        var wrapper = new StringBuilder(string.Join("\n", imports));
+        wrapper.AppendLine("\nnamespace NativeStudy.Models; public sealed partial class Projection {");
         var evaluate = new StringBuilder("public override double Evaluate(CellKey key) => key.Cell switch {\n");
         var resolve = new StringBuilder("public override int Resolve(string name) => name switch {\n");
         string[] keys = ["A", "B", "C"];
@@ -156,7 +162,7 @@ public static class ModelCompiler
             string value = $"Read(new CellKey({i}{args}))";
             if (declaredType == "bool") value += " != 0.0";
             else if (declaredType == "long") value = $"(long){value}";
-            if (loop)
+            if (!fast && loop)
             {
                 var variants = program?.Order.Where(x => x.Key.Cell == i).ToArray();
                 int scalarDepth = variants is { Length: 1 } && method.ParameterList.Parameters.Count == 1
@@ -165,9 +171,9 @@ public static class ModelCompiler
                 bool singleUse = inlineSingleUse && scalarDepth == 0 && !reported!.Contains(name)
                     && consumers[name].Count() == 1 && consumers[name].First().MonthRelationship == "same month";
                 if (singleUse) singleUseCount++;
-                AppendDirectCell(wrapper, method, i, scalarDepth, singleUse);
+                AppendDirectCell(wrapper, method, i, scalarDepth, singleUse, nativeRecursive);
             }
-            else
+            else if (!fast)
                 wrapper.AppendLine($"public {declaredType} {method.Identifier}{method.ParameterList} => {value};");
             string expression = $"Compute{method.Identifier}({string.Join(", ", keys.Take(parameters.Count).Select(k => "key." + k))})";
             evaluate.AppendLine($"{i} => " + (declaredType == "bool" ? $"({expression} ? 1.0 : 0.0)" : expression) + ",");
@@ -177,7 +183,10 @@ public static class ModelCompiler
         resolve.Append("_ => throw new System.ArgumentException(name) };");
         wrapper.AppendLine($"public override int CellCount => {declarations.Length};");
         wrapper.Append(evaluate).Append(resolve);
-        if (loopBook is not null) AppendMonthLoop(wrapper, loopBook, nativeNames, declarations.Select(d => d.Method), histories.Values, program);
+        if (fast)
+            FastMonthEmitter.Append(wrapper, loopBook!, program!, declarations.Select(d => d.Method).ToArray(), identifiers, dependencies, semantic);
+        else if (loopBook is not null)
+            AppendMonthLoop(wrapper, loopBook, nativeNames, declarations.Select(d => d.Method), nativeRecursive ? [] : histories.Values, program, nativeRecursive);
         if (schedule && reportSchedule) Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new {
             step = "static_storage", direct_single_use_cells = singleUseCount
         }));
@@ -194,7 +203,7 @@ public static class ModelCompiler
                    analysis, generation, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalSeconds);
     }
 
-    private static void AppendDirectCell(StringBuilder wrapper, MethodDeclarationSyntax method, int index, int scalarDepth, bool singleUse)
+    private static void AppendDirectCell(StringBuilder wrapper, MethodDeclarationSyntax method, int index, int scalarDepth, bool singleUse, bool nativeRecursive)
     {
         string name = method.Identifier.Text;
         string type = method.ReturnType.ToString();
@@ -209,6 +218,34 @@ public static class ModelCompiler
         }
         string cache = $"cache{index}";
         bool invariant = args.Length == 0;
+        string dense = "";
+        if (nativeRecursive && args.Length == 1)
+        {
+            wrapper.AppendLine($$"""
+                private RecursiveMemo<{{type}}> recursive{{index}};
+                private {{type}} FillRecursive{{index}}(ref RecursiveMemo<{{type}}>.Entry entry, long {{args[0]}})
+                {
+                    if (entry.Epoch == -LoopEpoch) throw DependencyCycle("{{name}}");
+                    entry.Epoch = -LoopEpoch;
+                    try
+                    {
+                        {{type}} value = Compute{{name}}({{args[0]}});
+                        entry.Value = value;
+                        entry.Epoch = LoopEpoch;
+                        return value;
+                    }
+                    catch { entry.Epoch = 0; throw; }
+                }
+                """);
+            dense = $$"""
+                long offset = {{args[0]}} + 8;
+                if ((ulong)offset < (uint)recursiveWidth)
+                {
+                    ref var entry = ref recursive{{index}}.At((int)offset, recursiveWidth);
+                    return entry.Epoch == LoopEpoch ? entry.Value : FillRecursive{{index}}(ref entry, {{args[0]}});
+                }
+                """;
+        }
         wrapper.AppendLine(invariant || scalarDepth >= 0
             ? $"private LoopCache<{type}>.Slot {cache};"
             : $"private LoopCache<{type}> {cache};");
@@ -227,6 +264,7 @@ public static class ModelCompiler
             [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
             public {{type}} {{name}}{{method.ParameterList}}
             {
+                {{dense}}
                 ref var slot = ref {{lookup}};
                 if (slot.Epoch == LoopEpoch{{keysMatch}}) return slot.Value;
                 return Fill{{index}}(ref slot{{(invariant ? "" : ", " + values)}});
@@ -255,16 +293,19 @@ public static class ModelCompiler
     }
 
     private static void AppendMonthLoop(StringBuilder wrapper, InputBook book, Dictionary<string, string> names,
-                                        IEnumerable<MethodDeclarationSyntax> cells, IEnumerable<string> histories, TemporalSchedule? program)
+                                        IEnumerable<MethodDeclarationSyntax> cells, IEnumerable<string> histories, TemporalSchedule? program,
+                                        bool nativeRecursive)
     {
         var declarations = cells.ToArray();
         var returns = declarations.ToDictionary(c => c.Identifier.Text, c => c.ReturnType.ToString());
         int flush = program?.Flush ?? 0;
         bool hasSubaccounts = declarations.Any(c => c.Identifier.Text == "SubaccountId");
         string subaccounts = program is not null && hasSubaccounts ? "ulong funds = 0; for (long j = 0; j < SubaccountCount(); j++) { long id = SubaccountId(j); if ((ulong)id < 64) funds |= 1UL << (int)id; }" : "";
+        if (nativeRecursive) wrapper.AppendLine("private int recursiveWidth;");
         wrapper.AppendLine($$"""
             public override void ProjectCompiled(int months, System.Span<double> output, bool accumulate)
             {
+                {{(nativeRecursive ? "recursiveWidth = checked(months + 16);" : "")}}
                 long horizon = {{names["proj_len"]}}();
                 if (horizon < 0 || horizon > months) throw new System.InvalidOperationException("Invalid projection horizon");
                 {{subaccounts}}

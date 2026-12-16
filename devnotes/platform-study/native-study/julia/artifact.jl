@@ -12,15 +12,16 @@ function build_image(request)
     props = Dict("fixture_product" => basename(request["inputs"]),
                 "source_sha256" => bytes2hex(sha256(read(model_path))), "julia_version" => string(VERSION))
     write(joinpath(directory, "manifest.json"), JSON.json(props))
-    for file in ("run.jl", "NativeCells.jl", "NativeLoop.jl", "TemporalSchedule.jl", "StaticDevice.jl", "revise.jl", "artifact.jl")
+    for file in ("run.jl", "NativeCells.jl", "NativeLoop.jl", "TemporalSchedule.jl", "StaticDevice.jl", "FastMonth.jl", "revise.jl", "artifact.jl")
         cp(joinpath(@__DIR__, file), joinpath(source_dir, file); force=true)
     end
     statement = """
     module $name
     include("run.jl")
     const PRODUCT = include("model.jl")
-    const PROGRAM = if $(request["mode"] in ("loop", "static"))
-        compile_loop(PRODUCT, book($(repr(request["inputs"])), $(repr(get(request, "supplement", nothing)))), $(request["mode"] == "static"))
+    const PROGRAM = if $(request["mode"] in ("loop", "static", "fast", "native-recursive"))
+        path = joinpath(@__DIR__, "model.jl")
+        compile_projection(PRODUCT, read(path, String), path, book($(repr(request["inputs"])), $(repr(get(request, "supplement", nothing)))), $(repr(request["mode"])))
     end
     function project(req)
         run_projection(PRODUCT, book(req["inputs"], get(req, "supplement", nothing)), req, PROGRAM)

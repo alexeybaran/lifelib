@@ -1,6 +1,6 @@
 # Native actuarial modelling in Julia and C#
 
-The study implements MYGA, ULSG and VA as native recursive Cells. Each product has one formula file per language. The same definitions drive interactive evaluation, CPU month loops and GPU kernels. The runtime uses the published pilot books and adds the model-point fields needed for the statutory, tax and reconciliation Cells. See the [recursive-to-loop assessment](LOOP-REPORT.md) and the [earlier replay assessment](REPORT.md).
+The study implements MYGA, ULSG and VA as native recursive Cells. Each product has one formula file per language. The same definitions drive interactive evaluation, ordered CPU month loops and GPU kernels. The runtime uses the published pilot books and adds the model-point fields needed for the statutory, tax and reconciliation Cells. See the [current performance and compiler assessment](FAST-LOOP-REPORT.md).
 
 ## Set up
 
@@ -25,7 +25,7 @@ The driver discovers `julia` and `dotnet` on `PATH` if the corresponding variabl
 Use the standalone JSON-lines session, or call the model methods directly in a Julia REPL. Cell keys use book row and projection month numbering from the pilot, starting at zero. Additional Cell keys identify a stage, decrement kind or subaccount as specified in the product source.
 
 ```sh
-python study.py session --platform cs --model va --mode static
+python study.py session --platform cs --model va --mode fast
 ```
 
 ```json
@@ -38,7 +38,7 @@ python study.py session --platform cs --model va --mode static
 {"command":"reload"}
 ```
 
-For Julia, use `{"command":"inspect","cell":"net_cf","args":[24]}` to inspect specialised typed IR. `reload` reads the working model file or accepts native text in the `source` field. `series` queries any month-indexed Cell with fixed extra keys. In `static` mode, `project` invokes the compiled month program. `loop` uses direct native demand evaluation with simpler history warm-ups. `replay` is the earlier per-policy trace path and remains available for comparison. The Julia session recompiles edited method bodies with stable Cell signatures. The C# session compiles assembly revisions in memory and keeps the original and two recent revisions loaded for reuse.
+For Julia, use `{"command":"inspect","cell":"net_cf","args":[24]}` to inspect specialised typed IR. `reload` reads the working model file or accepts native text in the `source` field. `series` queries any month-indexed Cell with fixed extra keys. In `fast` mode, `project` invokes the compiled month program. In `native-recursive` mode, `project` requests each output from the typed, memoised native Cell methods. In either mode, `cell` and `series` use the independently editable interactive Cells. The Julia session recompiles edited method bodies with stable Cell signatures and regenerates the ordered month program after formula edits. The C# session compiles assembly revisions in memory and keeps the original and two recent revisions loaded for reuse.
 
 ```julia
 include("julia/run.jl")
@@ -52,24 +52,26 @@ MYGA.check_av_roll_fwd(p)
 ## Verify and benchmark
 
 ```sh
-python study.py run --mode static --out build/static-check
-python study.py demo --mode static --out build/static-edits
+python study.py run --mode fast --out build/fast-check
+python study.py demo --mode fast --out build/fast-edits
 python check_native_loop.py --points 128 --out build/loop-regressions
 python bench_loops.py --book 256 --workers 1 --workers 2 --reps 3 \
-  --mode static --mode loop --mode recursive --mode replay \
-  --pilot julia --pilot cs --pilot cs-hoist --pilot cs-speed --pilot cpp --pilot rust --pilot codon --pilot mojo \
+  --mode fast --mode native-recursive \
+  --pilot julia --pilot cs --pilot julia-tuned --pilot cs-tuned --pilot cs-hoist --pilot cs-speed \
   --platform julia --platform cs --out build/loop-comparison
-python study.py benchmark --out build/shipped
 python study.py audit --out build/audit
-python study.py demo --out build/edits
-python study.py benchmark --book 256 --workers 2 --reps 3 --out build/paired
-python study.py benchmark --full --workers 2 --reps 3 --out build/timing
-python study.py pilot --book 256 --workers 1 --reps 3 --out build/pilot
-python study.py pilot --book 256 --workers 2 --reps 3 --out build/pilot
-python study.py pilot --platform cs --model va --book 256 --pilot-hoist --out build/pilot
 ```
 
-`bench_loops.py` compares the native execution modes with the pinned pilot backends one process at a time. Use each pilot backend's setup instructions and pass `--codon` to specify the pinned Codon compiler. The fixed-count book repeats shipped rows in order. The timing book uses the original repeat counts. `distinct_book.py` creates distinct rows for scaling tests, and `check_native_loop.py` compares static and recursive results on those rows and after temporal and signature edits. `benchmark` reproduces the earlier recursive and replay comparison. `demo` validates the live and optimised outputs across assumption, arithmetic and dependency edits and a source restore. `audit` checks the original contract balance, in-force, guarantee or charge identities across the shipped rows.
+`bench_loops.py` compares the native execution modes with the pinned pilot backends one process at a time. The fixed-count book repeats shipped rows in order. The timing book uses the original repeat counts. `distinct_book.py` creates distinct rows for scaling tests, and `check_native_loop.py` compares compiled and recursive results on those rows and after temporal and signature edits. `demo` validates live and compiled outputs across assumption, arithmetic and dependency edits and a source restore. `audit` checks the original contract balance, in-force, guarantee or charge identities across the shipped rows.
+
+For a same-machine recursive comparison, check out `modelx-benchmark-toolkit` at `cac62ffaca21f09b3815764fb4bd4c7c3d3231f7`. Build its original C# driver for `myga`, `va` and `unseen` with `pilot/dotnet/run.sh build MODEL` and instantiate its `pilot/julia` project. Use `--pilot-dotnet-dir` if you built the original driver in a separate directory. `--require-recursive-parity` makes the benchmark command fail if any selected pair is missing or slower than the original driver.
+
+```sh
+python bench_loops.py --book timing --workers 1 --mode native-recursive \
+  --platform cs --platform julia --pilot-recursive cs --pilot-recursive julia \
+  --pilot-toolkit /path/to/modelx-benchmark-toolkit --require-recursive-parity \
+  --out build/recursive-comparison
+```
 
 Run the C# cache-slot ablation or the Julia VA sampling pass on the same book with these commands.
 
@@ -83,8 +85,8 @@ python study.py run --platform julia --model va --mode static --book 256 --profi
 ## Production and GPU routes
 
 ```sh
-python study.py build --mode static --out build/static-production
-python study.py artifact --mode static --out build/static-production
+python study.py build --mode fast --out build/fast-production
+python study.py artifact --mode fast --out build/fast-production
 
 for precision in f32 f64; do
   python study.py gpu-build --mode static --precision "$precision" --out "build/ptx-$precision"

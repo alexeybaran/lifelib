@@ -34,10 +34,13 @@ function double_set(modelname)
     return nothing
 end
 
-"Generate the model's source for PREC into the build folder and load it."
+"Generate and load the model for PREC, using the source cache unless in-memory compilation is requested."
 function model(modelname, prec)
     checkprec(prec)
     is_nested(modelname) && error("internal: a nested model goes through nested_model")
+    if get(ENV, "PILOT_IN_MEMORY", "0") == "1"
+        return Host.compile_model(Gen, schedule_path(modelname), prec)
+    end
     path, meta, gs = Host.generate(Gen, schedule_path(modelname), prec, joinpath(BUILD, modelname))
     t = time_ns()
     GM = Host.load_model(Main, path)

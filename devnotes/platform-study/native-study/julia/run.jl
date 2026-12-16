@@ -3,6 +3,7 @@ using Profile
 include("NativeCells.jl")
 using .NativeCells
 include("revise.jl")
+include("FastMonth.jl")
 
 # Binary data and JSON here are the published test book interface. The live
 # compiler only consumes the model's native methods and Julia expressions.
@@ -110,10 +111,20 @@ function run_projection(model, inputs, request, compiled=nothing)
         Threads.@threads :static for w in 1:workers
             policy = NativeCells.Policy(data, assumptions, 0;
                 months=request["mode"] == "recursive" ? dense : 0, cells=length(model.CELL_IDS))
-            loop_policy = compiled === nothing ? nothing : NativeCells.LoopPolicy(data, assumptions, 0, model.LOOP_SIZES)
+            loop_policy = if compiled isa FastMonthProgram
+                fast_workspace(compiled)
+            elseif compiled !== nothing
+                recursive_counts = request["mode"] == "native-recursive" ? model.RECURSIVE_COUNTS : nothing
+                NativeCells.LoopPolicy(data, assumptions, 0, model.LOOP_SIZES; recursive_counts, months)
+            end
             buffer = zeros(months, count)
             for position in w:workers:n
                 row = mod(position - 1, policies)
+                if compiled isa FastMonthProgram
+                    destination = shipped ? view(series, :, :, position) : parts[w]
+                    fast_project!(compiled, destination, loop_policy, data, assumptions, row, position, Val(!shipped))
+                    continue
+                end
                 NativeCells.reset!(policy, row)
                 fill!(buffer, 0.0)
                 plan = isempty(plans) ? nothing : plans[row + 1]
@@ -178,7 +189,7 @@ function session(model, text, inputs, path, mode)
     policies = Dict{Int, NativeCells.Policy}()
     plans = Dict{Int, NativeCells.Plan}()
     program = nothing
-    direct = mode in ("loop", "static")
+    direct = mode in ("loop", "static", "fast", "native-recursive")
     months = Int(inputs.metadata["T"])
     for line in eachline(stdin)
         start = time_ns()
@@ -209,10 +220,10 @@ function session(model, text, inputs, path, mode)
                         cached = program !== nothing
                         lowering_started = time_ns()
                         if !cached
-                            program = Base.invokelatest(compile_loop, model, inputs, mode == "static"; report=false)
+                            program = Base.invokelatest(compile_projection, model, text, path, inputs, mode; report=false)
                         end
                         lowering = cached ? 0.0 : elapsed(lowering_started)
-                        values = Base.invokelatest(project_compiled_one, program, model, data, assumptions, row, inputs, months, request)
+                        values = Base.invokelatest(project_compiled_one, program, model, data, assumptions, row, inputs, months, request, mode)
                         merge(values, Dict("plan_reused"=>cached, "plan_s"=>lowering, "replanned"=>false))
                     else
                         Base.invokelatest(project_one, model, data, assumptions, row, inputs, months, plans, request)
@@ -243,7 +254,7 @@ function session(model, text, inputs, path, mode)
                 end
                 model, text = replacement, revised
                 empty!(policies)
-                if dependencies || layout
+                if dependencies || layout || (mode == "fast" && changed > 0)
                     empty!(plans)
                     program = nothing
                 end
@@ -299,35 +310,44 @@ function project_one(model, data, assumptions, row, inputs, months, plans, reque
                 "replanned"=>fallback, "plan_s"=>plan_s)
 end
 
-function project_compiled_one(program, model, data, assumptions, row, inputs, months, request)
+function project_compiled_one(program, model, data, assumptions, row, inputs, months, request, mode)
     names = inputs.metadata["quantities"]
     q = findfirst(==(request["cell"]), names)
     q === nothing && error("Unknown projection quantity")
     out = zeros(months, length(names))
-    policy = NativeCells.LoopPolicy(data, assumptions, row, model.LOOP_SIZES)
-    program(out, policy)
+    if program isa FastMonthProgram
+        fast_project!(program, out, fast_workspace(program), data, assumptions, row, 1)
+    else
+        recursive_counts = mode == "native-recursive" ? model.RECURSIVE_COUNTS : nothing
+        policy = NativeCells.LoopPolicy(data, assumptions, row, model.LOOP_SIZES; recursive_counts, months)
+        program(out, policy)
+    end
     return Dict("value"=>out[Int(request["month"]) + 1, q])
 end
 
-function compile_loop(model, inputs, static=false; report=true, probes=inputs)
-    schedule = nothing
-    if static
-        start = time_ns()
-        probes.metadata["quantities"] == inputs.metadata["quantities"] || error("Calibration and production output quantities differ")
-        data, assumptions = typed_data(model, probes), typed_assumptions(model, probes)
-        length_key, output_keys = roots(model, probes)
-        spec = probes.metadata
-        measured = @timed NativeCells.temporal_schedule(model, data, assumptions, length_key, output_keys,
-                                                        Int(spec["T"]), Int(spec["points"]))
-        schedule = measured.value
-        report && emit(Dict("step"=>"static_schedule", "seconds"=>elapsed(start), "instances"=>length(schedule.order),
-                  "discovery_s"=>measured.time, "discovery_jit_s"=>measured.compile_time,
-                  "state"=>count(x -> x.state, schedule.order), "flush"=>schedule.flush,
-                  "warm"=>count(x -> x.state && x.depth > 0, schedule.order),
-                  "history"=>maximum(x -> x.depth, schedule.order)))
-    end
+function month_schedule(model, inputs, probes; report=true)
     start = time_ns()
-    Core.eval(model, NativeCells.month_program(model, inputs, schedule))
+    probes.metadata["quantities"] == inputs.metadata["quantities"] || error("Calibration and production output quantities differ")
+    data, assumptions = typed_data(model, probes), typed_assumptions(model, probes)
+    length_key, output_keys = roots(model, probes)
+    spec = probes.metadata
+    measured = @timed NativeCells.temporal_schedule(model, data, assumptions, length_key, output_keys,
+                                                    Int(spec["T"]), Int(spec["points"]))
+    schedule = measured.value
+    report && emit(Dict("step"=>"static_schedule", "seconds"=>elapsed(start), "instances"=>length(schedule.order),
+              "discovery_s"=>measured.time, "discovery_jit_s"=>measured.compile_time,
+              "state"=>count(x -> x.state, schedule.order), "flush"=>schedule.flush,
+              "warm"=>count(x -> x.state && x.depth > 0, schedule.order),
+              "history"=>maximum(x -> x.depth, schedule.order)))
+    return schedule
+end
+
+function compile_projection(model, text, path, inputs, mode; report=true, probes=inputs)
+    mode == "fast" && return compile_fast(model, text, path, inputs; probes, report)
+    mode in ("loop", "static", "native-recursive") || return nothing
+    schedule = mode == "static" ? month_schedule(model, inputs, probes; report) : nothing
+    start = time_ns()
+    Core.eval(model, NativeCells.month_program(model, inputs, schedule; warm=mode != "native-recursive"))
     report && emit(Dict("step"=>"loop_generation", "seconds"=>elapsed(start), "typed_slots"=>sum(model.LOOP_SIZES)))
     return Base.invokelatest(getfield, model, :compiled_project!)
 end
@@ -352,8 +372,7 @@ function entry(action, request)
         Base.invokelatest(session, model, text, inputs, path, request["mode"])
     else
         probes = haskey(request, "probeInputs") ? book(request["probeInputs"], get(request, "probeSupplement", nothing)) : inputs
-        program = request["mode"] in ("loop", "static") ?
-            Base.invokelatest(compile_loop, model, inputs, request["mode"] == "static"; probes) : nothing
+        program = Base.invokelatest(compile_projection, model, text, path, inputs, request["mode"]; probes)
         if action == "compare"
             recursive = merge(request, Dict("mode"=>"recursive", "output"=>request["recursiveOutput"]))
             Base.invokelatest(run_projection, model, inputs, recursive)

@@ -52,6 +52,18 @@ function load_model(parent::Module, path)
     return Base.invokelatest(getfield, m, :GM)
 end
 
+"Generate and load a model in memory, with an optional native expression transformation."
+function compile_model(gen, schedule, prec; transform=identity)
+    t = time_ns()
+    source, meta = gen.gen_model(schedule, prec)
+    generated = (time_ns() - t) / 1e9
+    t = time_ns()
+    container = Module(:Loaded)
+    Core.eval(container, :(const RT = $RT))
+    Base.include_string(transform, container, source, "$(schedule)[$prec]")
+    return Base.invokelatest(getfield, container, :GM), meta, generated, (time_ns() - t) / 1e9
+end
+
 """The book's data as the generated code reads it: shared tables once, per-row fields with `nrows` rows
 (row r = shipped row r mod P). Floats of the single-precision store are rounded to binary32 once, here."""
 function layout_data(GM, inputs, nrows)

@@ -1,5 +1,9 @@
 # Benchmark and validation records
 
+- `native-ordered-va-256.jsonl` captures controlled one-worker VA runs of the ordered and typed-recursive Cell engines, including all warm repetitions.
+- `va-recursive-timing.jsonl` records the one-worker VA timing-book comparison with the original recursive drivers. The original C# route uses its published dynamic PGO configuration.
+- `julia-final-va-256.jsonl` records the original Julia loop baseline and the preceding Julia prototype runs on the same book.
+
 - `environment.json` identifies the machine, CPU affinity and quota for the serial CPU comparison.
 - `cs-ablation-256.jsonl` captures the first C# CPU comparison. It includes the earlier broad retimed warm-up, the direct loop, recursive and replay controls, and the original C#, C++, and Codon backends. The two C# pilot optimisation controls are `cs-hoist` and `cs-speed`.
 - `rust-256.jsonl` captures the original Rust CPU loop, with profile-guided optimisation disabled as in its default configuration.

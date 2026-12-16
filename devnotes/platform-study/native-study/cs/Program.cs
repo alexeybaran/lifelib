@@ -23,11 +23,12 @@ try
     InputBook book = InputBook.Load(request.Inputs, request.Supplement);
     double dataSeconds = Stopwatch.GetElapsedTime(begin).TotalSeconds;
     CompilationResult? compiled = null;
-    InputBook? calibration = request.Mode == "static" && request.ProbeInputs is not null
+    InputBook? calibration = (request.Mode is "static" or "fast") && request.ProbeInputs is not null
         ? InputBook.Load(request.ProbeInputs, request.ProbeSupplement) : null;
     byte[] image = args[0] == "artifact" ? File.ReadAllBytes(request.Artifact!)
-        : (compiled = ModelCompiler.Compile(File.ReadAllText(request.Source!), request.Mode is "loop" or "static" ? book : null,
-                                            request.Mode == "static", probeBook: calibration)).Image;
+        : (compiled = ModelCompiler.Compile(File.ReadAllText(request.Source!), IsNativeProjection(request.Mode) ? book : null,
+                                            request.Mode is "static" or "fast", probeBook: calibration,
+                                            fast: request.Mode == "fast", nativeRecursive: request.Mode == "native-recursive")).Image;
     if (compiled is not null) ReportBuild(compiled);
     if (args[0] == "build")
     {
@@ -54,6 +55,7 @@ static void ReportBuild(CompilationResult result) => Print(new {
 });
 
 static void Print(object value) => Console.WriteLine(JsonSerializer.Serialize(value));
+static bool IsNativeProjection(string mode) => mode is "loop" or "static" or "fast" or "native-recursive";
 
 static void Execute(Request request, InputBook book, ModelAssembly model, double dataSeconds)
 {
@@ -66,7 +68,7 @@ static void Execute(Request request, InputBook book, ModelAssembly model, double
     var start = Stopwatch.GetTimestamp();
     var startJit = JitInfo.GetCompilationTime();
     var worker = model.Create(book);
-    bool direct = request.Mode is "loop" or "static";
+    bool direct = IsNativeProjection(request.Mode);
     if (!direct) worker.ConfigureCache(book.Months, request.DenseCache);
     var (length, roots) = direct ? default : ModelRoots.Resolve(worker, book);
     if (request.Mode == "replay")
@@ -152,7 +154,7 @@ static void Interactive(Request request)
     InputBook book = InputBook.Load(request.Inputs, request.Supplement);
     // Keep the opening revision and the last two edited revisions loaded in
     // this session. A revert can reuse its native JIT code and cached plans.
-    bool direct = request.Mode is "loop" or "static";
+    bool direct = IsNativeProjection(request.Mode);
     var revisions = new Dictionary<string, Revision>();
     var plans = new Dictionary<int, Plan>();
     Revision Load(string text, Revision? previous)
@@ -263,7 +265,8 @@ static void Interactive(Request request)
             {
                 long buildStart = Stopwatch.GetTimestamp();
                 current.Optimised = new ModelAssembly(ModelCompiler.Compile(current.Source, book,
-                    request.Mode == "static", reportSchedule: false).Image);
+                    request.Mode is "static" or "fast", reportSchedule: false,
+                    fast: request.Mode == "fast", nativeRecursive: request.Mode == "native-recursive").Image);
                 lowering = Stopwatch.GetElapsedTime(buildStart).TotalSeconds;
             }
             var directPolicy = current.Optimised!.Create(book);

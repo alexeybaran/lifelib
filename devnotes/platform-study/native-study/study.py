@@ -79,9 +79,13 @@ def verify(model, req):
 
 
 def call(lang, action, req):
-    if lang == "cs" and action in ("gpu", "gpu-build", "gpu-check-cpu"):
-        driver = "MonthKernel.cs.txt" if req["mode"] == "static" else "DeviceKernel.cs.txt"
-        req = dict(req, deviceKernel=str(ROOT / "cs/gpu" / driver))
+    runtime_request = req
+    if action in ("gpu", "gpu-build", "gpu-check-cpu"):
+        mode = "static" if req["mode"] == "fast" else req["mode"]
+        runtime_request = dict(req, mode=mode)
+        if lang == "cs":
+            driver = "MonthKernel.cs.txt" if mode == "static" else "DeviceKernel.cs.txt"
+            runtime_request["deviceKernel"] = str(ROOT / "cs/gpu" / driver)
     cmd, env = process(lang, action, req["workers"])
     if lang == "julia" and action in ("build", "artifact"):
         env["JULIA_DEPOT_PATH"] = str(Path(req["artifact"]) / "depot") + os.pathsep + env["JULIA_DEPOT_PATH"]
@@ -90,7 +94,7 @@ def call(lang, action, req):
     source = None if action == "artifact" else Path(req["source"])
     source_before = sha256(source.read_bytes()).hexdigest() if source is not None else None
     start = time.perf_counter()
-    result = subprocess.run(cmd, input=json.dumps(req) + "\n", text=True, capture_output=True, env=env)
+    result = subprocess.run(cmd, input=json.dumps(runtime_request) + "\n", text=True, capture_output=True, env=env)
     wall = time.perf_counter() - start
     if result.stderr:
         print(result.stderr, file=sys.stderr, end="")
@@ -201,7 +205,7 @@ def demo(lang, model, req):
 
         net = query("net_cf", "initial")
         assert query("net_cf", "cache_hit") == net
-        assert project("initial")["value"] == net
+        assert math.isclose(project("initial")["value"], net, rel_tol=1e-10, abs_tol=1e-6)
         assert project("warm")["plan_reused"]
         expense = query("expenses", "initial")
         premium = query("premiums", "initial")
@@ -225,12 +229,12 @@ def demo(lang, model, req):
             projection_start = time.perf_counter()
             result = project("formula_dependency" if dependency else "formula")
             assert math.isclose(result["value"], expected, rel_tol=1e-10, abs_tol=1e-6)
-            # A C# semantic edit emits a fresh managed revision. Julia reuses
-            # the loop function when its dependency and method interfaces hold.
-            if lang != "cs" or req["mode"] not in ("loop", "static"):
+            if req["mode"] == "fast" or (req["mode"] == "native-recursive" and lang == "cs"):
+                assert not result["plan_reused"], (result, metrics[-5:])
+            elif lang != "cs" or req["mode"] not in ("loop", "static"):
                 assert result["plan_reused"] is not dependency, (result, metrics[-5:])
             metrics.append(dict(step="edited_projection", dependency=dependency, seconds=time.perf_counter() - projection_start))
-        if req["mode"] in ("loop", "static"):
+        if req["mode"] in ("loop", "static", "fast", "native-recursive"):
             if lang == "cs":
                 signature = original.replace("InflationFactor(long month)", "InflationFactor(long month, long variant)")
                 signature = signature.replace("InflationFactor(month)", "InflationFactor(month, 1)")
@@ -251,7 +255,7 @@ def demo(lang, model, req):
         if lang == "cs":
             metrics.append(receive())
         assert query("net_cf", "restored") == net
-        assert project("restored")["value"] == net
+        assert math.isclose(project("restored")["value"], net, rel_tol=1e-10, abs_tol=1e-6)
     print(json.dumps(metrics, indent=2))
     return dict(platform=lang, model=model, action="demo", metrics=metrics)
 
@@ -266,6 +270,7 @@ def pilot(lang, model, args, base):
                PILOT_HOIST="1" if args.pilot_hoist else "0", PILOT_CPU_SORT="0", PILOT_PIN="0",
                DOTNET_TieredCompilation="0")
     env["PILOT_SPEED"] = getattr(args, "pilot_speed", "")
+    env["PILOT_LOOP_TUNED"] = "1" if getattr(args, "pilot_loop_tuned", False) else "0"
     arguments = ["loop-run", model, args.book, str(args.workers), "f64", str(out)]
     if lang == "julia":
         native, julia_env = process("julia", "run", args.workers)
@@ -348,7 +353,7 @@ def main():
     parser.add_argument("--precision", choices=("f32", "f64"), default="f64")
     parser.add_argument("--gpu-chunk", type=int, default=256, help="Policies per launch in static device mode")
     parser.add_argument("--out", type=Path, default=ROOT / "build")
-    parser.add_argument("--mode", choices=("recursive", "replay", "loop", "static"), default="replay")
+    parser.add_argument("--mode", choices=("recursive", "native-recursive", "replay", "loop", "static", "fast"), default="fast")
     parser.add_argument("--book", default="shipped")
     parser.add_argument("--inputs", type=Path, help="Use a different book for a single-model CPU run or artefact load")
     parser.add_argument("--supplement", type=Path, help="Supplement for --inputs, if the model needs one")

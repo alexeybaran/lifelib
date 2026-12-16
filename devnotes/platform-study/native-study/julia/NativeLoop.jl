@@ -14,7 +14,14 @@ end
 
 LoopBank(::Type{T}, n) where T = LoopBank(fill(LoopTag(0, 0, 0, 0), n), Vector{T}(undef, n))
 
-mutable struct LoopPolicy{D,A}
+struct RecursiveBank{T}
+    epochs::Vector{Int32}
+    values::Vector{T}
+end
+
+RecursiveBank(::Type{T}, n) where T = RecursiveBank(zeros(Int32, n), Vector{T}(undef, n))
+
+mutable struct LoopPolicy{D,A,R}
     data::D
     assumptions::A
     row::Int
@@ -22,11 +29,17 @@ mutable struct LoopPolicy{D,A}
     f64::LoopBank{Float64}
     integer::LoopBank{Int}
     boolean::LoopBank{Bool}
+    recursive::R
+    width::Int
 end
 
-function LoopPolicy(data, assumptions, row, sizes)
+function LoopPolicy(data, assumptions, row, sizes; recursive_counts=nothing, months=0)
+    width = months + 16
+    recursive = recursive_counts === nothing ? nothing :
+        (RecursiveBank(Float64, width * recursive_counts[1]), RecursiveBank(Int, width * recursive_counts[2]),
+         RecursiveBank(Bool, width * recursive_counts[3]))
     LoopPolicy(data, assumptions, row, Int32(1), LoopBank(Float64, sizes[1]),
-               LoopBank(Int, sizes[2]), LoopBank(Bool, sizes[3]))
+               LoopBank(Int, sizes[2]), LoopBank(Bool, sizes[3]), recursive, width)
 end
 
 function reset!(policy::LoopPolicy, row)
@@ -34,6 +47,9 @@ function reset!(policy::LoopPolicy, row)
     if policy.epoch == typemax(Int32)
         for bank in (policy.f64, policy.integer, policy.boolean)
             fill!(bank.tags, LoopTag(0, 0, 0, 0))
+        end
+        if policy.recursive !== nothing
+            foreach(bank -> fill!(bank.epochs, 0), policy.recursive)
         end
         policy.epoch = Int32(1)
     else
@@ -62,10 +78,39 @@ end
 
 struct LoopOverlap <: Exception end
 
+@inline function recursive_slot(fallback, offset, policy, bankid, ordinal, body::F, month::Int) where F
+    index = month + 9
+    if policy.recursive !== nothing && 1 <= index <= policy.width
+        bank = policy.recursive[bankid]
+        slot = ordinal * policy.width + index
+        state = @inbounds bank.epochs[slot]
+        state == policy.epoch && return @inbounds bank.values[slot]
+        return fill_recursive_slot!(bank, slot, policy, state, body, month)
+    end
+    return loop_slot(fallback, offset, policy, body, month)
+end
+
+@noinline function fill_recursive_slot!(bank::RecursiveBank{T}, slot, policy, state, body::F, month) where {T,F}
+    state == -policy.epoch && throw(LoopOverlap())
+    @inbounds bank.epochs[slot] = -policy.epoch
+    value = body(policy, month)
+    @inbounds bank.values[slot] = value
+    @inbounds bank.epochs[slot] = policy.epoch
+    return value::T
+end
+
 @noinline function fill_loop_slot!(bank::LoopBank{T}, slot, policy, state, a, b, c, body::F, keys) where {T,F}
     epoch = policy.epoch
     state == -epoch && throw(LoopOverlap())
     @inbounds bank.tags[slot] = LoopTag(a, b, c, -epoch)
+    if policy.recursive !== nothing
+        # A failed recursive projection discards its epoch. Scheduled warm-ups
+        # may catch a speculative error and retry the same slot in this epoch.
+        value = body(policy, keys...)
+        @inbounds bank.values[slot] = value
+        @inbounds bank.tags[slot] = LoopTag(a, b, c, epoch)
+        return value::T
+    end
     try
         value = body(policy, keys...)
         @inbounds bank.values[slot] = value
@@ -115,6 +160,7 @@ end
 
 function direct_methods!(output, cells, names, refs)
     sizes = [0, 0, 0]
+    recursive_counts = [0, 0, 0]
     for cell in cells
         push!(output.args, loop_body_method(cell, names, refs))
         bank = findfirst(==(cell.result), (:Float64, :Int, :Bool))
@@ -123,10 +169,17 @@ function direct_methods!(output, cells, names, refs)
         sizes[bank] += (1, 64, 1024, 16384)[length(cell.args) + 1]
         args = [:($a::Int) for a in cell.args]
         body = Symbol(:body_, cell.name)
-        push!(output.args, :(@inline $(cell.name)(policy::NativeCells.LoopPolicy, $(args...)) =
-            NativeCells.loop_slot(policy.$field, $offset, policy, $body, $(cell.args...))))
+        lookup = if length(args) == 1
+            ordinal = recursive_counts[bank]
+            recursive_counts[bank] += 1
+            :(NativeCells.recursive_slot(policy.$field, $offset, policy, $bank, $ordinal, $body, $(only(cell.args))))
+        else
+            :(NativeCells.loop_slot(policy.$field, $offset, policy, $body, $(cell.args...)))
+        end
+        push!(output.args, :(@inline $(cell.name)(policy::NativeCells.LoopPolicy, $(args...)) = $lookup))
     end
     push!(output.args, :(const LOOP_SIZES = $(Tuple(sizes))))
+    push!(output.args, :(const RECURSIVE_COUNTS = $(Tuple(recursive_counts))))
     push!(output.args, :(const LOOP_SIGNATURES = $(QuoteNode([(cell.name, Tuple(cell.args), cell.result) for cell in cells]))))
     push!(output.args, :(const LOOP_HISTORY = $(QuoteNode(history_statements(cells, names, refs)))))
 end
@@ -144,7 +197,7 @@ include("TemporalSchedule.jl")
     return nothing
 end
 
-function month_program(model, inputs, schedule=nothing)
+function month_program(model, inputs, schedule=nothing; warm=true)
     spec = inputs.metadata
     calls = get(spec, "calls", Dict())
     writes = map(enumerate(spec["quantities"])) do (q, quantity)
@@ -160,7 +213,7 @@ function month_program(model, inputs, schedule=nothing)
     end
     has_funds = haskey(model.CELL_IDS, "subaccount_id")
     if schedule === nothing
-        history = [:(let month = tick; $statement; end) for statement in model.LOOP_HISTORY]
+        history = warm ? [:(let month = tick; $statement; end) for statement in model.LOOP_HISTORY] : Expr[]
         flush = 0
         initialise = nothing
     else

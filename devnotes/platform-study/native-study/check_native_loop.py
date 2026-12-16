@@ -11,9 +11,9 @@ import study
 from distinct_book import make_book
 
 
-def compare(lang, model, base, original, changed, label):
+def compare(lang, model, base, original, changed, label, compiled_mode):
     requests = []
-    for mode in ('recursive', 'static'):
+    for mode in ('recursive', compiled_mode):
         req = study.request(lang, model, base / label, mode, 'shipped', 1, 1)
         req.update(changed)
         req.update(probeInputs=original['inputs'], probeSupplement=original['supplement'])
@@ -35,7 +35,7 @@ def compare(lang, model, base, original, changed, label):
                 max_abs=float(np.max(np.abs(outputs[1] - outputs[0]))), journal=metrics)
 
 
-def check(lang, model, points):
+def check(lang, model, points, compiled_mode):
     suffix = '.cs' if lang == 'cs' else '.jl'
     with TemporaryDirectory(prefix='native-edits-') as name:
         root = Path(name)
@@ -59,7 +59,7 @@ def check(lang, model, points):
         assumptions[branch]['value'] = replacement
         (distinct / 'refs.json').write_text(json.dumps(refs))
         yield compare(lang, model, root, original,
-                      dict(inputs=str(distinct), supplement=str(supplement)), 'distinct_assumptions')
+                      dict(inputs=str(distinct), supplement=str(supplement)), 'distinct_assumptions', compiled_mode)
 
         revision = root / ('temporal' + suffix)
         if lang == 'cs':
@@ -70,7 +70,7 @@ def check(lang, model, points):
             raise ValueError('The temporal probe did not find the cash-flow expression')
         revision.write_text(change)
         yield compare(lang, model, root, original,
-                      dict(inputs=original['inputs'], supplement=original['supplement'], source=str(revision)), 'temporal')
+                      dict(inputs=original['inputs'], supplement=original['supplement'], source=str(revision)), 'temporal', compiled_mode)
 
         changed = root / 'signature'
         changed.mkdir()
@@ -91,13 +91,14 @@ def check(lang, model, points):
             raise ValueError('The signature probe did not find the expense Cell')
         revision.write_text(change)
         yield compare(lang, model, root, original,
-                      dict(inputs=str(changed), supplement=original['supplement'], source=str(revision)), 'signature')
+                      dict(inputs=str(changed), supplement=original['supplement'], source=str(revision)), 'signature', compiled_mode)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--platform', choices=('cs', 'julia'), action='append')
     parser.add_argument('--model', choices=study.MODELS, action='append')
+    parser.add_argument('--mode', choices=('fast', 'static'), default='fast')
     parser.add_argument('--points', type=int, default=128)
     parser.add_argument('--out', type=Path, default=study.ROOT / 'build/loop-regressions')
     args = parser.parse_args()
@@ -107,7 +108,7 @@ def main():
     directory.mkdir(parents=True, exist_ok=True)
     for lang in args.platform or ('cs', 'julia'):
         for model in args.model or study.MODELS:
-            for result in check(lang, model, args.points):
+            for result in check(lang, model, args.points, args.mode):
                 print(f"{lang} {model} {result['case']}: PASS", flush=True)
                 with (directory / 'checks.jsonl').open('a') as log:
                     log.write(json.dumps(result) + '\n')

@@ -6,6 +6,9 @@ namespace Backend;
 
 public static class LoopMain
 {
+#if !LEVELS
+    static readonly bool SplitTimingMonths = Environment.GetEnvironmentVariable("PILOT_LOOP_TUNED") == "1";
+#endif
     public static int Main(string[] a)
     {
         // loop-run INPUTS BOOK WORKERS OUT MODEL
@@ -70,6 +73,21 @@ public static class LoopMain
     {
         long L = M.Init(B, ref s, n % M.P);
         bool wd = res != null;
+#if !LEVELS
+        if (SplitTimingMonths && !wd)
+        {
+            long end = L + M.DMAX;
+            long first = Math.Min(M.DMAX, end);
+            for (long t0 = 0; t0 < first; t0++) CheckedMonth(B, ref s, t0, L, n, tot, o, res, disc);
+            for (long t0 = first; t0 < L; t0++)
+            {
+                M.MonthFast(B, ref s, t0, o, disc, 0, false);
+                for (int q = 0; q < M.NQ; q++) R.U(tot, (t0 - M.QDelay(q)) * M.NQ + q) += o[q];
+            }
+            for (long t0 = Math.Max(first, L); t0 < end; t0++) CheckedMonth(B, ref s, t0, L, n, tot, o, res, disc);
+        }
+        else
+#endif
         for (long t0 = 0; t0 < L + M.DMAX; t0++)
         {
             if (M.Full(ref s, t0))
@@ -80,21 +98,25 @@ public static class LoopMain
                 else for (int q = 0; q < M.NQ; q++) R.U(tot, (t0 - M.QDelay(q)) * M.NQ + q) += o[q];
                 continue;
             }
-            M.Month(B, ref s, t0, o, disc, n * M.NDISC, wd);
-            for (int q = 0; q < M.NQ; q++)
-            {
-                long tq = t0 - M.QDelay(q);
-                if (tq >= 0 && tq < L)
-                {
-                    tot[tq * M.NQ + q] += o[q];
-                    if (wd) res[(n * M.NQ + q) * M.T + tq] = o[q];
-                }
-            }
+            CheckedMonth(B, ref s, t0, L, n, tot, o, res, disc);
         }
         if (s.err != 0)
         {
             if (errs[0] == 0 || n < errs[2]) { errs[2] = n; errs[3] = s.err_cell; }
             errs[0]++; errs[1] |= s.err;
+        }
+    }
+
+    static void CheckedMonth(Book B, ref State s, long t0, long horizon, long policy,
+                             double[] totals, double[] values, double[] series, long[] discrete)
+    {
+        M.Month(B, ref s, t0, values, discrete, policy * M.NDISC, series != null);
+        for (int q = 0; q < M.NQ; q++)
+        {
+            long month = t0 - M.QDelay(q);
+            if (month < 0 || month >= horizon) continue;
+            totals[month * M.NQ + q] += values[q];
+            if (series != null) series[(policy * M.NQ + q) * M.T + month] = values[q];
         }
     }
 

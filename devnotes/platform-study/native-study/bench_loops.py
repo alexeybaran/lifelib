@@ -5,15 +5,17 @@ import json
 from pathlib import Path
 import os
 import platform
+import re
 import shutil
 import subprocess
+import sys
 import time
 from types import SimpleNamespace
 
 import study
 
 PILOT = study.ROOT.parent / "gpu-pilot/backends"
-BACKENDS = ("julia", "cs", "cpp", "rust", "codon", "mojo", "cs-hoist", "cs-speed")
+BACKENDS = ("julia", "cs", "cpp", "rust", "codon", "mojo", "cs-hoist", "cs-speed", "cs-tuned", "julia-tuned")
 
 
 def run_command(args, env):
@@ -29,8 +31,9 @@ def run_command(args, env):
 
 def pilot(backend, model, book, workers, reps, root, codon, builds):
     params = SimpleNamespace(book=book, workers=workers, reps=reps, pilot_hoist=backend in ("cs-hoist", "cs-speed"))
-    if backend in ("julia", "cs", "cs-hoist", "cs-speed"):
+    if backend in ("julia", "cs", "cs-hoist", "cs-speed", "cs-tuned", "julia-tuned"):
         build = root / backend
+        params.pilot_loop_tuned = backend.endswith("-tuned")
         if backend == "cs-speed":
             copied = build / "source/dotnet-speed"
             patch = PILOT / "results-laptop/dotnet-speed/dotnet-speed.diff"
@@ -48,7 +51,7 @@ def pilot(backend, model, book, workers, reps, root, codon, builds):
                 (copied / "ready").touch()
             params.pilot_backend = copied
             params.pilot_speed = "cache,hist"
-        return study.pilot("julia" if backend == "julia" else "cs", model, params, build)
+        return study.pilot("julia" if backend.startswith("julia") else "cs", model, params, build)
     folder = root / backend
     output = folder / model / book / str(workers)
     output.mkdir(parents=True, exist_ok=True)
@@ -112,13 +115,88 @@ def native(backend, mode, model, book, workers, reps, root):
     return result
 
 
+def julia_recursive_inputs(inputs, model_source, destination):
+    refs = json.loads((inputs / "refs.json").read_text())
+    text = model_source.read_text()
+    fields = re.search(r"(?ms)^struct Refs\s+(.*?)^end\b", text)
+    if not fields:
+        return inputs, []
+    unused = []
+    placeholders = {"Float64": {"kind": "float", "value": "0x0.0p+0"}, "Int": {"kind": "int", "value": 0}}
+    for name, kind in re.findall(r"(?m)^\s*(\w+)::(\w+)", fields[1]):
+        if name in refs["refs"] or name in refs.get("strings", {}):
+            continue
+        if len(re.findall(rf"\b{re.escape(name)}\b", text)) != 1:
+            raise ValueError(f"Original Julia model requires missing reference {name}")
+        if kind == "String":
+            refs.setdefault("strings", {})[name] = ""
+        else:
+            refs["refs"][name] = placeholders[kind]
+        unused.append(name)
+    if not unused:
+        return inputs, unused
+    destination.mkdir(exist_ok=True)
+    for source in inputs.iterdir():
+        link = destination / source.name
+        if source.name != "refs.json" and not link.exists():
+            link.symlink_to(source, target_is_directory=source.is_dir())
+    (destination / "refs.json").write_text(json.dumps(refs) + "\n")
+    return destination, unused
+
+
+def pilot_recursive(backend, model, book, workers, root, toolkit, dotnet_dir):
+    if book not in ("timing", "shipped"):
+        raise ValueError("The original recursive driver supports the pinned timing and shipped books")
+    task = study.MODELS[model]
+    inputs = study.inputs(model)
+    spec = inputs / "results.json"
+    label = book if book == "shipped" else f"timing{json.loads(spec.read_text())['timing_policies']}"
+    folder = root / backend / model / book / str(workers)
+    folder.mkdir(parents=True, exist_ok=True)
+    unused_refs = []
+    if backend == "cs":
+        env = os.environ.copy()
+        compiler = env.get("STUDY_DOTNET") or shutil.which("dotnet")
+        if not compiler:
+            raise ValueError("Set STUDY_DOTNET to the .NET 10 SDK")
+        spec_path = folder / "spec.json"
+        subprocess.run([sys.executable, str(dotnet_dir / "gen/make_spec.py"), task,
+                        str(spec), str(spec_path)], check=True)
+        env.pop("DOTNET_TieredCompilation", None)
+        env.pop("PILOT_ONE_PASS", None)
+        env.update(PILOT_VARIANT="tuned-pgo", DOTNET_gcServer="1")
+        env[f"PILOT_{task.upper()}_SPEC"] = str(spec_path)
+        command = [compiler, str(dotnet_dir / "src/Pilot/bin/Release/net10.0/Pilot.dll"), task,
+                   str(inputs), str(folder), label, str(workers)]
+    else:
+        native, env = study.process(backend, "run", workers)
+        project = toolkit / "pilot/julia"
+        recursive_input, unused_refs = julia_recursive_inputs(inputs, project / f"model/{task}.jl", folder / "inputs")
+        command = [native[0], "--startup-file=no", f"--threads={workers}", "-O3", f"--project={project}",
+                   str(project / f"src/{task}_main.jl"), str(recursive_input), str(folder), label, str(workers)]
+        if task == "unseen":
+            command.append("tuned")
+    start = time.perf_counter()
+    subprocess.run(command, env=env, check=True, timeout=900)
+    wall_s = time.perf_counter() - start
+    metric = json.loads((folder / f"timing_{task}.json").read_text())
+    metric.pop("process_s", None)
+    study.verify(model, dict(book=book, output=str(folder / f"{task}_{'results' if book == 'shipped' else 'totals'}.bin")))
+    return dict(platform=backend, model=model, action="pilot-recursive", book=book, workers=workers,
+                wall_s=wall_s, unused_reference_placeholders=unused_refs, metrics=[metric])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=study.ROOT / "build/loop-comparison")
     parser.add_argument("--model", choices=study.MODELS, action="append")
     parser.add_argument("--platform", choices=("julia", "cs"), action="append")
-    parser.add_argument("--mode", choices=("static", "loop", "recursive", "replay"), action="append")
+    parser.add_argument("--mode", choices=("fast", "static", "loop", "recursive", "native-recursive", "replay"), action="append")
     parser.add_argument("--pilot", choices=BACKENDS, action="append")
+    parser.add_argument("--pilot-recursive", choices=("cs", "julia"), action="append")
+    parser.add_argument("--pilot-toolkit", type=Path, help="Checkout of modelx-benchmark-toolkit at the handover revision")
+    parser.add_argument("--pilot-dotnet-dir", type=Path, help="Directory with the built original C# recursive driver")
+    parser.add_argument("--require-recursive-parity", action="store_true", help="Fail when a checked recursive engine is slower or a pair did not run")
     parser.add_argument("--book", default="timing")
     parser.add_argument("--workers", type=int, action="append")
     parser.add_argument("--reps", type=int, default=3)
@@ -128,6 +206,11 @@ def main():
         parser.error("--reps and --workers must be positive")
     if not (args.book in ("shipped", "timing") or (args.book.isdecimal() and int(args.book) > 0)):
         parser.error("--book must be shipped, timing or a positive policy count")
+    if args.pilot_recursive and args.pilot_toolkit is None:
+        parser.error("--pilot-recursive requires --pilot-toolkit")
+    if args.require_recursive_parity and ("native-recursive" not in (args.mode or ()) or
+            set(args.platform or ()) != set(args.pilot_recursive or ()) or not args.pilot_recursive):
+        parser.error("Recursive parity requires --mode native-recursive and matching --platform and --pilot-recursive selectors")
     root = args.out.resolve()
     root.mkdir(parents=True, exist_ok=True)
     quota = Path("/sys/fs/cgroup/cpu.max")
@@ -137,18 +220,25 @@ def main():
                 cpu_quota=quota.read_text().strip() if quota.is_file() else None,
                 gpu=Path("/dev/nvidia0").exists(), methodology="bench_loops starts one engine at a time")
     (root / "environment.json").write_text(json.dumps(meta, indent=2) + "\n")
-    platforms = args.platform or (() if args.pilot else ("cs", "julia"))
+    platforms = args.platform or (() if args.pilot or args.pilot_recursive else ("cs", "julia"))
     workers = args.workers or (1, 2)
     builds = {}
+    recursive_checks = []
     for model in args.model or study.MODELS:
         for w in workers:
-            jobs = [(p, mode) for p in platforms for mode in args.mode or ("static",)]
+            recursive_results = {}
+            jobs = [(p, mode) for p in platforms for mode in args.mode or ("fast",)]
             jobs += [(p, "pilot") for p in args.pilot or ()]
+            jobs += [(p, "pilot-recursive") for p in args.pilot_recursive or ()]
             for backend, mode in jobs:
                 print(f"{backend} {model} {mode} {args.book} workers={w}", flush=True)
                 try:
                     if mode == "pilot":
                         row = pilot(backend, model, args.book, w, args.reps, root / "pilot", args.codon, builds)
+                    elif mode == "pilot-recursive":
+                        toolkit = args.pilot_toolkit.resolve()
+                        dotnet_dir = args.pilot_dotnet_dir.resolve() if args.pilot_dotnet_dir else toolkit / "pilot/dotnet"
+                        row = pilot_recursive(backend, model, args.book, w, root / "pilot-recursive", toolkit, dotnet_dir)
                     else:
                         row = native(backend, mode, model, args.book, w, args.reps, root / "native")
                     row.update(comparison_backend=backend, comparison_mode=mode, comparison_workers=w)
@@ -157,6 +247,23 @@ def main():
                     print(row["error"], flush=True)
                 with (root / "runs.jsonl").open("a") as journal:
                     journal.write(json.dumps(row) + "\n")
+                if mode in ("native-recursive", "pilot-recursive") and "metrics" in row:
+                    metric = row["metrics"][-1]
+                    seconds = min(metric["WarmSeconds"]) if mode == "native-recursive" else metric["warm_run_s"]
+                    recursive_results[backend, mode] = seconds
+            for backend in sorted(set(platforms) & set(args.pilot_recursive or ())):
+                native_s = recursive_results.get((backend, "native-recursive"))
+                pilot_s = recursive_results.get((backend, "pilot-recursive"))
+                ratio = pilot_s / native_s if native_s and pilot_s else None
+                recursive_checks.append(dict(platform=backend, model=model, workers=w, book=args.book,
+                                             native_warm_s=native_s, handover_warm_s=pilot_s,
+                                             throughput_ratio=ratio, passed=ratio is not None and ratio >= 1))
+    if recursive_checks:
+        (root / "recursive-parity.json").write_text(json.dumps(recursive_checks, indent=2) + "\n")
+        for check in recursive_checks:
+            print(json.dumps(check))
+    if args.require_recursive_parity and not all(check["passed"] for check in recursive_checks):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

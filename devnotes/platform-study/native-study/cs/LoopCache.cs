@@ -25,3 +25,17 @@ public struct LoopCache<T> where T : unmanaged
     public ref Slot ForKey(long a, long b, long c) => ref (slots ??= new Slot[16384])[
         ((int)a & 63) * 256 + ((int)b & 15) * 16 + ((int)c & 15)];
 }
+
+public struct RecursiveMemo<T> where T : unmanaged
+{
+    public struct Entry
+    {
+        public T Value;
+        public long Epoch;
+    }
+
+    private Entry[]? entries;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ref Entry At(int index, int width) => ref (entries ??= new Entry[width])[index];
+}
