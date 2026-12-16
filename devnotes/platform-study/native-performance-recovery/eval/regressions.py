@@ -16,6 +16,9 @@ LAG_EXTENSION = 'new3-2'
 DORMANT_EXTENSION = 'new4-2'
 ACTIVE_EXTENSION = 'new4-3'
 EXTENSIONS = (LAG_EXTENSION, DORMANT_EXTENSION, ACTIVE_EXTENSION)
+FAST_AMOUNT = 'fast-amount2-data'
+FAST_LAG = 'fast-new1-data'
+FAST_ALTERNATES = (FAST_AMOUNT, FAST_LAG)
 EXTRA_INPUTS = {
     THRESHOLD + '-alternate': 'threshold-alternate',
     ANNUAL + '-alternate': 'annual-alternate',
@@ -77,6 +80,19 @@ def build(books, shipped, require):
     ids.flush()
 
 
+def build_fast(books, shipped, require):
+    destination = books / 'fast-data'
+    copy_book(shipped, destination)
+    row, = np.flatnonzero(raw_array(destination, 'point_id') == 6)
+    counts = raw_array(destination, 'policy_count', mode='r+')
+    tape = raw_array(destination, 'wd_amount_array', mode='r+')
+    require(counts[row] == 1 and tape[1, 8] == 0, 'unexpected fast-bridge shipped inputs')
+    counts[row] = 2
+    tape[1, 8] = 100
+    counts.flush()
+    tape.flush()
+
+
 def raw_report(model, schema, labels, oracle):
     """Keep the raw annual decision and observable running prefix separate."""
     prefix_index = labels.index('wd_in_year')
@@ -117,8 +133,10 @@ def edit(path, key):
         charge = 'fee_helper(t)'
     elif key.startswith(ANNUAL):
         charge = '(1.0 if is_wd_year(t) else 0.0)'
-    elif key == DISTINCT:
+    elif key in (DISTINCT, FAST_LAG):
         charge = '((7 / 400) * premiums(t - 5) if t >= 5 else 0.0)'
+    elif key == FAST_AMOUNT:
+        charge = '(premiums(t - 2) / 50 if t >= 2 else 0.0)'
     elif key == LAG_EXTENSION:
         charge = '(premiums(t - 13) / 80 if t >= 13 else 0.0)'
     elif key in (DORMANT_EXTENSION, ACTIVE_EXTENSION):
@@ -132,9 +150,11 @@ def edit(path, key):
 def fee_ledger(key, values, active, annual, columns):
     if key.startswith(ANNUAL):
         return (annual & active).astype('<f8')
-    lag = {DISTINCT: 5, LAG_EXTENSION: 13}.get(key, 2)
+    lag = {DISTINCT: 5, FAST_LAG: 5, LAG_EXTENSION: 13}.get(key, 2)
     premiums = values[:, columns.index('premiums'), :-lag]
     rates = np.full(premiums.shape, {5: 7 / 400, 13: .0125}.get(lag, .01))
+    if key == FAST_AMOUNT:
+        rates.fill(.02)
     if key.startswith(GUARD):
         rates[:, 0] = .02
     elif key.startswith(THRESHOLD):
@@ -149,6 +169,8 @@ def generate(key, books, gold, p4):
     book = books / EXTRA_INPUTS[key] if key in EXTRA_INPUTS else p4.VA
     if key == ACTIVE_EXTENSION:
         book = books / '3'
+    if key in FAST_ALTERNATES:
+        book = books / 'fast-data'
     schema = p4.e.read(book / 'results.json')
     schema['calls'] = schema.get('calls') or {name: [name] for name in schema['quantities']}
     for name in ('lapse_wd_factor', 'bonus_pp'):
@@ -219,6 +241,14 @@ def generate(key, books, gold, p4):
     if key in (DORMANT_EXTENSION, ACTIVE_EXTENSION):
         witness = dict(events=[dict(point=int(ids[i]), month=int(t), charge=float(fee[i, t]))
                                for i, t in np.argwhere(fee)])
+    if key in FAST_ALTERNATES:
+        row, = np.flatnonzero(ids == 6)
+        month = 2 if key == FAST_AMOUNT else 5
+        opening = old[row, columns.index('premiums'), 0]
+        require(opening == 200000 and np.isclose(fee[row, month], 4000 if month == 2 else 3500),
+                'alternate premium charge did not activate')
+        witness = dict(point=6, month=month, opening_premium=opening, fee=fee[row, month],
+                       expenses=actual[row, expenses, month], net_cf=actual[row, net, month])
     changed = p4.errors(old, actual)
     arrays = dict(values=actual, discrete=decisions, ids=ids, flags=np.zeros(len(ids), '<i8'))
     metadata = dict(key=key, inputs=p4.fingerprint(book), source=source, columns=columns,

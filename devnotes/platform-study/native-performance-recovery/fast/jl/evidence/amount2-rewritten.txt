@@ -1,0 +1,5 @@
+if t >= 2
+    fee_by_amount(h_premiums(ctx, t + 0, t - 2))
+else
+    0.0
+end

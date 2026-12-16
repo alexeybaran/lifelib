@@ -1,5 +1,7 @@
 # PoC 5 native performance recovery
 
+Start with the [fast-worker generation track](fast/README.md). It retains the original tuned C# and Julia worker layouts and moves editable native formulas into their generation path. The sections below reproduce the earlier source-derived engines, controls and measurements.
+
 This experiment measures editable C# and Julia actuarial models against their original native CPU drivers. It uses FP64 on Linux x86-64 and keeps the modelx/Cython production decision outside the experiment. Read [RECOVERY.md](RECOVERY.md) for measured coverage and the [decision](DECISION.md) for each language.
 
 The lifelib base, historical archives and separate recursive toolkit are pinned in [pins.env](pins.env). The [measurement freeze](FREEZE.md) defines the correctness and throughput gates. The C# and Julia entry points stage authored model code, declared schemas and raw inputs. The evaluator generates reference vectors separately. Prepared schedules are staged only under the control directory.

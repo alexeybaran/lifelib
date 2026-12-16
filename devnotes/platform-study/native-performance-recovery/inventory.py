@@ -90,6 +90,14 @@ def main():
         print(json.dumps(dict(language="shared", path=str(path.relative_to(ROOT)), status="new",
                               role="experiment orchestration and independent evaluation", sha256=digest(path),
                               **counts(path)), sort_keys=True))
+    for path in sorted((HERE / "fast").rglob("*")):
+        parts = path.relative_to(HERE / "fast").parts
+        if path.suffix not in SUFFIXES or {"obj", "bin", "evidence", "__pycache__"}.intersection(parts):
+            continue
+        role = "ordinary native model edit" if {"model", "models"}.intersection(parts) else "fast worker generation bridge"
+        language = "cs" if path.suffix in (".cs", ".csproj", ".patch") else "jl" if path.suffix == ".jl" else "shared"
+        print(json.dumps(dict(language=language, path=str(path.relative_to(ROOT)), status="new", role=role,
+                              sha256=digest(path), **counts(path)), sort_keys=True))
     for name in ("audit.py", "books.py", "check.py", "reference.py", "replay.sh", "trace.py"):
         path = STUDY / "end-to-end-trial/eval" / name
         print(json.dumps(dict(language="oracle", path=str(path.relative_to(ROOT)), status="reused",

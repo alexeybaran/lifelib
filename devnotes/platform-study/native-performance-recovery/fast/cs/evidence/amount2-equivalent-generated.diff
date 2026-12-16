@@ -1,0 +1,46 @@
+--- Prepared.cs
++++ Model.g.cs
+@@ -492,7 +492,7 @@
+         s.r_claim_pp_DEATH = new double[16];
+         s.r_claim_pp_LAPSE = new double[16];
+         s.r_claim_pp_MATURITY = new double[16];
+-        s.r_premiums = new double[2];
++        s.r_premiums = new double[4];
+         s.r_charge_income = new double[2];
+         s.r_withdrawals = new double[2];
+         s.r_glwb_payments = new double[2];
+@@ -786,7 +786,7 @@
+         t = t0 - 0L; if (t < L) { s.c_claim_pp_DEATH = C_claim_pp_DEATH(B, ref s, t); R.U(s.r_claim_pp_DEATH, t & 15L) = s.c_claim_pp_DEATH; } else s.c_claim_pp_DEATH = 0.0;
+         t = t0 - 0L; if (t < L) { s.c_claim_pp_LAPSE = C_claim_pp_LAPSE(B, ref s, t); R.U(s.r_claim_pp_LAPSE, t & 15L) = s.c_claim_pp_LAPSE; } else s.c_claim_pp_LAPSE = 0.0;
+         t = t0 - 0L; if (t < L) { s.c_claim_pp_MATURITY = C_claim_pp_MATURITY(B, ref s, t); R.U(s.r_claim_pp_MATURITY, t & 15L) = s.c_claim_pp_MATURITY; } else s.c_claim_pp_MATURITY = 0.0;
+-        t = t0 - 10L; if (t >= 0 && t < L) { s.c_premiums = C_premiums(B, ref s, t); R.U(s.r_premiums, t & 1L) = s.c_premiums; } else s.c_premiums = 0.0;
++        t = t0 - 10L; if (t >= 0 && t < L) { s.c_premiums = C_premiums(B, ref s, t); R.U(s.r_premiums, t & 3L) = s.c_premiums; } else s.c_premiums = 0.0;
+         t = t0 - 10L; if (t >= 0 && t < L) { s.c_asset_charges = C_asset_charges(B, ref s, t); } else s.c_asset_charges = 0.0;
+         t = t0 - 10L; if (t >= 0 && t < L) { s.c_fees_glwb = C_fees_glwb(B, ref s, t); } else s.c_fees_glwb = 0.0;
+         t = t0 - 10L; if (t >= 0 && t < L) { s.c_fees_gmdb = C_fees_gmdb(B, ref s, t); } else s.c_fees_gmdb = 0.0;
+@@ -1027,7 +1027,7 @@
+         t = t0 - 0L; s.c_claim_pp_DEATH = C_claim_pp_DEATH(B, ref s, t); R.U(s.r_claim_pp_DEATH, t & 15L) = s.c_claim_pp_DEATH;
+         t = t0 - 0L; s.c_claim_pp_LAPSE = C_claim_pp_LAPSE(B, ref s, t); R.U(s.r_claim_pp_LAPSE, t & 15L) = s.c_claim_pp_LAPSE;
+         t = t0 - 0L; s.c_claim_pp_MATURITY = C_claim_pp_MATURITY(B, ref s, t); R.U(s.r_claim_pp_MATURITY, t & 15L) = s.c_claim_pp_MATURITY;
+-        t = t0 - 10L; s.c_premiums = C_premiums(B, ref s, t); R.U(s.r_premiums, t & 1L) = s.c_premiums;
++        t = t0 - 10L; s.c_premiums = C_premiums(B, ref s, t); R.U(s.r_premiums, t & 3L) = s.c_premiums;
+         t = t0 - 10L; s.c_asset_charges = C_asset_charges(B, ref s, t);
+         t = t0 - 10L; s.c_fees_glwb = C_fees_glwb(B, ref s, t);
+         t = t0 - 10L; s.c_fees_gmdb = C_fees_gmdb(B, ref s, t);
+@@ -4980,14 +4980,14 @@
+             l_acq = (((R.U(s.r_duration_mth, R.Hist(t, t + (10L), 11L, 15L, ref s.err)) == (0L))) ? (0.0) : (0.0));
+             l_per_contract = ((8.333333333333334) * P_inflation_factor_lz(B, ref s, t));
+             l_per_av = ((5.833333333333333e-05) * R.U(s.r_av_pp, R.Hist(t, t + (10L), 11L, 15L, ref s.err)));
+-            return (((l_acq + l_per_contract) + l_per_av) * s.c_pols_if);
++            return ((((l_acq + l_per_contract) + l_per_av) * s.c_pols_if) + (((t >= (2L))) ? ((0.02) * R.U(s.r_premiums, R.Hist((t - (2L)), t + (0L), 2L, 3L, ref s.err))) : (0.0)));
+         }
+         return 0.0;
+     }
+     // def net_cf(t):
+     [MethodImpl(MethodImplOptions.AggressiveInlining)] internal static double C_net_cf(Book B, ref State s, long t)
+     {
+-        return (((((((R.U(s.r_premiums, R.Hist(t, t + (1L), 1L, 1L, ref s.err)) + R.U(s.r_charge_income, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - R.U(s.r_withdrawals, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - R.U(s.r_glwb_payments, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - s.c_claims_ALL) - R.U(s.r_expenses, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - R.U(s.r_commissions, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - R.U(s.r_premium_taxes, R.Hist(t, t + (1L), 1L, 1L, ref s.err)));
++        return (((((((R.U(s.r_premiums, R.Hist(t, t + (1L), 2L, 3L, ref s.err)) + R.U(s.r_charge_income, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - R.U(s.r_withdrawals, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - R.U(s.r_glwb_payments, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - s.c_claims_ALL) - R.U(s.r_expenses, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - R.U(s.r_commissions, R.Hist(t, t + (1L), 1L, 1L, ref s.err))) - R.U(s.r_premium_taxes, R.Hist(t, t + (1L), 1L, 1L, ref s.err)));
+         return 0.0;
+     }
+     // def inv_return_mth(t, i):

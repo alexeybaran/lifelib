@@ -70,9 +70,39 @@ verify() { python "$here/eval/verify.py" verify --out "$POC5_HOME" "${filters[@]
 profile() { bash "$here/profile.sh" "${filters[@]}"; }
 bench() { python "$here/bench.py" run --out "$POC5_HOME" --phase "$phase" "${filters[@]}" "${bench_filters[@]}" "${resume[@]}"; }
 summarize() { python "$here/bench.py" summarize --out "$POC5_HOME" --phase "$phase" "${filters[@]}" "${bench_filters[@]}"; }
+fast() {
+    local index failure=0
+    local -a languages=() modes=() languages_for_eval=()
+    for ((index=0; index<${#filters[@]}; index+=2)); do
+        case ${filters[index]} in
+            --language) languages+=("${filters[index+1]}"); languages_for_eval+=(--language "${filters[index+1]}") ;;
+            --mode) modes+=("${filters[index+1]}") ;;
+            --product) [[ ${filters[index+1]} == va ]] || { echo 'Fast generation currently covers VA' >&2; return 64; } ;;
+        esac
+    done
+    if ((${#languages[@]} == 0)); then languages=(cs jl); fi
+    if ((${#modes[@]} == 0)); then modes=(cpu recursive); fi
+    reference || return
+    for run_mode in "${modes[@]}"; do
+        if [[ $run_mode == cpu ]]; then
+            PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" python -c \
+                'from pathlib import Path; import sys; from controls import stage_loop; stage_loop(Path(sys.argv[1]))' "$POC5_HOME" || return
+            python "$here/eval/verify_fast.py" reference --out "$POC5_HOME" || return
+            python "$here/eval/verify_fast.py" verify --out "$POC5_HOME" "${languages_for_eval[@]}" \
+                | tee "$POC5_HOME/receipts/fast-verify.$(date -u +%s%N).jsonl" || failure=1
+        else
+            for language in "${languages[@]}"; do
+                for revision in amount2 new1; do
+                    python "$here/fast/recursive/replay.py" --language "$language" --revision "$revision" --out "$POC5_HOME" || failure=1
+                done
+            done
+        fi
+    done
+    return "$failure"
+}
 
 case "$mode" in
-    preflight|reference|controls|verify|profile|bench|summarize) "$mode" ;;
+    preflight|reference|controls|verify|profile|bench|summarize|fast) "$mode" ;;
     all)
         failure=0
         for step in preflight reference controls verify profile bench summarize; do
@@ -80,5 +110,5 @@ case "$mode" in
         done
         exit "$failure"
         ;;
-    *) echo "Usage: $0 preflight|reference|controls|verify|profile|bench|summarize|all [--out DIR] [--language cs|jl] [--product va|myga|ulsg] [--mode recursive|cpu] [--phase screening|confirmation] [--variant base|amount2] [--workers 1|4] [--resume]" >&2; exit 64 ;;
+    *) echo "Usage: $0 fast|preflight|reference|controls|verify|profile|bench|summarize|all [--out DIR] [--language cs|jl] [--product va|myga|ulsg] [--mode recursive|cpu] [--phase screening|confirmation] [--variant base|amount2] [--workers 1|4] [--resume]" >&2; exit 64 ;;
 esac

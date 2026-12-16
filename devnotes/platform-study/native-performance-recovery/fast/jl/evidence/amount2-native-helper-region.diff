@@ -1,0 +1,47 @@
+--- matched-manual-amount2
++++ native-helper-amount2
+@@ -3544,20 +3544,31 @@
+     return (k.c_premium_tax_rate * u_premiums)::Float64
+     return 0.0
+ end
+-@inline function m_expenses(ctx, k::K, t::Int64, u_pols_if::Float64)::Float64
+-    local l_acq::Float64 = 0.0
+-    local l_per_av::Float64 = 0.0
+-    local l_per_contract::Float64 = 0.0
+-    if (!h_is_active(ctx, t + 10, t))
+-        return (0.0)::Float64
+-    else
+-        l_acq = ((h_duration_mth(ctx, t + 10, t) == Int64(0)) ? (0.0) : (0.0))
+-        l_per_contract = ((8.333333333333334) * pc_inflation_factor(ctx, k, t))
+-        l_per_av = ((5.833333333333333e-5) * h_av_pp(ctx, t + 10, t))
+-        return ((((l_acq + l_per_contract) + l_per_av) * u_pols_if) + ((t >= Int64(2)) ? ((0.02) * h_premiums(ctx, t + 0, (t - Int64(2)))) : (0.0)))::Float64
+-    end
+-    return 0.0
++function fee_by_amount(x::Float64)::Float64
++    return 0.02x
+ end
++#= none:1 =# @inline(function m_expenses(ctx, k::K, t::Int64, u_pols_if::Float64)::Float64
++        local l_acq::Float64 = 0.0
++        local l_per_av::Float64 = 0.0
++        local l_per_contract::Float64 = 0.0
++        if !(h_is_active(ctx, t + 10, t))
++            return 0.0::Float64
++        else
++            l_acq = if h_duration_mth(ctx, t + 10, t) == Int64(0)
++                    0.0
++                else
++                    0.0
++                end
++            l_per_contract = 8.333333333333334 * pc_inflation_factor(ctx, k, t)
++            l_per_av = 5.833333333333333e-5 * h_av_pp(ctx, t + 10, t)
++            return ((((l_acq + l_per_contract) + l_per_av) * u_pols_if)::Float64 + if t >= 2
++                            fee_by_amount(h_premiums(ctx, t + 0, t - 2))
++                        else
++                            0.0
++                        end)::Float64
++        end
++        return 0.0
++    end)
+ @inline function m_net_cf(ctx, k::K, t::Int64, u_claims_ALL::Float64)::Float64
+     return (((((((h_premiums(ctx, t + 1, t) + h_charge_income(ctx, t + 1, t)) - h_withdrawals(ctx, t + 1, t)) - h_glwb_payments(ctx, t + 1, t)) - u_claims_ALL) - h_expenses(ctx, t + 1, t)) - h_commissions(ctx, t + 1, t)) - h_premium_taxes(ctx, t + 1, t))::Float64
+     return 0.0

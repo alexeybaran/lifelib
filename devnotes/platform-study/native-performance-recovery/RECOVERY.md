@@ -1,5 +1,7 @@
 # Native performance recovery
 
+The initial engines and their recovery checks are recorded below. The [fast-worker generation results](fast/RESULTS.md) cover the subsequent implementation that generates edited code into the pinned original workers.
+
 ## Host and controls
 
 The host was Linux x86-64 on an Intel Xeon Platinum 8573C with a four-CPU quota. The paired runner used CPUs 0–3. The toolchain was Python 3.12.14, .NET SDK 10.0.405 with runtime 10.0.16, Julia 1.13.4 and g++ 14.2.0. The independent startup hook observed server GC for the tuned recursive C# control when requested through `DOTNET_gcServer=1`. The prepared .NET worker reported workstation GC. [Preflight](evidence/preflight.log) [Runtime probe](evidence/recursive-cs-gc.jsonl)

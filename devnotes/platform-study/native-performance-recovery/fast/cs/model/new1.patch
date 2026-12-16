@@ -1,0 +1,11 @@
+--- va.cs
++++ va.cs
+@@ -2640,2 +2640,3 @@
+     // VM-21 §6.C.2 prescribed maintenance expense [R1].
++    private double FeeByAmount(double x) => 0.0175 * x;
+     [Cell("expenses")]
+@@ -2650,3 +2651,3 @@
+         double per_av = Assumptions.ExpenseAvRate / 12.0 * AvPp(month);
+-        return (acq + per_contract + per_av) * PolsIf(month);
++        return (acq + per_contract + per_av) * PolsIf(month) + (month >= 5 ? FeeByAmount(Premiums(month - 5)) : 0.0);
+     }

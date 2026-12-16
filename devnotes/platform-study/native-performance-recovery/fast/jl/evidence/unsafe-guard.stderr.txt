@@ -1,0 +1,17 @@
+ERROR: LoadError: The guard must prove the history address is nonnegative
+Stacktrace:
+ [1] error(s::String)
+   @ Base ./error.jl:44
+ [2] bind_fee(path::String)
+   @ Main /workspace/lifelib/devnotes/platform-study/native-performance-recovery/fast/jl/bridge.jl:50
+ [3] build(case::String, out::String, columns::Int64, matched::String)
+   @ Main /workspace/lifelib/devnotes/platform-study/native-performance-recovery/fast/jl/bridge.jl:137
+ [4] top-level scope
+   @ /workspace/lifelib/devnotes/platform-study/native-performance-recovery/fast/jl/bridge.jl:238
+ [5] include(mod::Module, _path::String)
+   @ Base ./Base.jl:309
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [7] _start()
+   @ Base ./client.jl:577
+in expression starting at /workspace/lifelib/devnotes/platform-study/native-performance-recovery/fast/jl/bridge.jl:236

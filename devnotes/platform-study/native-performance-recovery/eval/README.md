@@ -42,3 +42,18 @@ python eval/verify.py verify --out "$POC5_HOME" --resume --mode recursive \
 The first request increased the premium history lag to 13 and used a 1.25% typed fee helper. Policy 4's month 72 premium creates a charge of 241.55801344522249 at month 85. The reference added the charge to expenses and subtracted it from net cash flow. The C# and Julia recursive implementations passed the full report on their first verified attempts.
 
 The second request introduced a typed exposure helper. It charges one eighth of `pols_if(t)` at contract month 24 only for three-position policies. The width-two book stays dormant. Ten policies activate the helper on the width-three book, changing 20 report entries. C# reuses its width-two artifact. Julia applies the same model-only patch to the baseline revision before building both widths. The Julia adapter obtains the baseline typed declarations from the checked base artifact and applies the small checked-in diffs. Neither edit needs an oracle output vector at candidate execution.
+
+## Fast original-worker bridges
+
+```bash
+python eval/verify_fast.py reference --out "$POC5_HOME"
+python eval/verify_fast.py verify --out "$POC5_HOME"
+python eval/verify_fast.py audit --out "$POC5_HOME"
+python eval/verify_fast.py faults --out "$POC5_HOME"
+```
+
+The fast bridges start with the pinned prepared VA worker. The check classifies them as prepared-kernel edit bridges. The authored fee changes the effort required for the expense calculation and the lifetime of the premium read. The complete worker order still comes from the prepared schedule.
+
+The evaluator builds base, `amount2` and `new1`, then checks every shipped value, ID, discrete decision and status flag. For each edit it reuses the same built artifact with a separate width-two book. In Julia the paired path also reuses the same loaded module. The copy doubles policy 6's exposure and adds a future withdrawal to the input tape. The independent raw ledger computes a 4,000 charge at month 2 for `amount2` and approximately 3,500 at month 5 for `new1`. The full array check includes the resulting withdrawal decisions. The evaluator hashes the compiled artifact and its plan before and after execution and retains both build and runtime receipts.
+
+`audit` revalidates the recorded outputs and their runtime identities. `faults` changes the dimensions of a raw table while preserving its element count, changes a raw reference, then mutates a prepared plan and generated source in artifact copies. Each fault must produce a precise refusal before writing a report.
