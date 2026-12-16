@@ -1,0 +1,4 @@
+100644 blob 3caa18ee26720e994903005dc125d5e69b5d2c1c	../authoring-trial/manifest.json
+040000 tree 94e8ad5ddc55accf8ef97bc4f631878f80c4c3c5	../round2/myga-inputs
+040000 tree 8d903a8426a77db38fe52c225ae5fa2f819bffae	../round2/unseen-inputs
+040000 tree d1b39077efd3803e429c3374e57ff3778673dbe9	../round2/va-inputs
