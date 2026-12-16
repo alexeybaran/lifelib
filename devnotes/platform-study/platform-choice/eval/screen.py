@@ -1,13 +1,11 @@
 """One row for every frozen case, route and mode, including missing results."""
 import argparse
 from collections import Counter
-import difflib
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,6 +15,7 @@ P5 = HERE.parent / 'native-performance-recovery'
 sys.path[:0] = [str(P5 / 'eval'), str(HERE.parent / 'end-to-end-trial/eval')]
 import verify
 import check
+import reference
 
 F = json.loads((HERE / 'freeze.json').read_text())
 check.exact_set(F['cases'][:40], (*verify.PUBLIC, *verify.EXTRA, *verify.EXTENSIONS))
@@ -33,6 +32,11 @@ def snapshot(route):
 
 def read(path):
     return path.read_text(errors='replace') if path.is_file() else ''
+
+
+def book_path(root, case):
+    actual = 'myga-base' if case.startswith('M-') or case=='U1' else case
+    return verify.book_path(actual,root/'books',reference)
 
 
 def inspect(root, route, case, mode):
@@ -60,6 +64,7 @@ def inspect(root, route, case, mode):
     try:
         row.update(check.validate(report, case, gold=root / 'gold'))
         row.pop('checked_s')
+        check.require(reference.fingerprint(book_path(root,case))==row['input'],'raw input mismatch')
         if route == 'C':
             rows = [json.loads(line) for line in logs.splitlines() if line.startswith('{')]
             key = ('myga-base' if case.startswith('M-') or case == 'U1' else
@@ -84,7 +89,16 @@ def inspect(root, route, case, mode):
 def execute(root, route, case, mode, resume):
     w = root / 'screen' / route / case / mode
     manifest = w / 'verified.json'
-    identity = dict(adapter=snapshot(route), base=F['base'])
+    book = book_path(root,case)
+    identity = dict(adapter=snapshot(route), base=F['base'], runner=verify.digest(Path(__file__)),
+                    book=reference.fingerprint(book), refs=verify.digest(book/'refs.json'),
+                    schema=verify.digest(book/'results.json'))
+    if route=='C':
+        driver = root/'native/cs/driver'
+        identity['driver'] = {str(f.relative_to(driver)):verify.digest(f)
+                              for f in driver.rglob('*') if f.is_file()}
+    if case in ('V-start','V-invalid','V-upstream','U2') and route=='C':
+        identity['base_source']=verify.digest(root/'screen/C/amount2-2/recursive/artifacts/Source.cs')
     if resume and manifest.exists():
         saved = json.loads(read(manifest))
         now = inspect(root, route, case, mode)
@@ -134,9 +148,18 @@ if __name__ == '__main__':
         if len(set(group)) != len(group):
             p.error('duplicate selection')
     if not args.collect:
+        supported = {(r['route'],r['case']) for r in verify.rows(HERE/'evidence/runs.jsonl')
+                     if r['status']!='missing'}
         for route in routes:
             for case in cases:
+                if (route,case) not in supported:
+                    print('missing adapter',route,case)
+                    continue
                 for mode in modes:
+                    if route=='C' and (case.startswith('V-') or case=='U2'):
+                        execute(root,route,'amount2-2','recursive',True)
+                    if case.endswith('-alternate') or case=='new4-3':
+                        execute(root,route,verify.candidate_key(case),mode,True)
                     execute(root,route,case,mode,args.resume)
     rows=collect(root)
     sys.exit(2 if any(r['status'] != ('refused' if r['case'] in NEGATIVE else 'pass')

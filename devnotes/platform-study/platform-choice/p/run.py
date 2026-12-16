@@ -205,6 +205,8 @@ def run(case, mode, dest):
             plan = previous / f'{name}.json'
             save(artifacts / 'build.json', dict(reused=e.digest(binary)))
         else:
+            if os.environ.get('P6_RELEASE') == '1':
+                e.RULES['compiler_flags'] = '-ffp-contract=off'
             save(artifacts / 'build.json', e.build(stage, name))
             binary = stage / f'cpp/build/{name}/f64/bin/pilot'
             plan = stage / f'schedule/{name}.json'

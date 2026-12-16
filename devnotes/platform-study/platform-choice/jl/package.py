@@ -73,21 +73,29 @@ def command(target, inputs, out, case='myga-transfer', mode='cpu', dest='/out', 
 
 
 def identities(target, artifacts, mode):
-    def identity(report):
+    def identity(report, driver=target / "main.jl"):
         # Reconstruct the exact input to P5 main.jl's identity digest.
         fields = [(target / 'models/myga.jl').read_bytes(),
                   (artifacts / 'revision.jl').read_bytes(), report,
-                  (target / 'NativeCells.jl').read_bytes(), (target / 'main.jl').read_bytes(),
+                  (target / 'NativeCells.jl').read_bytes(), driver.read_bytes(),
                   (target / 'loop.jl').read_bytes() + (target / 'clock.jl').read_bytes() if mode == 'cpu' else b'']
         return hashlib.sha256(b'\0'.join(fields)).hexdigest()
 
     original = (artifacts / 'report.jl').read_bytes()
-    if identity(original) != (artifacts / 'artifact.sha256').read_text().strip():
+    before = (artifacts / 'artifact.sha256').read_text().strip()
+    if mode == 'recursive' and before != identity(original):
+        # The earliest recursive screens predate the CPU-only Base.keys repair.
+        old = STUDY / 'native-performance-recovery/jl/main.jl'
+        if identity(original, old) != before:
+            raise ValueError('unknown original driver')
+        if old.read_bytes().replace(b', keys(m.DEFINITIONS)', b', Base.keys(m.DEFINITIONS)') != (target / 'main.jl').read_bytes():
+            raise ValueError('unexpected driver change')
+    elif before != identity(original):
         raise ValueError('artifact drift before relocation')
     # Julia retains absolute path comments from @inbounds. The only allowed
     # difference is the exact path in those comments after mounting at /app.
     moved = re.sub(rb'#= /[^\n]*?/((?:loop|main)\.jl):(?=[0-9]+ =#)', rb'#= /app/\1:', original)
-    return identity(original), identity(moved)
+    return before, identity(moved)
 
 
 def run(home, root):

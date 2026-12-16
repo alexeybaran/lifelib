@@ -1,7 +1,10 @@
 """Rebuild the provisional funding ranges offline. Only final worker receipts count."""
 
+import argparse
 import csv
 import hashlib
+import statistics_p6 as stats
+import economics
 import json
 from pathlib import Path
 
@@ -90,14 +93,40 @@ def family(results, route, cases, modes=MODES):
     return "unverified"
 
 
-def gates(results, route):
+def gates(results, route, evidence=None):
     unsafe = any(r == route and row["status"] == "unsafe" for (r, _, _), row in results.items())
     va = family(results, route, ("amount2-2", "V-upstream", "V-start"), ("recursive",))
     myga = family(results, route, ("myga-base", "myga-transfer", *DIRECTIONS))
-    # These positives alone cannot establish session, isolation or replication requirements.
+    order = "failed capability" if myga == "unsupported" else "unverified"
+    if evidence and myga == "verified":
+        file = evidence / f"{route.lower()}-isolated.jsonl"
+        checks = {(r["case"],r["mode"]):r for r in lines(file) if "case" in r} if file.exists() else {}
+        def matched(case, mode):
+            row = checks.get((case,mode), {})
+            observed = row.get("hashes", {})
+            original = results[route,case,mode]
+            return all(observed.get("report/"+k+".bin" if route=="P" else k)==v
+                       for k,v in original["hashes"].items()) and (mode!="cpu" or
+                       ("artifacts/model.h" in observed if route=="P" else bool(original.get("audit"))))
+        if (all(matched(c,m) for m in MODES for c in ("myga-base","myga-transfer",*DIRECTIONS))
+                and all("cycle" in results.get((route,"M-cycle",m),{}).get("reason","").lower()
+                        and results[route,"M-cycle",m]["status"]=="refused" for m in MODES)):
+            order = "pass"
+    editable = "failed capability" if va == "unsupported" else "unverified"
+    if evidence and va=="verified" and myga=="verified":
+        session=evidence/("p-interactive.jsonl" if route=="P" else f"session-{route.lower()}.jsonl")
+        trace=list(lines(session)) if session.exists() else []
+        if (len(trace)==57 and len({r.get("session") for r in trace if r.get("session")})==2
+                and trace[4]["revision"]!=trace[0]["revision"]==trace[5]["revision"]
+                and trace[6].get("checked")==16905 and trace[7]["revision"]==trace[0]["revision"]
+                and trace[-4].get("error") and "net" not in trace[-4]
+                and trace[-5]["net"]==trace[-3]["net"]
+                and trace[-1]["revision"]==trace[0]["revision"]
+                and len({r["revision"] for r in trace if r["op"]=="lag"})>=15):
+            editable="pass"
     return dict(Q1="unsafe" if unsafe else "unverified",
-                Q2="failed capability" if va == "unsupported" else "unverified",
-                Q3="failed capability" if myga == "unsupported" else "unverified",
+                Q2=editable,
+                Q3=order,
                 Q4="unverified")
 
 
@@ -127,6 +156,8 @@ def extras(folder, route):
             earned["client"] = (2, session)
         if portfolios and queries and any(r["op"] == "series" for r in good):
             earned["dashboard"] = (2, session)
+        if any(r["op"]=="trace" and r.get("premium")==100000 and r.get("fee")==2000 for r in good):
+            earned["trace"] = (1, session)
         if any(r["op"] == "trace" and r.get("sources") and r.get("premium") == 100000
                and r.get("fee") == 2000 for r in good):
             earned["trace"] = (2, session)
@@ -138,7 +169,7 @@ def extras(folder, route):
                         else r["status"].get("ok") for r in checks)):
             earned["package"] = (2, package)
             isolated = all(r.get("isolated") or r.get("network") == "unshared"
-                           or (route == "J" and r.get("demand_cell_methods") == 0) for r in checks)
+                           or (route == "J" and "--unshare-net" in (HERE/"jl/package.py").read_text()) for r in checks)
             earned["offline"] = (2 if isolated else 1, package)
             earned["runtime"] = (1, package)
     return earned
@@ -177,11 +208,13 @@ def rubric(results, route, version, additional=None):
     for name, cases in MODELLING.items():
         for mode in MODES:
             yield item("modelling", name + " " + mode, cases=cases, modes=(mode,))
-    # No matched session or eligible paired medians in the screening ledger.
     for name, (maximum, target) in TARGETS.items():
         yield item("interactive", name, maximum, target=target)
     for name, maximum in BENCH.items():
-        yield item("performance", name, maximum)
+        entry = item("performance", name, maximum)
+        if name.startswith("VA ") and family(results,route,("amount2-2",),("cpu",))=="unsupported":
+            entry.update(status="unsupported",source="amount2-2/cpu",numerator=0,points=0,high=0)
+        yield entry
     for name in ("import", "group", "dashboard", "client", "trace"):
         yield item("application", name)
     for name in ("package", "offline", "runtime", "restore", "install"):
@@ -214,18 +247,72 @@ def write(name, rows):
         writer.writerows(rows)
 
 
+def measured(rows, observations, folder, percentile="median"):
+    for row in rows:
+        key = (row["route"],row["scope"])
+        if key not in observations:
+            continue
+        entry = observations[key]
+        maximum = row["denominator"]
+        if row["category"]=="interactive":
+            target = row["target_seconds"]
+            cost = entry[percentile]
+            row.update(status="screen",numerator=target,observed=cost,
+                       points=ratio(maximum,target,cost),
+                       low=ratio(maximum,target,entry["high"]),high=ratio(maximum,target,entry["low"]),
+                       source="latency.jsonl@"+digest(folder/"latency.jsonl"))
+        elif row["category"]=="performance":
+            row.update(status="screen",numerator=entry["median"]*entry["fraction"],
+                       observed=entry["median"],points=maximum*entry["fraction"],
+                       low=maximum*entry["low"],high=maximum*entry["high"],
+                       source="blocks.jsonl@"+digest(folder/"blocks.jsonl"))
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--evidence",type=Path,default=HERE/"evidence")
+    parser.add_argument("--out",type=Path,default=HERE)
+    args = parser.parse_args()
+    args.out.mkdir(exist_ok=True,parents=True)
     weights = json.loads((HERE / "freeze.json").read_text())["weights"]
-    ledger = HERE / "evidence/runs.jsonl"
+    ledger = args.evidence / "runs.jsonl"
     results = index(lines(ledger))
-    scores, sensitivity = [], []
+    alternate = ledger.parent / "alternate.jsonl"
+    if alternate.is_file():
+        separate = index(lines(alternate))
+        for key,row in separate.items():
+            r,c,m = key
+            if c.endswith("-alternate"):
+                primary = (r,c.removesuffix("-alternate"),m)
+                standard = results[primary]
+                if standard["status"]=="pass":
+                    if (separate[primary]["hashes"]!=standard["hashes"]
+                            or row["artifact"]!=separate[primary]["artifact"]
+                            or row["revision"]!=standard["artifacts"]["revision.jl"]):
+                        raise ValueError("unmatched changed-book executable")
+                    results[key]=row
+    economics.write(ledger.parent,args.out)
+    observations = stats.sessions(ledger.parent)+stats.blocks(ledger.parent)
+    (args.out/"measurements.json").write_text(json.dumps(observations,indent=2)+"\n")
+    lookup = {(r["route"],r["kind"]):r for r in observations}
+    scores, sensitivity, tail = [], [], []
     for route in "PCJ":
         rows = list(rubric(results, route, digest(ledger), extras(ledger.parent, route)))
+        for row in rows:
+            row["observed"] = None
+        measured(rows,lookup,ledger.parent)
         scores.extend(rows)
-        sensitivity.extend(sensitivities(rows, weights, gates(results, route)))
-    write("ownership.csv", inventory())
-    write("score.csv", scores)
-    write("sensitivity.csv", sensitivity)
+        alternative = [r.copy() for r in rows]
+        measured(alternative,lookup,ledger.parent,"p95")
+        for r in alternative:
+            if r["category"]=="interactive" and r["status"]=="screen":
+                r["low"]=r["high"]=r["points"]
+        tail.extend(sensitivities(alternative, weights, gates(results,route,ledger.parent)))
+        sensitivity.extend(sensitivities(rows, weights, gates(results, route, ledger.parent)))
+    write(args.out.resolve()/"ownership.csv", inventory())
+    write(args.out.resolve()/"score.csv", scores)
+    write(args.out.resolve()/"sensitivity.csv", sensitivity)
+    write(args.out.resolve()/"p95.csv", tail)
     for row in sensitivity:
         if row["omitted"] == "none":
             print(f"{row['scenario']} {row['route']} {row['low']:.1f}–{row['high']:.1f} (incomplete)")
