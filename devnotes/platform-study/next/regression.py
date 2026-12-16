@@ -23,14 +23,26 @@ def trial(case,repair=None):
     if repair: repair.edit(case,c)
     p.write_text(json.dumps(obj))
     if repair: repair.prepare(root)
+    if repair:
+        import acceptance as gate
+        gate.instrument(root)
+    if case in ("three","credit"): book=repair.fixture(root,book)
+    if case=="override":
+        refs=e.read(root/"refs.json")
+        refs["refs"]["phi_glwb_curr"]["value"]=float(.0135).hex()
+        (root/"refs.json").write_text(json.dumps(refs))
     e.RULES['compiler_flags']='-ffp-contract=off -O1 -fno-lto -DPILOT_CPU_NOFORCEINLINE'
+    if repair: revision=gate.fingerprint(root,book)
     result=e.build(root,'va')
     result['build_wall']=time.monotonic()-start
     binary=root/'cpp/build/va/f64/bin/pilot'
     dest=root/'out'
     dest.mkdir()
+    if repair:
+        image=e.digest(binary)
+        assert revision==gate.fingerprint(root,book) and e.digest(binary)==image
     r=json.loads(e.run(root,binary,'loop-run','shipped','1',dest,PILOT_DATA=str(book),PILOT_REPS='1'))
-    assert r['ok'] and r['errors']['flags']==0
+    assert r['ok'] and r['errors']['flags']==0,r
     m=Model(root,book,False)
     raw=m.project(s,[])[0]
     adj,disc,_=Model(root,book).project(s,e.RULES['discrete']['va'])
@@ -47,6 +59,9 @@ def trial(case,repair=None):
         adjusted_worker=int(errors(adj,worker).sum()),discrete_worker=int((disc!=d).sum()),
         id6_month2=[x[loc] for x in (raw,adj,worker)],ids=ids,changed=int(changed.sum()),
         policies=int(changed.any((1,2)).sum()),wall=time.monotonic()-start)
+    if repair:
+        assert revision==gate.fingerprint(root,book)
+        result.update(input_hash=revision[0],revision=revision[1],strict=gate.validate(book,root,m,s,raw,worker,d))
     print(json.dumps(result,indent=2))
     assert result['raw_worker']==(0 if repair else {'fee':3824,'withdrawal':55320}.get(case,0))
     assert not result['adjusted_worker'] and not result['discrete_worker']
