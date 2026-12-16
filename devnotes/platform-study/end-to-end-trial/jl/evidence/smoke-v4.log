@@ -1,0 +1,2 @@
+Julia 1.13.4 threads=1 PATH=/tmp/tmp.8dc7LKWhb3/bin command=`/workspace/julia/bin/julia -C native -J/workspace/julia/lib/julia/sys.so -O3 -g1 --startup-file=no`
+{"runs_s":[0.854814513],"warmup_s":61.247760906,"flags":0}

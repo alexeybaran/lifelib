@@ -1,0 +1,116 @@
+  Installing known registries into `/workspace/julia-depot`
+       Added `General` registry to /workspace/julia-depot/registries
+┌ Warning: The project dependencies or compat requirements have changed since the manifest was last resolved.
+│ It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.
+└ @ Pkg.API /workspace/julia/share/julia/stdlib/v1.13/Pkg/src/API.jl:1312
+   Installed LLVMExtra_jll ─────────────── v0.0.61+0
+   Installed MacroTools ────────────────── v0.5.17
+   Installed CUPTI ─────────────────────── v6.6.0
+   Installed MSVCRuntime_jll ───────────── v14.51.36247+0
+   Installed cuSOLVER ──────────────────── v6.6.0
+   Installed Adapt ─────────────────────── v4.8.1
+   Installed NVTX ──────────────────────── v1.0.3
+   Installed cuRAND ────────────────────── v6.6.0
+   Installed LibTracyClient_jll ────────── v0.13.1+0
+   Installed CompilerCaching ───────────── v0.6.1
+   Installed tree_sitter_gcn_jll ───────── v0.1.0+0
+   Installed GPUCompiler ───────────────── v2.26.0
+   Installed CUDACore ──────────────────── v6.6.0
+   Installed demumble_jll ──────────────── v1.3.0+0
+   Installed CUDA_Compiler_jll ─────────── v0.6.8+0
+   Installed CUDA ──────────────────────── v6.6.0
+   Installed Random123 ─────────────────── v1.7.1
+   Installed ExprTools ─────────────────── v0.1.11
+   Installed OrderedCollections ────────── v2.0.3
+   Installed HashArrayMappedTries ──────── v0.2.0
+   Installed IteratorInterfaceExtensions ─ v1.0.0
+   Installed NVTX_jll ──────────────────── v3.2.2+0
+   Installed DataAPI ───────────────────── v1.16.0
+   Installed Statistics ────────────────── v1.11.5
+   Installed PrecompileTools ───────────── v1.4.0
+   Installed RandomNumbers ─────────────── v1.6.0
+   Installed Xorg_libpciaccess_jll ─────── v0.19.0+0
+   Installed GPUArrays ─────────────────── v12.4.0
+   Installed Atomix ────────────────────── v1.7.0
+   Installed tree_sitter_llvm_jll ──────── v1.1.0+0
+   Installed CEnum ─────────────────────── v0.5.0
+   Installed DataValueInterfaces ───────── v1.0.0
+   Installed NVVM ──────────────────────── v0.1.1
+   Installed ArgCheck ──────────────────── v2.5.0
+   Installed NVPTX_LLVM_Backend_jll ────── v23.1.2+3
+   Installed JuliaNVTXCallbacks_jll ────── v0.2.1+0
+   Installed NVML ──────────────────────── v6.6.0
+   Installed StaticArraysCore ──────────── v1.4.5
+   Installed StructUtils ───────────────── v2.12.1
+   Installed CUDA_Runtime_jll ──────────── v0.26.1+0
+   Installed CUDA_Runtime_Discovery ────── v2.1.2
+   Installed LLVM ──────────────────────── v10.8.3
+   Installed AbstractFFTs ──────────────── v1.5.0
+   Installed GPUArraysCore ─────────────── v0.2.2
+   Installed LMDB_jll ──────────────────── v1.0.4+0
+   Installed Tracy ─────────────────────── v0.1.6
+   Installed ThreadTeams ───────────────── v2.0.0
+   Installed StringManipulation ────────── v0.6.1
+   Installed SPIRV_Tools_jll ───────────── v2025.4.0+0
+   Installed LMDB ──────────────────────── v3.0.1
+   Installed tree_sitter_ptx_jll ───────── v0.1.0+0
+   Installed PrettyTables ──────────────── v3.5.1
+   Installed Hwloc_jll ─────────────────── v2.16.0+0
+   Installed JSON ──────────────────────── v1.13.4
+   Installed KernelAbstractions ────────── v0.10.9
+   Installed Parsers ───────────────────── v3.0.6
+   Installed cuBLAS ────────────────────── v6.6.0
+   Installed cuSPARSE ──────────────────── v6.6.0
+   Installed ScopedValues ──────────────── v1.6.2
+   Installed CUDA_Driver_jll ───────────── v13.5.0+1
+   Installed UnsafeAtomics ─────────────── v0.4.0
+   Installed LLVMDowngrader_jll ────────── v0.13.0+0
+   Installed Tables ────────────────────── v1.14.0
+   Installed XML2_jll ──────────────────── v2.15.6
+   Installed GPUToolbox ────────────────── v3.9.0
+   Installed Scratch ───────────────────── v1.3.0
+   Installed AcceleratedKernels ────────── v0.5.15
+   Installed cuFFT ─────────────────────── v6.6.0
+   Installed pocl_standalone_jll ───────── v7.2.3+9
+   Installed Reexport ──────────────────── v1.2.2
+   Installed SLEEF_jll ─────────────────── v3.9.0+2
+   Installed Preferences ───────────────── v1.6.1
+   Installed KernelInterface ───────────── v0.4.7
+   Installed CUDATools ─────────────────── v6.6.0
+   Installed Libiconv_jll ──────────────── v1.18.1
+   Installed JLLWrappers ───────────────── v1.8.0
+   Installed TableTraits ───────────────── v1.0.1
+   Installed LLVMOpenMP_jll ────────────── v23.1.1+0
+   Installed LaTeXStrings ──────────────── v1.4.1
+   Installed BFloat16s ─────────────────── v0.6.5
+   Installed LazyJLLWrappers ───────────── v1.2.7
+   Installed Crayons ───────────────────── v4.2.0
+   Installed SPIRV_LLVM_Backend_jll ────── v23.1.4+7
+   Installed SPIRVIntrinsics ───────────── v1.6.2
+   Installed tree_sitter_spirv_jll ─────── v0.1.0+0
+   Installed LLVMLoopInfo ──────────────── v1.0.0
+  Installing 24 artifacts
+   Installed artifact JuliaNVTXCallbacks 7.5 KiB
+   Installed artifact LMDB               402.7 KiB
+   Installed artifact tree_sitter_gcn    11.5 KiB
+   Installed artifact LLVMOpenMP         568.7 KiB
+   Installed artifact LLVMDowngrader     1.8 MiB
+   Installed artifact tree_sitter_llvm   109.2 KiB
+   Installed artifact NVPTX_LLVM_Backend 7.9 MiB
+   Installed artifact SLEEF              2.8 MiB
+   Installed artifact XML2               1.8 MiB
+   Installed artifact tree_sitter_ptx    19.7 KiB
+   Installed artifact SPIRV_Tools        2.1 MiB
+   Installed artifact SPIRV_LLVM_Backend 7.4 MiB
+   Installed artifact Libiconv           1.1 MiB
+   Installed artifact tree_sitter_spirv  5.8 KiB
+   Installed artifact Xorg_libpciaccess  23.4 KiB
+   Installed artifact Hwloc              3.0 MiB
+   Installed artifact NVTX               11.8 KiB
+   Installed artifact LibTracyClient     362.4 KiB
+   Installed artifact demumble           281.4 KiB
+   Installed artifact LLVMExtra          3.8 MiB
+   Installed artifact CUDA_Driver        108.2 MiB
+   Installed artifact pocl_standalone    76.9 MiB
+   Installed artifact CUDA_Compiler      108.0 MiB
+   Installed artifact CUDA_Runtime       882.2 MiB

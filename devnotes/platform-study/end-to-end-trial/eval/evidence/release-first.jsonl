@@ -1,0 +1,2 @@
+{"key": "ulsg-base", "status": "failed", "reason": "unsupported operand type(s) for -: 'int' and 'str'"}
+{"key": "amount2", "status": "failed", "reason": "unsupported operand type(s) for -: 'int' and 'str'"}

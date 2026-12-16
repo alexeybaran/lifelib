@@ -1,0 +1,16 @@
+staging /tmp/tmp.3SI17ioTEy out /workspace/poc4-out/cs
+  Determining projects to restore...
+  Restored /tmp/tmp.3SI17ioTEy/Trial.csproj (in 501 ms).
+  Trial -> /tmp/tmp.3SI17ioTEy/bin/Release/net10.0/Trial.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.78
+{"mode":"recursive","name":"base","error":"System.IO.InvalidDataException: fund_sub_count 0 outside supported domain 1..4\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Data|0_0(Int32 width, \u003C\u003Ec__DisplayClass0_0\u0026, \u003C\u003Ec__DisplayClass0_1\u0026) in /tmp/tmp.3SI17ioTEy/Program.cs:line 25\n   at Program.\u003CMain\u003E$(String[] args) in /tmp/tmp.3SI17ioTEy/Program.cs:line 38"}
+{"mode":"cpu","name":"base","error":"System.IO.InvalidDataException: fund_sub_count 0 outside supported domain 1..4\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Data|0_0(Int32 width, \u003C\u003Ec__DisplayClass0_0\u0026, \u003C\u003Ec__DisplayClass0_1\u0026) in /tmp/tmp.3SI17ioTEy/Program.cs:line 25\n   at Program.\u003CMain\u003E$(String[] args) in /tmp/tmp.3SI17ioTEy/Program.cs:line 38"}
+{"mode":"recursive","name":"amount2","error":"System.IO.InvalidDataException: fund_sub_count 0 outside supported domain 1..4\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Data|0_0(Int32 width, \u003C\u003Ec__DisplayClass0_0\u0026, \u003C\u003Ec__DisplayClass0_1\u0026) in /tmp/tmp.3SI17ioTEy/Program.cs:line 25\n   at Program.\u003CMain\u003E$(String[] args) in /tmp/tmp.3SI17ioTEy/Program.cs:line 38"}
+{"mode":"cpu","name":"amount2","error":"System.IO.InvalidDataException: fund_sub_count 0 outside supported domain 1..4\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Data|0_0(Int32 width, \u003C\u003Ec__DisplayClass0_0\u0026, \u003C\u003Ec__DisplayClass0_1\u0026) in /tmp/tmp.3SI17ioTEy/Program.cs:line 25\n   at Program.\u003CMain\u003E$(String[] args) in /tmp/tmp.3SI17ioTEy/Program.cs:line 38"}
+{"mode":"recursive","name":"annual","error":"System.IO.InvalidDataException: fund_sub_count 0 outside supported domain 1..4\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Data|0_0(Int32 width, \u003C\u003Ec__DisplayClass0_0\u0026, \u003C\u003Ec__DisplayClass0_1\u0026) in /tmp/tmp.3SI17ioTEy/Program.cs:line 25\n   at Program.\u003CMain\u003E$(String[] args) in /tmp/tmp.3SI17ioTEy/Program.cs:line 38"}
+{"mode":"cpu","name":"annual","error":"System.IO.InvalidDataException: fund_sub_count 0 outside supported domain 1..4\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Data|0_0(Int32 width, \u003C\u003Ec__DisplayClass0_0\u0026, \u003C\u003Ec__DisplayClass0_1\u0026) in /tmp/tmp.3SI17ioTEy/Program.cs:line 25\n   at Program.\u003CMain\u003E$(String[] args) in /tmp/tmp.3SI17ioTEy/Program.cs:line 38"}

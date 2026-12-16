@@ -1,0 +1,3 @@
+Julia 1.13.4 threads=1 PATH=/tmp/tmp.crfiBIveHA/bin command=`/workspace/julia/bin/julia -C native -J/workspace/julia/lib/julia/sys.so -O3 -g1 --startup-file=no`
+new1-2	recursive	41078	79.176161095	78.127991501	669599248	4323547	8ba4a825e839bf3c4c586f36a88f10b7745c373d1e373afed8f529a7f8045084
+new1-2	cpu	41078	37.981875906	37.464748473	339748480	3081105	8ba4a825e839bf3c4c586f36a88f10b7745c373d1e373afed8f529a7f8045084

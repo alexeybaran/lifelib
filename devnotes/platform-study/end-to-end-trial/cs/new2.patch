@@ -1,0 +1,5 @@
+--- amount2.cs
++++ new2.cs
+@@ -2641 +2641 @@
+-    private double FeeByAmount(double x) => 0.02 * x;
++    private double FeeByAmount(double x) => 0.0 < x && x < 20000.0 ? 0.03 * x : 0.02 * x;

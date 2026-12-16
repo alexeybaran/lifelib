@@ -1,0 +1,17 @@
+/workspace/poc4-isolated.bQ52hn
+Traceback (most recent call last):
+  File "/src/end-to-end-trial/py/inside.py", line 5, in <module>
+    build=e.build(root,model)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/src/verified/experiment.py", line 83, in build
+    receipt = json.loads(run(root, "bash", "cpp/run.sh", "loop-build", model, "f64",
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 122 (char 121)

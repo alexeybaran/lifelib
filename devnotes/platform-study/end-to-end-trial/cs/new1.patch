@@ -1,0 +1,5 @@
+--- base.cs
++++ new1.cs
+@@ -2650,1 +2650,1 @@
+-        return (acq + per_contract + per_av) * PolsIf(month);
++        return (acq + per_contract + per_av) * PolsIf(month) + (month >= 5 ? 0.0175 * Premiums(month - 5) : 0.0);

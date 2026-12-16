@@ -1,0 +1,12 @@
+original world=39691 method=renamed_charge(policy::Main.NativeCells.LoopPolicy, x::Float64) @ Main.Probe ~/bind.jl:43 inferred=Any[Float64] results=Dict{Tuple{Int64, Bool, Float64}, Float64}((9007199254740992, 1, 19324.641075617797) => 386.49282151235593, (9007199254740993, 1, 19324.641075617797) => 386.49282151235593, (9007199254740992, 0, 19324.641075617797) => 386.49282151235593, (9007199254740993, 0, 19324.641075617797) => 386.49282151235593)
+mixed world=39694 method=renamed_charge(policy::Main.NativeCells.LoopPolicy, x::Real) @ Main.Probe ~/bind.jl:43 inferred=Any[Float64] results=Dict{Tuple{Int64, Bool, Float64}, Float64}((9007199254740992, 1, 19324.641075617797) => 386.49282151235593, (9007199254740993, 1, 19324.641075617797) => 0.0, (9007199254740992, 0, 19324.641075617797) => 386.49282151235593, (9007199254740993, 0, 19324.641075617797) => 0.0)
+narrow rejected MethodError: no method matching renamed_charge(::Main.NativeCells.LoopPolicy{@NamedTuple{ids::Vector{Int64}, premium::Float64}, Main.Probe.Refs, Nothing}, ::Float64)
+The applicable method may be too new: running in world age 39696, while current world is 39696.
+
+Closest candidates are:
+  renamed_charge(::Main.NativeCells.LoopPolicy, !Matched::Int64)
+   @ Main.Probe ~/bind.jl:43
+
+rollback world=39698 method=renamed_charge(policy::Main.NativeCells.LoopPolicy, x::Float64) @ Main.Probe ~/bind.jl:43 inferred=Any[Float64] results=Dict{Tuple{Int64, Bool, Float64}, Float64}((9007199254740992, 1, 19324.641075617797) => 386.49282151235593, (9007199254740993, 1, 19324.641075617797) => 386.49282151235593, (9007199254740992, 0, 19324.641075617797) => 386.49282151235593, (9007199254740993, 0, 19324.641075617797) => 386.49282151235593)
+bad-return rejected /tmp/jl_VZBOBj/probe-bad-return.jl incompatible signature expenses at #= probe-bad-return.jl:1 =#
+rollback world=39698 method=renamed_charge(policy::Main.NativeCells.LoopPolicy, x::Float64) @ Main.Probe ~/bind.jl:43 inferred=Any[Float64] results=Dict{Tuple{Int64, Bool, Float64}, Float64}((9007199254740992, 1, 19324.641075617797) => 386.49282151235593, (9007199254740993, 1, 19324.641075617797) => 386.49282151235593, (9007199254740992, 0, 19324.641075617797) => 386.49282151235593, (9007199254740993, 0, 19324.641075617797) => 386.49282151235593)

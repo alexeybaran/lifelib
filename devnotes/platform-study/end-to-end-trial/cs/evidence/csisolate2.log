@@ -1,0 +1,3 @@
+staging /tmp/tmp.MCNbp1XI60 out /workspace/isolated-cs2/cs
+An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+  Determining projects to restore...

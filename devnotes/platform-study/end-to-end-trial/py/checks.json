@@ -1,0 +1,418 @@
+{
+  "refusals": [
+    {
+      "test": "mutated scan header",
+      "error": "is_wd_year:1 unsupported scan structure"
+    },
+    {
+      "test": "month-dependent suffix",
+      "error": "is_wd_year:10 expected year-invariant true clause"
+    },
+    {
+      "test": "width 10",
+      "error": "('position domain', memmap([ 0, 10]))"
+    },
+    {
+      "test": "weakened lag",
+      "error": "fee_helper:2 missing dominating guard"
+    }
+  ],
+  "structures": {
+    "amount2": {
+      "wd_in_year": {
+        "formula": "def wd_in_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    return is_wd_taken(t) or (t > max(t_entry(), first) and wd_in_year(t - 1))",
+        "delay": 0,
+        "ring_depth": 11,
+        "ring_size": 16
+      },
+      "bonus_pp": {
+        "formula": "def bonus_pp(t: int) -> float:\n    if not is_anniv(t) or depleted_open(t):\n        return 0.0\n    if t > t_entry():\n        prev_end = bonus_end(t - 1)\n    else:\n        prev_end = bonus_end_init() if is_inforce() else bonus_period_years\n    if policy_year(t) > prev_end or wd_in_year(t):\n        return 0.0\n    return bonus_pct * bb_pp_bef_anniv(t)",
+        "delay": 0,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "lapse_wd_factor": {
+        "formula": "def lapse_wd_factor(t: int) -> float:\n    if not is_active(t):\n        return 1.0\n    return lapse_wd_year_factor if wd_in_year(min(anniv_mth(t), proj_len() - 1)) else 1.0",
+        "delay": 11,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "premiums": {
+        "formula": "def premiums(t):\n    if not is_active(t):\n        return 0.0\n    return premium_pp(t) * pols_if(t)",
+        "delay": 10,
+        "ring_depth": 2,
+        "ring_size": 4
+      },
+      "expenses": {
+        "formula": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (fee_by_amount(premiums(t - 2)) if t >= 2 else 0.0)",
+        "delay": 10,
+        "ring_depth": 1,
+        "ring_size": 2
+      },
+      "counts": {
+        "constants": 54,
+        "month_cells": 175,
+        "pure_functions": 6,
+        "keyed_functions": 12,
+        "rings": 57,
+        "delayed_cells": 30
+      },
+      "precision": "f64",
+      "abi": {
+        "sa_pp_init": [
+          "i64"
+        ],
+        "subaccount_id": [
+          "i64"
+        ],
+        "alloc": [
+          "i64"
+        ],
+        "wd_scheduled_pm": [
+          "i64"
+        ],
+        "vix_sq": [
+          "i64"
+        ],
+        "t_of_month": [
+          "i64"
+        ],
+        "fund_expense_rate": [
+          "i64"
+        ],
+        "gawa_pct_at_age": [
+          "i64"
+        ],
+        "prem_scheduled_pm": [
+          "i64"
+        ],
+        "mort_rate_base_at": [
+          "i64"
+        ],
+        "fee_by_amount": [
+          "f64"
+        ],
+        "surr_charge_rate_at": [
+          "i64"
+        ]
+      },
+      "compiler": "b01d32e9e9ce1108950b427fbc213d1a26613ca12fe11e5cd62368ef0dc1cdc5",
+      "header": "836d52321abeac59c0ac904d4b587ddb1adbaab4682405af2f0973de740a1325"
+    },
+    "annual": {
+      "wd_in_year": {
+        "formula": "def wd_in_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    return is_wd_taken(t) or (t > max(t_entry(), first) and wd_in_year(t - 1))",
+        "delay": 0,
+        "ring_depth": 11,
+        "ring_size": 16
+      },
+      "bonus_pp": {
+        "formula": "def bonus_pp(t: int) -> float:\n    if not is_anniv(t) or depleted_open(t):\n        return 0.0\n    if t > t_entry():\n        prev_end = bonus_end(t - 1)\n    else:\n        prev_end = bonus_end_init() if is_inforce() else bonus_period_years\n    if policy_year(t) > prev_end or (wd_in_year(t) or (subaccount_count() == 3 and policy_year(t) == 1)):\n        return 0.0\n    return bonus_pct * bb_pp_bef_anniv(t)",
+        "delay": 0,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "lapse_wd_factor": {
+        "formula": "def lapse_wd_factor(t: int) -> float:\n    if not is_active(t):\n        return 1.0\n    return lapse_wd_year_factor if wd_in_year(min(anniv_mth(t), proj_len() - 1)) or (subaccount_count() == 3 and policy_year(t) == 1) else 1.0",
+        "delay": 11,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "premiums": {
+        "formula": "def premiums(t):\n    if not is_active(t):\n        return 0.0\n    return premium_pp(t) * pols_if(t)",
+        "delay": 10,
+        "ring_depth": 1,
+        "ring_size": 2
+      },
+      "expenses": {
+        "formula": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t)",
+        "delay": 10,
+        "ring_depth": 1,
+        "ring_size": 2
+      },
+      "counts": {
+        "constants": 54,
+        "month_cells": 175,
+        "pure_functions": 6,
+        "keyed_functions": 11,
+        "rings": 58,
+        "delayed_cells": 30
+      },
+      "precision": "f64",
+      "abi": {
+        "sa_pp_init": [
+          "i64"
+        ],
+        "subaccount_id": [
+          "i64"
+        ],
+        "t_of_month": [
+          "i64"
+        ],
+        "wd_scheduled_pm": [
+          "i64"
+        ],
+        "alloc": [
+          "i64"
+        ],
+        "vix_sq": [
+          "i64"
+        ],
+        "fund_expense_rate": [
+          "i64"
+        ],
+        "gawa_pct_at_age": [
+          "i64"
+        ],
+        "prem_scheduled_pm": [
+          "i64"
+        ],
+        "mort_rate_base_at": [
+          "i64"
+        ],
+        "surr_charge_rate_at": [
+          "i64"
+        ]
+      },
+      "compiler": "5f2d95db34c90229f83399ba45750f51e4f11104b7d9c71b9ac7eb5dce187d50",
+      "header": "b7fb93214fba39bd0c77f7a22566648d72ad4ec21caee4051f24032e1bc93ced"
+    },
+    "base": {
+      "wd_in_year": {
+        "formula": "def wd_in_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    return is_wd_taken(t) or (t > max(t_entry(), first) and wd_in_year(t - 1))",
+        "delay": 0,
+        "ring_depth": 11,
+        "ring_size": 16
+      },
+      "bonus_pp": {
+        "formula": "def bonus_pp(t: int) -> float:\n    if not is_anniv(t) or depleted_open(t):\n        return 0.0\n    if t > t_entry():\n        prev_end = bonus_end(t - 1)\n    else:\n        prev_end = bonus_end_init() if is_inforce() else bonus_period_years\n    if policy_year(t) > prev_end or wd_in_year(t):\n        return 0.0\n    return bonus_pct * bb_pp_bef_anniv(t)",
+        "delay": 0,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "lapse_wd_factor": {
+        "formula": "def lapse_wd_factor(t: int) -> float:\n    if not is_active(t):\n        return 1.0\n    return lapse_wd_year_factor if wd_in_year(min(anniv_mth(t), proj_len() - 1)) else 1.0",
+        "delay": 11,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "premiums": {
+        "formula": "def premiums(t):\n    if not is_active(t):\n        return 0.0\n    return premium_pp(t) * pols_if(t)",
+        "delay": 10,
+        "ring_depth": 1,
+        "ring_size": 2
+      },
+      "expenses": {
+        "formula": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t)",
+        "delay": 10,
+        "ring_depth": 1,
+        "ring_size": 2
+      },
+      "counts": {
+        "constants": 54,
+        "month_cells": 175,
+        "pure_functions": 6,
+        "keyed_functions": 11,
+        "rings": 57,
+        "delayed_cells": 30
+      },
+      "precision": "f64",
+      "abi": {
+        "sa_pp_init": [
+          "i64"
+        ],
+        "subaccount_id": [
+          "i64"
+        ],
+        "alloc": [
+          "i64"
+        ],
+        "wd_scheduled_pm": [
+          "i64"
+        ],
+        "vix_sq": [
+          "i64"
+        ],
+        "t_of_month": [
+          "i64"
+        ],
+        "fund_expense_rate": [
+          "i64"
+        ],
+        "gawa_pct_at_age": [
+          "i64"
+        ],
+        "prem_scheduled_pm": [
+          "i64"
+        ],
+        "mort_rate_base_at": [
+          "i64"
+        ],
+        "surr_charge_rate_at": [
+          "i64"
+        ]
+      },
+      "compiler": "4f89a4145a0729b9905cd3701abbe153d4c960f62b63cc9405bcdd41da4d21a6",
+      "header": "420b3788db475d233a6ebab54858b515cf42cb3e78e113dddaafd309046139c9"
+    },
+    "new1": {
+      "wd_in_year": {
+        "formula": "def wd_in_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    return is_wd_taken(t) or (t > max(t_entry(), first) and wd_in_year(t - 1))",
+        "delay": 0,
+        "ring_depth": 11,
+        "ring_size": 16
+      },
+      "bonus_pp": {
+        "formula": "def bonus_pp(t: int) -> float:\n    if not is_anniv(t) or depleted_open(t):\n        return 0.0\n    if t > t_entry():\n        prev_end = bonus_end(t - 1)\n    else:\n        prev_end = bonus_end_init() if is_inforce() else bonus_period_years\n    if policy_year(t) > prev_end or wd_in_year(t):\n        return 0.0\n    return bonus_pct * bb_pp_bef_anniv(t)",
+        "delay": 0,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "lapse_wd_factor": {
+        "formula": "def lapse_wd_factor(t: int) -> float:\n    if not is_active(t):\n        return 1.0\n    return lapse_wd_year_factor if wd_in_year(min(anniv_mth(t), proj_len() - 1)) else 1.0",
+        "delay": 11,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "premiums": {
+        "formula": "def premiums(t):\n    if not is_active(t):\n        return 0.0\n    return premium_pp(t) * pols_if(t)",
+        "delay": 10,
+        "ring_depth": 5,
+        "ring_size": 8
+      },
+      "expenses": {
+        "formula": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (0.0175 * premiums(t - 5) if t >= 5 else 0.0)",
+        "delay": 10,
+        "ring_depth": 1,
+        "ring_size": 2
+      },
+      "counts": {
+        "constants": 54,
+        "month_cells": 175,
+        "pure_functions": 6,
+        "keyed_functions": 11,
+        "rings": 57,
+        "delayed_cells": 30
+      },
+      "precision": "f64",
+      "abi": {
+        "sa_pp_init": [
+          "i64"
+        ],
+        "subaccount_id": [
+          "i64"
+        ],
+        "alloc": [
+          "i64"
+        ],
+        "wd_scheduled_pm": [
+          "i64"
+        ],
+        "vix_sq": [
+          "i64"
+        ],
+        "t_of_month": [
+          "i64"
+        ],
+        "fund_expense_rate": [
+          "i64"
+        ],
+        "gawa_pct_at_age": [
+          "i64"
+        ],
+        "prem_scheduled_pm": [
+          "i64"
+        ],
+        "mort_rate_base_at": [
+          "i64"
+        ],
+        "surr_charge_rate_at": [
+          "i64"
+        ]
+      },
+      "compiler": "8b0db44ed10e0c42e669795a4934e29a6828e5a56451f8ec002e97626042620c",
+      "header": "0b8f395249ab2bfff8d84d3b6f1fbe095c6937605de360d176cfff327c0fc18f"
+    },
+    "new2": {
+      "wd_in_year": {
+        "formula": "def wd_in_year(t: int) -> bool:\n    if not is_active(t):\n        return False\n    first = t_of_month(12 * (policy_year(t) - 1))\n    if first < t_entry() and wd_this_year_init():\n        return True\n    return is_wd_taken(t) or (t > max(t_entry(), first) and wd_in_year(t - 1))",
+        "delay": 0,
+        "ring_depth": 11,
+        "ring_size": 16
+      },
+      "bonus_pp": {
+        "formula": "def bonus_pp(t: int) -> float:\n    if not is_anniv(t) or depleted_open(t):\n        return 0.0\n    if t > t_entry():\n        prev_end = bonus_end(t - 1)\n    else:\n        prev_end = bonus_end_init() if is_inforce() else bonus_period_years\n    if policy_year(t) > prev_end or wd_in_year(t):\n        return 0.0\n    return bonus_pct * bb_pp_bef_anniv(t)",
+        "delay": 0,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "lapse_wd_factor": {
+        "formula": "def lapse_wd_factor(t: int) -> float:\n    if not is_active(t):\n        return 1.0\n    return lapse_wd_year_factor if wd_in_year(min(anniv_mth(t), proj_len() - 1)) else 1.0",
+        "delay": 11,
+        "ring_depth": null,
+        "ring_size": null
+      },
+      "premiums": {
+        "formula": "def premiums(t):\n    if not is_active(t):\n        return 0.0\n    return premium_pp(t) * pols_if(t)",
+        "delay": 10,
+        "ring_depth": 2,
+        "ring_size": 4
+      },
+      "expenses": {
+        "formula": "def expenses(t: int) -> float:\n    if not is_active(t):\n        return 0.0\n    acq = expense_acq if duration_mth(t) == 0 else 0.0\n    per_contract = expense_maint / 12.0 * inflation_factor(t)\n    per_av = expense_av_rate / 12.0 * av_pp(t)\n    return (acq + per_contract + per_av) * pols_if(t) + (fee_by_amount(premiums(t - 2)) if t >= 2 else 0.0)",
+        "delay": 10,
+        "ring_depth": 1,
+        "ring_size": 2
+      },
+      "counts": {
+        "constants": 54,
+        "month_cells": 175,
+        "pure_functions": 6,
+        "keyed_functions": 12,
+        "rings": 57,
+        "delayed_cells": 30
+      },
+      "precision": "f64",
+      "abi": {
+        "sa_pp_init": [
+          "i64"
+        ],
+        "subaccount_id": [
+          "i64"
+        ],
+        "alloc": [
+          "i64"
+        ],
+        "wd_scheduled_pm": [
+          "i64"
+        ],
+        "vix_sq": [
+          "i64"
+        ],
+        "t_of_month": [
+          "i64"
+        ],
+        "fund_expense_rate": [
+          "i64"
+        ],
+        "gawa_pct_at_age": [
+          "i64"
+        ],
+        "prem_scheduled_pm": [
+          "i64"
+        ],
+        "mort_rate_base_at": [
+          "i64"
+        ],
+        "fee_by_amount": [
+          "f64"
+        ],
+        "surr_charge_rate_at": [
+          "i64"
+        ]
+      },
+      "compiler": "9600830f66ed02e41a8ac88ec4b2326685e13bf3f4252a9f0e5620b110719989",
+      "header": "4ff901deb925727e999124f9b5b3682f007c7de180744e0aaa38e080f118d8d5"
+    }
+  }
+}

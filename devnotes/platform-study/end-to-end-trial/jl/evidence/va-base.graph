@@ -1,0 +1,686 @@
+duration_mth	duration_mth_init	invariant
+policy_term	age_at_entry	invariant
+maturity_mth	policy_term	invariant
+is_active	duration_mth	same month
+is_active	maturity_mth	invariant
+t_entry	duration_mth_init	invariant
+pols_if_init	duration_mth_init	invariant
+pols_if_init	policy_count	invariant
+pols_new_biz	duration_mth	same month
+pols_new_biz	policy_count	invariant
+mort_rate_base_at	mort_schedule	invariant
+mort_rate_base_at	point_id	invariant
+mort_rate_base_at	point_id	invariant
+duration	duration_mth	same month
+age	age_at_entry	invariant
+age	duration	same month
+mort_rate	is_active	same month
+mort_rate	mort_rate_base_at	keyed or dynamic
+mort_rate	age	same month
+mort_rate_mth	mort_rate	same month
+subaccount_count	fund_set_number	invariant
+depleted_flag	is_active	same month
+depleted_flag	t_entry	invariant
+depleted_flag	depleted_flag	offset -1
+depleted_flag	depleted_open	same month
+depleted_flag	av_pp	same month
+sa_pp_init	point_id	invariant
+subaccount_id	fund_set_number	invariant
+subaccount_id	point_id	invariant
+subaccount_id	subaccount_count	invariant
+subaccount_id	point_id	invariant
+av_pp_init	subaccount_count	invariant
+av_pp_init	sa_pp_init	keyed or dynamic
+av_pp_init	subaccount_id	keyed or dynamic
+depleted_open	is_active	same month
+depleted_open	t_entry	invariant
+depleted_open	depleted_flag	offset -1
+depleted_open	duration_mth_init	invariant
+depleted_open	av_pp_init	invariant
+alloc	fund_set_number	invariant
+alloc	point_id	invariant
+prem_scheduled_pm	point_id	invariant
+prem_scheduled_pm	txn_number	invariant
+prem_scheduled_pp	is_active	same month
+prem_scheduled_pp	prem_scheduled_pm	keyed or dynamic
+prem_scheduled_pp	duration_mth	same month
+premium_pp	is_active	same month
+premium_pp	depleted_open	same month
+premium_pp	duration_mth	same month
+premium_pp	premium_single	invariant
+premium_pp	prem_scheduled_pp	same month
+prem_to_av_pp	premium_pp	same month
+prem_to_av_pp	premium_tax_rate	invariant
+av_pp_at	subaccount_count	invariant
+av_pp_at	sa_pp_at	same month
+av_pp_at	subaccount_id	keyed or dynamic
+wd_scheduled_pm	point_id	invariant
+wd_scheduled_pm	txn_number	invariant
+wd_scheduled_pp	is_active	same month
+wd_scheduled_pp	wd_scheduled_pm	keyed or dynamic
+wd_scheduled_pp	duration_mth	same month
+is_year_start	is_active	same month
+is_year_start	duration_mth	same month
+is_wd_month	is_active	same month
+is_wd_month	wd_start_age	invariant
+is_wd_month	depleted_open	same month
+is_wd_month	is_year_start	same month
+is_wd_month	age	same month
+is_wd_month	wd_start_age	invariant
+is_wd_taken	is_active	same month
+is_wd_taken	depleted_open	same month
+is_wd_taken	wd_scheduled_pp	same month
+is_wd_taken	is_wd_month	same month
+has_wd_by	is_active	same month
+has_wd_by	t_entry	invariant
+has_wd_by	has_wd_by	offset -1
+has_wd_by	has_wd_init	invariant
+has_wd_by	is_wd_taken	same month
+is_first_wd	is_wd_taken	same month
+is_first_wd	t_entry	invariant
+is_first_wd	has_wd_by	offset -1
+is_first_wd	has_wd_init	invariant
+gawa_pct_at_age	gawa_grid_number	invariant
+gawa_pct_at_age	point_id	invariant
+forlife_flag	age_at_entry	invariant
+gawa_pct_fixed	is_active	same month
+gawa_pct_fixed	t_entry	invariant
+gawa_pct_fixed	gawa_pct_fixed	offset -1
+gawa_pct_fixed	gawa_pct_init	invariant
+gawa_pct_fixed	is_first_wd	same month
+gawa_pct_fixed	depleted_flag	same month
+gawa_pct_fixed	gawa_pct_at_age	keyed or dynamic
+gawa_pct_fixed	age	same month
+sum_wd_pp	is_active	same month
+sum_wd_pp	is_year_start	same month
+sum_wd_pp	t_entry	invariant
+sum_wd_pp	sum_wd_pp	offset -1
+sum_wd_pp	sum_wd_pp_ytd_init	invariant
+sum_wd_pp	wd_pp	same month
+wd_excess_pp	wd_pp	same month
+wd_excess_pp	sum_wd_pp	same month
+wd_excess_pp	wd_limit_pp	same month
+wd_excess_pp	wd_pp	same month
+wd_nonexcess_pp	wd_pp	same month
+wd_nonexcess_pp	wd_excess_pp	same month
+cv_pre_excess_pp	av_pp_at	same month
+cv_pre_excess_pp	wd_nonexcess_pp	same month
+excess_factor	cv_pre_excess_pp	same month
+excess_factor	wd_excess_pp	same month
+gawa_pp_at	is_active	same month
+gawa_pp_at	t_entry	invariant
+gawa_pp_at	gawa_pp	offset -1
+gawa_pp_at	gawa_pp_init	invariant
+gawa_pp_at	depleted_open	same month
+gawa_pp_at	t_entry	invariant
+gawa_pp_at	has_wd_by	offset -1
+gawa_pp_at	has_wd_init	invariant
+gawa_pp_at	prem_to_av_pp	same month
+gawa_pp_at	t_entry	invariant
+gawa_pp_at	gawa_pct_fixed	offset -1
+gawa_pp_at	gawa_pct_init	invariant
+gawa_pp_at	prem_to_av_pp	same month
+gawa_pp_at	is_first_wd	same month
+gawa_pp_at	gawa_pct_at_age	keyed or dynamic
+gawa_pp_at	age	same month
+gawa_pp_at	gwb_pp_at	same month
+gawa_pp_at	wd_pp	same month
+gawa_pp_at	sum_wd_pp	same month
+gawa_pp_at	wd_limit_pp	same month
+gawa_pp_at	excess_factor	same month
+gawa_pp_at	gwb_pp_at	same month
+is_anniv	is_active	same month
+is_anniv	duration_mth	same month
+is_inforce	duration_mth_init	invariant
+year_open_mth	duration_mth	same month
+stepup_base_pp	is_active	same month
+stepup_base_pp	is_stepup_annual	invariant
+stepup_base_pp	av_pp	same month
+stepup_base_pp	is_stepup_highest_quarterly	invariant
+stepup_base_pp	av_pp	same month
+stepup_base_pp	t_entry	invariant
+stepup_base_pp	av_pp	keyed or dynamic
+stepup_base_pp	duration_mth_init	invariant
+stepup_base_pp	year_open_mth	same month
+stepup_base_pp	t_entry	invariant
+stepup_base_pp	stepup_base_pp_ytd_init	invariant
+gwb_pp_aft_bonus	gwb_pp_at	same month
+gwb_pp_aft_bonus	bonus_pp	same month
+is_stepup	is_anniv	same month
+is_stepup	stepup_base_pp	same month
+is_stepup	gwb_pp_aft_bonus	same month
+policy_year	duration_mth	same month
+age_at_anniv	age_at_entry	invariant
+age_at_anniv	policy_year	same month
+gwb_pp_aft_stepup	is_anniv	same month
+gwb_pp_aft_stepup	gwb_pp_aft_bonus	same month
+gwb_pp_aft_stepup	gwb_pp_aft_bonus	same month
+gwb_pp_aft_stepup	stepup_base_pp	same month
+bb_pp	is_active	same month
+bb_pp	t_entry	invariant
+bb_pp	bb_pp	offset -1
+bb_pp	bb_pp_init	invariant
+bb_pp	depleted_open	same month
+bb_pp	bb_pp_bef_anniv	same month
+bb_pp	is_stepup	same month
+bb_pp	gwb_pp_aft_stepup	same month
+bb_pp_bef_anniv	is_active	same month
+bb_pp_bef_anniv	t_entry	invariant
+bb_pp_bef_anniv	bb_pp	offset -1
+bb_pp_bef_anniv	bb_pp_init	invariant
+bb_pp_bef_anniv	depleted_open	same month
+bb_pp_bef_anniv	prem_to_av_pp	same month
+bb_pp_bef_anniv	wd_pp	same month
+bb_pp_bef_anniv	sum_wd_pp	same month
+bb_pp_bef_anniv	wd_limit_pp	same month
+bb_pp_bef_anniv	gwb_pp_at	same month
+bonus_end	is_active	same month
+bonus_end	t_entry	invariant
+bonus_end	bonus_end	offset -1
+bonus_end	is_inforce	invariant
+bonus_end	bonus_end_init	invariant
+bonus_end	is_stepup	same month
+bonus_end	age_at_anniv	same month
+bonus_end	gwb_pp_aft_stepup	same month
+bonus_end	bb_pp_bef_anniv	same month
+bonus_end	policy_year	same month
+t_of_month	duration_mth_init	invariant
+proj_len	age_at_entry	invariant
+proj_len	point_id	invariant
+proj_len	point_id	invariant
+proj_len	point_id	invariant
+proj_len	is_gmdb_rollup	invariant
+proj_len	is_gmdb_ratchet	invariant
+proj_len	point_id	invariant
+proj_len	fund_set_number	invariant
+proj_len	point_id	invariant
+proj_len	maturity_mth	invariant
+proj_len	point_id	invariant
+proj_len	age_at_entry	invariant
+proj_len	maturity_mth	invariant
+proj_len	duration_mth_init	invariant
+proj_len	point_id	invariant
+proj_len	duration_mth_init	invariant
+proj_len	maturity_mth	invariant
+proj_len	duration_mth_init	invariant
+proj_len	av_pp_init	invariant
+proj_len	av_pp_init	invariant
+proj_len	point_id	invariant
+proj_len	av_pp_init	invariant
+proj_len	has_wd_init	invariant
+proj_len	av_pp_init	invariant
+proj_len	gawa_pct_init	invariant
+proj_len	point_id	invariant
+proj_len	gawa_pct_init	invariant
+proj_len	has_wd_init	invariant
+proj_len	av_pp_init	invariant
+proj_len	gawa_pct_init	invariant
+proj_len	point_id	invariant
+proj_len	is_stepup_highest_quarterly	invariant
+proj_len	av_pp_init	invariant
+proj_len	stepup_base_pp_ytd_init	invariant
+proj_len	point_id	invariant
+proj_len	stepup_base_pp_ytd_init	invariant
+proj_len	is_fee_reset_vix	invariant
+proj_len	phi_glwb_init	invariant
+proj_len	point_id	invariant
+proj_len	phi_glwb_init	invariant
+proj_len	is_fee_reset_vix	invariant
+proj_len	phi_glwb_init	invariant
+proj_len	phi_glwb_init	invariant
+proj_len	point_id	invariant
+proj_len	phi_glwb_init	invariant
+is_wd_year	is_active	same month
+is_wd_year	t_of_month	keyed or dynamic
+is_wd_year	policy_year	same month
+is_wd_year	t_entry	invariant
+is_wd_year	wd_this_year_init	invariant
+is_wd_year	t_entry	invariant
+is_wd_year	proj_len	invariant
+is_wd_year	is_wd_taken	keyed or dynamic
+bonus_pp	is_anniv	same month
+bonus_pp	depleted_open	same month
+bonus_pp	t_entry	invariant
+bonus_pp	bonus_end	offset -1
+bonus_pp	is_inforce	invariant
+bonus_pp	bonus_end_init	invariant
+bonus_pp	policy_year	same month
+bonus_pp	is_wd_year	same month
+bonus_pp	bb_pp_bef_anniv	same month
+gawa_pp	is_active	same month
+gawa_pp	t_entry	invariant
+gawa_pp	gawa_pp	offset -1
+gawa_pp	gawa_pp_init	invariant
+gawa_pp	depleted_open	same month
+gawa_pp	gawa_pp_at	same month
+gawa_pp	is_anniv	same month
+gawa_pp	gawa_pct_fixed	same month
+gawa_pp	has_wd_by	same month
+gawa_pp	bonus_pp	same month
+gawa_pp	gwb_pp_aft_bonus	same month
+gawa_pp	is_stepup	same month
+gawa_pp	gwb_pp_aft_stepup	same month
+gawa_pp	forlife_flag	invariant
+gawa_pp	gwb_pp	same month
+gawa_pp	gwb_pp	same month
+gawa_pp	depleted_flag	same month
+gawa_pp	gawa_pct_fixed	same month
+gawa_pp	gawa_pct_fixed	same month
+gawa_pp	gwb_pp	same month
+glwb_payment_pp	is_active	same month
+glwb_payment_pp	depleted_open	same month
+glwb_payment_pp	is_year_start	same month
+glwb_payment_pp	t_entry	invariant
+glwb_payment_pp	gawa_pp	offset -1
+glwb_payment_pp	gawa_pp_init	invariant
+glwb_payment_pp	forlife_flag	invariant
+glwb_payment_pp	t_entry	invariant
+glwb_payment_pp	gwb_pp	offset -1
+glwb_payment_pp	gwb_pp_init	invariant
+gwb_adj_year	age_at_entry	invariant
+is_gwb_adj_date	is_anniv	same month
+is_gwb_adj_date	policy_year	same month
+is_gwb_adj_date	gwb_adj_year	invariant
+adj_pp	is_active	same month
+adj_pp	is_gwb_adj_date	same month
+adj_pp	policy_year	same month
+adj_pp	gwb_adj_year	invariant
+adj_pp	t_entry	invariant
+adj_pp	adj_pp	offset -1
+adj_pp	adj_pp_init	invariant
+adj_pp	has_wd_by	same month
+adj_pp	duration_mth	same month
+adj_pp	prem_to_av_pp	same month
+adj_pp_bef_anniv	is_active	same month
+adj_pp_bef_anniv	has_wd_by	same month
+adj_pp_bef_anniv	duration_mth	same month
+adj_pp_bef_anniv	t_entry	invariant
+adj_pp_bef_anniv	adj_pp	offset -1
+adj_pp_bef_anniv	adj_pp_init	invariant
+adj_pp_bef_anniv	prem_to_av_pp	same month
+gwb_pp	is_active	same month
+gwb_pp	t_entry	invariant
+gwb_pp	gwb_pp	offset -1
+gwb_pp	gwb_pp_init	invariant
+gwb_pp	depleted_open	same month
+gwb_pp	forlife_flag	invariant
+gwb_pp	glwb_payment_pp	same month
+gwb_pp	gwb_pp_aft_stepup	same month
+gwb_pp	is_gwb_adj_date	same month
+gwb_pp	has_wd_by	same month
+gwb_pp	adj_pp_bef_anniv	same month
+gwb_pp_at	is_active	same month
+gwb_pp_at	t_entry	invariant
+gwb_pp_at	gwb_pp	offset -1
+gwb_pp_at	gwb_pp_init	invariant
+gwb_pp_at	depleted_open	same month
+gwb_pp_at	prem_to_av_pp	same month
+gwb_pp_at	wd_pp	same month
+gwb_pp_at	sum_wd_pp	same month
+gwb_pp_at	wd_limit_pp	same month
+gwb_pp_at	wd_pp	same month
+gwb_pp_at	wd_nonexcess_pp	same month
+gwb_pp_at	excess_factor	same month
+wd_limit_pp	is_active	same month
+wd_limit_pp	is_first_wd	same month
+wd_limit_pp	gawa_pct_at_age	keyed or dynamic
+wd_limit_pp	age	same month
+wd_limit_pp	gwb_pp_at	same month
+wd_limit_pp	gawa_pp_at	same month
+wd_glwb_pp	is_wd_month	same month
+wd_glwb_pp	wd_intensity	invariant
+wd_glwb_pp	wd_limit_pp	same month
+wd_pp_due	is_active	same month
+wd_pp_due	depleted_open	same month
+wd_pp_due	wd_scheduled_pp	same month
+wd_pp_due	wd_glwb_pp	same month
+wd_pp	wd_pp_due	same month
+wd_pp	av_pp_at	same month
+inv_return_mth	point_id	invariant
+inv_return_mth	return_scenario_number	invariant
+inv_return_mth	point_id	invariant
+inv_return_mth	point_id	invariant
+fund_expense_rate	fund_set_number	invariant
+fund_expense_rate	point_id	invariant
+unit_growth	inv_return_mth	same month
+unit_growth	fund_expense_rate	keyed or dynamic
+sa_pp_at	is_active	same month
+sa_pp_at	depleted_open	same month
+sa_pp_at	t_entry	invariant
+sa_pp_at	sa_pp	offset -1
+sa_pp_at	sa_pp_init	keyed or dynamic
+sa_pp_at	alloc	keyed or dynamic
+sa_pp_at	prem_to_av_pp	same month
+sa_pp_at	av_pp_at	same month
+sa_pp_at	wd_pp	same month
+sa_pp_at	unit_growth	same month
+sa_pp_at	sa_pp	same month
+is_quarterly_anniv	is_active	same month
+is_quarterly_anniv	duration_mth	same month
+scenario_rate	rate_scenario_number	invariant
+scenario_rate	point_id	invariant
+scenario_rate	point_id	invariant
+vix_sq	scenario_rate	keyed or dynamic
+vix_sq	t_of_month	keyed or dynamic
+phi_glwb_vix	duration_mth_init	invariant
+phi_glwb_vix	phi_glwb_init	invariant
+phi_glwb_vix	phi_glwb_vix	keyed or dynamic
+phi_glwb_vix	vix_sq	keyed or dynamic
+contract_quarter	duration_mth	same month
+phi_glwb	is_active	same month
+phi_glwb	is_fee_reset_none	invariant
+phi_glwb	is_fee_reset_quinquennial	invariant
+phi_glwb	duration	same month
+phi_glwb	is_fee_reset_vix	invariant
+phi_glwb	phi_glwb_vix	keyed or dynamic
+phi_glwb	contract_quarter	same month
+fee_glwb_pp_due	is_active	same month
+fee_glwb_pp_due	depleted_open	same month
+fee_glwb_pp_due	is_quarterly_anniv	same month
+fee_glwb_pp_due	phi_glwb	same month
+fee_glwb_pp_due	gwb_pp_at	same month
+phi_gmdb	is_active	same month
+phi_gmdb	is_gmdb_basic	invariant
+rollup_pct	age_at_entry	invariant
+cmt10	scenario_rate	same month
+rollup_rate	is_active	same month
+rollup_rate	is_rollup_fixed	invariant
+rollup_rate	rollup_pct	invariant
+rollup_rate	is_rollup_cmt_linked	invariant
+rollup_rate	has_wd_by	same month
+rollup_rate	cmt10	same month
+rb_prior_anniv_pp	is_active	same month
+rb_prior_anniv_pp	year_open_mth	same month
+rb_prior_anniv_pp	t_entry	invariant
+rb_prior_anniv_pp	rb_pp	keyed or dynamic
+rb_prior_anniv_pp	duration_mth_init	invariant
+rb_prior_anniv_pp	rb_pp_prev_anniv_init	invariant
+rb_prior_anniv_pp	rb_pp_at	keyed or dynamic
+rb_prior_anniv_pp	t_entry	invariant
+gmdb_allow_pp	rollup_rate	same month
+gmdb_allow_pp	rb_prior_anniv_pp	same month
+gmdb_wd_dfd_pp	is_active	same month
+gmdb_wd_dfd_pp	wd_pp	same month
+gmdb_wd_dfd_pp	is_gmdb_rollup	invariant
+gmdb_wd_dfd_pp	is_year_start	same month
+gmdb_wd_dfd_pp	t_entry	invariant
+gmdb_wd_dfd_pp	gmdb_dfd_acc_pp	offset -1
+gmdb_wd_dfd_pp	gmdb_dfd_acc_pp_ytd_init	invariant
+gmdb_wd_dfd_pp	wd_pp	same month
+gmdb_wd_dfd_pp	gmdb_allow_pp	same month
+gmdb_dfd_acc_pp	is_active	same month
+gmdb_dfd_acc_pp	is_year_start	same month
+gmdb_dfd_acc_pp	t_entry	invariant
+gmdb_dfd_acc_pp	gmdb_dfd_acc_pp	offset -1
+gmdb_dfd_acc_pp	gmdb_dfd_acc_pp_ytd_init	invariant
+gmdb_dfd_acc_pp	gmdb_wd_dfd_pp	same month
+gmdb_wd_excess_pp	is_active	same month
+gmdb_wd_excess_pp	is_gmdb_rollup	invariant
+gmdb_wd_excess_pp	wd_pp	same month
+gmdb_wd_excess_pp	gmdb_wd_dfd_pp	same month
+gmdb_wd_factor	gmdb_wd_excess_pp	same month
+gmdb_wd_factor	av_pp_at	same month
+gmdb_wd_factor	gmdb_wd_dfd_pp	same month
+gmdb_wd_factor	gmdb_wd_excess_pp	same month
+gmdb_factor_acc	is_active	same month
+gmdb_factor_acc	is_year_start	same month
+gmdb_factor_acc	t_entry	invariant
+gmdb_factor_acc	gmdb_factor_acc	offset -1
+gmdb_factor_acc	gmdb_factor_acc_ytd_init	invariant
+gmdb_factor_acc	gmdb_wd_factor	same month
+rb_pp	is_active	same month
+rb_pp	t_entry	invariant
+rb_pp	rb_pp	offset -1
+rb_pp	rb_pp_init	invariant
+rb_pp	depleted_open	same month
+rb_pp	rb_pp_at	same month
+rb_pp	is_anniv	same month
+rb_pp	is_gmdb_rollup	invariant
+rb_pp	gmdb_dfd_acc_pp	same month
+rb_pp	gmdb_factor_acc	same month
+rb_pp	age_at_anniv	same month
+rb_pp	rollup_rate	same month
+rb_pp	is_gmdb_ratchet	invariant
+rb_pp	age_at_anniv	same month
+rb_pp	av_pp	same month
+rb_pp	is_gmdb_basic	invariant
+rb_pp_at	is_active	same month
+rb_pp_at	t_entry	invariant
+rb_pp_at	rb_pp	offset -1
+rb_pp_at	rb_pp_init	invariant
+rb_pp_at	depleted_open	same month
+rb_pp_at	prem_to_av_pp	same month
+rb_pp_at	wd_pp	same month
+rb_pp_at	is_gmdb_rollup	invariant
+rb_pp_at	av_pp_at	same month
+rb_pp_at	wd_pp	same month
+fee_gmdb_pp_due	is_active	same month
+fee_gmdb_pp_due	depleted_open	same month
+fee_gmdb_pp_due	is_quarterly_anniv	same month
+fee_gmdb_pp_due	phi_gmdb	same month
+fee_gmdb_pp_due	rb_pp_at	same month
+maint_fee_pp_due	is_active	same month
+maint_fee_pp_due	depleted_open	same month
+maint_fee_pp_due	is_anniv	same month
+maint_fee_pp_due	av_pp_at	same month
+maint_fee_pp_due	fee_glwb_pp_due	same month
+maint_fee_pp_due	fee_gmdb_pp_due	same month
+charge_pp_due	fee_glwb_pp_due	same month
+charge_pp_due	fee_gmdb_pp_due	same month
+charge_pp_due	maint_fee_pp_due	same month
+charge_scale	charge_pp_due	same month
+charge_scale	av_pp_at	same month
+charge_pp	charge_pp_due	same month
+charge_pp	charge_scale	same month
+sa_pp	is_active	same month
+sa_pp	depleted_open	same month
+sa_pp	sa_pp_at	same month
+sa_pp	av_pp_at	same month
+sa_pp	charge_pp	same month
+av_pp	subaccount_count	invariant
+av_pp	sa_pp	same month
+av_pp	subaccount_id	keyed or dynamic
+lapse_rate_base	is_active	same month
+lapse_rate_base	policy_year	same month
+moneyness_glwb	av_pp	same month
+moneyness_glwb	gwb_pp	same month
+moneyness_glwb	av_pp	same month
+np_pp	is_active	same month
+np_pp	t_entry	invariant
+np_pp	np_pp	offset -1
+np_pp	np_pp_init	invariant
+np_pp	depleted_open	same month
+np_pp	prem_to_av_pp	same month
+gmdb_guarantee_pp	is_gmdb_basic	invariant
+gmdb_guarantee_pp	rb_pp	same month
+gmdb_guarantee_pp	np_pp	same month
+gmdb_guarantee_pp	rb_pp	same month
+moneyness_gmdb	av_pp	same month
+moneyness_gmdb	gmdb_guarantee_pp	same month
+moneyness_gmdb	av_pp	same month
+lapse_dyn_mult	is_active	same month
+lapse_dyn_mult	moneyness_glwb	same month
+lapse_dyn_mult	moneyness_gmdb	same month
+anniv_mth	duration_mth	same month
+lapse_wd_factor	is_active	same month
+lapse_wd_factor	is_wd_year	keyed or dynamic
+lapse_wd_factor	anniv_mth	same month
+lapse_rate	is_active	same month
+lapse_rate	av_pp	same month
+lapse_rate	lapse_rate_base	same month
+lapse_rate	lapse_dyn_mult	same month
+lapse_rate	lapse_wd_factor	same month
+lapse_rate_mth	lapse_rate	same month
+pols_if_at	is_active	same month
+pols_if_at	t_entry	invariant
+pols_if_at	pols_if_init	invariant
+pols_if_at	pols_if_at	offset -1
+pols_if_at	pols_new_biz	offset -1
+pols_if_at	mort_rate_mth	offset -1
+pols_if_at	lapse_rate_mth	offset -1
+pols_if_at	pols_if_at	same month
+pols_if_at	pols_new_biz	same month
+pols_if_at	is_active	same month
+pols_if_at	pols_if_at	same month
+pols_if_at	mort_rate_mth	same month
+pols_if_at	lapse_rate_mth	same month
+pols_if	pols_if_at	same month
+pols_lapse	is_active	same month
+pols_lapse	pols_if_at	same month
+pols_lapse	lapse_rate_mth	same month
+premiums	is_active	same month
+premiums	premium_pp	same month
+premiums	pols_if	same month
+asset_charge_pp	is_active	same month
+asset_charge_pp	depleted_open	same month
+asset_charge_pp	subaccount_count	invariant
+asset_charge_pp	subaccount_id	keyed or dynamic
+asset_charge_pp	sa_pp_at	same month
+asset_charge_pp	inv_return_mth	same month
+asset_charge_pp	fund_expense_rate	keyed or dynamic
+asset_charges	is_active	same month
+asset_charges	asset_charge_pp	same month
+asset_charges	pols_if	same month
+fee_glwb_pp	fee_glwb_pp_due	same month
+fee_glwb_pp	charge_scale	same month
+fees_glwb	is_active	same month
+fees_glwb	fee_glwb_pp	same month
+fees_glwb	pols_if	same month
+fee_gmdb_pp	fee_gmdb_pp_due	same month
+fee_gmdb_pp	charge_scale	same month
+fees_gmdb	is_active	same month
+fees_gmdb	fee_gmdb_pp	same month
+fees_gmdb	pols_if	same month
+maint_fee_pp	maint_fee_pp_due	same month
+maint_fee_pp	charge_scale	same month
+maint_fees	is_active	same month
+maint_fees	maint_fee_pp	same month
+maint_fees	pols_if	same month
+surr_charge_rate_at	cdsc_number	invariant
+surr_charge_rate_at	point_id	invariant
+surr_charge_rate_at	point_id	invariant
+surr_charge_rate	is_active	same month
+surr_charge_rate	surr_charge_rate_at	keyed or dynamic
+surr_charge_rate	duration	same month
+wd_free_pp	free_wd_avail	same month
+wd_free_pp	wd_excess_pp	same month
+free_wd_used_cum_pp	is_active	same month
+free_wd_used_cum_pp	is_year_start	same month
+free_wd_used_cum_pp	t_entry	invariant
+free_wd_used_cum_pp	free_wd_used_cum_pp	offset -1
+free_wd_used_cum_pp	free_wd_used_cum_pp_ytd_init	invariant
+free_wd_used_cum_pp	wd_free_pp	same month
+rp_reduction_pp	is_active	same month
+rp_reduction_pp	wd_pp	same month
+rp_reduction_pp	t_entry	invariant
+rp_reduction_pp	rp_pp	offset -1
+rp_reduction_pp	rp_pp_init	invariant
+rp_reduction_pp	premium_pp	same month
+rp_reduction_pp	av_pp_at	same month
+rp_reduction_pp	wd_pp	same month
+rp_pp	is_active	same month
+rp_pp	t_entry	invariant
+rp_pp	rp_pp	offset -1
+rp_pp	rp_pp_init	invariant
+rp_pp	depleted_open	same month
+rp_pp	premium_pp	same month
+rp_pp	rp_reduction_pp	same month
+free_wd_allow	is_active	same month
+free_wd_allow	t_entry	invariant
+free_wd_allow	rp_pp	offset -1
+free_wd_allow	rp_pp_init	invariant
+free_wd_allow	premium_pp	same month
+free_wd_allow	av_pp_at	same month
+free_wd_avail	is_active	same month
+free_wd_avail	is_year_start	same month
+free_wd_avail	t_entry	invariant
+free_wd_avail	free_wd_used_cum_pp	offset -1
+free_wd_avail	free_wd_used_cum_pp_ytd_init	invariant
+free_wd_avail	free_wd_allow	same month
+wd_exempt_pp	wd_pp	same month
+wd_exempt_pp	wd_nonexcess_pp	same month
+wd_exempt_pp	free_wd_avail	same month
+wd_chargeable_pp	wd_pp	same month
+wd_chargeable_pp	wd_exempt_pp	same month
+wd_charge_pp	surr_charge_rate	same month
+wd_charge_pp	wd_chargeable_pp	same month
+wd_payment_pp	wd_pp	same month
+wd_payment_pp	wd_charge_pp	same month
+withdrawals	is_active	same month
+withdrawals	wd_payment_pp	same month
+withdrawals	pols_if	same month
+glwb_payments	is_active	same month
+glwb_payments	glwb_payment_pp	same month
+glwb_payments	pols_if	same month
+db_pp	depleted_flag	same month
+db_pp	av_pp	same month
+db_pp	gmdb_guarantee_pp	same month
+surr_free_pp	rp_pp	same month
+surr_free_pp	av_pp	same month
+surr_free_pp	free_wd_used_cum_pp	same month
+surr_chargeable_pp	rp_pp	same month
+surr_chargeable_pp	av_pp	same month
+surr_chargeable_pp	surr_free_pp	same month
+surr_charge_pp	surr_charge_rate	same month
+surr_charge_pp	surr_chargeable_pp	same month
+surr_benefit_pp	av_pp	same month
+surr_benefit_pp	surr_charge_pp	same month
+claim_pp	db_pp	same month
+claim_pp	surr_benefit_pp	same month
+claim_pp	surr_benefit_pp	same month
+pols_death	is_active	same month
+pols_death	pols_if	same month
+pols_death	mort_rate_mth	same month
+pols_maturity	duration_mth	same month
+pols_maturity	maturity_mth	invariant
+pols_maturity	pols_if_at	same month
+pols_decr	pols_death	same month
+pols_decr	pols_lapse	same month
+pols_decr	pols_maturity	same month
+claims	claims	same month
+claims	claims	same month
+claims	claims	same month
+claims	claim_pp	same month
+claims	pols_decr	same month
+inflation_factor	inflation_factor_for_year	keyed or dynamic
+expenses	is_active	same month
+expenses	duration_mth	same month
+expenses	inflation_factor	same month
+expenses	av_pp	same month
+expenses	pols_if	same month
+charge_income	asset_charges	same month
+charge_income	fees_glwb	same month
+charge_income	fees_gmdb	same month
+charge_income	maint_fees	same month
+commissions	premiums	same month
+premium_taxes	premium_tax_rate	invariant
+premium_taxes	premiums	same month
+net_cf	premiums	same month
+net_cf	charge_income	same month
+net_cf	withdrawals	same month
+net_cf	glwb_payments	same month
+net_cf	claims	same month
+net_cf	expenses	same month
+net_cf	commissions	same month
+net_cf	premium_taxes	same month
+fund_expense_pp	is_active	same month
+fund_expense_pp	depleted_open	same month
+fund_expense_pp	subaccount_count	invariant
+fund_expense_pp	subaccount_id	keyed or dynamic
+fund_expense_pp	sa_pp_at	same month
+fund_expense_pp	inv_return_mth	same month
+fund_expense_pp	fund_expense_rate	keyed or dynamic
+wd_in_year	is_active	same month
+wd_in_year	is_wd_taken	same month
+wd_in_year	t_entry	invariant
+wd_in_year	is_year_start	same month
+wd_in_year	t_of_month	keyed or dynamic
+wd_in_year	policy_year	same month
+wd_in_year	t_entry	invariant
+wd_in_year	wd_this_year_init	invariant
+wd_in_year	wd_in_year	offset -1
+warm depleted_flag(policy, month); has_wd_by(policy, month); gawa_pct_fixed(policy, month); sum_wd_pp(policy, month); gawa_pp(policy, month); bb_pp(policy, month); bonus_end(policy, month); gwb_pp(policy, month); adj_pp(policy, month); for key = 0:subaccount_count(policy) - 1
+    #= /tmp/tmp.l3S9mcyU1i/NativeLoop.jl:150 =#
+    sa_pp(policy, month, subaccount_id(policy, key))
+    #= /tmp/tmp.l3S9mcyU1i/NativeLoop.jl:151 =#
+end; gmdb_dfd_acc_pp(policy, month); gmdb_factor_acc(policy, month); rb_pp(policy, month); np_pp(policy, month); pols_if_at(policy, month, policy.assumptions.BEF_NB); pols_new_biz(policy, month); mort_rate_mth(policy, month); lapse_rate_mth(policy, month); free_wd_used_cum_pp(policy, month); rp_pp(policy, month); wd_in_year(policy, month)

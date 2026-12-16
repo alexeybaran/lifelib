@@ -1,0 +1,19 @@
+--- bind.jl	2026-12-16 14:08:49.370674377 +0000
++++ /workspace/jl-v4.jl	2026-12-16 14:08:49.351638745 +0000
+@@ -45,11 +45,6 @@
+             end)
+             fingerprint=string(Base.remove_linenums!(deepcopy(def)))
+             if get(prior,(m,name),"")!=fingerprint
+-                # A signature edit means replacement, not an added overload.
+-                if !(name in cells) && haskey(prior,(m,name))
+-                    old=Base.invokelatest(getfield,m,name)
+-                    Base.delete_method(only(Base.invokelatest(methods_of_helper,old)))
+-                end
+                 Core.eval(m,def)
+                 prior[(m,name)]=fingerprint
+             end
+@@ -91,4 +86,3 @@
+     return statements
+ end
+ const active=Dict{Symbol,NativeCells.Definition}()
+-methods_of_helper(f)=collect(methods(f))

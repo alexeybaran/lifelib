@@ -1,0 +1,128 @@
+Julia 1.13.4 threads=1 PATH=/tmp/tmp.IQEnxjlkDl/bin command=`/workspace/julia/bin/julia -C native -J/workspace/julia/lib/julia/sys.so -O3 -g1 --startup-file=no`
+base-2	recursive	41015	47.492542798	45.42531215	698568712	4323547	4c18bc179991b3d79f15d9fe26d09d835337319c30eae5eec08c27edf3e3ac73
+ERROR: LoadError: Main.NativeCells.LoopOverlap()
+Stacktrace:
+     [1] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_adj_pp), keys::Tuple{Int64})
+       @ Main.NativeCells ~/NativeLoop.jl:104
+ ┌   [2] loop_slot(bank::Main.NativeCells.LoopBank{Float64}, offset::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, body::typeof(Main.VA.body_adj_pp), keys::Int64)
+ │     @ Main.NativeCells ~/NativeLoop.jl:76
+ ├   [3] recursive_slot(fallback::Main.NativeCells.LoopBank{Float64}, offset::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, bankid::Int64, ordinal::Int64, body::typeof(Main.VA.body_adj_pp), month::Int64)
+ │     @ Main.NativeCells ~/NativeLoop.jl:90
+ ├   [4] adj_pp(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+ │     @ Main.VA ~/NativeLoop.jl:179
+ ├   [5] macro expansion
+ │     @ ./models/va.jl:1288 [inlined]
+ ├   [6] body_adj_pp(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+ │     @ Main.VA ~/NativeLoop.jl:132
+ ├   [7] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_adj_pp), keys::Tuple{Int64})
+ │     @ Main.NativeCells ~/NativeLoop.jl:115
+ ╰────── repeated 64 times
+   [386] loop_slot(bank::Main.NativeCells.LoopBank{Float64}, offset::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, body::typeof(Main.VA.body_adj_pp), keys::Int64)
+       @ Main.NativeCells ~/NativeLoop.jl:76
+   [387] recursive_slot(fallback::Main.NativeCells.LoopBank{Float64}, offset::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, bankid::Int64, ordinal::Int64, body::typeof(Main.VA.body_adj_pp), month::Int64)
+       @ Main.NativeCells ~/NativeLoop.jl:90
+   [388] adj_pp(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:179
+   [389] macro expansion
+       @ ./models/va.jl:1276 [inlined]
+   [390] body_adj_pp_bef_anniv(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:132
+   [391] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_adj_pp_bef_anniv), keys::Tuple{Int64})
+       @ Main.NativeCells ~/NativeLoop.jl:115
+   [392] loop_slot(bank::Main.NativeCells.LoopBank{Float64}, offset::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, body::typeof(Main.VA.body_adj_pp_bef_anniv), keys::Int64)
+       @ Main.NativeCells ~/NativeLoop.jl:76
+   [393] recursive_slot(fallback::Main.NativeCells.LoopBank{Float64}, offset::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, bankid::Int64, ordinal::Int64, body::typeof(Main.VA.body_adj_pp_bef_anniv), month::Int64)
+       @ Main.NativeCells ~/NativeLoop.jl:90
+   [394] adj_pp_bef_anniv(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:179
+   [395] macro expansion
+       @ ./models/va.jl:1307 [inlined]
+   [396] body_gwb_pp(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:132
+   [397] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_gwb_pp), keys::Tuple{Int64})
+       @ Main.NativeCells ~/NativeLoop.jl:115
+   [398] loop_slot(bank::Main.NativeCells.LoopBank{Float64}, offset::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, body::typeof(Main.VA.body_gwb_pp), keys::Int64)
+       @ Main.NativeCells ~/NativeLoop.jl:76
+   [399] recursive_slot(fallback::Main.NativeCells.LoopBank{Float64}, offset::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, bankid::Int64, ordinal::Int64, body::typeof(Main.VA.body_gwb_pp), month::Int64)
+       @ Main.NativeCells ~/NativeLoop.jl:90
+   [400] gwb_pp
+       @ ~/NativeLoop.jl:179 [inlined]
+   [401] macro expansion
+       @ ./models/va.jl:1718 [inlined]
+   [402] body_moneyness_glwb(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:132
+   [403] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_moneyness_glwb), keys::Tuple{Int64})
+       @ Main.NativeCells ~/NativeLoop.jl:115
+   [404] loop_slot
+       @ ~/NativeLoop.jl:76 [inlined]
+   [405] recursive_slot
+       @ ~/NativeLoop.jl:90 [inlined]
+   [406] moneyness_glwb
+       @ ~/NativeLoop.jl:179 [inlined]
+   [407] macro expansion
+       @ ./models/va.jl:1731 [inlined]
+   [408] body_lapse_dyn_mult(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:132
+   [409] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_lapse_dyn_mult), keys::Tuple{Int64})
+       @ Main.NativeCells ~/NativeLoop.jl:115
+   [410] loop_slot
+       @ ~/NativeLoop.jl:76 [inlined]
+   [411] recursive_slot
+       @ ~/NativeLoop.jl:90 [inlined]
+   [412] lapse_dyn_mult
+       @ ~/NativeLoop.jl:179 [inlined]
+   [413] macro expansion
+       @ ./models/va.jl:1756 [inlined]
+   [414] body_lapse_rate(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:132
+   [415] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_lapse_rate), keys::Tuple{Int64})
+       @ Main.NativeCells ~/NativeLoop.jl:115
+   [416] loop_slot
+       @ ~/NativeLoop.jl:76 [inlined]
+   [417] recursive_slot
+       @ ~/NativeLoop.jl:90 [inlined]
+   [418] lapse_rate
+       @ ~/NativeLoop.jl:179 [inlined]
+   [419] macro expansion
+       @ ./models/va.jl:1761 [inlined]
+   [420] body_lapse_rate_mth(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:132
+   [421] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_lapse_rate_mth), keys::Tuple{Int64})
+       @ Main.NativeCells ~/NativeLoop.jl:115
+   [422] loop_slot
+       @ ~/NativeLoop.jl:76 [inlined]
+   [423] recursive_slot
+       @ ~/NativeLoop.jl:90 [inlined]
+   [424] lapse_rate_mth
+       @ ~/NativeLoop.jl:179 [inlined]
+   [425] macro expansion
+       @ ./models/va.jl:1812 [inlined]
+   [426] body_pols_lapse(policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, t::Int64)
+       @ Main.VA ~/NativeLoop.jl:132
+   [427] fill_loop_slot!(bank::Main.NativeCells.LoopBank{Float64}, slot::Int64, policy::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, state::Int32, a::Int32, b::Int32, c::Int32, body::typeof(Main.VA.body_pols_lapse), keys::Tuple{Int64})
+       @ Main.NativeCells ~/NativeLoop.jl:115
+   [428] loop_slot
+       @ ~/NativeLoop.jl:76 [inlined]
+   [429] recursive_slot
+       @ ~/NativeLoop.jl:90 [inlined]
+   [430] pols_lapse
+       @ ~/NativeLoop.jl:179 [inlined]
+   [431] report!(p::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, values::Array{Float64, 3}, discrete::Array{Int64, 3}, ids::Vector{Int64}, i::Int64, row::Int64)
+       @ Main.VA ~/main.jl:48
+   [432] run!(f::typeof(Main.VA.report!), p::Main.NativeCells.LoopPolicy{Main.VA.Data, Main.VA.Refs, Nothing}, shape::NTuple{4, Int64})
+       @ Main ~/main.jl:63
+   [433] macro expansion
+       @ ./timing.jl:699 [inlined]
+   [434] execute(m::Module, product::String, cols::Tuple{Int64, Int64}, case::String, dataset::String, label::String, refs::Dict{Any, Any})
+       @ Main ~/main.jl:80
+   [435] main(product::String)
+       @ Main ~/main.jl:98
+   [436] top-level scope
+       @ ~/main.jl:102
+   [437] include(mod::Module, _path::String)
+       @ Base ./Base.jl:309
+   [438] exec_options(opts::Base.JLOptions)
+       @ Base ./client.jl:344
+   [439] _start()
+       @ Base ./client.jl:577
+in expression starting at /tmp/tmp.IQEnxjlkDl/main.jl:101

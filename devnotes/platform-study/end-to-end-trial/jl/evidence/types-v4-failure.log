@@ -1,0 +1,13 @@
+ERROR: LoadError: AssertionError: all((==)(0.02premium), values(a)) && count((==)(0.0), values(b)) == 2
+Stacktrace:
+ [1] top-level scope
+   @ ~/diagnostics.jl:59
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:309
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [4] _start()
+   @ Base ./client.jl:577
+in expression starting at /tmp/tmp.gWPaZNUuC4/diagnostics.jl:59
+original world=39689 method=renamed_charge(policy::Main.NativeCells.LoopPolicy, x::Float64) @ Main.Probe ~/bind.jl:43 inferred=Any[Float64] results=Dict{Tuple{Int64, Bool, Float64}, Float64}((9007199254740992, 1, 19324.641075617797) => 386.49282151235593, (9007199254740993, 1, 19324.641075617797) => 386.49282151235593, (9007199254740992, 0, 19324.641075617797) => 386.49282151235593, (9007199254740993, 0, 19324.641075617797) => 386.49282151235593)
+mixed world=39691 method=renamed_charge(policy::Main.NativeCells.LoopPolicy, x::Float64) @ Main.Probe ~/bind.jl:43 inferred=Any[Float64] results=Dict{Tuple{Int64, Bool, Float64}, Float64}((9007199254740992, 1, 19324.641075617797) => 386.49282151235593, (9007199254740993, 1, 19324.641075617797) => 386.49282151235593, (9007199254740992, 0, 19324.641075617797) => 386.49282151235593, (9007199254740993, 0, 19324.641075617797) => 386.49282151235593)
