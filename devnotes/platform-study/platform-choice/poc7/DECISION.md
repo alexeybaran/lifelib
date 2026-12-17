@@ -6,10 +6,10 @@ Keep the incumbent in production. No challenger qualifies for selection. None ha
 
 | Route | Positive reports passed | Expected refusals verified | Missing |
 |---|---:|---:|---:|
-| Python | 24 | 4 | 94 |
+| Python | 84 | 4 | 34 |
 | C# | 118 | 4 | 0 |
-| Julia | 9 | 0 | 113 |
-| Total | 151 | 8 | 207 |
+| Julia | 42 | 0 | 80 |
+| Total | 244 | 8 | 114 |
 
 The two C# V-invalid exceptions were indirect. The first inspection classified both as failed. Reinspection checked the single guard change from the passing amount2-2 control, source and image identities, and the absence of a published report. In the scheduled worker, the changed branch calls the Premiums reader at month −1 and that reader throws on negative months. In recursion the stack runs from Expenses through Premiums to an invalid negative scenario month. See trial.py, evidence/attempts.jsonl and evidence/runs.jsonl. This establishes rejection for these inputs. It leaves the quality of the diagnostic and rollback as separate issues.
 
@@ -20,12 +20,16 @@ The two C# V-invalid exceptions were indirect. The first inspection classified b
 * J progressed past the earlier unsupported subaccount key, bounded month and quarterly recurrence. Ignoring calls inside month arguments caused an unscheduled anniversary read. Treating a returning guard as applying to its body produced a bounds failure. The corrected planner visited the argument and limited the guarded treatment to the continuation. Both edited VA scheduled workers passed on the shipped and alternate books using the same loaded function per revision. See evidence/attempts.jsonl for earlier failures.
 * P and C checked all seven ULSG cases in both modes. These are separate development invocations. S-restore establishes output equality with the base in a new invocation. The independent two-model test in evidence/session7.jsonl also restores an inherited grace reference and helper edit in live modelx. Atomic native service restoration is outstanding.
 
+## Portfolio evidence
+
+The benchmark-width grid in portfolio.csv separates the two sides of each build. It includes a full set of shipped C# reports and matched controls, the six C++ controls and six C++ candidates. The compiled MYGA base processed 11,200 policies with four worker processes. This was an integration test during concurrent development. It provides no matched speed estimate. The checked-session probe demonstrated atomic publication, rejection of superseded work and restoration on saved reports. An interrupted native projection and an independent blind evaluation remain open.
+
 ## Remaining gates
 
 | Gate | Decision blocker |
 |---|---|
 | G1 | Missing primary slots in coverage.csv, incomplete adversarial and held-out trials, and incomplete session and rollback evidence. |
-| G2 | Live modelx is the P recursive screen. The required accelerated demand path is outstanding. Native checked reports and the earlier MYGA release configuration have separate scopes. |
+| G2 | Live modelx is the P recursive screen. The separate mx2cy path has compiled and validated the MYGA base and transfer. Remaining products and compiled demand proofs are open. Native checked reports and the earlier MYGA release configuration have separate scopes. |
 | G3 | All 72 W1/W4 and 18 W8 comparisons remain unresolved. The host has four CPUs of quota. The full matched control suite, timing campaign and confirmation are outstanding. No historical rate enters the grid. |
 | G4 | The production dependency closure, E1–E8 allocation, pre-cleanup and finalist reduction trials, common optimization transfers and independent human replay are outstanding. |
 

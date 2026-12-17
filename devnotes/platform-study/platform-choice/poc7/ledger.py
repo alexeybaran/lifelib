@@ -69,6 +69,7 @@ def sources():
     gpu='gpu-pilot/'
     def unit(route,file,*ranges):
         return route,file,(STUDY/file).read_text(),ranges,''
+    yield unit('P','platform-choice/poc7/bookcheck.py',(1,'E6'))
     yield unit('P','platform-choice/p/normalize.py',(1,'E3'))
     yield unit('P','platform-choice/p/run.py',(1,'X'),(99,'E1'),(114,'E3'),(129,'E8'),(168,'E7'),(190,'E8'),(203,'X'))
     yield unit('P','end-to-end-trial/py/compiler.py',(1,'E3'),(59,'E2'),(66,'X'),(84,'E2'))

@@ -1,0 +1,26 @@
+--- a/platform-choice/p/normalize.py
++++ b/platform-choice/p/normalize.py
+@@ -14,5 +14,8 @@
+         # otherwise can drop the guard's else branch during inlining.
+-        if (f.body and isinstance(f.body[0], ast.If)
+-                and len(f.body[0].body) == 1 and isinstance(f.body[0].body[0], ast.Raise)):
+-            guard = f.body[0]
++        match f.body:
++            case [ast.If(body=[ast.Raise()]) as guard, *_]:
++                pass
++            case _:
++                guard = None
++        if guard is not None:
+             tail = guard.orelse + f.body[1:]
+@@ -23,6 +26,7 @@
+             for branch in reversed(tail[:-1]):
+-                if not (isinstance(branch, ast.If) and not branch.orelse
+-                        and len(branch.body) == 1 and isinstance(branch.body[0], ast.Return)):
+-                    raise ValueError(f'{name}: unsupported partial branch')
+-                value = ast.IfExp(branch.test, branch.body[0].value, value)
++                match branch:
++                    case ast.If(test, [ast.Return(answer)], []):
++                        value = ast.IfExp(test, answer, value)
++                    case _:
++                        raise ValueError(f'{name}: unsupported partial branch')
+             f.body = [guard, ast.Return(value)]

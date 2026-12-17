@@ -1,0 +1,30 @@
+{
+  "added": 11,
+  "after": 42,
+  "amended": "66f06fc25a869aa02c392ca220b6bbb8200fd400d6169cef563a882810e93999",
+  "baseline": "71128aaad5974c7e304436279592a3db21c7050e7ef17f5f8751f0208b372fe6",
+  "before": 38,
+  "file": "platform-choice/p/normalize.py",
+  "removed": 7,
+  "results": {
+    "V-current-fee": {
+      "discrete": "88bf8a3cccc29460e4d05a2f911c9eaa20f167bcc56e02b5295c68ac7a39ccf9",
+      "flags": "d81bfb50e59a9abbe66f6ae0c6b45c7b9c0bc6eead2cf982118ac4d62b6ffeda",
+      "ids": "f438d137e46ee8a21baec8c45ced9337cf61b424c2fd7e22d4257060382e90cd",
+      "values": "7625a8acce8a58f5c6c3b13dd7fb3eddc9b7ad1730768e47c7046002e00fe507"
+    },
+    "V-elif": {
+      "discrete": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322",
+      "flags": "d81bfb50e59a9abbe66f6ae0c6b45c7b9c0bc6eead2cf982118ac4d62b6ffeda",
+      "ids": "f438d137e46ee8a21baec8c45ced9337cf61b424c2fd7e22d4257060382e90cd",
+      "values": "91f2bdadd0e718d6e94e6b851a5ff9429c34995ba048e4c67549ed2bc05e69c1"
+    },
+    "V-guard-year": {
+      "discrete": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322",
+      "flags": "d81bfb50e59a9abbe66f6ae0c6b45c7b9c0bc6eead2cf982118ac4d62b6ffeda",
+      "ids": "f438d137e46ee8a21baec8c45ced9337cf61b424c2fd7e22d4257060382e90cd",
+      "values": "86a0ee8226ea72ed0b4a394b1f63ffee5fde276ab2f8e4c144db24bbcc51dae4"
+    }
+  },
+  "route": "P"
+}

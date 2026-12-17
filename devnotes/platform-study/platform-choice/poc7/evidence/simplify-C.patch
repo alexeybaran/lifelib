@@ -1,0 +1,19 @@
+--- a/native-performance-recovery/cs/Runtime.cs
++++ b/native-performance-recovery/cs/Runtime.cs
+@@ -56,12 +56,8 @@
+     public readonly Slot<K,V>[] Ring=new Slot<K,V>[size];
+-    readonly Dictionary<K,V> values=new();
+-    readonly HashSet<K> active=new();
+-    long stamp;
++    readonly SparseMemo<K,V> entries = new();
+     public V Sparse(long epoch,K key,Func<V> compute)
+     {
+-        if(epoch!=stamp) { values.Clear(); active.Clear(); stamp=epoch; }
+-        if(values.TryGetValue(key,out var value)) return value;
+-        if(!active.Add(key)) throw new InvalidOperationException("Cycle at "+key);
+-        try { return values[key]=compute(); }
+-        finally { active.Remove(key); }
++        if(entries.TryRead(epoch,key,out var value)) return value;
++        try { value=compute(); entries.Set(key,value); return value; }
++        catch { entries.Cancel(key); throw; }
+     }

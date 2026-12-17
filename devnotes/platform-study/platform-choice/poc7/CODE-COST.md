@@ -26,7 +26,7 @@ The new spans.csv and components.json cover the specific sources listed in ledge
 
 | Observed subset | Python | C# | Julia |
 |---|---:|---:|---:|
-| E1–E8 combined | 2,623 | 1,236 | 1,190 |
+| E1–E8 combined | 2,642 | 1,236 | 1,190 |
 | MYGA M / A | 584 / 0 | 1,240 / 271 | 892 / 120 |
 | VA M / A | 1,078 / 0 | 2,108 / 384 | 1,562 / 156 |
 | ULSG M / A | 547 / 0 | 1,189 / 274 | 860 / 109 |

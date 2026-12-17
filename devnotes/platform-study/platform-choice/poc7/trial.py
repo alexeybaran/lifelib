@@ -18,6 +18,7 @@ import screen
 from truth import EXTRA, book_for
 import manifest
 import performance
+import selection
 
 FREEZE = json.loads((HERE/'freeze.json').read_text())
 assert FREEZE['cases'] == manifest.cases
@@ -192,10 +193,20 @@ def report(dest,rows):
         write_csv(dest/'builds.csv',builds)
     receipts = dest/'confirmation.jsonl'
     pairs = [json.loads(line) for line in receipts.read_text().splitlines()] if receipts.exists() else []
-    write_csv(dest/'bench.csv',performance.results(manifest.timing,pairs))
-    write_csv(dest/'score.csv',[dict(route=r,score='',reason='G1-G4 incomplete') for r in manifest.routes])
-    write_csv(dest/'sensitivity.csv',[dict(scenario=k,route=r,score='',status='blocked')
+    bench=performance.results(manifest.timing,pairs)
+    write_csv(dest/'bench.csv',bench)
+    packets=selection.reviewed_packets(dest)
+    scores,scenarios=selection.decisions(coverage,bench,pairs,packets)
+    write_csv(dest/'score.csv',[dict(route=r,score=scenarios.get('Default',{}).get(r,''),
+              reason='eligible' if r in scores else 'G1-G4 incomplete') for r in manifest.routes])
+    write_csv(dest/'sensitivity.csv',[dict(scenario=k,route=r,score=scenarios.get(k,{}).get(r,''),
+              status='eligible' if r in scores else 'blocked')
               for k in FREEZE['weights'] for r in manifest.routes])
+    if scores:
+        for build in builds:
+            if build['route'] in scores:
+                build.update(qualified=True,engine=packets[build['route']]['E'])
+        write_csv(dest/'builds.csv',builds)
     for route in manifest.routes:
         print(route,manifest.Counter(x['status'] for x in coverage if x['route']==route))
 
@@ -212,7 +223,7 @@ if __name__=='__main__':
     root.mkdir(exist_ok=True,parents=True)
     if args.stage=='score':
         report(root,[json.loads(line) for line in (root/'runs.jsonl').read_text().splitlines()])
-        sys.exit(2)
+        sys.exit(0 if all(r['status']=='eligible' for r in csv.DictReader((root/'sensitivity.csv').open())) else 2)
     if args.stage=='verify':
         done=set()
         def visit(route,case,mode):

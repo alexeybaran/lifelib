@@ -178,3 +178,45 @@ class Campaign(unittest.TestCase):
                 self.assertEqual(ret['x']['b']['c']['a']['name'],'grace_mth')
             ret['x']=ret['x']['a']
             self.assertEqual(plan,original)
+
+class Selection(unittest.TestCase):
+    def test_scoring(self):
+        import selection as s
+        self.assertEqual(s.size_award({'C':3000,'J':4500}),{'C':15,'J':10})
+        self.assertEqual(s.size_award({'C':0,'J':4500}),{'C':15,'J':0})
+        with self.assertRaises(ValueError):
+            s.size_award({'P':None})
+        self.assertEqual(s.interactive([[t]*5 for _,t in s.TARGETS]),15)
+        self.assertEqual(s.interactive([[2*t]*5 for _,t in s.TARGETS]),7.5)
+        for weights in s.performance.RULES['weights'].values():
+            self.assertEqual(s.weighted(s.MAXIMA,weights),100)
+        self.assertEqual(s.crossover([25,0,0,0,0,0],[0,20,15,20,10,10]),50)
+        self.assertEqual(s.decisions([],[],[],{'C':{'gates':{'G1':False}}}),({},{}))
+        rows=[dict(x,status='pass') for x in manifest.checks]
+        bench=[dict(x,status='confirmed',lower=1,pairs=20) for x in manifest.timing]
+        packet={'C':{'gates':dict.fromkeys(['G1','G2','G3','G4'],True)}}
+        self.assertEqual(s.decisions(rows,bench,[],packet),({},{}))
+        for row in rows:
+            if row['expected']=='reject':
+                row['status']='refused'
+        for row in bench:
+            row['lower']=.99
+        self.assertEqual(s.decisions(rows,bench,[],packet),({},{}))
+
+class PositionDomain(unittest.TestCase):
+    def test_width(self):
+        import numpy as np
+        import shutil
+        import tempfile
+        from bookcheck import positions
+        source=Path(__file__).resolve().parents[2]/'round2/va-inputs'
+        with tempfile.TemporaryDirectory() as folder:
+            book=Path(folder)/'book'
+            shutil.copytree(source,book)
+            positions(book)
+            path=book/'data/fund_sub_count.bin'
+            data=np.fromfile(path,'<i8')
+            data[1]=10
+            data.tofile(path)
+            with self.assertRaisesRegex(ValueError,'unsupported subaccount width'):
+                positions(book)

@@ -77,3 +77,32 @@ def check():
 
 if __name__=='__main__':
     check()
+
+
+def portfolio():
+    import hashlib
+    with (HERE/'portfolio.csv').open() as f:
+        rows=list(csv.DictReader(f))
+    expected=[(s,side) for s in trial.manifest.timing if s['workers']==1 for side in 'HF']
+    raw={hashlib.sha256(line.encode()).hexdigest():json.loads(line)
+         for line in (RAW/'portfolio.jsonl').read_text().splitlines()}
+    for row,(spec,side) in zip(rows,expected,strict=True):
+        require(row['side']==side and all(row[k]==str(spec[k]) for k in ('route','case','mode','fields')),spec)
+        if row['status']=='missing':
+            require(not row['receipt'] and not row['artifact'],spec)
+            continue
+        record=raw.pop(row['receipt'])
+        require(row['status']=='pass' and all(record[k]==row[k] for k in ('route','case','mode','side')),row)
+        report=record['report']
+        checks=report['checked']
+        points,months={'myga':(14,495),'va':(23,735),'ulsg':(9,757)}[spec['product']]
+        require(int(row['values'])==checks['values']==points*months*spec['fields'],spec)
+        require(not checks['strict_errors'] and checks['max_abs_error']==float(row['max_abs_error']),spec)
+        require(report['artifact']==row['artifact'] and len(row['artifact'])==64,spec)
+        if 'runs_s' in report:
+            trial.performance.passes(report)
+    require(not raw,'unmatched portfolio receipts')
+
+
+if __name__=='__main__':
+    portfolio()

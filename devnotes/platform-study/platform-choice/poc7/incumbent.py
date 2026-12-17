@@ -192,6 +192,17 @@ def execute(root,case,side,action,workers):
         (work/'identity.json').write_text(json.dumps(hashes,sort_keys=True))
         return
     identity=work/'identity.json'
+    artifact=controls.digest(identity)
+    if side=='F':
+        origin=root/'screen/P'/case
+        for mode in ('cpu','recursive'):
+            if (work/'effective.json').read_bytes()!=(origin/mode/'artifacts/effective.json').read_bytes():
+                raise ValueError('stale compiled source')
+    if action=='timing':
+        prior=[json.loads(line) for line in (root/'incumbent.jsonl').read_text().splitlines()]
+        verified=[r for r in prior if r['case']==case and r['side']==side and r['timing']['book']=='shipped']
+        if not verified or verified[-1]['artifact']!=artifact:
+            raise ValueError('missing shipped verification of this build')
     for name,digest in json.loads(identity.read_text()).items():
         if controls.digest(work/name)!=digest:
             raise ValueError('artifact changed '+name)
@@ -202,7 +213,10 @@ def execute(root,case,side,action,workers):
     shipped=action=='verify'
     book='shipped' if shipped else 'timing'+str(n)
     inputs=work/'pilot-package'/(key+'-inputs')
-    controls.invoke(command+[key,inputs,folder,book,str(workers)],folder,env=env)
+    stamp=controls.invoke(command+[key,inputs,folder,book,str(workers)],folder,env=env)
+    if controls.digest(identity)!=artifact or any(controls.digest(work/name)!=digest
+            for name,digest in json.loads(identity.read_text()).items()):
+        raise ValueError('compiled artifact changed during projection')
     passes=json.loads((folder/'passes.json').read_text())
     if len(set(passes['pids']))!=workers or passes['workers']!=workers:
         raise ValueError('worker mismatch')
@@ -216,7 +230,7 @@ def execute(root,case,side,action,workers):
     timing=json.loads((folder/f'timing_{key}.json').read_text())
     if timing['n_projection_items']!=(len(expected) if shipped else n):
         raise ValueError('policy count')
-    result=dict(passes,artifact=controls.digest(identity),verified_artifact=controls.digest(identity),
+    result=dict(passes,stamp=stamp,artifact=artifact,verified_artifact=artifact,
                 verified_output=checked['output_sha256'],flags=0,checked=checked,timing=timing,
                 case=case,side=side,gather=env['P7_GATHER'])
     controls.append(root/'incumbent.jsonl',result)

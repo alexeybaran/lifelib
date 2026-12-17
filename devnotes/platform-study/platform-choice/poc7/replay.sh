@@ -33,6 +33,11 @@ case "$action" in
     fi
     python "$here/trial.py" verify "$RUN" "$@" ;;
   collect|score) python "$here/trial.py" "$action" "$RUN" "$@" ;;
+  simplify) source "$here/runtime.sh"; python "$here/simplify.py" "$@" ;;
+  safety)
+    python "$here/safety.py" > "$RUN/safety7.jsonl"
+    python "$here/adjacent.py" > "$RUN/adjacent.jsonl"
+    python "$p6/eval/boundary.py" "$RUN" > "$RUN/boundary7.jsonl" ;;
   faults)
     python "$here/probe_va.py" --allow-changes > "$RUN/after-preview.json"
     python "$here/probe_va.py" --allow-changes --release > "$RUN/after-release.json"
@@ -48,9 +53,12 @@ case "$action" in
   incumbent) source "$here/runtime.sh"; python "$here/incumbent.py" "$@" ;;
   all)
     status=0
-    for stage in preflight reference verify faults profile bench session package audit score; do
+    for stage in preflight reference verify faults safety profile session package audit score; do
         bash "$here/replay.sh" "$stage" || status=2
     done
+    bash "$here/replay.sh" incumbent setup || exit 2
+    bash "$here/replay.sh" bench prepare || exit 2
+    bash "$here/replay.sh" bench screen --resume || status=2
     exit "$status" ;;
   *) echo "Unknown stage $action" >&2; exit 64 ;;
 esac

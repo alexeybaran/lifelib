@@ -212,6 +212,10 @@ def run(case, mode, dest):
     if os.getenv('P7_BOOK'):
         book = Path(os.environ['P7_BOOK'])
         schema = e.read(book / 'results.json')
+    if name == 'va':
+        sys.path.insert(0,str(STUDY/'platform-choice/poc7'))
+        from bookcheck import positions
+        positions(book)
     model = mx.new_model()
     p = live(model, book, case)
     cells, original = capture(p, stage, artifacts)

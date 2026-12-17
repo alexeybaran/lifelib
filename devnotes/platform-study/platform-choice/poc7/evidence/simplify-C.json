@@ -1,0 +1,30 @@
+{
+  "added": 4,
+  "after": 81,
+  "amended": "226eb2b384534051b35c743299e94af1c90537e9de8dcbdd670d03c8386340c6",
+  "baseline": "c429837f0d15ce55fe45e6c70ecfa18010da4d582499b496ee7057cb02d2535b",
+  "before": 85,
+  "file": "native-performance-recovery/cs/Runtime.cs",
+  "removed": 8,
+  "results": {
+    "amount2-2": {
+      "discrete": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322",
+      "flags": "d81bfb50e59a9abbe66f6ae0c6b45c7b9c0bc6eead2cf982118ac4d62b6ffeda",
+      "ids": "f438d137e46ee8a21baec8c45ced9337cf61b424c2fd7e22d4257060382e90cd",
+      "values": "210e8d57f13a198d33f01644eb4bd25952065dbc8c0cb15bab1eddb6bf7ec25f"
+    },
+    "myga-base": {
+      "discrete": "e069394c5072d7537b32ef241cafe107e0f4e436191c1b931d039c87c5b420ef",
+      "flags": "b5fdab78d8947eacc864bfeecb4d2100780e5afe1cd8efafb124887913ac49fa",
+      "ids": "1d66f36233864e677455befca4c2f943c5b2ddb1b464b47517900083e8200d73",
+      "values": "0fd24ac475b4a78f23caf11ba5267a0187adc875913caf63caaefe1062d212b1"
+    },
+    "ulsg-base": {
+      "discrete": "463663fed65d3731ad7d71a2a0f56738ffec7bd27af36408acf79e23fb390fb4",
+      "flags": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+      "ids": "ceb56e57db5af8695e2e81ff43946339e01802cd523f8472c10a67bda25a22e0",
+      "values": "69e6ff243f220f0c82784155f11becaaac52d73121009007722644824d326d49"
+    }
+  },
+  "route": "C"
+}
