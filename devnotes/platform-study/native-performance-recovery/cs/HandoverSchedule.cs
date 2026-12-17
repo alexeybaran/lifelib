@@ -95,7 +95,9 @@ internal sealed partial class ScheduledEmitter
                     Semantic.Compilation.GetTypeByMetadataName(typeof(PolicyProjection).FullName!)))));
         var safe = RecursiveInline.Prove(Semantic,candidates,wide:true,turbo:false);
         var constants = new Dictionary<string,MethodDeclarationSyntax>();
-        var calls = ordered.Select(p => p.Method).Distinct().SelectMany(m =>
+        var callers = ordered.Select(p => p.Method);
+        if (pilotReplay) callers = callers.Concat(pure.Where(IsMonthly));
+        var calls = callers.Distinct().SelectMany(m =>
             m.DescendantNodes().OfType<InvocationExpressionSyntax>()).Where(c =>
                 c.Expression is IdentifierNameSyntax && c.ArgumentList.Arguments.Count == 0);
         foreach (var group in calls.GroupBy(c => ((IdentifierNameSyntax)c.Expression).Identifier.ValueText))
@@ -571,9 +573,12 @@ internal sealed partial class ScheduledEmitter
             var inputs = new SortedDictionary<int,Phase>();
             var lags = new SortedDictionary<(int Id,int Lag),Phase>();
             var calls = formula.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Where(c => c.HasAnnotations(FixedRead) || c.HasAnnotations(PowerSite));
+                .Where(c => c.HasAnnotations(FixedRead) || c.HasAnnotations(PowerSite) ||
+                    pilotReplay && c.HasAnnotations(PilotDemand));
             var lowered = formula.ReplaceNodes(calls, (before,after) =>
             {
+                if (before.HasAnnotations(PilotDemand))
+                    return PilotInvocation(after,before.GetAnnotations(PilotDemand).Single().Data!);
                 if (before.HasAnnotations(PowerSite))
                 {
                     string field = $"hotPower{powers++}";

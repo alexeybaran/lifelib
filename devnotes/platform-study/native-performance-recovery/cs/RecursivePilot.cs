@@ -181,6 +181,32 @@ internal static class RecursivePilot
         }
         string expression = memo == "MemoL" && type == "bool" ? $"{compute} ? 1L : 0L" : compute;
         string result = memo == "MemoL" && type == "bool" ? "__memo != 0" : "__memo";
+        // Match the toolkit hit path. Keep cold sparse indices, reserved
+        // values and cycle handling out of the inlined lookup. MemoF/L/F2
+        // use unsigned array bounds on Int64 offsets, including negatives.
+        if (sentinel)
+        {
+            code.AppendLine($$"""
+                [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+                {{signature}}
+                {
+                    if (!m_{{name}}.TryGet({{indices}},out var __memo))
+                        return Fill_{{name}}({{arguments}});
+                    {{hit}}
+                    return {{result}};
+                }
+                private {{type}} Fill_{{name}}{{method.ParameterList}}
+                {
+                    {{range}}
+                    {{reservedHit}}
+                    {{miss}}
+                    var __memo = {{expression}};
+                    {{reservedSet}}m_{{name}}.Set({{indices}},__memo);
+                    return {{result}};
+                }
+                """);
+            return;
+        }
         code.AppendLine($$"""
             {{signature}}
             {

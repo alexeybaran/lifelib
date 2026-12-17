@@ -85,3 +85,97 @@ end
         end
     end
 end
+
+# Fixed selectors share a slot even across nested calls. An index passed
+# through a generic parameter stays dynamic after schedule expansion.
+const REPLAY_NESTED = """
+module NestedFixture
+using ..NativeCells
+struct Refs
+    LEFT::Int
+    RIGHT::Int
+end
+struct Data
+    rate::Float64
+end
+@cells begin
+    @cell function proj_len()::Int
+        return 4
+    end
+    @cell function point_id()::Int
+        return idx
+    end
+    @cell function by_year(year)::Float64
+        n = year + 1
+        if n <= 0
+            error("invalid year")
+        end
+        return Float64(n)
+    end
+    @cell function factor(t)::Float64
+        return by_year(fld(t,2))
+    end
+    @cell function period(t)::Int
+        return fld(t,2)
+    end
+    @cell function derived_lookup(t)::Float64
+        return by_year(period(t))
+    end
+    @cell function constant_factor(t)::Float64
+        return by_year(0)
+    end
+    @cell function rate_at(t, key)::Float64
+        if t < 0
+            error("invalid month")
+        end
+        return 10.0 * key + t + data.rate
+    end
+    @cell function nested(t)::Float64
+        return rate_at(t, LEFT) + rate_at(t, RIGHT) + rate_at(t + 1, 7)
+    end
+    @cell function aggregate(t)::Float64
+        return nested(t) + factor(t) + constant_factor(t)
+    end
+    @cell function accumulated(t, i)::Float64
+        prior = t == 0 ? 0.0 : accumulated(t - 1, i)
+        return prior + rate_at(t, i)
+    end
+    @cell function output(t)::Float64
+        return aggregate(t) + accumulated(t, 3) + accumulated(t, 4)
+    end
+end
+end
+"""
+
+@testset "Nested lazy guards and selector identity" begin
+    m = build_model(REPLAY_NESTED,"","nested.jl"; recursive=false)
+    Base.invokelatest() do
+        memo = Dict{Tuple{Symbol,Tuple},Bool}()
+        @test !replay_raises(m.DEFINITIONS,:constant_factor,memo)
+        @test !replay_raises(m.DEFINITIONS,:derived_lookup,memo)
+        @test replay_raises(m.DEFINITIONS,:factor,memo)
+        @test replay_raises(m.DEFINITIONS,:aggregate,memo)
+        code, make = scheduled_report(m,[["output"]],[],m.Data(0.25),m.Refs(1,1),4)
+        Core.eval(m,code)
+        Base.invokelatest() do
+            # The shifted read (7) and the forwarded keys (3,4) stay uncached.
+            @test m.REPLAY_MONTH_CACHED == (Instance(:aggregate,()), Instance(:factor,()),
+                                            Instance(:nested,()), Instance(:rate_at,(1,)))
+            p = make()
+            v = zeros(4,1,1)
+            for (right,rate) in ((1,0.25),(2,0.5),(1,0.75))
+                # RIGHT and LEFT coincide at generation, then diverge.
+                p.assumptions = m.Refs(1,right)
+                p.data = m.Data(rate)
+                m.report!(p,v,zeros(Int,4,0,1),zeros(Int,1),1,0)
+                for t in 0:3
+                    at(u,k) = 10.0*k + u + rate
+                    current = at(t,1) + at(t,right) + at(t+1,7) + fld(t,2) + 2
+                    history = sum(at(u,3)+at(u,4) for u in 0:t)
+                    @test v[t+1,1,1] == current + history
+                end
+            end
+            @test p.recoveries == 0
+        end
+    end
+end

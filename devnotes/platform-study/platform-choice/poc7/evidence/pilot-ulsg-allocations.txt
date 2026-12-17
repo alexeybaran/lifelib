@@ -1,0 +1,15 @@
+"String pyround@NativeCells.jl:227 <- macro expansion@ulsg.jl:510 <- macro expansion@main.jl:530 <- __coi_rate@NativeCells.jl:670 <- coi_rate@NativeCells.jl:508" => 79195
+"String pyround@NativeCells.jl:227 <- macro expansion@ulsg.jl:517 <- macro expansion@main.jl:530 <- __sg_coi_rate@NativeCells.jl:670 <- sg_coi_rate@NativeCells.jl:508" => 77847
+"Vector{UInt8} pyround@NativeCells.jl:227 <- macro expansion@ulsg.jl:517 <- macro expansion@main.jl:530 <- __sg_coi_rate@NativeCells.jl:670 <- sg_coi_rate@NativeCells.jl:508" => 8640
+"Vector{UInt8} pyround@NativeCells.jl:227 <- macro expansion@ulsg.jl:510 <- macro expansion@main.jl:530 <- __coi_rate@NativeCells.jl:670 <- coi_rate@NativeCells.jl:508" => 8064
+"Memory{UInt8} pyround@NativeCells.jl:227 <- macro expansion@ulsg.jl:517 <- macro expansion@main.jl:530 <- __sg_coi_rate@NativeCells.jl:670 <- sg_coi_rate@NativeCells.jl:508" => 6216
+"Memory{UInt8} pyround@NativeCells.jl:227 <- macro expansion@ulsg.jl:510 <- macro expansion@main.jl:530 <- __coi_rate@NativeCells.jl:670 <- coi_rate@NativeCells.jl:508" => 5712
+"Profile.Allocs.BufferType _grow2!@NativeCells.jl:157 <- slot!@NativeCells.jl:142 <- space_slot!@main.jl:262 <- sg_pp_at@NativeCells.jl:520 <- macro expansion@ulsg.jl:707" => 4096
+"Profile.Allocs.BufferType _grow1!@NativeCells.jl:128 <- slot!@NativeCells.jl:112 <- space_slot!@main.jl:262 <- coi_pp@NativeCells.jl:504 <- macro expansion@ulsg.jl:604" => 2048
+"Memory{Float64} _grow1!@NativeCells.jl:128 <- slot!@NativeCells.jl:112 <- space_slot!@main.jl:262 <- coi_rate@NativeCells.jl:504 <- macro expansion@ulsg.jl:525" => 1040
+"Memory{Float64} _grow1!@NativeCells.jl:119 <- slot!@NativeCells.jl:112 <- space_slot!@main.jl:262 <- mth_deduction_forgone_pp@NativeCells.jl:504 <- evalq@main.jl:765" => 528
+"Main.NativeCells.Cells.Cache1{Float64, Float64} Cache1@NativeCells.jl:63 <- Cache1@NativeCells.jl:68 <- ProjectionItem@NativeCells.jl:619 <- space_item@NativeCells.jl:724 <- macro expansion@main.jl:799" => 48
+"Vector{Float64} _grow1!@NativeCells.jl:128 <- slot!@NativeCells.jl:112 <- space_slot!@main.jl:262 <- wd_fee_pp@NativeCells.jl:504 <- macro expansion@ulsg.jl:613" => 32
+"Main.NativeCells.Cells.Cache0{Float64} Cache0@NativeCells.jl:37 <- ProjectionItem@NativeCells.jl:619 <- space_item@NativeCells.jl:724 <- macro expansion@main.jl:799" => 32
+"Vector{Int8} Cache1@NativeCells.jl:68 <- ProjectionItem@NativeCells.jl:619 <- space_item@NativeCells.jl:724 <- macro expansion@main.jl:799" => 32
+"Vector{Float64} _grow1!@NativeCells.jl:128 <- slot!@NativeCells.jl:112 <- space_slot!@main.jl:262 <- expenses@NativeCells.jl:504 <- evalq@main.jl:765" => 32

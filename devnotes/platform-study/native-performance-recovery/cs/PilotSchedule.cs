@@ -13,6 +13,7 @@ namespace NativeStudy;
 internal sealed partial class ScheduledEmitter
 {
     private readonly bool pilotReplay = Environment.GetEnvironmentVariable("CS_PILOT_REPLAY") == "1";
+    private const string PilotDemand = "Bound lazy pilot call";
     private readonly List<int> pilotOffsets = [];
     private readonly SortedDictionary<int,int> pilotRings = [];
     private readonly HashSet<MethodDeclarationSyntax> pilotPure = [], pilotLazy = [];
@@ -88,7 +89,8 @@ internal sealed partial class ScheduledEmitter
         if (!pilotPure.Contains(method) || !pilotLazy.Contains(method) && offset is <= 0 ||
             call.Expression is not IdentifierNameSyntax ||
             call.ArgumentList.Arguments.Any(a => a.NameColon != null) ||
-            method.ParameterList.Parameters.Any(p => p.Type?.ToString() != "long") || !IsDirect(method))
+            method.ParameterList.Parameters.Any(p => p.Type?.ToString() != "long" || p.Default != null) ||
+            method.DescendantTokens().Any(t => t.ValueText == "__pilot") || !IsDirect(method))
             return null;
         if (!pilotFunctions.TryGetValue(method,out int id))
             pilotFunctions.Add(method,id = pilotFunctions.Count);
@@ -99,7 +101,13 @@ internal sealed partial class ScheduledEmitter
         return $"PilotCached{id}";
     }
 
-    private void EmitPilotFunctions(StringBuilder source)
+    private static InvocationExpressionSyntax PilotInvocation(InvocationExpressionSyntax call,string name) =>
+        call.WithExpression(SyntaxFactory.IdentifierName(name).WithTriviaFrom(call.Expression))
+            .AddArgumentListArguments(SyntaxFactory.Argument(SyntaxFactory.IdentifierName("__pilot"))
+                .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword).WithTrailingTrivia(SyntaxFactory.Space)));
+
+    private void EmitPilotFunctions(StringBuilder source, Dictionary<string,MethodDeclarationSyntax> constants,
+        SortedSet<string> used)
     {
         // Rebind calls from pure bodies in function context, never against
         // the current state slots. Only literal reads of this month can hit
@@ -109,12 +117,21 @@ internal sealed partial class ScheduledEmitter
             var method = pilotFunctions.Single(entry => entry.Value == i).Key;
             var formula = method.ReplaceNodes(method.DescendantNodes().OfType<InvocationExpressionSyntax>(), (old,call) =>
             {
-                if (Target(old) is not { } target || !pilotLazy.Contains(target) ||
-                    PilotFunction(old,target,null) is not { } name) return call;
-                return call.WithExpression(SyntaxFactory.IdentifierName(name).WithTriviaFrom(call.Expression));
+                if (Target(old) is not { } target) return call;
+                // The pilot emits the transitive closure of pure callees.
+                // Their time argument can differ from the current tick, so
+                // reuse only the policy constants, never a monthly slot.
+                if (call.Expression is IdentifierNameSyntax id && call.ArgumentList.Arguments.Count == 0 &&
+                    constants.TryGetValue(id.Identifier.ValueText,out var invariant) && invariant == target)
+                {
+                    used.Add(id.Identifier.ValueText);
+                    return SyntaxFactory.ParseExpression($"__pilot.k_{id.Identifier.ValueText}").WithTriviaFrom(call);
+                }
+                return PilotFunction(old,target,null) is { } name ? PilotInvocation(call,name) : call;
             });
             source.AppendLine(formula.WithAttributeLists(default)
                 .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword).WithTrailingTrivia(SyntaxFactory.Space)))
+                .AddParameterListParameters(SyntaxFactory.ParseParameterList("(ref PilotState __pilot)").Parameters.Single())
                 .WithIdentifier(SyntaxFactory.Identifier($"PilotPure{i}")).ToFullString());
         }
         foreach (var (method,id) in pilotFunctions.Where(p => pilotCached.Contains(p.Key)))
@@ -123,12 +140,12 @@ internal sealed partial class ScheduledEmitter
             var keys = method.ParameterList.Parameters.Skip(1).Select(p => p.Identifier.Text).ToArray();
             string args = string.Concat(keys.Select(k => $", {k}"));
             string parameters = string.Concat(keys.Select(k => $", long {k}"));
-            string changed = string.Concat(keys.Select((k,i) => $" || pilotState.lk{id}_{i} != {k}"));
-            source.AppendLine($"private {type} PilotCached{id}(long month{parameters}) {{");
-            source.AppendLine($"if (month < 0 || pilotState.lt{id} != month{changed}) {{");
-            source.AppendLine($"pilotState.lv{id} = PilotPure{id}(month{args});");
-            for (int i=0;i<keys.Length;i++) source.AppendLine($"pilotState.lk{id}_{i} = {keys[i]};");
-            source.AppendLine($"pilotState.lt{id} = month; }} return pilotState.lv{id}; }}");
+            string changed = string.Concat(keys.Select((k,i) => $" || __pilot.lk{id}_{i} != {k}"));
+            source.AppendLine($"private {type} PilotCached{id}(long month{parameters},ref PilotState __pilot) {{");
+            source.AppendLine($"if (month < 0 || __pilot.lt{id} != month{changed}) {{");
+            source.AppendLine($"__pilot.lv{id} = PilotPure{id}(month{args},ref __pilot);");
+            for (int i=0;i<keys.Length;i++) source.AppendLine($"__pilot.lk{id}_{i} = {keys[i]};");
+            source.AppendLine($"__pilot.lt{id} = month; }} return __pilot.lv{id}; }}");
         }
     }
 
@@ -172,7 +189,7 @@ internal sealed partial class ScheduledEmitter
     {
         int head = ordered.Max(p => p.Delay);
         int tail = ordered.Max(p => p.Delay + p.Tail);
-        EmitPilotFunctions(source);
+        EmitPilotFunctions(source,constants,used);
         source.AppendLine("private struct PilotState { public long row, length;");
         foreach (var (method,id) in pilotFunctions.Where(p => pilotCached.Contains(p.Key)))
         {

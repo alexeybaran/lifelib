@@ -489,7 +489,9 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
             if (plan.pilotReplay && plan.PilotFunction(node,method,offset) is { } function)
             {
                 var call = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
-                return call.WithExpression(SyntaxFactory.IdentifierName(function).WithTriviaFrom(node.Expression));
+                // The checked path must continue to call the original pure
+                // function, even if a speculative policy initializer failed.
+                return call.WithAdditionalAnnotations(new SyntaxAnnotation(PilotDemand,function));
             }
             var keys = args.Skip(1).Select(a => AsLong(Known(((ArgumentSyntax)a.Syntax).Expression))).ToArray();
             var unknown = Enumerable.Range(0, keys.Length).Where(i => keys[i] is null).ToArray();

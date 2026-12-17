@@ -258,6 +258,8 @@ def converter_sources(study):
                ('function replay_loop(','E7'),('function replay_times(','X'))
     yield unit('J',p+'replay_schedule_test.jl',(1,'X'))
     yield unit('CJ',p+'pilot_evidence.py',(1,'X'))
+    yield unit('CJ',p+'test_pilot_evidence.py',(1,'X'))
+    yield unit('J',p+'profile_allocations.jl',(1,'X'))
     yield unit('J',p+'test_pilot_replay.jl',(1,'X'))
     yield unit('J',p+'unary_slot.jl',(1,'E4'))
     yield unit('J',p+'pilot_space.jl',(1,'E4'),('function checked_space_fallback(','E8'),

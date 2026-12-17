@@ -69,12 +69,20 @@ def proof(root, reports, route, case, mode):
     return row
 
 
-def verified_pairs(proofs, pairs):
+def verified_pairs(proofs, pairs, updates=()):
     expected={(r,c,m) for r in ('C','J') for c in csv_audit.CASES for m in csv_audit.MODES}
     by_key={(p['route'],p['case'],p['mode']):p for p in proofs}
     if set(by_key)!=expected or len(proofs)!=len(expected):
         raise ValueError('incomplete or duplicate report')
-    for p in proofs:
+    seen=set()
+    for p in updates:
+        k=(p['route'],p['case'],p['mode'])
+        prev=by_key[k]
+        if k in seen or any(p[f]!=prev[f] for f in ('control','csv','checked')):
+            raise ValueError('incompatible replay update')
+        seen.add(k)
+        by_key[k]=p
+    for p in by_key.values():
         if p['checked']['strict_errors'] or not p['checked']['values']:
             raise ValueError('failed shipped report')
     for row in pairs:
@@ -90,8 +98,8 @@ def render(pairs):
            'Ratios divide control time by candidate time. Values above one favor the candidate. '
            'The cold wall columns include compilation, startup and all passes. '
            'These diagnostics do not count as confirmation.','',
-           '| Route | Case | Mode | Workers | H best s | F best s | Best ratio | Median ratio | H / F wall s |',
-           '|---|---|---|---:|---:|---:|---:|---:|---:|']
+           '| Route | Case | Mode | Workers | H best s | F best s | Best ratio | Median ratio | First ratio | H / F wall s |',
+           '|---|---|---|---:|---:|---:|---:|---:|---:|---:|']
     for row in pairs:
         if row['profile']!='pilot-replay' or row['F']['worker']['driver']!='pilot-replay':
             raise ValueError('wrong profile')
@@ -99,7 +107,7 @@ def render(pairs):
         h,f=row['H'],row['F']
         lines.append(f"| {row['route']} | {row['case']} | {row['mode']} | {row['workers']} | "
                      f"{min(h['runs_s']):.4f} | {min(f['runs_s']):.4f} | {ratio['best']:.4f} | "
-                     f"{ratio['median']:.4f} | {h['stamp']['wall_s']:.2f} / {f['stamp']['wall_s']:.2f} |")
+                     f"{ratio['median']:.4f} | {ratio['first']:.4f} | {h['stamp']['wall_s']:.2f} / {f['stamp']['wall_s']:.2f} |")
     return '\n'.join(lines)+'\n'
 
 
@@ -109,6 +117,8 @@ if __name__=='__main__':
     parser.add_argument('reports',type=Path)
     parser.add_argument('--pairs',action='store_true')
     parser.add_argument('--proofs',type=Path)
+    parser.add_argument('--updates',type=Path)
+    parser.add_argument('--mode',choices=csv_audit.MODES)
     parser.add_argument('--route',choices=['C','J'])
     parser.add_argument('--base',action='store_true')
     args=parser.parse_args()
@@ -116,11 +126,12 @@ if __name__=='__main__':
         pairs=[json.loads(s) for s in (args.reports/'diagnostics.jsonl').read_text().splitlines()]
         if args.proofs:
             proofs=[json.loads(s) for s in args.proofs.read_text().splitlines()]
-            print(verified_pairs(proofs,pairs),end='')
+            updates=[json.loads(s) for s in args.updates.read_text().splitlines()] if args.updates else []
+            print(verified_pairs(proofs,pairs,updates),end='')
         else:
             print(render(pairs),end='')
     else:
         for route in ([args.route] if args.route else ['C','J']):
             for case in (BASE if args.base else csv_audit.CASES):
-                for mode in csv_audit.MODES:
+                for mode in ([args.mode] if args.mode else csv_audit.MODES):
                     print(json.dumps(proof(args.root,args.reports,route,case,mode),sort_keys=True),flush=True)

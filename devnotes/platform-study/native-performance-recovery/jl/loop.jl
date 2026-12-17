@@ -733,14 +733,17 @@ end
 
 # A stateless monthly formula may throw under a guard that varies by
 # month. Follow local assignments to a fixed point and propagate through
-# the acyclic pure graph. Such checks belong at their original call sites.
-function replay_raises(defs, name, memo)
-    haskey(memo,name) && return memo[name]
-    timed = Set([:t])
-    mentions(x) = x isa Symbol ? x in timed : x isa Expr && any(mentions,x.args)
+# the acyclic pure graph. A helper's month-derived argument can be called
+# year, index, etc. The same helper may also receive a constant elsewhere.
+function replay_raises(defs, name, memo, parameters=(:t,))
+    key = (name, parameters)
+    haskey(memo,key) && return memo[key]
+    timed = Set{Symbol}(parameters)
+    mentions(x) = x isa Symbol ? x in timed :
+        x isa Expr && x.head ∉ (:quote,:inert) && any(mentions,x.args)
     function assignments(x)
-        x isa Expr || return
-        if Meta.isexpr(x,:(=),2) && x.args[1] isa Symbol && mentions(x.args[2])
+        x isa Expr && x.head ∉ (:quote,:inert) || return
+        if x.head in (:(=),:(+=),:(-=),:(*=),:(/=)) && x.args[1] isa Symbol && mentions(x.args[2])
             push!(timed,x.args[1])
         end
         foreach(assignments,x.args)
@@ -751,18 +754,27 @@ function replay_raises(defs, name, memo)
         assignments(body)
         length(timed)==n && break
     end
+    # A clock expression can flow through arithmetic into a helper. A
+    # separate Cell result is its own value domain (e.g. attained age),
+    # not a clock argument. Its own guards are classified independently.
+    clock_arg(x) = x isa Symbol ? x in timed :
+        x isa Expr && x.head ∉ (:quote,:inert) &&
+        !(x.head === :call && haskey(defs,first(x.args))) && any(clock_arg,x.args)
     function raises(x, guarded)
         x isa Expr && x.head ∉ (:quote,:inert) || return false
         if x.head === :call
             op = first(x.args)
             guarded && op in (:error,:throw) && return true
-            haskey(defs,op) && replay_raises(defs,op,memo) && return true
-        elseif x.head in (:if,:elseif)
+            if haskey(defs,op)
+                derived = Tuple(k for (k,a) in zip(defs[op].keys,x.args[2:end]) if clock_arg(a))
+                replay_raises(defs,op,memo,derived) && return true
+            end
+        elseif x.head in (:if,:elseif,:&&,:||)
             guarded |= mentions(first(x.args))
         end
         any(a -> raises(a,guarded),x.args)
     end
-    memo[name] = raises(body,false)
+    memo[key] = raises(body,false)
 end
 
 # Transform a fresh expression tree, never the editable Cell definitions.
@@ -1169,7 +1181,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     replay && !interior && error("replay requires the complete native CPU schedule")
     policy_constants = Set{Symbol}()
     month_cached = Dict{Instance,Int}()
-    month_raises = Dict{Symbol,Bool}()
+    month_raises = Dict{Tuple{Symbol,Tuple},Bool}()
     rewrite_sites = Symbol[]
     specialize = interior && isdefined(@__MODULE__, :POC7_DENSE) && getfield(@__MODULE__, :POC7_DENSE) === true
     dense = nothing
@@ -1290,7 +1302,9 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     # inputs can be unfolded in increasing order. Preserve a speculative
     # error only if the next iteration actually reads its predecessor.
     ordinals = Dict{Symbol,Symbol}()
-    ordinal_slots = Dict(field => 0 for field in NativeCells.BANKS)
+    # Pure leaves may be emitted during graph discovery. Reserve all slots
+    # from one counter per bank before, during and after temporal layout.
+    counts = Dict(field => 0 for field in NativeCells.BANKS)
     function ordinal(c)
         haskey(ordinals, c.name) && return ordinals[c.name]
         length(c.keys) == 1 || return nothing
@@ -1325,8 +1339,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         resume, save = nothing, nothing
         if wide && !replay
             field = NativeCells.BANKS[findfirst(==(c.result), NativeCells.SCALARS)]
-            ordinal_slots[field] += 1
-            slot = ordinal_slots[field]
+            counts[field] += 1
+            slot = counts[field]
             resume = quote
                 bank = p.$field
                 state = bank.epochs[$slot]
@@ -1375,6 +1389,41 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         ordinals[c.name] = method
     end
 
+    # A generic selector (e.g. a fund index) remains a direct pure call,
+    # even if the caller's schedule instance has bound it to an integer.
+    # Inspect the lowered arguments: locals are still symbols, whereas a
+    # reference is qualified through p.assumptions. Shifted reads bypass
+    # the current-month slot. Nested pure calls use their own logical t.
+    function replay_read(callee, method, params)
+        direct = Expr(:call, method, :p, params...)
+        first(params) === :t || return direct
+        selectors = Int[]
+        selector_guards = Expr[]
+        for arg in params[2:end]
+            if arg isa Int
+                push!(selectors,arg)
+            elseif Meta.isexpr(arg,:.,2) && arg.args[1] == :(p.assumptions) &&
+                    arg.args[2] isa QuoteNode
+                value = get(all_refs,arg.args[2].value,nothing)
+                value isa Int || return direct
+                push!(selectors,value)
+                # If a replacement book changes an enum, avoid aliasing
+                # with another call that had the same key at generation.
+                push!(selector_guards,:($arg === $value))
+            else
+                return direct
+            end
+        end
+        field = NativeCells.BANKS[findfirst(==(defs[callee].result),NativeCells.SCALARS)]
+        slot = get!(month_cached,Instance(callee,Tuple(selectors))) do
+            counts[field] += 1
+        end
+        cached = :(replay_month($method,p,p.$field,$slot,$(params...)))
+        isempty(selector_guards) && return cached
+        valid = reduce((a,b) -> :($a && $b), selector_guards)
+        return :($valid ? $cached : $direct)
+    end
+
     function leaf(name)
         haskey(leaves, name) && return leaf_name(name)
         def = defs[name]
@@ -1385,7 +1434,13 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             haskey(defs, callee) || return nothing
             is_timed(defs[callee]) && !pure(callee) &&
                 fail(def, "$callee reads a dynamic month from a non-month key")
-            return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
+            target_method = leaf(callee)
+            params = map(rewrite,args)
+            if replay && is_timed(def) && is_timed(defs[callee]) &&
+                    replay_raises(defs,callee,month_raises)
+                return replay_read(callee, target_method, params)
+            end
+            return Expr(:call, target_method, :p, params...)
         end
         bound = emit_step_body(def, def.body, all_refs, refs, replace_call)
         args = [:($arg::Int) for arg in def.keys]
@@ -1587,11 +1642,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 if visiting || first(args) !== :t || !isempty(nonmonth_stack)
                     return Expr(:call,method,:p,params...)
                 end
-                field = NativeCells.BANKS[findfirst(==(consumer.result),NativeCells.SCALARS)]
-                slot_id = get!(month_cached,Instance(callee,Tuple(keys))) do
-                    counts[field] += 1
-                end
-                return :(replay_month($method,p,p.$field,$slot_id,$(params...)))
+                return replay_read(callee, method, params)
             end
             if (isnothing(offsets) || !fixed_keys || (replay && offsets[2] > 0)) && pure(callee)
                 return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
@@ -1784,7 +1835,6 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         end
     end
     limits = temporal_schedule(graph, roots)
-    counts = copy(ordinal_slots)
     for (id, node) in enumerate(limits.ordered)
         identifiers[node] = id
         result = defs[node.name].result
