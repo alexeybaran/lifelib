@@ -34,7 +34,14 @@ def verify_backend(root,row):
         proofs=folder/'handover.json'
         if 'const POC7_HANDOVER = true' not in (folder/'main.jl').read_text() or 'module Cells' not in (folder/'NativeCells.jl').read_text():
             raise ValueError('unstaged PilotCore runtime')
-        if mode=='cpu' and not all('SCHEDULE_STORAGE' in p.read_text() for p in (work/'runs').glob('*/artifacts/report.jl')):
+        reports=list((work/'runs').glob('*/artifacts/report.jl'))
+        if not reports:
+            raise ValueError('missing benchmark emission')
+        if root.name=='compact-handover' and case.startswith('myga-'):
+            marker='SCHEDULE_COMPACT = true' if mode=='cpu' else 'RECURSIVE_BACKEND = :PilotCoreSpace'
+            if not all(marker in p.read_text() for p in reports):
+                raise ValueError('missing native lowering '+marker)
+        if mode=='cpu' and not all('SCHEDULE_STORAGE' in p.read_text() for p in reports):
             raise ValueError('missing scheduled storage proof')
     import handover,hashlib
     specs=handover.CS.values() if route=='C' else [handover.JL]
@@ -46,7 +53,7 @@ def verify_backend(root,row):
 
 
 def run(root,rows,prepare,blocks):
-    if os.environ.get('POC7_HANDOVER')!='1' or root.name!='native-handover':
+    if os.environ.get('POC7_HANDOVER')!='1' or root.name not in ('native-handover','compact-handover'):
         raise ValueError('use replay.sh native compare with a separate native workspace')
     if prepare and any(r['route']=='C' for r in rows):
         c.nativebench.stage_cs(root)
@@ -66,7 +73,7 @@ def run(root,rows,prepare,blocks):
         deps=verify_backend(root,row)
         for block in range(blocks):
             pair=dict(row,source=src,dependencies=deps,block=block,order=('HF','FH')[block%2],
-                      qualified=False,phase='diagnostic')
+                      qualified=False,phase='diagnostic',variant=root.name)
             try:
                 for side in pair['order']:
                     # The pinned control and its checked receipt stay in the original tree.

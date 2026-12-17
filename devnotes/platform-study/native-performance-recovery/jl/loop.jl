@@ -37,13 +37,15 @@ mutable struct ScheduledPolicy{D,A}
     integers::StepBank{Int}
     booleans::StepBank{Bool}
     powers::Vector{Tuple{Float64,Float64,Bool,Float64}}
+    committed::Int
+    recoveries::Int
 end
 
 function ScheduledPolicy(data, assumptions, counts)
     return ScheduledPolicy(data, assumptions, 0, Int32(1),
                            StepBank(Float64, counts[:reals]), StepBank(Int, counts[:integers]),
                            StepBank(Bool, counts[:booleans]),
-                           fill((NaN, NaN, false, NaN), get(counts, :powers, 0)))
+                           fill((NaN, NaN, false, NaN), get(counts, :powers, 0)), 0, 0)
 end
 
 function reset_schedule!(p::ScheduledPolicy, row)
@@ -500,8 +502,83 @@ function native_steps!(initial, steps, phases, stored, ages)
     append!(steps, groups)
 end
 
+# The release emitter passes primitive current values to inline methods.
+# This specialization requires an unguarded, undelayed topological order.
+# History still checks month and epoch, including absolute reads in helpers.
+# An ordinary speculative exception exits the primitive kernel. Rebuild the
+# policy with deferred errors and publish only months not already committed
+# to the worker's reduction. No reduction rollback or reordering is needed.
+function compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures)
+    direct, checked = Expr[], Expr[]
+    outputs, resumed = Expr[], Expr[]
+    for phase in phases
+        (; node, id, name, args, slot) = phase
+        current = schedule_register(id, 0)
+        index = slot_index(slot, :t)
+        bank = :(p.$(slot.field))
+        push!(direct, :($current = $name(p, t, true, $(args...))))
+        if node in stored
+            push!(direct, quote
+                @inbounds $bank.values[$index] = $current
+                @inbounds $bank.months[$index] = t
+                @inbounds $bank.epochs[$index] = p.epoch
+            end)
+        end
+        # The false specialization ignores the placeholder arguments and
+        # resolves every current read lazily from the checked bank instead.
+        fallback = Symbol(:checked_step_, id)
+        args0 = [:(zero($kind)) for (_,kind) in signatures[id]]
+        push!(code.args, :(@noinline function $fallback(p::ScheduledPolicy, t::Int)
+            $name(p, t, false, $(args0...))
+        end))
+        push!(checked, :(write_step!($fallback, p, $bank, $index, t)))
+    end
+    for (node, (field, column)) in zip(roots, targets)
+        slot = slots[node]
+        current = schedule_register(identifiers[node], 0)
+        push!(outputs, :(@inbounds $field[t+1, $column, i] = $current))
+        push!(resumed, :(@inbounds $field[t+1, $column, i] = read_step(
+            p.$(slot.field), $(slot_index(slot, :t)), t, p.epoch, $(QuoteNode(node.name)))))
+    end
+    push!(code.args, quote
+        @noinline function compact_run!(p::ScheduledPolicy, values, discrete, i, horizon)
+            for t in 0:horizon-1
+                $(direct...)
+                p.committed = -1
+                $(outputs...)
+                p.committed = t + 1
+            end
+            return nothing
+        end
+        @noinline function recover_compact!(p::ScheduledPolicy, values, discrete, i, horizon)
+            reset_schedule!(p, p.row)
+            p.recoveries += 1
+            for t in 0:horizon-1
+                $(checked...)
+                if t >= p.committed
+                    $(resumed...)
+                end
+            end
+            return nothing
+        end
+    end)
+    return quote
+        p.committed = 0
+        try
+            compact_run!(p, values, discrete, i, horizon)
+        catch problem
+            problem isa Union{InterruptException,OutOfMemoryError,StackOverflowError} && rethrow()
+            p.committed < 0 && rethrow()
+            recover_compact!(p, values, discrete, i, horizon)
+        end
+    end
+end
+
 function scheduled_report(m, continuous, discrete, data, assumptions, months)
     handover = isdefined(@__MODULE__, :POC7_HANDOVER) && getfield(@__MODULE__, :POC7_HANDOVER) === true
+    compact = false
+    dynamic = Ref(false)
+    primitive = Symbol("#scheduled_use_local")
     identifiers = Dict{Instance,Int}()
     stored = Set{Instance}()
     ages = Dict{Instance,Int}()
@@ -766,6 +843,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 offsets = (min(0,offsets[1]),0)
                 checked = true
             end
+            visiting && (checked || !fixed_keys) && (dynamic[] = true)
             if !fixed_keys
                 # Expand one dynamic compact index into ordinary instance
                 # edges. Only the chosen read observes deferred errors.
@@ -824,7 +902,14 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             # Derive register age in execution ticks, not calendar months.
             # Only exact clock syntax can omit evaluation of the argument.
             # Generated helpers and selected fanouts retain checked storage.
-            if handover && isempty(nonmonth_stack) && isnothing(selection) &&
+            if compact && isempty(nonmonth_stack) && month === :t
+                local_name = schedule_register(identifiers[target], 0)
+                input = (local_name, consumer.result)
+                input in inputs || push!(inputs, input)
+                return :($primitive ? $local_name :
+                    read_step(p.$(slot.field), $(slot_index(slot, :t)), t, p.epoch, $(QuoteNode(callee))))
+            end
+            if handover && !compact && isempty(nonmonth_stack) && isnothing(selection) &&
                     (month === :t || month == :(t - 1) || month == :(t - 2)) && offsets[1] == offsets[2]
                 age = limits.delays[node] - limits.delays[target] - offsets[1]
                 if 0 <= age <= 2
@@ -885,6 +970,11 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         anchored[key] = (; field, offset=counts[field], length=1)
     end
     initialize_keys, activations = key_guards(roots, anchored, fixed_reads, selected_reads, leaf)
+    compact = handover && isdefined(@__MODULE__, :POC7_COMPACT) &&
+        getfield(@__MODULE__, :POC7_COMPACT) === true && !dynamic[] &&
+        isempty(anchored) && isempty(activations) &&
+        all(n -> limits.delays[n] == 0 && limits.tail[n] == 0, limits.ordered)
+    signatures = Vector{Tuple{Symbol,Symbol}}[]
     phases = NamedTuple[]
     initial = Expr[]
     steps = Expr[]
@@ -894,7 +984,12 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         name = Symbol(:scheduled_step_, id)
         inputs = Tuple{Symbol,Symbol}[]
         expression, keys = body(node, false, inputs)
-        parameters = [:($arg::TickValue{$kind}) for (arg,kind) in inputs]
+        parameters = if compact
+            push!(signatures, inputs)
+            [:($primitive::Bool); [:($arg::$kind) for (arg,kind) in inputs]]
+        else
+            [:($arg::TickValue{$kind}) for (arg,kind) in inputs]
+        end
         method = :(function $name(p::ScheduledPolicy, t::Int, $(parameters...))::$(def.result)
             $(keys...)
             $expression
@@ -923,8 +1018,9 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             end
         end)
     end
-    handover && native_steps!(initial, steps, phases, stored, ages)
+    handover && !compact && native_steps!(initial, steps, phases, stored, ages)
     for (node,(field,column)) in zip(roots, targets)
+        compact && break
         slot = slots[node]
         delay = limits.delays[node]
         output = handover ? checked_local(schedule_register(identifiers[node], 0), slot, :t, node.name) :
@@ -939,6 +1035,13 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     flush = maximum(node -> limits.delays[node] + limits.tail[node], limits.ordered; init=0)
     proj_len = leaf(:proj_len)
     point_id = leaf(:point_id)
+    projection = if compact
+        compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures)
+    else
+        :(for tick in 0:(horizon + $flush - 1)
+            $(steps...)
+        end)
+    end
     push!(code.args, :(function report!(p::ScheduledPolicy, values, discrete, ids, i, row)
         reset_schedule!(p, row)
         horizon = $proj_len(p)
@@ -946,9 +1049,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         ids[i] = $point_id(p)
         $(initialize_keys...)
         $(initial...)
-        for tick in 0:(horizon + $flush - 1)
-            $(steps...)
-        end
+        $projection
         return nothing
     end))
     plan = [(node, limits.delays[node], limits.tail[node], limits.depth[node], slots[node], graph[node])
@@ -960,6 +1061,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         storage = [(id=phase.id, inputs=length(phase.args), ring=phase.node in stored,
                     lag=get(ages, phase.node, 0)) for phase in phases]
         push!(code.args, :(const SCHEDULE_STORAGE = $(QuoteNode(storage))))
+        push!(code.args, :(const SCHEDULE_COMPACT = $compact))
         Core.eval(m, :(const TickValue = $TickValue))
         Core.eval(m, :(const scheduled_power = $scheduled_power))
     end

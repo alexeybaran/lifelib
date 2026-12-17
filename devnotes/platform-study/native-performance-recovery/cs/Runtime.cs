@@ -29,7 +29,9 @@ public abstract class PolicyProjection
     {
         Epoch = checked(Epoch + 1);
         PolicyRow = row;
+        ResetCaches();
     }
+    protected virtual void ResetCaches() { }
     public abstract long Run(int months,Span<double> output,Span<long> diagnostics);
     public virtual long ProjectionLength() => throw new NotSupportedException("Worker does not expose a projection length");
     protected static long Exact(double x) { long k=checked((long)x); return k==x?k:throw new InvalidDataException("Non-integral diagnostic"); }

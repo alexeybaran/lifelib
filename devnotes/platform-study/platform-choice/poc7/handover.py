@@ -49,6 +49,19 @@ def stage(lang,dest):
             if body.count(old)!=1:
                 raise ValueError('Julia reduction anchor changed '+old)
             body=body.replace(old,new)
+        mode=os.environ.get('POC7_REPORT_MODE')
+        if os.environ.get('POC7_PILOT_SPACE')=='1' and mode!='cpu':
+            anchor='include("loop.jl")'
+            build='recursive=mode == "recursive"'
+            factory="""        code = make_report(m, continuous, discrete)
+        make_policy = () -> NativeCells.Policy(data, assumptions, 0, m.SCALAR_COUNTS, m.INDEXED_COUNTS, months)"""
+            if any(body.count(k)!=1 for k in (anchor,build,factory)):
+                raise ValueError('PilotCore report anchor changed')
+            body=body.replace(build,'recursive=mode == "recursive" && action == "query"')
+            body=body.replace(factory,'        code, make_policy = space_report(m, continuous, discrete, data, assumptions, months)')
+            body=body.replace(anchor,anchor+'\nconst POC7_PILOT_SPACE = true\n'+(HERE/'pilot_space.jl').read_text())
+        if os.environ.get('POC7_COMPACT')=='1' and mode!='recursive':
+            body='const POC7_COMPACT = true\n'+body
         main.write_text('const POC7_HANDOVER = true\n'+body)
     else:
         raise ValueError(lang)

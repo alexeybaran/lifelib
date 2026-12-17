@@ -7,6 +7,14 @@ internal static class RecursiveEmitter
 {
     private const string Inline = "[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]";
 
+    internal static bool SupportsToolkit(MethodDeclarationSyntax method)
+    {
+        var parameters = method.ParameterList.Parameters;
+        string type = method.ReturnType.ToString();
+        return parameters.Count is >= 1 and <= 3 && parameters.All(p => p.Type?.ToString() == "long") &&
+            (type == "double" || parameters.Count == 1 && type is "long" or "bool");
+    }
+
     public static void Append(StringBuilder source, MethodDeclarationSyntax method, string label, int months,
                               List<object> layout, bool instrument, string cache, bool currentOnly = false)
     {
@@ -19,9 +27,8 @@ internal static class RecursiveEmitter
         string miss = instrument ? "CacheMisses++;" : "";
         string memo = $"memo{name}";
         bool handover = cache == "dense" && Environment.GetEnvironmentVariable("CS_HANDOVER") == "1";
-        bool toolkit = handover && parameters.Count is >= 1 and <= 3 &&
-            parameters.All(p => p.Type?.ToString() == "long") &&
-            (type == "double" || parameters.Count == 1 && type is "long" or "bool");
+        bool toolkit = handover && SupportsToolkit(method);
+        bool hot = handover && RecursiveHot.Enabled(cache);
         bool current = toolkit && currentOnly && parameters.Count == 1 && args == "month";
         bool scalar = cache is "dense" or "column" or "mono" && parameters.Count == 0;
         int width = 1;
@@ -46,8 +53,18 @@ internal static class RecursiveEmitter
             }
         }
         bool dense = toolkit || denseIndex is not null;
+        if (hot && scalar)
+        {
+            RecursiveHot.Slot(source, method, label, months, layout, hit, miss);
+            return;
+        }
         if (toolkit)
-            AppendToolkit(source, method, label, months, layout, current, hit, miss);
+        {
+            if (hot && current)
+                RecursiveHot.Slot(source, method, label, months, layout, hit, miss);
+            else
+                AppendToolkit(source, method, label, months, layout, current, hot, hit, miss);
+        }
         else
             layout.Add(new { label, type, storage = scalar ? "scalar" : dense ? "dense-with-exact-overflow" : cache == "legacy" ? "legacy-closure" : "typed-sparse", slots = dense ? months * width : 0 });
         if (scalar)
@@ -152,7 +169,7 @@ internal static class RecursiveEmitter
     // The pinned Pilot.Runtime types are staged alongside the driver. Compute*
     // remains the user's Roslyn-bound C# and is invoked only on an actual miss.
     private static void AppendToolkit(StringBuilder source, MethodDeclarationSyntax method,
-        string label, int months, List<object> layout, bool current, string hit, string miss)
+        string label, int months, List<object> layout, bool current, bool hot, string hit, string miss)
     {
         var parameters = method.ParameterList.Parameters;
         string name = method.Identifier.Text;
@@ -223,6 +240,14 @@ internal static class RecursiveEmitter
                 : "__value == Pilot.Runtime.MemoL.SENT";
             save = $"if ({reserved}) guard{name}.SaveReserved(__index, __value); else {save}";
         }
+        string valid = hot ? "" : $"guard{name}.Epoch == Epoch && ";
+        string reset = hot ? "" : $$"""
+                if (guard{{name}}.Epoch != Epoch)
+                {
+                    native{{name}}.Reset();
+                    guard{{name}}.Reset(Epoch);
+                }
+            """;
         source.AppendLine($$"""
             private Pilot.Runtime.{{memo}} native{{name}} = new();
             private readonly DemandGuard<{{type}}> guard{{name}} = new({{slots}});
@@ -230,17 +255,13 @@ internal static class RecursiveEmitter
             {{signature}}
             {
                 if ({{bounds}}) return Sparse{{name}}({{args}});
-                if (guard{{name}}.Epoch == Epoch && native{{name}}.TryGet({{indices}}, out var __stored))
+                if ({{valid}}native{{name}}.TryGet({{indices}}, out var __stored))
                 { {{hit}} return {{result}}; }
                 return Fill{{name}}({{args}});
             }
             private {{type}} Fill{{name}}{{method.ParameterList}}
             {
-                if (guard{{name}}.Epoch != Epoch)
-                {
-                    native{{name}}.Reset();
-                    guard{{name}}.Reset(Epoch);
-                }
+            {{reset}}
                 int __index = (int)({{keys[0]}} * {{width}}L + {{row}});
                 if (guard{{name}}.TryReservedOrBegin(__index, {{cell}}, out var __value))
                 { {{hit}} return __value; }

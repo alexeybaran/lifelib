@@ -41,7 +41,8 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
     {
         var scheduled = phases.Values.Select(p => p.Method).Concat(ordinals.Keys)
             .Concat(helpers).Where(method => !pure.Contains(method)).Distinct();
-        return source.ReplaceNodes(scheduled, (original, current) => current.WithExpressionBody(null)
+        return source.ReplaceNodes(scheduled.Concat(compactHelpers.Keys), (original, current) =>
+            compactHelpers.TryGetValue(original, out var cached) ? cached : current.WithExpressionBody(null)
             .WithSemicolonToken(default).WithBody(SyntaxFactory.Block(SyntaxFactory.ParseStatement(
                 $"throw new System.InvalidOperationException(\"Demand path reached in scheduled projection: {original.Identifier.ValueText}\");"))));
     }

@@ -168,7 +168,7 @@ def execute(root, route, case, mode, resume):
 def _execute(root, route, case, mode, resume):
     work = root/'screen'/route/case/mode
     book,key = options(root,case)
-    env = dict(os.environ,RUN=str(root))
+    env = dict(os.environ,RUN=str(root),POC7_REPORT_MODE=mode)
     for name in ('P7_BOOK','P7_REUSE','P6_BASELINE','P6_RELEASE','POC5_JULIA_EDIT'):
         env.pop(name,None)
     if case in EXTRA or case.endswith('-alternate') or case in ('new4-3','distinct-new1-3'):
@@ -177,7 +177,8 @@ def _execute(root, route, case, mode, resume):
         env['P7_REUSE']=REUSE[case]
     identity = dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                     inputs=screen.reference.fingerprint(book), adapter=screen.snapshot(route))
-    identity['options']={k:env.get(k) for k in ('POC7_HANDOVER','CS_HANDOVER','CS_SCHEDULE','CS_CACHE')}
+    identity['options']={k:env.get(k) for k in ('POC7_HANDOVER','CS_HANDOVER','CS_SCHEDULE','CS_CACHE',
+                                            'POC7_COMPACT','POC7_PILOT_SPACE','CS_HANDOVER_HOT')}
     if route=='C':
         driver=root/'native/cs/driver'
         identity['driver']={name:screen.verify.digest(driver/name)
@@ -185,6 +186,8 @@ def _execute(root, route, case, mode, resume):
     if route=='J':
         identity['staging']={name:screen.verify.digest(HERE/name)
                              for name in ('handover.py','canonical.jl','j_experiment_sum.jl','freeze.json')}
+        if env.get('POC7_PILOT_SPACE')=='1':
+            identity['staging']['pilot_space.jl']=screen.verify.digest(HERE/'pilot_space.jl')
     clean = not subprocess.check_output(['git','status','--porcelain','--',':(top)devnotes/platform-study'])
     previous = work/'receipt.json'
     if resume and clean and previous.exists():

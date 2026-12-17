@@ -121,7 +121,7 @@ def _julia(root,case,mode,workers,n):
     if n is None:
         if work.exists():
             work.rename(work.with_name(mode+'-'+str(time.time_ns())))
-        controls.invoke(['bash',STUDY/'platform-choice/jl/stage.sh',work/'tree'],work/'stage')
+        controls.invoke(['bash',STUDY/'platform-choice/jl/stage.sh',work/'tree'],work/'stage',env=dict(os.environ,POC7_REPORT_MODE=mode))
         change(engine/'main.jl','1:(mode == "recursive" ? 3 : 1)','1:3')
     env=dict(os.environ,POC5_JULIA_ARTIFACTS=str(folder/'artifacts'),
              POC5_JULIA_SCRATCH=str(work),POC5_JULIA_EDIT=str(checked))

@@ -123,6 +123,7 @@ public static class Compiler
         object plan;
         if (recursive)
         {
+            if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout);
             foreach(var (label,m) in cells) RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache, sizes.GetValueOrDefault(m)==1);
             gen.AppendLine("""
                 public override long Run(int months,Span<double> output,Span<long> diagnostics)

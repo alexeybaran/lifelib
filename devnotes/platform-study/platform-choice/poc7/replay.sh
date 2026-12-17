@@ -13,10 +13,16 @@ export POC5_HOME=$RUN POC5_OUT=$RUN/native POC4_HOME=$RUN/p4 POC4_GOLD=$RUN/gold
 export POC4_BOOKS=$RUN/books POC5_BOOKS=$RUN/books POC5_JULIA_SCRATCH=$RUN/stages
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 unset CS_REUSE_DRIVER CS_EDIT CS_BOOK CS_REUSE CS_CACHE P6_RELEASE P6_BASELINE POC5_JULIA_EDIT
-if [[ $action == native ]]; then
+if [[ $action == native || $action == compact ]]; then
     export POC7_HANDOVER=1 CS_HANDOVER=1 CS_SCHEDULE=handover
     export POC7_STAGE="$here/handover.py"
-    export RUN="$RUN/native-handover"
+    export POC7_CONTROL_DEPOT="$RUN/depot:"
+    if [[ $action == compact ]]; then
+        export CS_SCHEDULE=compact CS_HANDOVER_HOT=1 POC7_COMPACT=1 POC7_PILOT_SPACE=1
+    else
+        unset CS_HANDOVER_HOT POC7_COMPACT POC7_PILOT_SPACE
+    fi
+    export RUN="$RUN/$action-handover"
     mkdir -p "$RUN"
     for input in gold books; do
         # References are inputs here. Never regenerate through a shared symlink.
