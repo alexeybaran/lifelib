@@ -89,3 +89,7 @@ The [wide journal](evidence/cross-wide/pairs.jsonl) now contains one matched pai
 | ULSG | Loop | 226.4% | 74.4% | 80.2% | 136.2% | 125.1% |
 
 The wide build reached the target in 13 of 18 comparisons. The additional builds exceeded three of the five missed controls. No single frozen build has demonstrated parity across this table. The remaining VA loop deficits are large. See [the converter notes](TURBO.md) for the controls, the candidate regression and first-pass reversals. These runs cover 18 of 90 configurations with one diagnostic pair each. They do not replace the six development blocks or the 20 fresh confirmation pairs.
+
+### Subsequent VA comparisons
+
+The [C# fast worker](evidence/cross-fast/results.md) reached 111.0% at one worker and 116.7% at four in initial pairs. The [Julia interior schedule](evidence/cross-interior/results.md) reached 82.8% and 97.9% respectively. The [full diagnostic grid](DIAGNOSTIC-GRID.md) keeps these observations separate by build, including earlier regressions. None of the individual timings establishes a lower confidence bound.

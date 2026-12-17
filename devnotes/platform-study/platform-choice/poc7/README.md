@@ -199,3 +199,7 @@ python -m unittest test_distinct7
 The ULSG diagnostic activates 79 withdrawal months where the cyclic control has zero. VA has 12 charged months on both books. MYGA has 6,048 on each. The recorded cache counts come from the independent interpreter. The month loads describe work assigned to contiguous slices. They do not measure native cache hits or elapsed times. Use `--timing-size` consistently with a separate destination for the large books.
 
 The [six-revision receipts](evidence/wide-all.jsonl) cover 36 wide workers with 2,272,320 benchmark values per route. Check offline with `python wide_proofs.py evidence/wide-all.jsonl --check --edited`. The wide Julia workers used the earlier loop source at commit 410ec648. Their staged code was retained unchanged through measurement. The [additional native converters](TURBO.md) have independent artifacts and separate work directories.
+
+### Checking coverage across native variants
+
+The [diagnostic grid](DIAGNOSTIC-GRID.md) reconciles all archived paired attempts with the 90 required comparisons. Regenerate it with `python diagnostic_grid.py > DIAGNOSTIC-GRID.md`. Run `python -m unittest test_diagnostic_grid` to check the journal bindings. Use `julia -O0 --startup-file=no j_wide_test.jl` for Julia schedule tests including reordered, repeated and missing keys, changed books, epoch rollover and failure propagation through interval scans.
