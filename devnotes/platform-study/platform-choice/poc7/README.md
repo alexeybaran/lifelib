@@ -17,6 +17,7 @@ python3.12 -m venv "$RUN/venv"
 source "$RUN/venv/bin/activate"
 python -m pip install -r devnotes/platform-study/end-to-end-trial/requirements.txt
 p7=devnotes/platform-study/platform-choice/poc7
+python -m pip install -r "$p7/audit-requirements.txt"
 "$p7/replay.sh" preflight
 "$p7/replay.sh" audit
 "$p7/replay.sh" reference
@@ -50,8 +51,25 @@ cp "$p7/evidence/runs.jsonl" "$RUN/runs.jsonl"
 "$p7/replay.sh" bench || test "$?" = 2
 ```
 
-Use an empty scratch directory for offline replay to avoid overwriting fresh results. Score checks slot identity, writes coverage, build, performance, score and sensitivity tables, and exits 2 for incomplete qualification. Blank scores mean unknown. Bench writes seeded block orders and exits 2. It does not run the 90 matched controls. Optional confirmation.jsonl is for externally validated pairs only. The statistics code checks dimensions, pass evidence, block counts and order balance. It cannot establish independent control provenance. No confirmation file is supplied.
+Use an empty scratch directory for offline replay to avoid overwriting fresh results. Score checks slot identity, writes coverage, build, performance, score and sensitivity tables, and exits 2 for incomplete qualification. Blank scores mean unknown. The default bench action only writes seeded block orders and exits 2. Use explicit phases below to validate and run portfolio measurements. Optional confirmation.jsonl is for externally validated pairs only. The statistics code checks dimensions, pass evidence, block counts and order balance. It cannot establish independent control provenance. No confirmation file is supplied.
 
 Profile captures static JIT diagnostics for all three C# base reports. Session first checks live modelx inheritance, a helper edit and rollback across two independent spaces. Session and package also invoke the earlier diagnostic tools. Their scope is limited to the cases supported by those tools. The all command attempts every stage and propagates an incomplete result. No speed or packaging claims follow from these commands. Large native artifacts stay in RUN.
 
 Run `python "$p7/check_evidence.py"` from the lifelib root to replay the saved tables and cross-check probe counts, full-report dimensions, reused binaries and loaded JIT images. The earlier attempts include different revisions of the adapters. Git HEAD alone is insufficient to identify these development builds. Use the individual source, plan and executable hashes, and rerun from a clean checkout for confirmation.
+
+## Portfolio campaign
+
+Use the full checkouts and scratch directory from Replay. The incumbent setup needs uv, a C compiler, nm, network access to the pinned sources and packages, and a managed CPython 3.13 with headers. Keep the environment dedicated to trusted inputs. Install the Julia JSON dependency at the pinned toolkit version before using the prepared Julia loops. The recursive Julia preparation does this too.
+
+```bash
+"$p7/replay.sh" incumbent setup
+"$p7/replay.sh" bench plan || test "$?" = 2
+"$p7/replay.sh" bench prepare --workers 1 --workers 4
+"$p7/replay.sh" bench screen --workers 1 --workers 4 --resume
+```
+
+Preparation checks the full correctness reports in both modes first. It builds each side once and verifies the shipped output for the benchmark width. For example, use the same filters `--route C --case myga-base --mode recursive` on prepare and screen for a single development workload. Preparation replaces the selected scratch builds and stages a common C# driver. Use a fresh RUN for a changed revision. Keep compilers, downloads and other jobs off the host during timing. Only benchmark commands share the advisory file lock. The user of the evaluation host must reserve it separately. The runner records CPU capacity, affinity and load. On a host with fewer than eight available CPUs, unfiltered screen skips W8 and exits 2.
+
+Screen uses six balanced blocks. Each timed side starts a new process. Preparation and diagnostic runs do not enter the timing table. The timing attempts log retains partial pairs and errors. After an infrastructure failure, review its cause and restart with the same filters and `--resume`. Never rerun a failed safety check as an infrastructure retry. The driver enforces a clean study tree during timing. A confirmation additionally requires a reviewed finalists.json in RUN with commit, screen (SHA256 of screen-pairs.jsonl), and artifacts indexed by route/case/mode and H or F. Results carry pending bias review. Treat the confirmation grid as unqualified until review, replays and all other gates are complete. Preserve stock dispatch measurements separately from these fixed-order controls.
+
+The P accelerated path applies the captured editable Projection to the stored model before reachable-cell analysis, sampling, compilation and generation of the gather. The stored models also contain unused reporting Cells absent from the editable export. The build rejects any missing reachable formula. Controls apply the expense edit directly to the pinned model. The driver checks the loaded extension path, every pass against the warmup, item count, worker count and the independent report or aggregate. The primary Python recursive screen still uses live modelx. A benchmark-width compiled report does not extend that proof to every edit or every discrete output.

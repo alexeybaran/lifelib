@@ -135,3 +135,46 @@ class Peers(unittest.TestCase):
 
     def test_no_nan_preference(self):
         self.assertFalse(prefer_smaller([1]*29+[float('nan')],[1]*30))
+
+class Campaign(unittest.TestCase):
+    def test_orders(self):
+        import campaign
+        from collections import Counter
+        for confirm,blocks in [(False,6),(True,20)]:
+            plan=list(campaign.ordered(manifest.timing,confirm))
+            self.assertEqual(len(plan),90*blocks)
+            self.assertEqual(len(set(map(campaign.key,plan))),90*blocks)
+            for spec in manifest.timing:
+                seq=[p for p in plan if all(p[k]==v for k,v in spec.items())]
+                self.assertEqual(Counter(p['order'] for p in seq),{'HF':blocks//2,'FH':blocks//2})
+            for i in range(0,len(plan),3):
+                self.assertEqual({p['route'] for p in plan[i:i+3]},set('PCJ'))
+                self.assertEqual(len({(p['case'],p['mode'],p['workers'],p['block']) for p in plan[i:i+3]}),1)
+
+    def test_parser(self):
+        from ledger import code_lines
+        samples={
+            'py':('"""module"""\nx = "# not comment"\n# test\n', {2}),
+            'cs':('/* comment\ncontinued */\nclass Test { string s="//"; }\n/// end\n',{3}),
+            'cpp':('// line\nconst char *v = "/* rule */";\n/* end */\n',{2}),
+            'jl':('"""docs"""\nf(x) = "# rule"\n#= block\nend =#\n',{2}),
+        }
+        for language,(text,lines) in samples.items():
+            self.assertEqual(code_lines(text,language),lines)
+        self.assertEqual(code_lines('def x():\n    """docs"""; return 1\n','py'),{1,2})
+
+    def test_control_edit(self):
+        import json
+        import loops
+        from copy import deepcopy
+        for model,case in [('ulsg','S-fee'),('myga','myga-transfer')]:
+            plan=json.loads((loops.STUDY/f'gpu-pilot/backends/schedule/{model}.json').read_text())
+            original=deepcopy(plan)
+            loops.amend(plan,case)
+            idx=next(i for i,c in enumerate(plan['month']['cells']) if c['name']=='expenses')
+            ret=plan['month']['cells'][idx]['stmts'][-1]['else'][-1]
+            self.assertEqual(ret['x']['op'],'add')
+            if case=='S-fee':
+                self.assertEqual(ret['x']['b']['c']['a']['name'],'grace_mth')
+            ret['x']=ret['x']['a']
+            self.assertEqual(plan,original)

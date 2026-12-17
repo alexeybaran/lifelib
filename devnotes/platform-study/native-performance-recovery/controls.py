@@ -40,7 +40,7 @@ def append(path, row):
         os.fsync(file.fileno())
 
 
-def invoke(command, folder, *, env=None, cwd=None):
+def invoke(command, folder, *, env=None, cwd=None, timeout=900):
     folder.mkdir(parents=True, exist_ok=True)
     stamp = dict(command=list(map(str, command)), start_unix=time.time(), load=os.getloadavg(),
                  affinity=sorted(os.sched_getaffinity(0)))
@@ -59,7 +59,7 @@ def invoke(command, folder, *, env=None, cwd=None):
             measured = [sys.executable, HERE / "measure.py", usage, *command]
             with subprocess.Popen(measured, cwd=cwd, env=env, stdout=output, stderr=errors, start_new_session=True) as process:
                 try:
-                    stamp["exit"] = process.wait(timeout=900)
+                    stamp["exit"] = process.wait(timeout=timeout)
                 except subprocess.TimeoutExpired:
                     os.killpg(process.pid, signal.SIGKILL)
                     raise

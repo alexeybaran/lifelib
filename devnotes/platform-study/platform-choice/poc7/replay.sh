@@ -29,8 +29,7 @@ case "$action" in
     python "$here/truth.py" "$RUN" > "$RUN/extra.jsonl" ;;
   verify)
     if [[ " $* " != *" --route "* || " $* " == *" --route C "* ]]; then
-        mkdir -p "$RUN/dotnet-home"
-        HOME="$RUN/dotnet-home" bash "$p5/cs/replay.sh" build-driver
+        (source "$here/runtime.sh"; bash "$p5/cs/replay.sh" build-driver)
     fi
     python "$here/trial.py" verify "$RUN" "$@" ;;
   collect|score) python "$here/trial.py" "$action" "$RUN" "$@" ;;
@@ -43,11 +42,10 @@ case "$action" in
   package) bash "$p6/replay.sh" package ;;
   audit)
     python "$here/audit_history.py"
-    python "$here/audit.py" "$RUN" ;;
-  bench)
-    python "$here/performance.py" > "$RUN/blocks.json"
-    echo 'Block orders generated. No qualified builds or matched full-grid controls.' >&2
-    exit 2 ;;
+    python "$here/audit.py" "$RUN"
+    python "$here/ledger.py" "$RUN" ;;
+  bench) source "$here/runtime.sh"; python "$here/campaign.py" "$@" ;;
+  incumbent) source "$here/runtime.sh"; python "$here/incumbent.py" "$@" ;;
   all)
     status=0
     for stage in preflight reference verify faults profile bench session package audit score; do

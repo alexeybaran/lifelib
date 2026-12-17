@@ -19,3 +19,18 @@ The counting policy requires one authoritative source ID per maintained copy. ow
 ## Reviewed slice
 
 The first span review in ownership.csv covers three different responsibilities. P has 38 lines in normalize.py, including the partial-helper rewrite assigned primarily to planning. C has 126 in the recursive cache generator including its embedded templates. J has 98 in the integer clock analysis. The audit regenerates these rows, including source hashes. This is a check of the counting machinery across languages. These components differ in scope and cannot serve as comparable engine totals.
+
+## Development source census
+
+The new spans.csv and components.json cover the specific sources listed in ledger.py. The engine components and authoring split are provisional. They cannot establish production E. Unlisted dependencies have unknown cost. An absent component in this subset carries no evidence of zero cost.
+
+| Observed subset | Python | C# | Julia |
+|---|---:|---:|---:|
+| E1–E8 combined | 2,623 | 1,236 | 1,190 |
+| MYGA M / A | 584 / 0 | 1,240 / 271 | 892 / 120 |
+| VA M / A | 1,078 / 0 | 2,108 / 384 | 1,562 / 156 |
+| ULSG M / A | 547 / 0 | 1,189 / 274 | 860 / 109 |
+
+The parser counts lines after masking comments and documentation, preserving strings with embedded rules. It decodes Python Cells at their authoritative JSON keys. C# declaration and attribute lines and the Julia schema blocks are separated from model bodies. Mixed signature lines are charged to the formula. Six standalone Julia documentation lines explain the difference from the earlier inventory. Header macros, a conditional C++ branch, a C# contextual keyword and Julia quoted keywords require lexical substitutions for parsing. These affect the counter alone. Every counted span retains the original SHA256.
+
+The staging adapters, generated variants, inherited exports, Cython toolchain and external runtimes need a transitive ownership review. The C++ generator includes mixed targets and the file boundaries in the census do not resolve every backend. Splitting those responsibilities or resolving a disputed line cannot earn reduction credit.
