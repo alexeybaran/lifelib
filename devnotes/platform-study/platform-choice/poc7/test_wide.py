@@ -103,3 +103,13 @@ class CrossProduct(unittest.TestCase):
             run.return_value=dict(original['F'],artifact='0'*64)
             with self.assertRaises(ValueError):
                 campaign.timed_side(root,original,'F')
+
+    def test_all_revisions(self):
+        import wide_proofs
+        rows=list(screen.load(screen.HERE/'evidence/wide-all.jsonl'))
+        self.assertEqual(wide_proofs.audit(rows,edited=True),36)
+        self.assertEqual({r['backend'] for r in rows if 'backend' in r},{'PilotCoreSpace'})
+        for route in 'PCJ':
+            checks=[r['validation']['checked'] for r in rows if r['route']==route]
+            self.assertEqual(sum(r['values'] for r in checks),2272320)
+            self.assertEqual(sum(r['strict_errors'] for r in checks),0)
