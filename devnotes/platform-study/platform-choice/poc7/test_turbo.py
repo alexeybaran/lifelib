@@ -61,3 +61,21 @@ class Turbo(unittest.TestCase):
             with self.assertRaises(ValueError):
                 proof.audit(rows,turbo=True)
             row[k]=old
+
+    def test_va_reuse(self):
+        import json
+        import reuse_proofs
+        folder=Path(__file__).parent/'evidence'
+        rows=list(reuse_proofs.proof.load(folder/'reuse.jsonl'))
+        self.assertEqual(reuse_proofs.verify(rows),2)
+        probe=[json.loads(line) for line in (folder/'exceptions.jsonl').read_text().splitlines()]
+        self.assertEqual([r['total'] for r in probe],[751,751,706,706,14])
+        self.assertEqual(len({r['hook'] for r in probe}),1)
+        for record in probe:
+            self.assertEqual(record['total'],sum(record['counts'].values()))
+            self.assertEqual(record['positiveControl'],1)
+            self.assertEqual(record['instrumentationErrors'],0)
+            self.assertTrue(record['shipped_identical'])
+            self.assertEqual(record['handover']['runs'],23)
+            self.assertEqual(record['handover']['fallbacks'],0)
+        self.assertEqual(probe[2]['policy'],next(r for r in rows if r['route']=='C')['validation']['artifact'])
