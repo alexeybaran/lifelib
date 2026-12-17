@@ -98,7 +98,7 @@ case "$action" in
     python "$here/audit.py" "$RUN"
     python "$here/ledger.py" "$RUN" ;;
   measurements) source "$here/runtime.sh"; python "$here/wide_screen.py" "$@" ;;
-  compare) source "$here/runtime.sh"; python "$here/migration.py" "$@" ;;
+  compare) source "$here/runtime.sh"; exec python "$here/migration.py" "$@" ;;
   native-check) bash "$here/native_check.sh" ;;
   julia-probe) source "$here/runtime.sh"; python "$here/j_probe.py" "$@" ;;
   development) python "$here/screen_report.py" "$RUN" ;;
