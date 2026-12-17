@@ -1,5 +1,7 @@
 # Hold the platform decision
 
+[Source CSV results](CSV-RESULTS.md) cover all six shipped revisions, including the native file traces and the separate compiled modelx check.
+
 Keep the incumbent in production. No challenger qualifies for selection. None has a measured complete engine cost, a qualified speed reference or a selected build F. Do not rank platforms by the number of development cases tried. Each route passed all 122 primary checks and both sides of each benchmark-width report. These development results span multiple builds.
 
 ## Development coverage
