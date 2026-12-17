@@ -119,7 +119,7 @@ def julia(root,case,mode,workers,n=None):
         cmd=['verify-bench',label,mode,folder/'report',str(width)]
     else:
         cmd=['timing',label,mode,str(workers),str(n),folder/'totals.bin',str(width)]
-    stamp=controls.invoke(['bash',engine/'replay.sh',*cmd],folder,env=env)
+    stamp=controls.invoke(['bash',engine/'replay.sh',*cmd],folder,env=env,timeout=3600)
     artifact=(folder/'artifacts/artifact.sha256').read_text().strip()
     if (folder/'artifacts/revision.jl').read_bytes()!=checked.read_bytes():
         raise ValueError('revision drift')
@@ -140,5 +140,8 @@ def julia(root,case,mode,workers,n=None):
         result.update(worker=worker,runs_s=worker['runs_s'],outputs=[worker['output_sha256']]*3,
                       verified_output=checked_values['output_sha256'],flags=worker['flags'],
                       verified_artifact=json.loads(receipt.read_text())['artifact'])
+    if n is not None and artifact != result['verified_artifact']:
+        controls.append(root/'jbench-rejected.jsonl',result)
+        raise ValueError('Julia timing artifact differs from checked worker')
     controls.append(root/'jbench.jsonl',result)
     return result

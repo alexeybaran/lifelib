@@ -26,7 +26,10 @@ The new spans.csv and components.json cover the specific sources listed in ledge
 
 | Observed subset | Python | C# | Julia |
 |---|---:|---:|---:|
-| E1–E8 combined | 2,642 | 1,236 | 1,190 |
+| E1–E8 combined | 2,696 | 1,290 | 1,256 |
+| Integration I | 0 | 23 | 0 |
+| E + A + I | 2,696 | 2,242 | 1,641 |
+| Including M | 4,905 | 6,779 | 4,955 |
 | MYGA M / A | 584 / 0 | 1,240 / 271 | 892 / 120 |
 | VA M / A | 1,078 / 0 | 2,108 / 384 | 1,562 / 156 |
 | ULSG M / A | 547 / 0 | 1,189 / 274 | 860 / 109 |
@@ -34,3 +37,9 @@ The new spans.csv and components.json cover the specific sources listed in ledge
 The parser counts lines after masking comments and documentation, preserving strings with embedded rules. It decodes Python Cells at their authoritative JSON keys. C# declaration and attribute lines and the Julia schema blocks are separated from model bodies. Mixed signature lines are charged to the formula. Six standalone Julia documentation lines explain the difference from the earlier inventory. Header macros, a conditional C++ branch, a C# contextual keyword and Julia quoted keywords require lexical substitutions for parsing. These affect the counter alone. Every counted span retains the original SHA256.
 
 The staging adapters, generated variants, inherited exports, Cython toolchain and external runtimes need a transitive ownership review. The C++ generator includes mixed targets and the file boundaries in the census do not resolve every backend. Splitting those responsibilities or resolving a disputed line cannot earn reduction credit.
+
+Each route includes all 54 lines of revision.py under integrity. Julia includes 12 more lines for canonicalizing source locations in the generated report. The shared span occurs once in spans.csv with consumers PCJ. Zero in this table means no separate charge in the listed files.
+
+## Isolated simplification trials
+
+The three patches in evidence/simplify-*.patch apply from the study directory. Each JSON receipt binds the original and modified file hashes to three output checks. P added four net lines and was rejected. C reused SparseMemo and J reused the clock analyzer. C removed eight lines and added four. J removed five and added one. The candidate builds still contain the original implementations. No savings enter selection until the full checks and performance comparisons pass.

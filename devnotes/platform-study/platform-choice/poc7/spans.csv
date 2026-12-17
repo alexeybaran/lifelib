@@ -1,4 +1,6 @@
 route,product,origin,sha256,first,last,component,lines
+PCJ,,platform-choice/poc7/revision.py,46d5c997b90dfa24f36c77861e19fc66a87bf8fe0e6af85591f73be80e9b9f9b,2,69,E8,54
+J,,platform-choice/poc7/canonical.jl,95e21df3065572966392a27b8b996b62e904636806c3281a1c7884e0a3bd2cd2,4,15,E8,12
 P,,platform-choice/poc7/bookcheck.py,41e998bf860d398385b9a3d87e21baa75e4f0f57512d81820f0630bada903257,2,22,E6,19
 P,,platform-choice/p/normalize.py,71128aaad5974c7e304436279592a3db21c7050e7ef17f5f8751f0208b372fe6,2,49,E3,38
 P,,platform-choice/p/run.py,813ea78c8ec108910795101c24937de5974582d42ff2c5a19353ae86344a44c4,2,97,X,92

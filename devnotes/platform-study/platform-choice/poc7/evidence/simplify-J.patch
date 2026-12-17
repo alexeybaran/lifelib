@@ -1,0 +1,11 @@
+--- a/native-performance-recovery/jl/loop.jl
++++ b/native-performance-recovery/jl/loop.jl
+@@ -311,7 +311,3 @@
+         isempty(c.keys) || return nothing
+-        statements = filter(x -> !(x isa LineNumberNode), c.body.args)
+-        length(statements) == 1 || return nothing
+-        only_statement = only(statements)
+-        only_statement isa Expr && only_statement.head === :return || return nothing
+-        expression = only(only_statement.args)
++        expression = single_return(c)
+         expression isa Expr && expression.head === :call || return nothing

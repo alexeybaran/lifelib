@@ -9,3 +9,7 @@ for d in native-study round2 verified; do ln -s "$src/../../$d" "$root/$d"; done
 file=$root/native-performance-recovery/jl/main.jl
 grep -Fq ', keys(m.DEFINITIONS)' "$file"
 sed -i 's/, keys(m.DEFINITIONS)/, Base.keys(m.DEFINITIONS)/' "$file"
+# Include the identity transform itself in the hash of main.jl.
+grep -Fq 'native = sprint(show, Base.remove_linenums!(deepcopy(code)))' "$file"
+sed -i 's/native = sprint(show, Base.remove_linenums!(deepcopy(code)))/native = sprint(show, portable_report(Base.remove_linenums!(deepcopy(code))))/' "$file"
+sed -i "1r $(dirname "$0")/../poc7/canonical.jl" "$file"

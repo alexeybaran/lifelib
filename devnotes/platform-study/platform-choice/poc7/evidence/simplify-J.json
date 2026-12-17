@@ -1,0 +1,30 @@
+{
+  "added": 1,
+  "after": 635,
+  "amended": "2b54222d2d11d667ec089e4a458238441af9630b4fb94baa622cea15af1dbda5",
+  "baseline": "1884e18ec10bcea735f26c5a087e2a87e341ff538f1dfd3d2574b9b7cd5b4da1",
+  "before": 639,
+  "file": "native-performance-recovery/jl/loop.jl",
+  "removed": 5,
+  "results": {
+    "amount2-2": {
+      "discrete": "0e4f010905fceac7781da402f9e8f177ab117387d93f6fc2555e8fc708e2f322",
+      "flags": "d81bfb50e59a9abbe66f6ae0c6b45c7b9c0bc6eead2cf982118ac4d62b6ffeda",
+      "ids": "f438d137e46ee8a21baec8c45ced9337cf61b424c2fd7e22d4257060382e90cd",
+      "values": "d7609f7ccf5ec1bf4f5bf006c717f4c1aac580ffbad5c26eaa5524db8ea84236"
+    },
+    "myga-base": {
+      "discrete": "e069394c5072d7537b32ef241cafe107e0f4e436191c1b931d039c87c5b420ef",
+      "flags": "b5fdab78d8947eacc864bfeecb4d2100780e5afe1cd8efafb124887913ac49fa",
+      "ids": "1d66f36233864e677455befca4c2f943c5b2ddb1b464b47517900083e8200d73",
+      "values": "f57c52c0dc64fa1b5ab02a56b9c9bb91e9e0eca5a2a8bf012decb1f07e2578c9"
+    },
+    "ulsg-base": {
+      "discrete": "463663fed65d3731ad7d71a2a0f56738ffec7bd27af36408acf79e23fb390fb4",
+      "flags": "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400",
+      "ids": "ceb56e57db5af8695e2e81ff43946339e01802cd523f8472c10a67bda25a22e0",
+      "values": "c0eaa4066a06806b186439bb298e3ffec7b606a2e26d5b255db5cf3007e62769"
+    }
+  },
+  "route": "J"
+}

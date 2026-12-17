@@ -44,7 +44,10 @@ def probe(root,route,mode):
         file={'P':'pilot' if mode=='cpu' else 'effective.json','C':'Policy.dll','J':'artifact.sha256'}[route]
         image=trial.screen.verify.digest(work/'artifacts'/file)
         if image!=trial.screen.verify.digest(tmp/'ulsg-base'/mode/'artifacts'/file):
-            raise ValueError('worker drift')
+            problem=Path(tempfile.mkdtemp(prefix='identity-',dir=root))
+            shutil.copytree(work/'artifacts',problem/'observed')
+            shutil.copytree(tmp/'ulsg-base'/mode/'artifacts',problem/'baseline')
+            raise ValueError(f'worker drift {route} {mode} at {problem}')
         print(json.dumps(dict(route=route,mode=mode,first_ids=ids[:2].tolist(),artifact=image,
                               report=result),sort_keys=True),flush=True)
 

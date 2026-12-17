@@ -69,6 +69,8 @@ def sources():
     gpu='gpu-pilot/'
     def unit(route,file,*ranges):
         return route,file,(STUDY/file).read_text(),ranges,''
+    yield unit('PCJ','platform-choice/poc7/revision.py',(1,'E8'))
+    yield unit('J','platform-choice/poc7/canonical.jl',(1,'E8'))
     yield unit('P','platform-choice/poc7/bookcheck.py',(1,'E6'))
     yield unit('P','platform-choice/p/normalize.py',(1,'E3'))
     yield unit('P','platform-choice/p/run.py',(1,'X'),(99,'E1'),(114,'E3'),(129,'E8'),(168,'E7'),(190,'E8'),(203,'X'))
@@ -142,9 +144,9 @@ def census(dest):
         del counts['rules']  # A component span is not a custom rule.
         for product in ('myga','va','ulsg'):
             for role in ('M','A'):
-                counts[role+'_'+product]=sum(r['lines'] for r in table if r['route']==route
+                counts[role+'_'+product]=sum(r['lines'] for r in table if route in r['route']
                                               and r['product']==product and r['component']==role)
-        if sum(counts[role] for role in ('M','A','I','E','X'))!=sum(r['lines'] for r in table if r['route']==route):
+        if sum(counts[role] for role in ('M','A','I','E','X'))!=sum(r['lines'] for r in table if route in r['route']):
             raise ValueError('file and role mismatch')
     with (dest/'spans.csv').open('w',newline='') as stream:
         writer=csv.DictWriter(stream,fieldnames=list(table[0]),lineterminator='\n')
