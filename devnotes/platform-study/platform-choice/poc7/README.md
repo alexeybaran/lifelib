@@ -185,3 +185,15 @@ Each `compare measure` invocation can run a single product, mode and block. The 
 The [base receipts](evidence/wide-base.jsonl) cover the full and benchmark reports for every base product in each mode. Run `python wide_proofs.py evidence/wide-base.jsonl --check` for the offline audit. With all six revisions prepared, use `RUN="$RUN/wide-handover" python wide_proofs.py "$RUN/all-wide.jsonl" --edited` to reinspect the live reports and emissions.
 
 The [paired diagnostics](evidence/cross-wide/results.md) compare independent candidate processes to controls from the parent workspace. To start or resume the balanced development schedule after verification and a clean freeze, run `./replay.sh wide bench screen --workers 1 --workers 4 --one --resume`. Each invocation takes at most one new pair in seeded order. Keep the same filters and checkout throughout. Inspect the pair journal after each invocation. Once every eligible pair is present the command exits without launching a worker. Diagnostics stay outside both the development journal and the confirmation sample.
+
+### Reordered books
+
+The [independent interpreter results](evidence/distinct7.jsonl) cover shuffled, exposure-adjusted books for all three edits at their shipped sizes. To regenerate from the checked input tree, use a fresh destination.
+
+```sh
+python distinct7.py prepare "$RUN/distinct7"
+python distinct7.py oracle "$RUN/distinct7" --compare-cyclic
+python -m unittest test_distinct7
+```
+
+The ULSG diagnostic activates 79 withdrawal months where the cyclic control has zero. VA has 12 charged months on both books. MYGA has 6,048 on each. The recorded cache counts come from the independent interpreter. The month loads describe work assigned to contiguous slices. They do not measure native cache hits or elapsed times. Use `--timing-size` consistently with a separate destination for the large books.
