@@ -121,21 +121,21 @@ class Scope(unittest.TestCase):
 
     def test_reuse_registry(self):
         here=Path(__file__).resolve().parent
-        flags={'CS_FAST':('1',{'fast'}),'POC7_FLUSH':('1',{'fast'}),'CS_VA22':('1',{'reuse','split','prefix','fast'}),
-               'POC7_VA22':('1',{'reuse','split','prefix','fast'}),
-               'CS_PARTITION':('24',{'split','prefix','fast'}),
-               'CS_PREFIX':('1',{'prefix','fast'})}
+        flags={'POC7_INTERIOR':('1',{'interior'}),'CS_FAST':('1',{'fast','interior'}),'POC7_FLUSH':('1',{'fast','interior'}),'CS_VA22':('1',{'reuse','split','prefix','fast','interior'}),
+               'POC7_VA22':('1',{'reuse','split','prefix','fast','interior'}),
+               'CS_PARTITION':('24',{'split','prefix','fast','interior'}),
+               'CS_PREFIX':('1',{'prefix','fast','interior'})}
         trial=(here/'trial.py').read_text().split("identity['options']=",1)[1].split('}',1)[0]
         replay=(here/'replay.sh').read_text().splitlines()
         for flag,(value,actions) in flags.items():
             self.assertIn(repr(flag),trial)
             self.assertTrue(any('unset ' in line and flag in line.split() for line in replay))
             setting,=[line for line in replay if 'export ' in line and flag+'='+value in line]
-            for action in ('wide','turbo','reuse','split','prefix','fast'):
+            for action in ('wide','turbo','reuse','split','prefix','fast','interior'):
                 self.assertEqual('$action == '+action in setting,action in actions,(flag,action))
         for name in ('campaign.py','migration.py','wide_screen.py'):
             text=(here/name).read_text()
-            for action in ('reuse','split','prefix','fast'):
+            for action in ('reuse','split','prefix','fast','interior'):
                 self.assertIn(repr(action+'-handover'),text,name)
 
     def test_overlay(self):

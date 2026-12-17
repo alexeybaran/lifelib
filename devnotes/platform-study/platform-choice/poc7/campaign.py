@@ -90,7 +90,7 @@ def gate(root,spec):
 
 def timed_side(root,spec,side):
     """Reuse the original control tree even when the candidate lives in a separate build."""
-    if root.name not in ('wide-handover','turbo-handover','reuse-handover','split-handover','prefix-handover','fast-handover'):
+    if root.name not in ('wide-handover','turbo-handover','reuse-handover','split-handover','prefix-handover','fast-handover','interior-handover'):
         return dispatch(root,spec,side)
     if os.environ.get('POC7_WIDE')!='1':
         raise ValueError('use replay.sh wide bench for the wide converter')
@@ -126,7 +126,7 @@ def run(root,rows,phase,resume,one=False):
         print(json.dumps(dict(host,selected=len(rows),unavailable=sum(r['workers']>host['available'] for r in rows))))
         return 2
     if phase=='prepare':
-        if root.name in ('wide-handover','turbo-handover','reuse-handover','split-handover','prefix-handover','fast-handover'):
+        if root.name in ('wide-handover','turbo-handover','reuse-handover','split-handover','prefix-handover','fast-handover','interior-handover'):
             raise ValueError('prepare controls in the parent and use wide compare prepare for candidates')
         if any(s['route']=='C' for s in rows):
             nativebench.stage_cs(root)

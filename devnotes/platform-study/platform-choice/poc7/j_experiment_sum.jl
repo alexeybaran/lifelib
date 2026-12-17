@@ -11,3 +11,17 @@ Base.size(out::WorkerTotals, dim::Integer) = size(out.partials, dim)
     out.partials[t, col, out.worker] += Float64(amount)
     return out
 end
+
+# For a monthly stream, store quantities from a common tick together.
+# The same logical month and column bounds apply before the final transpose.
+struct MonthlyTotals
+    partials::Array{Float64,3}
+    worker::Int
+end
+Base.size(out::MonthlyTotals, dim::Integer) =
+    size(out.partials, dim == 1 ? 2 : dim == 2 ? 1 : dim)
+@inline function Base.setindex!(out::MonthlyTotals, amount, t::Int, col::Int, i::Int)
+    i == 1 || throw(BoundsError())
+    out.partials[col, t, out.worker] += Float64(amount)
+    return out
+end

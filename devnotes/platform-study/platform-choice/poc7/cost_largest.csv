@@ -19,8 +19,8 @@ C,7,kit/pilot/dotnet/src/Runtime/Runtime.cs,E4,182
 C,8,kit/pilot/dotnet/src/Runtime/Runtime.cs,E6,150
 C,9,native-performance-recovery/cs/RecursiveHot.cs,E4,95
 C,10,native-performance-recovery/cs/RecursiveInline.cs,E2,93
-J,1,native-performance-recovery/jl/loop.jl,E5,699
-J,2,native-performance-recovery/jl/loop.jl,E3,350
+J,1,native-performance-recovery/jl/loop.jl,E5,731
+J,2,native-performance-recovery/jl/loop.jl,E3,351
 J,3,native-performance-recovery/jl/NativeCells.jl,E4,225
 J,4,kit/pilot/julia/src/Cells.jl,E4,206
 J,5,kit/pilot/julia/src/Cells.jl,E1,197

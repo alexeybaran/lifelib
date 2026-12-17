@@ -49,6 +49,15 @@ def stage(lang,dest):
             if body.count(old)!=1:
                 raise ValueError('Julia reduction anchor changed '+old)
             body=body.replace(old,new)
+        if os.environ.get('POC7_INTERIOR')=='1':
+            for old,new in (('partials = zeros(months, q, count)','partials = zeros(q, months, count)'),
+                            ('values = WorkerTotals(partials, worker)','values = MonthlyTotals(partials, worker)'),
+                            ('return dropdims(sum(partials; dims=3); dims=3)',
+                             'return permutedims(dropdims(sum(partials; dims=3); dims=3))')):
+                if body.count(old)!=1:
+                    raise ValueError('Julia monthly totals anchor changed '+old)
+                body=body.replace(old,new)
+            body='const POC7_INTERIOR = true\n'+body
         mode=os.environ.get('POC7_REPORT_MODE')
         if os.environ.get('POC7_PILOT_SPACE')=='1' and mode!='cpu':
             anchor='include("loop.jl")'

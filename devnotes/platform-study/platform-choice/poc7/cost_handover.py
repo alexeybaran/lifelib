@@ -27,7 +27,7 @@ def canonical(spec):
     return 'kit/'+path if repo is None else path.removeprefix('devnotes/platform-study/')
 
 
-def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,reuse=False,flush=False,mode=""):
+def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,reuse=False,flush=False,interior=False,mode=""):
     """Run the actual stage in a fresh directory. Reject omitted or altered source."""
     receipts={}
     for language in ('cs','jl'):
@@ -40,7 +40,7 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
         flag='1' if compact else '0'
         with patch.dict(os.environ,POC7_COMPACT=flag,POC7_PILOT_SPACE=flag,
                         POC7_FULL_MEMO=str(int(memo)),POC7_WIDE=str(int(wide)),
-                        POC7_TURBO=str(int(turbo)),POC7_VA22=str(int(reuse)),POC7_FLUSH=str(int(flush)),POC7_REPORT_MODE=mode):
+                        POC7_TURBO=str(int(turbo)),POC7_VA22=str(int(reuse)),POC7_FLUSH=str(int(flush)),POC7_INTERIOR=str(int(interior)),POC7_REPORT_MODE=mode):
             handover.stage(language,tree)
         if language=='cs' and any((tree/file.name).read_bytes()!=file.read_bytes() for file in inputs):
             raise ValueError('different staged source in C# driver')
@@ -82,7 +82,9 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
                         (b'const POC7_FLUSH = true',wide and turbo and reuse and flush),
                         (b'function split_selectors(',space),
                         (b'const POC7_HANDOVER = true',True),
-                        (b'values = WorkerTotals(partials, worker)',True)):
+                        (b'values = WorkerTotals(partials, worker)',not interior),
+                        (b'values = MonthlyTotals(partials, worker)',interior),
+                        (b'const POC7_INTERIOR = true',interior)):
                     if not marker or main.count(marker)!=int(enabled):
                         raise ValueError('incorrect staged Julia space adapter '+str(marker[:45]))
             if path in receipts:
@@ -99,12 +101,12 @@ def converter_sources(study):
     # Split and prefix are C# options sharing the reuse Julia stage.
     # Inline and compact share a Julia stage. Memo, wide, turbo and reuse have
     # distinct rewrites, including route-specific stages for timed workers.
-    for variant in ('compact','memo','wide','turbo','reuse','fast'):
+    for variant in ('compact','memo','wide','turbo','reuse','fast','interior'):
         for mode in ('','cpu','recursive'):
             with tempfile.TemporaryDirectory() as work:
                 staged=verify_staging(study,Path(work),True,memo=variant=='memo',
-                                      wide=variant in ('wide','turbo','reuse','fast'),
-                                      turbo=variant in ('turbo','reuse','fast'),reuse=variant in ('reuse','fast'),flush=variant=='fast',mode=mode)
+                                      wide=variant in ('wide','turbo','reuse','fast','interior'),
+                                      turbo=variant in ('turbo','reuse','fast','interior'),reuse=variant in ('reuse','fast','interior'),flush=variant in ('fast','interior'),interior=variant=='interior',mode=mode)
                 if sources!=staged:
                     raise ValueError(variant+' stage uses different handover imports')
     yield from sources.values()
@@ -138,7 +140,8 @@ def converter_sources(study):
     # A range can restrict its consumers. The common preamble still counts only once
     # across C and J together, and in full for either one on its own.
     yield unit('CJ',p+'handover.py',(1,'E8'),(12,'E8','C'),(16,'E8','J'),(19,'E8'),
-               (29,'E8','C'),(32,'E8','J'),(43,'E7','J'),(49,'E8','J'),(52,'E4','J'),(67,'E5','J'),
+               (29,'E8','C'),(32,'E8','J'),(43,'E7','J'),("mode=os.environ.get('POC7_REPORT_MODE')",'E8','J'),
+               ("if os.environ.get('POC7_PILOT_SPACE')",'E4','J'),("if os.environ.get('POC7_COMPACT')",'E5','J'),
                ('mark=r','X','J'),('main.write_text(','E8','J'),('raise ValueError(lang)','E8'))
     yield unit('CJ',p+'nativebench.py',(1,'I'),(18,'I','C'),(27,'E8','C'),(30,'X','C'),
                (39,'I','C'),(67,'X','C'),('source=controls.digest(artifacts/','E8','C'),

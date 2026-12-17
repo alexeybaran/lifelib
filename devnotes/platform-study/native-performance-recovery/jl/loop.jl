@@ -575,11 +575,21 @@ end
 
 # Primitive current arguments follow the release emitter. The wide variant
 # respects each shifted phase window, static anchor and active key mask.
-# Historical reads retain month/epoch checks. Flush ticks use checked writes
-# because the requested horizon need not cover every speculative tail.
+# When direct flush is enabled every phase retains its own shifted bounds
+# outside the common interval. The checked fallback remains available for
+# any speculative fault, including those after the first delayed output.
 function compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                        initialize_keys, flush, ages, bindings, guards, finish, tagged)
+                        initialize_keys, flush, ages, bindings, guards, finish, tagged, interior)
     extra = finish ? flush : 0
+    # Handover gen.jl month_ng: max(delay) <= tick < horizon implies
+    # 0 <= tick - delay < horizon + tail for every phase and output.
+    # No separate functions or loops: lag registers and the commit frontier
+    # stay in one frame through the prologue, interior and delayed tail.
+    first_full = maximum(phase -> phase.delay, phases; init=0)
+    full, full_rotate, full_outputs = Expr[], Expr[], Expr[]
+    last_activation = nothing
+    group = Expr(:block)
+    mask_groups = 0
     direct, checked = Expr[], Expr[]
     seed, rotate, transfer = Expr[], Expr[], Expr[]
     outputs, resumed = Expr[], Expr[]
@@ -596,6 +606,7 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
             delay == 0 && activation === true || error("uncovered register history")
             previous = schedule_register(id, 1)
             push!(seed, :($previous = zero($(phase.result))))
+            interior && push!(full_rotate, :($previous = $current))
             push!(rotate, extra > tail ? :(tick < horizon + $tail && ($previous = $current)) :
                                          :($previous = $current))
             # The checked flush consumes the final in-horizon predecessor.
@@ -619,6 +630,22 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
                 @inbounds $bank.epochs[$index] = p.epoch
                 $(stores...)
             end)
+        end
+        if interior
+            # Combine only consecutive, identical key predicates. All tests
+            # depend exclusively on the current policy's validated masks.
+            # Source order, activity guards and actual reads are unchanged.
+            if !isequal(activation, last_activation)
+                group = Expr(:block)
+                if activation === true
+                    push!(full, group)
+                else
+                    push!(full, Expr(:if, activation, group))
+                    mask_groups += 1
+                end
+                last_activation = activation
+            end
+            push!(group.args, :(t = tick - $delay), work)
         end
         # Extra ticks obey the same shifted time window as checked writes.
         # The upper bound is redundant if this phase ends at the last tick.
@@ -659,6 +686,7 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
         id = identifiers[node]
         current = schedule_register(id, 0)
         delay = phases[id].delay
+        interior && push!(full_outputs, :(@inbounds $field[tick - $delay + 1, $column, i] = $current))
         publish = extra > delay ? :(0 <= t < horizon) : :(t >= 0)
         push!(outputs, quote
             t = tick - $delay
@@ -674,15 +702,34 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
             end
         end)
     end
+    boundary = quote
+        $(direct...)
+        $(rotate...)
+        p.committed = -1
+        $(outputs...)
+    end
+    cycle = if interior
+        push!(code.args, :(const INTERIOR_START = $first_full))
+        push!(code.args, :(const INTERIOR_MASK_GROUPS = $mask_groups))
+        quote
+            if $first_full <= tick < horizon
+                $(full...)
+                $(full_rotate...)
+                p.committed = -1
+                $(full_outputs...)
+            else
+                $boundary
+            end
+        end
+    else
+        boundary
+    end
     push!(code.args, quote
         @noinline function compact_run!(p::ScheduledPolicy, values, discrete, i, horizon, $(masks...))
             $(seed...)
             $(bindings...)
             for tick in 0:$(extra == 0 ? :(horizon-1) : :(horizon + $extra - 1))
-                $(direct...)
-                $(rotate...)
-                p.committed = -1
-                $(outputs...)
+                $cycle
                 p.committed = tick + 1
             end
             if horizon > 0
@@ -727,6 +774,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     turbo = wide && isdefined(@__MODULE__, :POC7_TURBO) && getfield(@__MODULE__, :POC7_TURBO) === true
     validated_inputs = turbo && isdefined(@__MODULE__, :POC7_VA22) && getfield(@__MODULE__, :POC7_VA22) === true
     finish = validated_inputs && isdefined(@__MODULE__, :POC7_FLUSH) && getfield(@__MODULE__, :POC7_FLUSH) === true
+    interior = finish && isdefined(@__MODULE__, :POC7_INTERIOR) && getfield(@__MODULE__, :POC7_INTERIOR) === true
     tagged = Set{Instance}()
     hoist_math = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_MATH) || getfield(@__MODULE__, :POC7_TURBO_MATH))
     short_lags = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_LAGS) || getfield(@__MODULE__, :POC7_TURBO_LAGS))
@@ -1374,7 +1422,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                                Dict{Int,Symbol}()
     projection = if compact
         compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                       initialize_keys, flush, ages, bindings, guards, finish, tagged)
+                       initialize_keys, flush, ages, bindings, guards, finish, tagged, interior)
     else
         :(for tick in 0:(horizon + $flush - 1)
             $(steps...)
