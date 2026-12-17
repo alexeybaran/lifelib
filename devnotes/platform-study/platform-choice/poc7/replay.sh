@@ -13,10 +13,11 @@ export POC5_HOME=$RUN POC5_OUT=$RUN/native POC4_HOME=$RUN/p4 POC4_GOLD=$RUN/gold
 export POC4_BOOKS=$RUN/books POC5_BOOKS=$RUN/books POC5_JULIA_SCRATCH=$RUN/stages
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 unset CS_REUSE_DRIVER CS_EDIT CS_BOOK CS_REUSE CS_CACHE P6_RELEASE P6_BASELINE POC5_JULIA_EDIT
-if [[ $action == native || $action == compact || $action == inline || $action == memo || $action == wide || $action == turbo ]]; then
-    unset CS_TURBO POC7_TURBO CS_INLINE_SAFE POC7_ACTIVE_VECTOR POC7_FULL_MEMO CS_WIDE POC7_WIDE
-    if [[ $action == turbo ]]; then export POC7_TURBO=1 CS_TURBO=1; fi
-    if [[ $action == wide || $action == turbo ]]; then
+if [[ $action == native || $action == compact || $action == inline || $action == memo || $action == wide || $action == turbo || $action == reuse ]]; then
+    unset CS_VA22 POC7_VA22 CS_TURBO POC7_TURBO CS_INLINE_SAFE POC7_ACTIVE_VECTOR POC7_FULL_MEMO CS_WIDE POC7_WIDE
+    if [[ $action == reuse ]]; then export POC7_VA22=1 CS_VA22=1; fi
+    if [[ $action == turbo || $action == reuse ]]; then export POC7_TURBO=1 CS_TURBO=1; fi
+    if [[ $action == wide || $action == turbo || $action == reuse ]]; then
         export CS_INLINE_SAFE=1 CS_WIDE=1 POC7_WIDE=1
     fi
     if [[ $action == memo ]]; then export POC7_FULL_MEMO=1; fi
@@ -26,7 +27,7 @@ if [[ $action == native || $action == compact || $action == inline || $action ==
     if [[ $action == inline ]]; then
         export CS_INLINE_SAFE=1 POC7_ACTIVE_VECTOR=1
     fi
-    if [[ $action == compact || $action == inline || $action == memo || $action == wide || $action == turbo ]]; then
+    if [[ $action == compact || $action == inline || $action == memo || $action == wide || $action == turbo || $action == reuse ]]; then
         export CS_SCHEDULE=compact CS_HANDOVER_HOT=1 POC7_COMPACT=1 POC7_PILOT_SPACE=1
     else
         unset CS_HANDOVER_HOT POC7_COMPACT POC7_PILOT_SPACE
@@ -43,7 +44,7 @@ if [[ $action == native || $action == compact || $action == inline || $action ==
             cp -a --reflink=auto "$RUN/../$input" "$RUN/$input"
         fi
     done
-    if [[ ( $action == wide || $action == turbo ) && ${1:-} == compare && " $* " == *" --route P "* ]]; then
+    if [[ ( $action == wide || $action == turbo || $action == reuse ) && ${1:-} == compare && " $* " == *" --route P "* ]]; then
         if [[ ! -e $RUN/inc && -d $RUN/../inc ]]; then ln -s "$RUN/../inc" "$RUN/inc"; fi
         for model in myga-base myga-transfer base-2 amount2-2 ulsg-base S-fee; do
             if [[ ! -e $RUN/screen/P/$model && -d $RUN/../screen/P/$model ]]; then

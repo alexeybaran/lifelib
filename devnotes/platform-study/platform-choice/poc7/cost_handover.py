@@ -27,7 +27,7 @@ def canonical(spec):
     return 'kit/'+path if repo is None else path.removeprefix('devnotes/platform-study/')
 
 
-def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,mode=""):
+def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,reuse=False,mode=""):
     """Run the actual stage in a fresh directory. Reject omitted or altered source."""
     receipts={}
     for language in ('cs','jl'):
@@ -40,7 +40,7 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
         flag='1' if compact else '0'
         with patch.dict(os.environ,POC7_COMPACT=flag,POC7_PILOT_SPACE=flag,
                         POC7_FULL_MEMO=str(int(memo)),POC7_WIDE=str(int(wide)),
-                        POC7_TURBO=str(int(turbo)),POC7_REPORT_MODE=mode):
+                        POC7_TURBO=str(int(turbo)),POC7_VA22=str(int(reuse)),POC7_REPORT_MODE=mode):
             handover.stage(language,tree)
         if language=='cs' and any((tree/file.name).read_bytes()!=file.read_bytes() for file in inputs):
             raise ValueError('different staged source in C# driver')
@@ -78,6 +78,7 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
                         (b'const POC7_COMPACT = true',compact and mode!='recursive'),
                         (b'const POC7_WIDE = true',wide),(b'sum(p -> hasproperty(p, :recoveries)',wide),
                         (b'const POC7_TURBO = true',wide and turbo),
+                        (b'const POC7_VA22 = true',wide and turbo and reuse),
                         (b'function split_selectors(',space),
                         (b'const POC7_HANDOVER = true',True),
                         (b'values = WorkerTotals(partials, worker)',True)):
@@ -94,13 +95,14 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
 def converter_sources(study):
     with tempfile.TemporaryDirectory() as work:
         sources=verify_staging(study,Path(work))
-    # Inline and compact share a Julia stage. Memo, wide and turbo have
+    # Inline and compact share a Julia stage. Memo, wide, turbo and reuse have
     # distinct rewrites, including route-specific stages for timed workers.
-    for variant in ('compact','memo','wide','turbo'):
+    for variant in ('compact','memo','wide','turbo','reuse'):
         for mode in ('','cpu','recursive'):
             with tempfile.TemporaryDirectory() as work:
                 staged=verify_staging(study,Path(work),True,memo=variant=='memo',
-                                      wide=variant in ('wide','turbo'),turbo=variant=='turbo',mode=mode)
+                                      wide=variant in ('wide','turbo','reuse'),
+                                      turbo=variant in ('turbo','reuse'),reuse=variant=='reuse',mode=mode)
                 if sources!=staged:
                     raise ValueError(variant+' stage uses different handover imports')
     yield from sources.values()
@@ -135,7 +137,7 @@ def converter_sources(study):
     # across C and J together, and in full for either one on its own.
     yield unit('CJ',p+'handover.py',(1,'E8'),(12,'E8','C'),(16,'E8','J'),(19,'E8'),
                (29,'E8','C'),(32,'E8','J'),(43,'E7','J'),(49,'E8','J'),(52,'E4','J'),(67,'E5','J'),
-               ('mark=r','X','J'),('main.write_text(','E8','J'),(78,'E8'))
+               ('mark=r','X','J'),('main.write_text(','E8','J'),('raise ValueError(lang)','E8'))
     yield unit('CJ',p+'nativebench.py',(1,'I'),(18,'I','C'),(27,'E8','C'),(30,'X','C'),
                (39,'I','C'),(67,'X','C'),('source=controls.digest(artifacts/','E8','C'),
                ("stamp=controls.invoke(cmd+['timing'",'X','C'),("if (worker['image']",'E8','C'),
@@ -173,7 +175,9 @@ def converter_sources(study):
                ('bool typed = RecursiveEmitter.SupportsToolkit','E3'),
                ('if (parameters.Count == 0 || current)','E4'))
     yield unit('C','native-performance-recovery/cs/HandoverSchedule.cs',
-               (1,'E8'),('private Dictionary<string,MethodDeclarationSyntax> PolicyConstants(','E3'),
+               (1,'E8'),('private HashSet<string> EmitPolicyKeys(','E3'),
+               ('private readonly long[] stamp_{{name}}','E5'),('private bool CanMarkInputFailure(','E2'),
+               ('private Dictionary<string,MethodDeclarationSyntax> PolicyConstants(','E3'),
                ('private static bool InlineBody(','E5'),('private static (int Lag,int Offset)? Retimed(','E3'),
                ('private static bool InlineReturn(','E5'),('private static int LocalLag(','E3'),('private int CacheHelpers(','E5'),
                ('private bool BoundRate(','E2'),('private const string RateCache','E6'),

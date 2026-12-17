@@ -134,6 +134,7 @@ def sources():
                ('function emit_step_body(','E5'),('function temporal_schedule(','E3'),
                ('function slot_index(','E5'),('function key_guards(','E3'),
                ('@inline scheduled_power(','E6'),('function cache_powers!(','E5'),
+               ('function leading_guard(','E3'),('function compact_steps!(','E5'),
                ('function scheduled_report(','E3'),('defs = copy(m.DEFINITIONS)','E1'),
                ('graph = Dict{Instance,Vector{RelativeEdge}}','E3'),('function helper(name)','E1'),
                ('function pure(name)','E3'),('prior, problem = gensym(','E5'),

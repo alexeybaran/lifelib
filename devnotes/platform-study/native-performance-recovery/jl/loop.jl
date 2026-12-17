@@ -323,7 +323,11 @@ end
 # Recompute the mask for each policy, including when a loaded worker
 # changes books. If a speculative lookup fails, keep the full schedule.
 # The original selector and its errors remain at the actual read site.
-function compact_mask(p, count::F, lookup::G) where {F,G}
+# A validated list (when requested) preserves positions, including repeated
+# keys. A negative length marks the entire list unavailable. Publish the
+# length last so that a failed lookup can never expose a partial list.
+function compact_mask(p, count::F, lookup::G, ::Val{slot}=Val(0)) where {F,G,slot}
+    slot == 0 || (p.integers.values[slot] = -1)
     try
         n = count(p)
         0 <= n <= NativeCells.COMPACT_KEY_COUNT || return typemax(UInt64)
@@ -331,8 +335,10 @@ function compact_mask(p, count::F, lookup::G) where {F,G}
         for j in 0:(n - 1)
             key = lookup(p, j)
             0 <= key < NativeCells.COMPACT_KEY_COUNT || return typemax(UInt64)
+            slot == 0 || (p.integers.values[slot + 1 + j] = key)
             bits |= UInt64(1) << key
         end
+        slot == 0 || (p.integers.values[slot] = n)
         return bits
     catch err
         err isa Union{InterruptException,OutOfMemoryError,StackOverflowError} && rethrow()
@@ -343,7 +349,7 @@ end
 # Seed roots and absolute reads unconditionally. Each selector contributes
 # a union of possible keys. Propagate it through ordinary reads (including
 # delayed recurrences) until stable. No condition may suppress a direct read.
-function key_guards(roots, anchored, fixed, selected, leaf)
+function key_guards(roots, anchored, fixed, selected, leaf, reserve=nothing)
     live = Set{Instance}()
     needed = Dict{Instance,Dict{SelectedKey,UInt64}}()
     function mark(node, domain, bits)
@@ -378,7 +384,8 @@ function key_guards(roots, anchored, fixed, selected, leaf)
         for domain in sort!(collect(keys(needed[node])); by=d -> (d.count, d.lookup))
             mask = get!(masks, domain) do
                 name = Symbol(:active_keys_, length(masks) + 1)
-                push!(init, :($name = compact_mask(p, $(leaf(domain.count)), $(leaf(domain.lookup)))))
+                cache = isnothing(reserve) ? Expr[] : [:(Val($(reserve(domain))))]
+                push!(init, :($name = compact_mask(p, $(leaf(domain.count)), $(leaf(domain.lookup)), $(cache...))))
                 name
             end
             bits = needed[node][domain]
@@ -502,12 +509,61 @@ function native_steps!(initial, steps, phases, stored, ages)
     append!(steps, groups)
 end
 
+# A source prefix of the form "if !flag(t) [|| ...]; return literal; end"
+# cannot consume other direct numeric arguments while flag(t) is false.
+# Require the flag itself to be an unconditional earlier Bool register.
+function leading_guard(phase, phases, identifiers, defs)
+    body = defs[phase.node.name].body
+    Meta.isexpr(body, :block) || return 0
+    i = findfirst(x -> !(x isa LineNumberNode), body.args)
+    isnothing(i) && return 0
+    stmt = body.args[i]
+    Meta.isexpr(stmt, :if, 2) || return 0
+    cond, exit = stmt.args
+    Meta.isexpr(exit, :block) || return 0
+    branch = filter(x -> !(x isa LineNumberNode), exit.args)
+    length(branch) == 1 && Meta.isexpr(only(branch), :return, 1) &&
+        only(only(branch).args) isa Number || return 0
+    Meta.isexpr(cond, :||) && (cond = first(cond.args))
+    Meta.isexpr(cond, :call, 2) && cond.args[1] === :! || return 0
+    test = cond.args[2]
+    Meta.isexpr(test, :call, 2) && test.args[1] isa Symbol && test.args[2] === :t || return 0
+    id = get(identifiers, Instance(test.args[1], ()), 0)
+    id > 0 && schedule_register(id, 0) in phase.args || return 0
+    flag = phases[id]
+    flag.result === :Bool && flag.delay == 0 && flag.activation === true || return 0
+    return id
+end
+
+# Propagate only across same-tick primitive arguments, backwards in schedule
+# order. An output, a checked reader, a lag, or disagreement between readers
+# blocks elision. A zero placeholder is passed only to an unused argument:
+# it cannot be put in a ring, published or inspected by a demanded formula.
+function direct_guards(phases, identifiers, defs, roots, stored, ages, pure)
+    demand = Dict{Symbol,Int}()
+    guards = Dict{Int,Symbol}()
+    for phase in Iterators.reverse(phases)
+        (; id, node, delay, args, result) = phase
+        flag = get(demand, schedule_register(id, 0), 0)
+        if 0 < flag < id && delay == 0 && result === :Float64 &&
+                node ∉ roots && node ∉ stored && get(ages, node, 0) == 0 && pure(node.name)
+            guards[id] = schedule_register(flag, 0)
+        else
+            flag = delay == 0 ? leading_guard(phase, phases, identifiers, defs) : 0
+        end
+        for input in args
+            demand[input] = get(demand, input, flag) == flag ? flag : 0
+        end
+    end
+    return guards
+end
+
 # Primitive current arguments follow the release emitter. The wide variant
 # respects each shifted phase window, static anchor and active key mask.
 # Historical reads retain month/epoch checks. Flush ticks use checked writes
 # because the requested horizon need not cover every speculative tail.
 function compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                        initialize_keys, flush, ages, bindings)
+                        initialize_keys, flush, ages, bindings, guards)
     direct, checked = Expr[], Expr[]
     seed, rotate, transfer = Expr[], Expr[], Expr[]
     outputs, resumed = Expr[], Expr[]
@@ -517,7 +573,9 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
         current = schedule_register(id, 0)
         index = slot_index(slot, :t)
         bank = :(p.$(slot.field))
-        work = Expr(:block, :($current = $name(p, t, true, $(args...))))
+        expression = :($name(p, t, true, $(args...)))
+        haskey(guards, id) && (expression = :($(guards[id]) ? $expression : 0.0))
+        work = Expr(:block, :($current = $expression))
         if get(ages, node, 0) == 1
             delay == 0 && activation === true || error("uncovered register history")
             previous = schedule_register(id, 1)
@@ -638,6 +696,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     handover = isdefined(@__MODULE__, :POC7_HANDOVER) && getfield(@__MODULE__, :POC7_HANDOVER) === true
     wide = handover && isdefined(@__MODULE__, :POC7_WIDE) && getfield(@__MODULE__, :POC7_WIDE) === true
     turbo = wide && isdefined(@__MODULE__, :POC7_TURBO) && getfield(@__MODULE__, :POC7_TURBO) === true
+    validated_inputs = turbo && isdefined(@__MODULE__, :POC7_VA22) && getfield(@__MODULE__, :POC7_VA22) === true
     hoist_math = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_MATH) || getfield(@__MODULE__, :POC7_TURBO_MATH))
     short_lags = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_LAGS) || getfield(@__MODULE__, :POC7_TURBO_LAGS))
     compact = false
@@ -866,6 +925,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     end
     bindings = Expr[]
     prebound = Dict{Symbol,Symbol}()
+    position_slots = Dict{SelectedKey,Int}()
+    count_slots = Dict{Symbol,Int}()
 
     function body(node, visiting, inputs=Tuple{Symbol,Symbol}[])
         def = defs[node.name]
@@ -914,6 +975,29 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 end
                 if pure(callee)
                     read = Expr(:call, leaf(callee), :p, map(rewrite, args)...)
+                    # Only use validated inputs from within the tick kernels.
+                    # Ordinary leaves remain intact, including those invoked
+                    # while validating this policy or selecting its keys.
+                    if validated_inputs && !visiting
+                        if callee === :proj_len && isempty(args)
+                            return :(p.integers.values[$horizon_slot])
+                        elseif isempty(args) && haskey(count_slots, callee)
+                            slot = count_slots[callee]
+                            return :(p.integers.values[$slot] >= 0 ? p.integers.values[$slot] : $read)
+                        elseif length(args) == 1 && only(args) isa Symbol
+                            index = only(args)
+                            range = get(environment, index, nothing)
+                            if range isa PositionRange
+                                slot = get(position_slots, SelectedKey(range.count, callee), 0)
+                                # Only an unmodified induction variable from
+                                # 0:count()-1 can reach this specialization.
+                                if slot > 0
+                                    return :(0 <= $index < p.integers.values[$slot] ?
+                                        p.integers.values[$slot + 1 + $index] : $read)
+                                end
+                            end
+                        end
+                    end
                     if hoist_math && !visiting && isempty(nonmonth_stack) && isempty(args) &&
                             isempty(consumer.keys) && math_cost(single_return(consumer)) === true
                         local_name = get!(prebound, callee) do
@@ -1123,7 +1207,20 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         counts[field] += 1
         anchored[key] = (; field, offset=counts[field], length=1)
     end
-    initialize_keys, activations = key_guards(roots, anchored, fixed_reads, selected_reads, leaf)
+    # Disjoint from all temporal slots. Retries reuse the same row and
+    # input book, so these slots survive checked replay and are overwritten
+    # at the beginning of every new policy, independently of epoch rollover.
+    horizon_slot = counts[:integers] + 1
+    validated_inputs && (counts[:integers] += 1)
+    function reserve_positions(domain)
+        slot = counts[:integers] + 1
+        counts[:integers] += 1 + NativeCells.COMPACT_KEY_COUNT
+        position_slots[domain] = slot
+        count_slots[domain.count] = slot
+        return slot
+    end
+    initialize_keys, activations = key_guards(roots, anchored, fixed_reads, selected_reads, leaf,
+                                             validated_inputs ? reserve_positions : nothing)
     compact = wide || (handover && isdefined(@__MODULE__, :POC7_COMPACT) &&
         getfield(@__MODULE__, :POC7_COMPACT) === true && !dynamic[] &&
         isempty(anchored) && isempty(activations) &&
@@ -1189,9 +1286,12 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     flush = maximum(node -> limits.delays[node] + limits.tail[node], limits.ordered; init=0)
     proj_len = leaf(:proj_len)
     point_id = leaf(:point_id)
+    validated_inputs && push!(initial, :(p.integers.values[$horizon_slot] = horizon))
+    guards = validated_inputs ? direct_guards(phases, identifiers, defs, roots, stored, ages, pure) :
+                               Dict{Int,Symbol}()
     projection = if compact
         compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                       initialize_keys, flush, ages, bindings)
+                       initialize_keys, flush, ages, bindings, guards)
     else
         :(for tick in 0:(horizon + $flush - 1)
             $(steps...)
@@ -1220,6 +1320,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         push!(code.args, :(const SCHEDULE_WIDE = $wide))
         if turbo
             push!(code.args, :(const SCHEDULE_TURBO = true))
+            validated_inputs && push!(code.args, :(const GUARDED_INPUTS = $(length(guards))))
+            validated_inputs && push!(code.args, :(const VALIDATED_KEY_LISTS = $(length(position_slots))))
             push!(code.args, :(const PREBOUND_MATH = $(length(bindings))))
         end
         Core.eval(m, :(const TickValue = $TickValue))

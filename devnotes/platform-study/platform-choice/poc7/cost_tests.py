@@ -43,9 +43,9 @@ class Scope(unittest.TestCase):
         self.assertEqual(phase('poc7/p_wide.py','E4',44),'compiler')
         self.assertEqual(phase('poc7/p_wide.py','E7',61),'runtime')
         self.assertEqual(phase('scripts/cpp_patch.py','E5',134),'compiler')
-        self.assertEqual(phase('jl/loop.jl','E5',326),'runtime')
-        self.assertEqual(phase('jl/loop.jl','E5',422),'runtime')
-        self.assertEqual(phase('jl/loop.jl','E5',426),'compiler')
+        self.assertEqual(phase('jl/loop.jl','E5',329),'runtime')
+        self.assertEqual(phase('jl/loop.jl','E5',429),'runtime')
+        self.assertEqual(phase('jl/loop.jl','E5',433),'compiler')
         self.assertEqual(phase('jl/loop.jl','E5',457),'compiler')
         self.assertEqual(phase('kit/pilot/julia/src/Cells.jl','E4',482),'compiler')
         self.assertEqual(phase('cs/HandoverSchedule.cs','E5',145),'compiler')
@@ -89,7 +89,8 @@ class Scope(unittest.TestCase):
         self.assertEqual(set(copies),{canonical(spec) for _,spec,_ in IMPORTS.values()})
         self.assertEqual(len(copies),4)
         for mode in ('cpu','recursive'):
-            for options in (dict(memo=True),dict(wide=True),dict(wide=True,turbo=True)):
+            for options in (dict(memo=True),dict(wide=True),dict(wide=True,turbo=True),
+                            dict(wide=True,turbo=True,reuse=True),dict(wide=True,reuse=True)):
                 self.assertEqual(copies,stage(True,mode=mode,**options))
         actual=handover.stage
         def tamper(lang,path):
@@ -117,6 +118,18 @@ class Scope(unittest.TestCase):
                 (path/'Unclassified.cs').write_text('class Extra {}')
         with patch.object(handover,'stage',inject), self.assertRaisesRegex(ValueError,'unexpected staged files'):
             stage()
+
+    def test_reuse_registry(self):
+        here=Path(__file__).resolve().parent
+        flags=('CS_VA22','POC7_VA22')
+        trial=(here/'trial.py').read_text().split("identity['options']=",1)[1].split('}',1)[0]
+        replay=(here/'replay.sh').read_text().splitlines()
+        for flag in flags:
+            self.assertIn(repr(flag),trial)
+            self.assertTrue(any('unset ' in line and flag in line.split() for line in replay))
+            self.assertTrue(any('$action == reuse' in line and flag+'=1' in line for line in replay))
+        for name in ('campaign.py','migration.py','wide_screen.py'):
+            self.assertIn("'reuse-handover'",(here/name).read_text(),name)
 
     def test_overlay(self):
         import p_experiment
@@ -167,11 +180,20 @@ class Scope(unittest.TestCase):
             ('loop.jl','resume, save = nothing','E5','J'),
             ('handover.py',"if os.environ.get('POC7_FULL_MEMO')",'E4','J'),
             ('handover.py',"if os.environ.get('POC7_WIDE')",'E5','J'),
-            ('migration.py',"if root.name not in ('wide-handover','turbo-handover')",'E8','P'),
+            ('migration.py',"if root.name not in ('wide-handover','turbo-handover','reuse-handover')",'E8','P'),
             ('p_wide.py','def turbo_gather(','E1','P'),
             ('p_wide.py','reset=[]','E4','P'),
             ('p_wide.py','slots[i] = slots.pop(i-1)','E7','P'),
             ('Compiler.cs','bool turbo = wide','E3','C'),
+            ('HandoverSchedule.cs','private HashSet<string> EmitPolicyKeys(','E3','C'),
+            ('HandoverSchedule.cs','private bool CanMarkInputFailure(','E2','C'),
+            ('HandoverSchedule.cs','bool finite = turbo','E5','C'),
+            ('loop.jl','function leading_guard(','E3','J'),
+            ('loop.jl','function direct_guards(','E3','J'),
+            ('loop.jl','validated_inputs = turbo','E3','J'),
+            ('loop.jl','if validated_inputs && !visiting','E5','J'),
+            ('handover.py',"if os.environ.get('POC7_VA22')",'E5','J'),
+            ('trial.py',"identity['options']=",'E8','PCJ'),
             ('HandoverSchedule.cs','private static bool InlineBody(','E5','C'),
             ('HandoverSchedule.cs','private Dictionary<string,MethodDeclarationSyntax> PolicyConstants(','E3','C'),
             ('loop.jl','function math_cost(expr)','E3','J'),

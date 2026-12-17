@@ -23,6 +23,64 @@ internal sealed partial class ScheduledEmitter
     private readonly Dictionary<MethodDeclarationSyntax,MethodDeclarationSyntax> compactHelpers = [];
     private Phase[] ordered = [], requested = [];
 
+    // A validated horizon is already materialized in Run. Likewise the
+    // non-monthly helpers indexed by a finite key have policy lifetime.
+    // Reuse only calls bound uniformly to one proven, non-recursive helper.
+    private HashSet<string> EmitPolicyKeys(StringBuilder source, HashSet<MethodDeclarationSyntax> safe)
+    {
+        var bound = new HashSet<string>(StringComparer.Ordinal);
+        var sites = ordered.Select(p => p.Method).Distinct().SelectMany(m =>
+            m.DescendantNodes().OfType<InvocationExpressionSyntax>()).Where(c => c.Expression is IdentifierNameSyntax);
+        int size = (int)Math.Clamp(activeSets.Keys.Select(axis => Math.Max(axis.Last,axis.Last-axis.First))
+            .DefaultIfEmpty(0L).Max(),0,63) + 1;
+        foreach (var group in sites.GroupBy(c => ((IdentifierNameSyntax)c.Expression).Identifier.ValueText))
+        {
+            if (Target(group.First()) is not { } target || !safe.Contains(target) || !pure.Contains(target) ||
+                !group.All(call => Target(call) == target)) continue;
+            string name = group.Key;
+            if (name == "ProjLen" && target.ParameterList.Parameters.Count == 0)
+            {
+                bound.Add(name);
+                continue;
+            }
+            if (IsMonthly(target) || target.ParameterList.Parameters is not [{ Type: { } param }] ||
+                param.ToString() != "long" || group.Any(call => call.ArgumentList.Arguments is not [{ NameColon: null }]) ||
+                !activeSets.Keys.Any(domain => domain.At == name) && !group.Any(call =>
+                    Semantic.GetSymbolInfo(call.ArgumentList.Arguments[0].Expression).Symbol is IParameterSymbol { Ordinal: > 0 }))
+                continue;
+            // Direct slots cover only a small prefix. Sparse keys still
+            // execute their original formula. Never cache an exception.
+            bound.Add(name);
+            source.AppendLine($$"""
+                private readonly long[] stamp_{{name}} = new long[{{size}}];
+                private readonly {{target.ReturnType}}[] cached_{{name}} = new {{target.ReturnType}}[{{size}}];
+                [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+                private {{target.ReturnType}} ByKey_{{name}}(long key)
+                {
+                    if ((ulong)key >= {{size}}UL) return {{target.Identifier}}(key);
+                    if (stamp_{{name}}[key] != Epoch)
+                    {
+                        cached_{{name}}[key] = {{target.Identifier}}(key);
+                        stamp_{{name}}[key] = Epoch;
+                    }
+                    return cached_{{name}}[key];
+                }
+                """);
+        }
+        return bound;
+    }
+
+    private bool CanMarkInputFailure(Phase phase, HashSet<MethodDeclarationSyntax> safe)
+    {
+        if (!safe.Contains(phase.Method) || phase.Method.DescendantNodes().Any(n => n is ThrowExpressionSyntax))
+            return false;
+        var exception = Semantic.Compilation.GetSpecialType(SpecialType.System_Object).ContainingAssembly
+            .GetTypeByMetadataName("System.ArgumentException");
+        return exception != null && phase.Method.DescendantNodes().OfType<ThrowStatementSyntax>().All(statement =>
+            statement.Expression is ObjectCreationExpressionSyntax creation &&
+            SymbolEqualityComparer.Default.Equals(Semantic.GetTypeInfo(creation).Type,exception));
+    }
+
     // Like the handover Init constants, these are read once per policy.
     // Restrict the transitive call graph to immutable inputs, the current
     // row, locals and known scalar operations. Opaque calls, loops, explicit
@@ -297,6 +355,7 @@ internal sealed partial class ScheduledEmitter
         var loops = new StringBuilder();
         bool wide = Wide;
         bool turbo = wide && Environment.GetEnvironmentVariable("CS_TURBO") == "1";
+        bool finite = turbo && activeSets.Count > 0 && Environment.GetEnvironmentVariable("CS_VA22") == "1";
         var constants = turbo ? PolicyConstants() : new Dictionary<string,MethodDeclarationSyntax>();
         var used = new SortedSet<string>(StringComparer.Ordinal);
         int tail = ordered.Max(p => p.Delay + p.Tail);
@@ -333,6 +392,12 @@ internal sealed partial class ScheduledEmitter
         // Carry the failure across transformations with the same guard.
         var leaves = ordered.Where(p => !straight && p.Reads.Count == 0 &&
             p.Formula!.DescendantNodes().Any(n => n is ThrowStatementSyntax or ThrowExpressionSyntax)).ToHashSet();
+        var safe = finite ? RecursiveInline.Prove(Semantic,pure.Union(leaves.Select(p => p.Method)),wide:true,turbo:true)
+            : new HashSet<MethodDeclarationSyntax>();
+        var keyCalls = finite ? EmitPolicyKeys(source,safe) : new HashSet<string>();
+        var marked = leaves.Where(p => CanMarkInputFailure(p,safe)).ToHashSet();
+        if (marked.Count > 0)
+            source.AppendLine("private readonly Exception inputFailure = new ArgumentException(\"Speculative input outside domain\");");
         var guarded = leaves.ToHashSet();
         foreach (var phase in ordered)
             if (phase.Reads.Count > 0 && phase.Reads.All(r => guarded.Contains(r.Phase) && phase.Guard == r.Phase.Guard))
@@ -345,6 +410,26 @@ internal sealed partial class ScheduledEmitter
         {
             int id = phase.Id;
             var formula = (MethodDeclarationSyntax)phase.Formula!;
+            if (marked.Contains(phase))
+            {
+                // Carry a cold marker through the same deferred slots. Only
+                // a demanded fault causes the checked loop to re-evaluate
+                // the original guard, construct the message and throw.
+                formula = formula.ReplaceNodes(formula.DescendantNodes().OfType<ThrowStatementSyntax>(),
+                    (_,node) => SyntaxFactory.ParseStatement("{ deferredFailure = inputFailure; return default; }")
+                        .WithTriviaFrom(node));
+            }
+            if (keyCalls.Count > 0)
+            {
+                var sites = formula.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(call =>
+                    call.Expression is IdentifierNameSyntax name && keyCalls.Contains(name.Identifier.ValueText));
+                formula = formula.ReplaceNodes(sites,(_,call) =>
+                {
+                    string name = ((IdentifierNameSyntax)call.Expression).Identifier.ValueText;
+                    if (name == "ProjLen") return SyntaxFactory.IdentifierName("activeHorizon").WithTriviaFrom(call);
+                    return call.WithExpression(SyntaxFactory.IdentifierName($"ByKey_{name}").WithTriviaFrom(call.Expression));
+                });
+            }
             if (scans.Contains(phase))
             {
                 var conditions = formula.DescendantNodes().OfType<InvocationExpressionSyntax>()
@@ -359,6 +444,9 @@ internal sealed partial class ScheduledEmitter
                     var guard = SyntaxFactory.ParseStatement(
                         $"if ({key} < 0 || {key} >= activeHorizon + {producer.Tail} || {key} > activeMonth + ({limit})) " +
                         $"{{ error{id}[activeMonth] = pendingRead; return default; }}");
+                    // This is the identical bound already checked above;
+                    // retain Read's key membership and deferred-error logic.
+                    if (finite) after = after.WithCondition(SyntaxFactory.ParseExpression($"Read{producer.Id}({key})"));
                     return SyntaxFactory.Block(guard,after);
                 });
             }
@@ -448,7 +536,7 @@ internal sealed partial class ScheduledEmitter
                 lowered = lowered.AddParameterListParameters(SyntaxFactory.Parameter(SyntaxFactory.Identifier(prior))
                     .WithType(dep.Method.ReturnType.WithoutTrivia().WithTrailingTrivia(SyntaxFactory.Space)));
             }
-            bool protect = leaves.Contains(phase);
+            bool protect = leaves.Contains(phase) && !marked.Contains(phase);
             if (turbo && !protect)
             {
                 var invariantCalls = lowered.DescendantNodes().OfType<InvocationExpressionSyntax>()

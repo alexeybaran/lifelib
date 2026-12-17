@@ -68,6 +68,8 @@ def stage(lang,dest):
             body='const POC7_COMPACT = true\n'+body
         if os.environ.get('POC7_WIDE')=='1':
             if os.environ.get('POC7_TURBO')=='1':
+                if os.environ.get('POC7_VA22')=='1':
+                    body='const POC7_VA22 = true\n'+body
                 body='const POC7_TURBO = true\n'+body
             body='const POC7_WIDE = true\n'+body
             mark=r'",\"artifact_sha256\":\"", identity, "\",\"output_sha256\":\"",'
