@@ -6,12 +6,12 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 
 | Scope | Required | Pairs | Failed pairs | Launcher flags | Observed slots | Clean slots | Missing slots |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Union | 90 | 79 | 0 | 2 | 54 | 54 | 36 |
+| Union | 90 | 81 | 0 | 2 | 54 | 54 | 36 |
 | Route P | 30 | 21 | 0 | 0 | 21 | 21 | 9 |
-| Route C | 30 | 38 | 0 | 0 | 22 | 22 | 8 |
+| Route C | 30 | 40 | 0 | 0 | 22 | 22 | 8 |
 | Route J | 30 | 20 | 0 | 2 | 11 | 11 | 19 |
 | W1 | 36 | 49 | 0 | 1 | 28 | 28 | 8 |
-| W4 | 36 | 30 | 0 | 1 | 26 | 26 | 10 |
+| W4 | 36 | 32 | 0 | 1 | 26 | 26 | 10 |
 | W8 | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
 | compact | 90 | 11 | 0 | 0 | 6 | 6 | 84 |
 | dense | 90 | 4 | 0 | 0 | 4 | 4 | 86 |
@@ -19,6 +19,7 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 | interior | 90 | 2 | 0 | 0 | 2 | 2 | 88 |
 | prefix | 90 | 3 | 0 | 0 | 2 | 2 | 88 |
 | reuse | 90 | 2 | 0 | 1 | 2 | 1 | 88 |
+| rows | 90 | 2 | 0 | 0 | 2 | 2 | 88 |
 | split | 90 | 1 | 0 | 0 | 1 | 1 | 89 |
 | turbo | 90 | 10 | 0 | 0 | 10 | 10 | 80 |
 | wide | 90 | 39 | 0 | 0 | 39 | 39 | 51 |
@@ -73,8 +74,8 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | C | myga | myga-base | recursive | 8 | 11200 | 16 | Missing |
 | C | va | base-2 | recursive | 1 | 6647 | 20 | [wide L17 HF 122.7%](evidence/cross-wide/pairs.jsonl#L17) |
 | C | va | amount2-2 | recursive | 1 | 6647 | 22 | Missing |
-| C | va | base-2 | recursive | 4 | 6647 | 20 | [wide L32 HF 93.2%](evidence/cross-wide/pairs.jsonl#L32) |
-| C | va | amount2-2 | recursive | 4 | 6647 | 22 | [wide L38 HF 88.0%](evidence/cross-wide/pairs.jsonl#L38) |
+| C | va | base-2 | recursive | 4 | 6647 | 20 | [rows L1 HF 142.9%](evidence/cross-rows/pairs.jsonl#L1)<br>[wide L32 HF 93.2%](evidence/cross-wide/pairs.jsonl#L32) |
+| C | va | amount2-2 | recursive | 4 | 6647 | 22 | [rows L2 HF 132.2%](evidence/cross-rows/pairs.jsonl#L2)<br>[wide L38 HF 88.0%](evidence/cross-wide/pairs.jsonl#L38) |
 | C | va | base-2 | recursive | 8 | 6647 | 20 | Missing |
 | C | ulsg | ulsg-base | recursive | 1 | 9000 | 15 | [wide L5 HF 135.3%](evidence/cross-wide/pairs.jsonl#L5) |
 | C | ulsg | S-fee | recursive | 1 | 9000 | 15 | Missing |
