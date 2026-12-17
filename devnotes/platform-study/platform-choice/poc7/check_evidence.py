@@ -164,3 +164,5 @@ if __name__=='__main__':
     adjacent()
     diagnostics()
     key_trials()
+    import migration_report
+    require(migration_report.report()==(HERE/'TRANSFER.md').read_text(),'native diagnostics')

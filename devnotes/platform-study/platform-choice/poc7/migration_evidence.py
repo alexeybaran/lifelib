@@ -71,3 +71,90 @@ if __name__=='__main__':
     if verify(rows)!=24:
         raise ValueError('incomplete native portfolio')
     (root/'native-reports.jsonl').write_text(''.join(json.dumps(r,sort_keys=True)+'\n' for r in rows))
+
+
+def audit_saved(directory):
+    """Tie each diagnostic to the successful full and shipped reports for that build."""
+    from performance import passes
+    def read(name):
+        return list(map(json.loads,(directory/(name+'.jsonl')).read_text().splitlines()))
+    def key(r):
+        return r['route'],r['case'],r['mode']
+    full=read('native-reports')
+    count=verify(full)
+    primary={key(r):r for r in full}
+    expected={key(r) for r in trial.manifest.timing if r['workers']==1 and r['route'] in 'CJ'}
+    inline=directory.name=='inline'
+    compact=directory.name in ('inline','compact')
+    if compact:
+        expected={k for k in expected if k[0]=='C' or k[1]=='myga-transfer'}
+    if inline:
+        expected={k for k in expected if k[0]=='C' and k[1]=='myga-transfer'}
+    if primary.keys()!=expected:
+        raise ValueError('native coverage')
+    def dispatch(stats,n):
+        if stats['runs']!=n or stats['fallbacks']:
+            raise ValueError('schedule fallback')
+    for k,r in primary.items():
+        if k[0]=='J':
+            if k[2]=='cpu' and (r['audit']['demand_cell_methods'] or r['steps']!=r['audit']['scheduled_instances']):
+                raise ValueError('Julia demand path')
+        elif k[2]=='cpu':
+            dispatch(r['dispatch'],r['ids'])
+        elif not r['memo_sites']:
+            raise ValueError('missing memo sites')
+    widths={}
+    for r in read('width'):
+        k=key(r)
+        p=primary[k]
+        if k in widths or r['checked']['strict_errors'] or len(r['artifact'])!=64:
+            raise ValueError(('width',k))
+        if k[0]=='C':
+            if r['source']!=p['artifacts']['Source.cs'] or r['worker']['image'].lower()!=r['artifact']:
+                raise ValueError(('C image',k))
+            if k[2]=='cpu':
+                dispatch(r['worker']['handover'],p['ids'])
+        widths[k]=r
+    if widths.keys()!={k for k in expected if k[0]=='C' or k[1].startswith('myga-')}:
+        raise ValueError('shipped coverage')
+    if not compact:
+        extra=read('c-recursive')
+        targets={key(r) for r in map(json.loads,(directory.parent/'runs.jsonl').read_text().splitlines())
+                 if r['route']=='C' and r['mode']=='recursive'}
+        if len(extra)!=len(targets) or {key(r) for r in extra}!=targets or {r['case'] for r in extra if r['status']=='refused'}!={'M-cycle','V-invalid'}:
+            raise ValueError('recursive grid')
+        if verify([r for r in extra if r['status']=='pass'])!=59:
+            raise ValueError('recursive reports')
+    seen=set()
+    for r in read('transfer'):
+        k=key(r)
+        if 'error' in r:
+            if compact or 'Package JSON' not in r['error']:
+                raise ValueError('unreviewed attempt')
+            continue
+        block=r['block']
+        for side in 'HF':
+            if r[side]['stamp']['exit']!=0:
+                raise ValueError('worker exit')
+        jit=r['F']['stamp']['settings']['DOTNET_TC_QuickJitForLoops']=='0'
+        if jit:
+            for side in 'HF':
+                settings=r[side]['stamp']['settings']
+                if [settings[k] for k in ('DOTNET_TC_QuickJitForLoops','DOTNET_TieredPGO','DOTNET_gcServer')]!=['0','1','1']:
+                    raise ValueError('unmatched release settings')
+        if inline and not r['F']['worker']['active_vector']:
+            raise ValueError('missing active reduction')
+        if (k,block,jit) in seen or r['qualified'] or r['order']!=('HF','FH')[block%2]:
+            raise ValueError('diagnostic order')
+        seen.add((k,block,jit))
+        source='Source.cs' if k[0]=='C' else 'revision.jl'
+        if r['source']!=primary[k]['artifacts'][source] or r['F']['artifact']!=widths[k]['artifact']:
+            raise ValueError(('timed artifact',k))
+        if min(passes(r['H']))/min(passes(r['F']))!=r['ratio']:
+            raise ValueError('ratio')
+        if k[0]=='C' and k[2]=='cpu':
+            for stats in r['F']['worker']['handover']:
+                dispatch(stats,4*r['policies'])
+    if {k for k,b,jit in seen if b==0}!={k for k in expected if k[1]=='myga-transfer'}:
+        raise ValueError('transfer coverage')
+    return count,len(widths),len(seen)

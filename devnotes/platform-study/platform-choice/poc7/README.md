@@ -121,3 +121,19 @@ Use the original RUN for the checked workers, inputs and controls. The native pr
 Preparation replaces the staged C# driver. Prepare all intended cases together and measure them under that same build. Timing compares the newly validated worker to the prevalidated H in RUN. Each comparison records both artifacts, exact input revision, native dependencies, pass observations, counters and failure details under native-handover/migration-*.jsonl. Replaying a checked projection in the C# hot loop is a failed fast-path diagnostic. The targeted blocks carry no confirmation credit. Keep results from different builds separate.
 
 The prior checked worker snapshot and original timing prefix are preserved in commit 7ac929bd. The original signed-zero and floating-key issue is documented in [recursive_probe.md](recursive_probe.md). It affects reuse of the checked cache on those additional inputs. The opt-in handover converter uses exact bit keys.
+
+### Comparing converter revisions
+
+The checked worker, initial handover integration and compact converter use separate scratch directories. Preserve the same parent RUN and its validated controls. Use the same input books for every variant. For a transfer-only replay of the compact worker, run the following from this directory.
+
+```bash
+./replay.sh compact verify --route C --route J --case myga-transfer
+for route in C J; do
+    ./replay.sh compact compare prepare --route "$route" --case myga-transfer
+    ./replay.sh compact compare measure --route "$route" --case myga-transfer --workers 1 --blocks 1
+done
+```
+
+The compact C# schedule binds helper powers through Roslyn and passes prior-month values as typed locals when the graph proves their age. The recursive emitter checks exact keys, clears validity on reset and caches eligible calls to System.Math.Pow. The Julia loop generates typed calls and explicit storage for histories. If a speculative call fails after some months were added to totals, the checked projection resumes output at the first uncommitted month. The Julia recursive emitter creates PilotCore spaces from native cell declarations. Unsupported helpers, key shapes and unproved graphs use the checked pool. A MYGA compact comparison requires evidence of the selected lowering at benchmark width.
+
+Run `./replay.sh native-check` for Julia boundary cases, including recovery into partially committed totals, changes of book, adjacent large identifiers and cyclic calls. Regenerate full and benchmark reports before comparing a modified emitter. The saved first integration is in `evidence/native`. The compact reports are in `evidence/compact`. The previous checker, converter and raw transfer attempts remain accessible through commits 7ac929bd, a7aebbb3 and 590aa4e6.
