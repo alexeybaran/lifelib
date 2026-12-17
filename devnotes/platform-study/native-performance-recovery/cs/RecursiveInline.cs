@@ -11,7 +11,7 @@ namespace NativeStudy;
 internal static class RecursiveInline
 {
     internal static HashSet<MethodDeclarationSyntax> Prove(SemanticModel model,
-        IEnumerable<MethodDeclarationSyntax> methods, bool wide)
+        IEnumerable<MethodDeclarationSyntax> methods, bool wide, bool turbo)
     {
         var cells = new Dictionary<IMethodSymbol,MethodDeclarationSyntax>(SymbolEqualityComparer.Default);
         foreach (var m in methods) cells.Add(model.GetDeclaredSymbol(m)!, m);
@@ -69,7 +69,8 @@ internal static class RecursiveInline
                         && creation.Initializer == null &&
                         SymbolEqualityComparer.Default.Equals(creation.Type?.ContainingAssembly, core)
                         && (creation.Type?.ToDisplayString() is "System.ArgumentException" or "System.DivideByZeroException"
-                            || wide && creation.Type?.ToDisplayString() == "System.Collections.Generic.KeyNotFoundException");
+                            || wide && creation.Type?.ToDisplayString() == "System.Collections.Generic.KeyNotFoundException"
+                            || turbo && creation.Type?.ToDisplayString() is "System.InvalidOperationException" or "System.OverflowException");
                 case IInterpolatedStringOperation text:
                     return text.Type?.SpecialType == SpecialType.System_String;
                 case IInterpolationOperation { Expression: IConversionOperation boxing } when wide:
@@ -82,6 +83,13 @@ internal static class RecursiveInline
                         !arg.InConversion.IsUserDefined && !arg.OutConversion.IsUserDefined;
                 case IConversionOperation { Parent: IInterpolationOperation, Type.SpecialType: SpecialType.System_Object } box when wide:
                     return box.OperatorMethod == null && Primitive(box.Operand.Type);
+                // Roslyn inserts a reference conversion between throw and new.
+                // The constructor and every message argument still pass the
+                // ordinary closed-world check above. No user conversions qualify.
+                case IConversionOperation { Parent: IThrowOperation, Operand: IObjectCreationOperation,
+                        IsImplicit: true, OperatorMethod: null } thrown when turbo:
+                    return thrown.Conversion.IsReference && SymbolEqualityComparer.Default.Equals(
+                        thrown.Type, core.GetTypeByMetadataName("System.Exception"));
                 case IConversionOperation cast:
                     return cast.OperatorMethod == null && Primitive(cast.Type) && Primitive(cast.Operand.Type);
                 case IBinaryOperation binary:
@@ -98,6 +106,11 @@ internal static class RecursiveInline
                 case IIncrementOrDecrementOperation increment when wide:
                     return increment.Target is ILocalReferenceOperation && increment.OperatorMethod == null
                         && Primitive(increment.Target.Type);
+                // Saturating an age or year parameter mutates only the native
+                // stack copy. Ref arguments, captured variables and fields stay opaque.
+                case ISimpleAssignmentOperation { Target: IParameterReferenceOperation
+                        { Parameter.RefKind: RefKind.None } } local when turbo:
+                    return !local.IsRef && Primitive(local.Type);
                 case ISimpleAssignmentOperation assign:
                     return assign.Target is ILocalReferenceOperation && Primitive(assign.Type);
                 case IConditionalOperation condition:

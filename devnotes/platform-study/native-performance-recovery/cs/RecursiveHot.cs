@@ -10,6 +10,7 @@ internal sealed partial class ScheduledEmitter
 {
     // Both native paths use the same domain guards around the pinned PowM.
     internal static string RecursivePowerCache => PowerCache;
+    internal static string RecursiveRateCache => RateCache;
 }
 
 internal static class RecursiveHot
@@ -35,11 +36,15 @@ internal static class RecursiveHot
     public static SyntaxNode Prepare(SyntaxNode ast, SemanticModel model,
         Dictionary<string,MethodDeclarationSyntax> cells, Dictionary<MethodDeclarationSyntax,int> sizes,
         StringBuilder source, List<object> layout, HashSet<MethodDeclarationSyntax>? safe,
-        HashSet<MethodDeclarationSyntax>? direct)
+        HashSet<MethodDeclarationSyntax>? direct, bool turbo)
     {
         var slots = new StringBuilder();
         var reset = new StringBuilder();
         var sites = new Dictionary<SyntaxNode, string>();
+        bool powers = false, rates = false;
+        var runtime = turbo ? model.Compilation.GetTypeByMetadataName(typeof(PolicyProjection).FullName!) : null;
+        if (runtime?.ContainingAssembly.Identity.Name != typeof(PolicyProjection).Assembly.GetName().Name)
+            runtime = null;
         if (direct?.Count > 0)
             source.AppendLine("private struct WideMemo<T> { public long Epoch; public T Value; }");
         foreach (var method in cells.Values)
@@ -64,10 +69,18 @@ internal static class RecursiveHot
             if (method.Modifiers.Any(SyntaxKind.StaticKeyword)) continue;
             foreach (var call in method.DescendantNodes().OfType<InvocationExpressionSyntax>())
             {
-                if (!IsPower(model, call)) continue;
-                string site = $"__pow{sites.Count}";
+                bool power = IsPower(model, call);
+                if (!power && !(runtime is not null &&
+                    call.ArgumentList.Arguments is [{ NameColon: null }] &&
+                    !call.Ancestors().Any(n => n is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax) &&
+                    model.GetOperation(call) is IInvocationOperation op &&
+                    op.TargetMethod.Name == nameof(PolicyProjection.MonthlyEffectiveRate) &&
+                    SymbolEqualityComparer.Default.Equals(op.TargetMethod.ContainingType, runtime))) continue;
+                powers |= power;
+                rates |= !power;
+                string site = (power ? "__pow" : "__rate") + sites.Count;
                 sites.Add(call, site);
-                source.AppendLine($"private HotPower {site};");
+                source.AppendLine($"private {(power ? "HotPower" : "HotRate")} {site};");
             }
         }
         // The layout is generated once. A policy switch bulk-clears the
@@ -81,7 +94,8 @@ internal static class RecursiveHot
                 {{reset}}
             }
             """);
-        if (sites.Count > 0) source.AppendLine(ScheduledEmitter.RecursivePowerCache);
+        if (powers) source.AppendLine(ScheduledEmitter.RecursivePowerCache);
+        if (rates) source.AppendLine(ScheduledEmitter.RecursiveRateCache);
         var targets = cells.Values.Cast<SyntaxNode>().Concat(sites.Keys);
         return ast.ReplaceNodes(targets, (original, updated) =>
         {

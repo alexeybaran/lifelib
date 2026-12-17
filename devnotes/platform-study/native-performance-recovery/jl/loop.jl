@@ -507,8 +507,9 @@ end
 # Historical reads retain month/epoch checks. Flush ticks use checked writes
 # because the requested horizon need not cover every speculative tail.
 function compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                        initialize_keys, flush)
+                        initialize_keys, flush, ages, bindings)
     direct, checked = Expr[], Expr[]
+    seed, rotate, transfer = Expr[], Expr[], Expr[]
     outputs, resumed = Expr[], Expr[]
     masks = [assignment.args[1] for assignment in initialize_keys]
     for phase in phases
@@ -517,6 +518,21 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
         index = slot_index(slot, :t)
         bank = :(p.$(slot.field))
         work = Expr(:block, :($current = $name(p, t, true, $(args...))))
+        if get(ages, node, 0) == 1
+            delay == 0 && activation === true || error("uncovered register history")
+            previous = schedule_register(id, 1)
+            push!(seed, :($previous = zero($(phase.result))))
+            push!(rotate, :($previous = $current))
+            # The checked flush consumes the final in-horizon predecessor.
+            # Earlier writes have no reader when only age-one locals are used.
+            if flush > 0 && node ∉ stored
+                push!(transfer, quote
+                    @inbounds $bank.values[$index] = $previous
+                    @inbounds $bank.months[$index] = t
+                    @inbounds $bank.epochs[$index] = p.epoch
+                end)
+            end
+        end
         if node in stored
             push!(work.args, quote
                 @inbounds $bank.values[$index] = $current
@@ -573,11 +589,18 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
     end
     push!(code.args, quote
         @noinline function compact_run!(p::ScheduledPolicy, values, discrete, i, horizon, $(masks...))
+            $(seed...)
+            $(bindings...)
             for tick in 0:horizon-1
                 $(direct...)
+                $(rotate...)
                 p.committed = -1
                 $(outputs...)
                 p.committed = tick + 1
+            end
+            if horizon > 0
+                t = horizon - 1
+                $(transfer...)
             end
             return nothing
         end
@@ -614,6 +637,9 @@ end
 function scheduled_report(m, continuous, discrete, data, assumptions, months)
     handover = isdefined(@__MODULE__, :POC7_HANDOVER) && getfield(@__MODULE__, :POC7_HANDOVER) === true
     wide = handover && isdefined(@__MODULE__, :POC7_WIDE) && getfield(@__MODULE__, :POC7_WIDE) === true
+    turbo = wide && isdefined(@__MODULE__, :POC7_TURBO) && getfield(@__MODULE__, :POC7_TURBO) === true
+    hoist_math = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_MATH) || getfield(@__MODULE__, :POC7_TURBO_MATH))
+    short_lags = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_LAGS) || getfield(@__MODULE__, :POC7_TURBO_LAGS))
     compact = false
     dynamic = Ref(false)
     primitive = Symbol("#scheduled_use_local")
@@ -822,6 +848,25 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         return method
     end
 
+    # Restrict prebinding to simple expressions of numeric assumptions.
+    # No indexed data, clock argument, unreviewed call or conditional is
+    # evaluated early. Invalid math re-enters the original checked path.
+    function math_cost(expr)
+        expr isa Number && return false
+        expr isa Symbol && expr in refs && return false
+        Meta.isexpr(expr, :call) || return nothing
+        op, args... = expr.args
+        if isempty(args) && haskey(defs, op) && isempty(defs[op].keys) && pure(op)
+            return math_cost(single_return(defs[op]))
+        end
+        op in (:+, :-, :*, :/, :^, :exp, :log, :expm1, :log1p) || return nothing
+        costs = map(math_cost, args)
+        any(isnothing, costs) && return nothing
+        return op in (:^, :exp, :log, :expm1, :log1p) || any(costs)
+    end
+    bindings = Expr[]
+    prebound = Dict{Symbol,Symbol}()
+
     function body(node, visiting, inputs=Tuple{Symbol,Symbol}[])
         def = defs[node.name]
         constants = Dict{Symbol,Any}(all_refs)
@@ -867,7 +912,21 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                     slot = anchored[(target, month)]
                     return :(read_step(p.$(slot.field), $(slot.offset), $month, p.epoch, $(QuoteNode(name))))
                 end
-                pure(callee) && return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
+                if pure(callee)
+                    read = Expr(:call, leaf(callee), :p, map(rewrite, args)...)
+                    if hoist_math && !visiting && isempty(nonmonth_stack) && isempty(args) &&
+                            isempty(consumer.keys) && math_cost(single_return(consumer)) === true
+                        local_name = get!(prebound, callee) do
+                            name = Symbol("#scheduled_invariant_", length(bindings) + 1)
+                            push!(bindings, :($name = $read))
+                            name
+                        end
+                        input = (local_name, consumer.result)
+                        input in inputs || push!(inputs, input)
+                        return :($primitive ? $local_name : $read)
+                    end
+                    return read
+                end
                 ordered = ordinal(consumer)
                 isnothing(ordered) || return Expr(:call, ordered, :p, map(rewrite, args)...)
                 # A non-month helper can refer back to the caller's clock
@@ -977,6 +1036,22 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             # A local is available only on the same execution tick, when
             # every producer window covers the entire consumer window.
             # A dynamically chosen fanout always reads its checked slot.
+            if short_lags && isempty(nonmonth_stack) && isnothing(selection) &&
+                    limits.delays[target] == 0 && !haskey(activations, target) &&
+                    offsets[1] == offsets[2] &&
+                    (month === :t || month == :(t - 1) || month == :(t + 1))
+                age = limits.delays[node] - offsets[1]
+                if age == 1 || (age == 0 && month !== :t)
+                    local_name = schedule_register(identifiers[target], age)
+                    input = (local_name, consumer.result)
+                    input in inputs || push!(inputs, input)
+                    ages[target] = max(get(ages, target, 0), age)
+                    # Preserve a demanded negative history error at entry.
+                    return :($primitive && $month >= 0 ? $local_name :
+                        read_step(p.$(slot.field), $(slot_index(slot, month)), $month,
+                                  p.epoch, $(QuoteNode(callee))))
+                end
+            end
             if compact && isempty(nonmonth_stack) && month === :t && isnothing(selection) &&
                     limits.delays[node] == limits.delays[target] &&
                     limits.tail[node] <= limits.tail[target] &&
@@ -1116,7 +1191,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     point_id = leaf(:point_id)
     projection = if compact
         compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                       initialize_keys, flush)
+                       initialize_keys, flush, ages, bindings)
     else
         :(for tick in 0:(horizon + $flush - 1)
             $(steps...)
@@ -1143,6 +1218,10 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         push!(code.args, :(const SCHEDULE_STORAGE = $(QuoteNode(storage))))
         push!(code.args, :(const SCHEDULE_COMPACT = $compact))
         push!(code.args, :(const SCHEDULE_WIDE = $wide))
+        if turbo
+            push!(code.args, :(const SCHEDULE_TURBO = true))
+            push!(code.args, :(const PREBOUND_MATH = $(length(bindings))))
+        end
         Core.eval(m, :(const TickValue = $TickValue))
         Core.eval(m, :(const scheduled_power = $scheduled_power))
     end

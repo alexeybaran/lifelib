@@ -67,6 +67,8 @@ def stage(lang,dest):
         if os.environ.get('POC7_COMPACT')=='1' and mode!='recursive':
             body='const POC7_COMPACT = true\n'+body
         if os.environ.get('POC7_WIDE')=='1':
+            if os.environ.get('POC7_TURBO')=='1':
+                body='const POC7_TURBO = true\n'+body
             body='const POC7_WIDE = true\n'+body
             mark=r'",\"artifact_sha256\":\"", identity, "\",\"output_sha256\":\"",'
             if body.count(mark)!=1:

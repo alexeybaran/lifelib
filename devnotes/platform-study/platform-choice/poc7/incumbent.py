@@ -156,7 +156,8 @@ def execute(root,case,side,action,workers):
     key=controls.PRODUCTS[model][1]
     import p_wide
     wide=p_wide.enabled(side)
-    work=root/'mx2cy'/case/('F-wide' if wide else side)
+    turbo=wide and p_wide.turbo_enabled()
+    work=root/'mx2cy'/case/('F-turbo' if turbo else 'F-wide' if wide else side)
     build=work/'build'/key
     env=dict(os.environ,PILOT_WORK=str(work),PILOT_LIFELIB=str(work/'src/lifelib'),
              PATH=str(work/'venv/bin')+':'+os.environ['PATH'])
@@ -205,7 +206,8 @@ def execute(root,case,side,action,workers):
                 raise ValueError('stale compiled source')
     if action=='timing':
         prior=[json.loads(line) for line in (root/'incumbent.jsonl').read_text().splitlines()]
-        verified=[r for r in prior if r['case']==case and r['side']==side and ('wide' in r)==wide and r['timing']['book']=='shipped']
+        verified=[r for r in prior if r['case']==case and r['side']==side and ('wide' in r)==wide
+                  and (r.get('wide',{}).get('variant')=='pooled-gather')==turbo and r['timing']['book']=='shipped']
         if not verified or verified[-1]['artifact']!=artifact:
             raise ValueError('missing shipped verification of this build')
     for name,digest in json.loads(identity.read_text()).items():

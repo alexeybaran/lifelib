@@ -19,8 +19,80 @@ internal sealed partial class ScheduledEmitter
     };
     private readonly bool compact = Environment.GetEnvironmentVariable("CS_SCHEDULE") == "compact";
     private bool Wide => compact && Environment.GetEnvironmentVariable("CS_WIDE") == "1";
+    private const string TurboLag = "Retimed short history";
     private readonly Dictionary<MethodDeclarationSyntax,MethodDeclarationSyntax> compactHelpers = [];
     private Phase[] ordered = [], requested = [];
+
+    // Like the handover Init constants, these are read once per policy.
+    // Restrict the transitive call graph to immutable inputs, the current
+    // row, locals and known scalar operations. Opaque calls, loops, explicit
+    // faults and mutable state keep the original lazy calls in each step.
+    private Dictionary<string,MethodDeclarationSyntax> PolicyConstants()
+    {
+        var candidates = pure.Where(method =>
+            Semantic.GetOperation(method) is IMethodBodyOperation body &&
+            body.DescendantsAndSelf().All(op => op is not (ILoopOperation or IThrowOperation) &&
+                (op is not IFieldReferenceOperation field || field.Field.IsConst ||
+                 field.Field.Name == "PolicyRow" && SymbolEqualityComparer.Default.Equals(field.Field.ContainingType,
+                    Semantic.Compilation.GetTypeByMetadataName(typeof(PolicyProjection).FullName!)))));
+        var safe = RecursiveInline.Prove(Semantic,candidates,wide:true,turbo:false);
+        var constants = new Dictionary<string,MethodDeclarationSyntax>();
+        var calls = ordered.Select(p => p.Method).Distinct().SelectMany(m =>
+            m.DescendantNodes().OfType<InvocationExpressionSyntax>()).Where(c =>
+                c.Expression is IdentifierNameSyntax && c.ArgumentList.Arguments.Count == 0);
+        foreach (var group in calls.GroupBy(c => ((IdentifierNameSyntax)c.Expression).Identifier.ValueText))
+        {
+            if (Target(group.First()) is not { } target || !safe.Contains(target) ||
+                target.ParameterList.Parameters.Count != 0 || !group.All(call => Target(call) == target)) continue;
+            constants[group.Key] = target;
+        }
+        return constants;
+    }
+
+    // Transplant each small typed body into a distinct nested scope. Return
+    // branches join at the end of the phase, before writes and failure checks.
+    // Exclude constructs whose control flow or captures could cross scopes.
+    private static bool InlineBody(StringBuilder loops, MethodDeclarationSyntax method, Phase phase,
+        string current, string month, List<(int Start,int Length,string Interior)> regions)
+    {
+        if (method.Body is not { } body || body.Span.Length > 2100 ||
+            body.DescendantNodes().Any(node => node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax
+                or QueryExpressionSyntax or TryStatementSyntax or GotoStatementSyntax or LabeledStatementSyntax
+                or YieldStatementSyntax or ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax
+                or DoStatementSyntax or ReturnStatementSyntax { Expression: null })) return false;
+        var parameters = phase.Method.ParameterList.Parameters;
+        if (parameters.Count != phase.Keys.Length + 1 || parameters.Any(p => p.Type?.ToString() != "long") ||
+            phase.Method.DescendantTokens().Any(t => t.IsKind(SyntaxKind.IdentifierToken) &&
+                (t.ValueText is "months" or "horizon" or "output" or "diagnostics" or "tick" ||
+                 t.ValueText.StartsWith("hotValue",StringComparison.Ordinal) ||
+                 t.ValueText.StartsWith("prior",StringComparison.Ordinal)))) return false;
+        for (int i = 0; i < parameters.Count; i++)
+        {
+            string value = i == 0 ? month : $"{phase.Keys[i-1]}L";
+            loops.AppendLine($"long {parameters[i].Identifier.Text} = {value};");
+        }
+        string label = $"finishPhase{phase.Id}";
+        string Emit(BlockSyntax code)
+        {
+            var returns = code.DescendantNodes().OfType<ReturnStatementSyntax>();
+            return code.ReplaceNodes(returns, (_,r) =>
+                SyntaxFactory.ParseStatement($"{{ {current} = {r.Expression}; goto {label}; }}").WithTriviaFrom(r))
+                .ToFullString();
+        }
+        var guards = body.GetAnnotatedNodes(TurboLag).OfType<ParenthesizedExpressionSyntax>().ToArray();
+        int start = loops.Length;
+        loops.AppendLine(Emit(body));
+        if (guards.Length > 0)
+        {
+            // Interior starts at max delay + 2. Hence every producer month
+            // is nonnegative, even at the largest supported physical lag.
+            var fast = body.ReplaceNodes(guards,(_,node) =>
+                ((ConditionalExpressionSyntax)node.Expression).WhenTrue.WithTriviaFrom(node));
+            regions.Add((start,loops.Length-start,Emit(fast)+"\n"));
+        }
+        loops.AppendLine($"{label}: ;");
+        return true;
+    }
 
     // For a read at month + offset, the physical lag after retiming may
     // differ from the source lag. Only plain integer offsets qualify. The
@@ -224,9 +296,12 @@ internal sealed partial class ScheduledEmitter
         var storage = new StringBuilder();
         var loops = new StringBuilder();
         bool wide = Wide;
+        bool turbo = wide && Environment.GetEnvironmentVariable("CS_TURBO") == "1";
+        var constants = turbo ? PolicyConstants() : new Dictionary<string,MethodDeclarationSyntax>();
+        var used = new SortedSet<string>(StringComparer.Ordinal);
         int tail = ordered.Max(p => p.Delay + p.Tail);
-        int head = ordered.Max(p => p.Delay);
-        bool split = wide && tail > 0;
+        int head = checked(ordered.Max(p => p.Delay) + (turbo ? 2 : 0));
+        bool split = wide && (tail > 0 || turbo);
         // Record only the generated clock predicates, never predicates from
         // model code. Interior ticks satisfy every phase's clock bounds.
         var clockGuards = new List<(int Start,int Length,string Interior)>();
@@ -319,7 +394,9 @@ internal sealed partial class ScheduledEmitter
                     retained[producer.Id]--;
                     if (exact.Offset < 0)
                         value = $"(month >= {-exact.Offset} ? {value} : throw new ArgumentOutOfRangeException(nameof(month)))";
-                    return SyntaxFactory.ParseExpression(value).WithTriviaFrom(after);
+                    var exactValue = SyntaxFactory.ParseExpression(value).WithTriviaFrom(after);
+                    return turbo && exact.Offset < 0 ?
+                        exactValue.WithAdditionalAnnotations(new SyntaxAnnotation(TurboLag)) : exactValue;
                 }
                 if (producer.Delay == phase.Delay && producer.Guard.Length == 0 && producer.Tail >= phase.Tail &&
                     before.ArgumentList.Arguments.Single().Expression is IdentifierNameSyntax { Identifier.ValueText: "month" })
@@ -372,7 +449,20 @@ internal sealed partial class ScheduledEmitter
                     .WithType(dep.Method.ReturnType.WithoutTrivia().WithTrailingTrivia(SyntaxFactory.Space)));
             }
             bool protect = leaves.Contains(phase);
-            if (!wide || protect || !InlineReturn(loops,lowered,phase,current,month))
+            if (turbo && !protect)
+            {
+                var invariantCalls = lowered.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Where(c => c.ArgumentList.Arguments.Count == 0 &&
+                        c.Expression is IdentifierNameSyntax name && constants.ContainsKey(name.Identifier.ValueText));
+                lowered = lowered.ReplaceNodes(invariantCalls, (_,call) =>
+                {
+                    string name = ((IdentifierNameSyntax)call.Expression).Identifier.ValueText;
+                    used.Add(name);
+                    return SyntaxFactory.IdentifierName($"policyConstant_{name}").WithTriviaFrom(call);
+                });
+            }
+            if (!wide || protect || !(turbo && InlineBody(loops,lowered,phase,current,month,clockGuards) ||
+                InlineReturn(loops,lowered,phase,current,month)))
             {
                 if (straight || lowered.Span.Length < 480)
                     bodies.AppendLine("[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
@@ -434,6 +524,8 @@ internal sealed partial class ScheduledEmitter
             return text;
         }
         source.Append(storage).Append(bodies);
+        foreach (var name in used)
+            source.AppendLine($"private {constants[name].ReturnType} policyConstant_{name};");
         const string signature = "private long HotLoop(int months,long horizon,Span<double> output,Span<long> diagnostics) {";
         source.AppendLine(compact ? "private void ClearCheckedFailures() {" : signature);
         source.AppendLine(compact ? "deferredFailure = null;" : "if (checkedDirty) { deferredFailure = null;");
@@ -445,6 +537,8 @@ internal sealed partial class ScheduledEmitter
         {
             source.AppendLine(signature);
             source.AppendLine("if (checkedDirty) ClearCheckedFailures();");
+            foreach (var name in used)
+                source.AppendLine($"policyConstant_{name} = {constants[name].Identifier.Text}();");
             foreach (var phase in ordered)
                 for (int lag = 1; lag <= previous[phase.Id]; lag++)
                     source.AppendLine($"{phase.Method.ReturnType} prior{phase.Id}_{lag} = default;");

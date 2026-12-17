@@ -114,7 +114,95 @@ function early_read(node, defs)
     return any(x -> early_read(x,defs),node.args)
 end
 
-function space_declarations(m, refs)
+space_turbo() = space_wide() && isdefined(@__MODULE__, :POC7_TURBO) &&
+                getfield(@__MODULE__, :POC7_TURBO) === true
+
+# Turn a finite selector into the name of a one-key Cell. Require proof
+# for all its uses, including forwarding through a second selector Cell.
+# Any dynamic call keeps that entire family on PilotCore's normal Cache2.
+function split_selectors(defs, refs, columns, context)
+    split = Dict{Tuple{Symbol,Int},Symbol}()
+    ismutabletype(typeof(refs)) && return defs,split
+    names = Set(c.name for c in values(defs) if length(c.keys)==2 && is_timed(c) &&
+                !(last(c.keys) in NativeCells.local_names!(Set{Symbol}(),c.body)))
+    constants = Dict(k => getfield(refs,k) for k in fieldnames(typeof(refs))
+                     if getfield(refs,k) isa Int)
+    valid(n) = n isa Int && 0 <= n < NativeCells.COMPACT_KEY_COUNT
+    function environment(c)
+        locals = NativeCells.local_names!(Set(c.keys),c.body)
+        Dict(k=>v for (k,v) in constants if !(k in locals))
+    end
+    function selected(x,env)
+        x isa Symbol ? get(env,x,nothing) : x
+    end
+    # A forwarding edge is admissible only if its source survives as well.
+    while true
+        prior = length(names)
+        for c in values(defs)
+            env = environment(c)
+            function visit(node)
+                node isa Expr && !(node.head in (:quote,:inert)) || return
+                if node.head === :call && first(node.args) in names
+                    key = last(node.args)
+                    if !valid(selected(key,env)) && !(c.name in names && key === last(c.keys))
+                        delete!(names,first(node.args))
+                    end
+                end
+                foreach(visit,node.args)
+            end
+            visit(c.body)
+        end
+        length(names)==prior && break
+    end
+    isempty(names) && return defs,split
+    pending = Tuple{Symbol,Int}[]
+    function register(name,key)
+        get!(split,(name,key)) do
+            push!(pending,(name,key))
+            label = Symbol("#selector#",name,"#",key)
+            label in context && error("generated Cell name collision")
+            label
+        end
+    end
+    for col in columns
+        name = Symbol(first(col))
+        name in names || continue
+        length(col)==2 || return defs,empty!(split)
+        key = tryparse(Int,last(col))
+        isnothing(key) && (key = get(constants,Symbol(last(col)),nothing))
+        valid(key) || return defs,empty!(split)
+        register(name,key)
+    end
+    function lower(node,env)
+        node isa Expr && !(node.head in (:quote,:inert)) || return node
+        if node.head === :call && first(node.args) in names
+            f = register(first(node.args),selected(last(node.args),env))
+            return Expr(:call,f,lower(node.args[2],env))
+        end
+        Expr(node.head,(lower(child,env) for child in node.args)...)
+    end
+    out = empty(defs)
+    for c in values(defs)
+        c.name in names && continue
+        body = lower(c.body,environment(c))
+        out[c.name] = NativeCells.Cell(c.name,c.keys,c.result,body,c.location)
+    end
+    while !isempty(pending)
+        item = pop!(pending)
+        name,key = item
+        c = defs[name]
+        selector = last(c.keys)
+        env = environment(c)
+        env[selector] = key
+        body = lower(reduce_branches(c.body,env),env)
+        pushfirst!(body.args,:($selector = $key))
+        label = split[item]
+        out[label] = NativeCells.Cell(label,[:t],c.result,body,c.location)
+    end
+    out,split
+end
+
+function space_declarations(m, refs, columns)
     defs = copy(m.DEFINITIONS)
     helpers = Expr[]
     methods = m.EDIT_HELPERS
@@ -164,6 +252,11 @@ function space_declarations(m, refs)
     if wide && (any(reserved,context) || any(c -> :p in c.keys || reserved(c.body),values(defs)))
         return nothing
     end
+    split = Dict{Tuple{Symbol,Int},Symbol}()
+    if space_turbo()
+        any(c -> oversized(c.body) || early_read(c.body,defs),values(defs)) && return nothing
+        defs,split = split_selectors(defs,refs,columns,context)
+    end
     for c in sort!(collect(values(defs)); by=c->c.name)
         length(c.keys) <= 3 && !oversized(c.body) || return nothing
         args = [:($k::Int) for k in c.keys]
@@ -183,15 +276,15 @@ function space_declarations(m, refs)
     if counts[:powers] > 0
         pushfirst!(decls.args, :(@itemref p::SpacePowerBank = PowerSites(idx)))
     end
-    return decls, helpers, counts[:powers]
+    return decls, helpers, counts[:powers], split
 end
 
 function space_report(m, continuous, discrete, data, refs, months)
     fallback(reason) = checked_space_fallback(m,continuous,discrete,data,refs,months,reason)
     0 <= months < 4096 || return fallback("horizon")
-    declarations = space_declarations(m, refs)
+    declarations = space_declarations(m, refs, vcat(continuous,discrete))
     isnothing(declarations) && return fallback("key or helper context")
-    decls, helpers, sites = declarations
+    decls, helpers, sites, split = declarations
     # Prove the time/key graph independently of the demand implementation.
     # No scheduled step is installed. A genuine cycle must not enter the
     # unguarded recursive macro. Unknown dependencies use checked recursion.
@@ -231,8 +324,17 @@ function space_report(m, continuous, discrete, data, refs, months)
                 key = tryparse(Int,a)
                 isnothing(key) ? :(model.R.$(Symbol(a))) : key
             end
+            method = Symbol(name)
+            if !isempty(split) && length(extra)==1
+                key = tryparse(Int,only(extra))
+                isnothing(key) && (key = getproperty(refs,Symbol(only(extra))))
+                if haskey(split,(method,key))
+                    method = split[(method,key)]
+                    args = []
+                end
+            end
             push!(writes, :(for t in 0:h-1
-                $field[t+1,$index,i] = $(Symbol(name))(it,t,$(args...))
+                $field[t+1,$index,i] = $method(it,t,$(args...))
             end))
         end
     end

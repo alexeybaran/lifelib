@@ -125,13 +125,27 @@ public static class Compiler
         {
             bool inline = RecursiveHot.Enabled(cache) && Environment.GetEnvironmentVariable("CS_INLINE_SAFE") == "1";
             bool wide = inline && Environment.GetEnvironmentVariable("CS_WIDE") == "1";
-            var safe = inline ? RecursiveInline.Prove(model, cells.Values, wide) : null;
+            bool turbo = wide && Environment.GetEnvironmentVariable("CS_TURBO") == "1";
+            var safe = inline ? RecursiveInline.Prove(model, cells.Values, wide, turbo) : null;
             // Direct arrays are reserved for reached, month-indexed dependencies.
             // Report-only, sparse and high-dimensional requests keep toolkit storage.
             var direct = wide ? cells.Values.Where(m => RecursiveEmitter.SupportsToolkit(m)
                 && m.ParameterList.Parameters.Count <= 2 && sizes.TryGetValue(m, out int depth)
                 && (depth > 1 || m.ParameterList.Parameters.Count == 2)).ToHashSet() : null;
-            if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout, safe, direct);
+            if (turbo)
+            {
+                // Specialize the remaining reached Pilot.Runtime tables, including
+                // ordinal keys. No assumptions about valid ranges enter the model.
+                // Keep the growing memo for exceptionally large three-key domains.
+                foreach (var m in cells.Values.Where(m => seen.Contains(m) && RecursiveEmitter.SupportsToolkit(m)))
+                {
+                    var args = m.ParameterList.Parameters;
+                    if (args.Count == 1 && sizes.GetValueOrDefault(m) == 1) continue;
+                    if (args.Count == 3 && book.Months > 4096) continue;
+                    direct!.Add(m);
+                }
+            }
+            if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout, safe, direct, turbo);
             foreach(var (label,m) in cells)
                 RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache,
                     sizes.GetValueOrDefault(m)==1, safe?.Contains(m)==true, direct?.Contains(m)==true);

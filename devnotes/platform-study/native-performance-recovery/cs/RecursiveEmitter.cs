@@ -176,15 +176,24 @@ internal static class RecursiveEmitter
         var parameters = method.ParameterList.Parameters;
         string type = method.ReturnType.ToString(), name = method.Identifier.Text;
         string args = string.Join(", ", parameters.Select(p => p.Identifier.Text));
-        int width = parameters.Count == 1 ? 1 : 16;
+        int width = parameters.Count == 1 ? 1 : parameters.Count == 2 ? 16 : 256;
         int slots = checked(width * months);
-        string bounds = $"(ulong)month >= {months}UL";
-        string index = "(int)month";
+        string first = parameters[0].Identifier.Text;
+        string bounds = $"(ulong){first} >= {months}UL";
+        string index = $"(int){first}";
         if (width > 1)
         {
             string key = parameters[1].Identifier.Text;
             bounds += $" || (ulong){key} >= 16UL";
-            index = $"(int)month * 16 + (int){key}";
+            index = $"(int){first} * 16 + (int){key}";
+            if (width == 256)
+            {
+                // Follow MemoF2's per-row orientation for a pair of small
+                // keys. The guard precedes both truncations and all arithmetic.
+                string last = parameters[2].Identifier.Text;
+                bounds += $" || (ulong){last} >= 16UL";
+                index = $"((int){key} * 16 + (int){last}) * {months} + (int){first}";
+            }
         }
         layout.Add(new { label, type, storage = "direct-epoch", slots, width, overflow = "typed-sparse" });
         string publish = $$"""
