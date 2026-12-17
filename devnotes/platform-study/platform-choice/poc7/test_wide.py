@@ -61,3 +61,24 @@ class CrossProduct(unittest.TestCase):
             self.assertTrue(row['invalid'])
             self.assertEqual((row['cancelled'],row['cancelled_after']),('cancelled',1))
             self.assertEqual(row['status'],'pass')
+
+    def test_base_artifacts(self):
+        import wide_proofs
+        rows=list(screen.load(screen.HERE/'evidence/wide-base.jsonl'))
+        self.assertEqual(wide_proofs.audit(rows),18)
+        for missing in (rows[1:],rows+[rows[0]]):
+            with self.assertRaises((ValueError,KeyError)):
+                wide_proofs.audit(missing)
+        for name in ('source','oracle','shape','schedule'):
+            altered=copy.deepcopy(rows)
+            r=next(r for r in altered if r['route']=='J' and r['mode']=='cpu')
+            if name=='source':
+                r['source']='0'*64
+            elif name=='oracle':
+                r['full']['oracle']='0'*64
+            elif name=='shape':
+                r['validation']['checked']['values']-=1
+            else:
+                r['full']['audit']['demand_cell_methods']=1
+            with self.assertRaises(ValueError):
+                wide_proofs.audit(altered)
