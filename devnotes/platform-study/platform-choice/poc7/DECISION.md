@@ -1,42 +1,42 @@
 # Hold the platform decision
 
-Keep the incumbent in production. No challenger qualifies for selection. None has a measured complete engine cost, a qualified speed reference or a selected build F. Do not rank platforms by the number of development cases tried. The trial is incomplete and the route samples differ.
+Keep the incumbent in production. No challenger qualifies for selection. None has a measured complete engine cost, a qualified speed reference or a selected build F. Do not rank platforms by the number of development cases tried. Each route passed all 122 primary checks and both sides of each benchmark-width report. These development results span multiple builds.
 
 ## Development coverage
 
 | Route | Positive reports passed | Expected refusals verified | Missing |
 |---|---:|---:|---:|
-| Python | 99 | 4 | 19 |
+| Python | 118 | 4 | 0 |
 | C# | 118 | 4 | 0 |
-| Julia | 81 | 2 | 39 |
-| Total | 298 | 10 | 58 |
+| Julia | 118 | 4 | 0 |
+| Total | 354 | 12 | 0 |
 
 The two C# V-invalid exceptions were indirect. The first inspection classified both as failed. Reinspection checked the single guard change from the passing amount2-2 control, source and image identities, and the absence of a published report. In the scheduled worker, the changed branch calls the Premiums reader at month −1 and that reader throws on negative months. In recursion the stack runs from Expenses through Premiums to an invalid negative scenario month. See trial.py, evidence/attempts.jsonl and evidence/runs.jsonl. This establishes rejection for these inputs. It leaves the quality of the diagnostic and rollback as separate issues.
 
-The Julia recursive V-invalid worker also failed indirectly. The only formula difference from the passing control is the guard at revision.jl line 8. At month 1 it requests premiums at −1. The error appears further down the stack in the scenario lookup at −26. Reinspection matched the original source, the changed branch, the generated worker digest and the premiums caller before accepting this refusal.
+The Julia recursive V-invalid worker also failed indirectly. The only formula difference from the passing control is the guard at revision.jl line 8. At month 1 it requests premiums at −1. The error appears further down the stack in the scenario lookup at −26. Reinspection matched the original source, the changed branch, the generated worker digest and the premiums caller before accepting this refusal. The scheduled worker reported the unscheduled month −1 in premiums directly.
 
 ## What changed
 
 * P fixed two silent pricing errors. With both preview and release flags the old guarded fee missed 16 values on the changed book. The monthly predicate missed 332 values on the shipped book and 340 on the changed book. The repaired compiler produced zero mismatches on all six comparisons under each flag set. Every report also agreed with an independently constructed cash-flow ledger. The fuller 22-field screens are recorded separately. See evidence/before-*.json and evidence/after-*.json.
 * C passed the two new VA fee revisions on both books in both modes. The stale-source and swapped-image probes blocked activation. Static JIT inspection found 95,161 bytes in the VA Run method, with 1,606 call sites. CS-GAP.md explains why the remaining speed gap has no causal estimate yet.
 * J progressed past the earlier unsupported subaccount key, bounded month and quarterly recurrence. Ignoring calls inside month arguments caused an unscheduled anniversary read. Treating a returning guard as applying to its body produced a bounds failure. The corrected planner visited the argument and limited the guarded treatment to the continuation. Four quarterly variants initially failed because an additional conditional return preceded the recurrence base case. The planner now recognizes the guarded prefix while rejecting predecessor reads within it. All four passed on retry. Both edited VA scheduled workers passed on the shipped and alternate books using the same loaded function per revision. See evidence/attempts.jsonl for earlier failures.
-* P and C checked all seven ULSG cases in both modes. These are separate development invocations. S-restore establishes output equality with the base in a new invocation. The independent two-model test in evidence/session7.jsonl also restores an inherited grace reference and helper edit in live modelx. Atomic native service restoration is outstanding.
+* All three routes checked all seven ULSG cases in both modes. These are separate development invocations. S-restore establishes output equality with the base in a new invocation. The independent two-model test in evidence/session7.jsonl also restores an inherited grace reference and helper edit in live modelx. Atomic native service restoration is outstanding.
 
 ## Portfolio evidence
 
-The benchmark-width grid in portfolio.csv separates the two sides of each build. It includes 67 of 72 validated sides. Only the compiled Python candidate for the fee change and the four compiled VA sides remain. The compiled MYGA base processed 11,200 policies with four worker processes. This was an integration test during concurrent development. It provides no matched speed estimate. The checked-session probe demonstrated atomic publication, rejection of superseded work and restoration on saved reports. An interrupted native projection and an independent blind evaluation remain open.
+The benchmark-width grid in portfolio.csv separates the two sides of each build. All 72 shipped reports passed, including the compiled Python VA fee revision. The compiled MYGA base processed 11,200 policies with four worker processes. This was an integration test during concurrent development. It provides no matched speed estimate. The checked-session probe demonstrated atomic publication, rejection of superseded work and restoration on saved reports. An interrupted native projection and an independent blind evaluation remain open.
 
 ## Remaining gates
 
 | Gate | Decision blocker |
 |---|---|
-| G1 | Missing primary slots in coverage.csv, incomplete adversarial and held-out trials, and incomplete session and rollback evidence. |
-| G2 | Live modelx is the P recursive screen. The separate mx2cy path has compiled and validated the MYGA base and transfer and ULSG base. Remaining products and compiled demand proofs are open. Native checked reports and the earlier MYGA release configuration have separate scopes. |
-| G3 | All 72 W1/W4 and 18 W8 comparisons remain unresolved. The host has four CPUs of quota. The full matched control suite, timing campaign and confirmation are outstanding. No historical rate enters the grid. |
+| G1 | Adversarial and held-out trials, session interruption and rollback evidence remain incomplete. |
+| G2 | Live modelx is the P recursive screen. The separate mx2cy path has compiled and validated all six benchmark revisions. Compiled demand proofs remain open. Native checked reports and the earlier MYGA release configuration have separate scopes. |
+| G3 | All 72 W1/W4 and 18 W8 comparisons remain unresolved. The host has four CPUs of quota. Matched control reports passed. The timing campaign and confirmation remain outstanding. No historical rate enters the grid. |
 | G4 | The production dependency closure, E1–E8 allocation, pre-cleanup and finalist reduction trials, common optimization transfers and independent human replay are outstanding. |
 
 The most promising evidence for continuing each route is the repaired Python transformation, C# semantic binding and verified image reuse, and Julia's ability to run newly scheduled VA edits. Each still needs full safety and floor evidence. A measured qualifying build on each applicable route and a reconciled ownership ledger would change this decision. An apparent size or speed advantage on a subset cannot resolve it. Blank score and sensitivity cells are intentional.
 
 ## Replay and provenance
 
-Follow README.md from a fresh checkout. The development checks combine several iterations since the frozen manifest. Source and artifact hashes are in builds.csv and evidence/runs.jsonl. Some early runs came from the existing screen runner or direct adapter invocations. They lack a complete per-attempt provenance record. The snapshot is suitable for diagnosing outstanding work and reproducing checks. It is not a clean finalist freeze. Independent human review was unavailable.
+Follow README.md from a fresh checkout. The development checks combine several iterations since the frozen manifest. Source and artifact hashes are in builds.csv and evidence/runs.jsonl. Two overlapping Julia verification jobs left incomplete logs for new4-2 and new4-3. Separate retries passed under a per-case lock. Some early runs came from the existing screen runner or direct adapter invocations. They lack a complete per-attempt provenance record. The snapshot is suitable for diagnosing outstanding work and reproducing checks. It is not a clean finalist freeze. Independent human review was unavailable.

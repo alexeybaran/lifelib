@@ -1,6 +1,6 @@
 # PoC 7 development trial
 
-This branch is a partial implementation. See [DECISION.md](DECISION.md) for gates and [reuse.md](reuse.md) for the execution paths. A passing correctness report verifies a particular report against the independent oracle. It does not certify edit isolation, speed, engine cost or release eligibility.
+All 366 primary checks and 72 benchmark-width reports passed in development. Performance and selection remain open. See [DECISION.md](DECISION.md) for gates and [reuse.md](reuse.md) for the execution paths. A passing correctness report verifies a particular report against the independent oracle. It does not certify edit isolation, speed, engine cost or release eligibility.
 
 ## Replay
 
