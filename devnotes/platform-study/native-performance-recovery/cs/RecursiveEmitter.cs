@@ -195,7 +195,20 @@ internal static class RecursiveEmitter
                 index = $"((int){key} * 16 + (int){last}) * {months} + (int){first}";
             }
         }
-        layout.Add(new { label, type, storage = "direct-epoch", slots, width, overflow = "typed-sparse" });
+        // MemoF2 stores one monthly row per secondary key. With fixed
+        // capacity these rows fit in one flat array. The bounds above
+        // prove the row offset and sum are within the checked slot count.
+        // Keep the logical index for cycle reports independent of layout.
+        bool rowsByKey = width == 16 && parameters[0].Identifier.ValueText == "month" &&
+            Environment.GetEnvironmentVariable("CS_MEMO_ROWS") == "1";
+        string physical = index;
+        if (rowsByKey)
+        {
+            physical = $"(int){parameters[1].Identifier.Text} * {months} + (int){first}";
+            layout.Add(new { label, type, storage = "direct-epoch", slots, width, overflow = "typed-sparse",
+                indexOrder = "key-month", rowLength = months });
+        }
+        else layout.Add(new { label, type, storage = "direct-epoch", slots, width, overflow = "typed-sparse" });
         string publish = $$"""
             {{miss}}
             __slot.Value = Compute{{name}}({{args}});
@@ -208,7 +221,7 @@ internal static class RecursiveEmitter
             public {{type}} {{name}}{{method.ParameterList}}
             {
                 if ({{bounds}}) return Sparse{{name}}({{args}});
-                ref var __slot = ref direct{{name}}[{{index}}];
+                ref var __slot = ref direct{{name}}[{{physical}}];
                 if (__slot.Epoch == Epoch) { {{hit}} return __slot.Value; }
             """);
         if (inlineSafe)

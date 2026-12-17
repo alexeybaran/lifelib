@@ -121,21 +121,21 @@ class Scope(unittest.TestCase):
 
     def test_reuse_registry(self):
         here=Path(__file__).resolve().parent
-        flags={'POC7_DENSE':('1',{'dense'}),'POC7_RANGE':('1',{'dense'}),'POC7_INTERIOR':('1',{'interior','dense'}),'CS_FAST':('1',{'fast','interior','dense'}),'POC7_FLUSH':('1',{'fast','interior','dense'}),'CS_VA22':('1',{'reuse','split','prefix','fast','interior','dense'}),
-               'POC7_VA22':('1',{'reuse','split','prefix','fast','interior','dense'}),
-               'CS_PARTITION':('24',{'split','prefix','fast','interior','dense'}),
-               'CS_PREFIX':('1',{'prefix','fast','interior','dense'})}
+        flags={'CS_MEMO_ROWS':('1',{'rows'}),'POC7_DENSE':('1',{'dense','rows'}),'POC7_RANGE':('1',{'dense','rows'}),'POC7_INTERIOR':('1',{'interior','dense','rows'}),'CS_FAST':('1',{'fast','interior','dense','rows'}),'POC7_FLUSH':('1',{'fast','interior','dense','rows'}),'CS_VA22':('1',{'reuse','split','prefix','fast','interior','dense','rows'}),
+               'POC7_VA22':('1',{'reuse','split','prefix','fast','interior','dense','rows'}),
+               'CS_PARTITION':('24',{'split','prefix','fast','interior','dense','rows'}),
+               'CS_PREFIX':('1',{'prefix','fast','interior','dense','rows'})}
         trial=(here/'trial.py').read_text().split("identity['options']=",1)[1].split('}',1)[0]
         replay=(here/'replay.sh').read_text().splitlines()
         for flag,(value,actions) in flags.items():
             self.assertIn(repr(flag),trial)
             self.assertTrue(any('unset ' in line and flag in line.split() for line in replay))
             setting,=[line for line in replay if 'export ' in line and flag+'='+value in line]
-            for action in ('wide','turbo','reuse','split','prefix','fast','interior','dense'):
+            for action in ('wide','turbo','reuse','split','prefix','fast','interior','dense','rows'):
                 self.assertEqual('$action == '+action in setting,action in actions,(flag,action))
         for name in ('campaign.py','migration.py','wide_screen.py'):
             text=(here/name).read_text()
-            for action in ('reuse','split','prefix','fast','interior','dense'):
+            for action in ('reuse','split','prefix','fast','interior','dense','rows'):
                 self.assertIn(repr(action+'-handover'),text,name)
 
     def test_overlay(self):

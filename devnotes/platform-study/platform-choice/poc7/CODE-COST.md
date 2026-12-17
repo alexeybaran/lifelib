@@ -8,24 +8,24 @@ All three development inventories have unresolved dependencies. No complete befo
 | Measure | Python → C++ | C# | Julia |
 |---|---:|---:|---:|
 | Reviewed obligations | 9 | 13 | 13 |
-| Engine E | 4,013 | 2,936 | 3,016 |
-| Compiler within E | 2,820 | 1,724 | 2,184 |
+| Engine E | 4,013 | 2,943 | 3,016 |
+| Compiler within E | 2,820 | 1,731 | 2,184 |
 | Runtime and integration within E | 1,193 | 1,212 | 832 |
-| Engine occupied lines | 4,068 | 3,700 | 3,517 |
-| Engine syntax tokens | 48,038 | 41,565 | 37,865 |
+| Engine occupied lines | 4,068 | 3,709 | 3,517 |
+| Engine syntax tokens | 48,046 | 41,677 | 37,877 |
 | Source and binding | 570 | 62 | 387 |
 | Types and semantics | 477 | 139 | 68 |
-| Planning | 696 | 590 | 663 |
-| Recursion | 131 | 599 | 574 |
+| Planning | 696 | 595 | 663 |
+| Recursion | 131 | 601 | 574 |
 | Scheduling and loops | 981 | 585 | 859 |
 | Numeric and data | 333 | 516 | 65 |
 | Portfolio | 382 | 100 | 83 |
 | Integrity | 443 | 345 | 317 |
 | Boilerplate A | 0 | 914 | 379 |
 | Support I | 545 | 193 | 108 |
-| E + A + I | 4,558 | 4,043 | 3,503 |
+| E + A + I | 4,558 | 4,050 | 3,503 |
 | Models M | 2,209 | 2,396 | 2,355 |
-| Including M | 6,767 | 6,439 | 5,858 |
+| Including M | 6,767 | 6,446 | 5,858 |
 | Experiments in these sources | 1,755 | 1,012 | 778 |
 | MYGA M / A | 584 / 0 | 655 / 266 | 643 / 118 |
 | VA M / A | 1,078 / 0 | 1,127 / 379 | 1,105 / 154 |
@@ -35,10 +35,10 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 
 | Route | Joint E | E + A + I | Including M |
 |---|---:|---:|---:|
-| PC | 6,843 | 8,438 | 13,043 |
+| PC | 6,850 | 8,445 | 13,050 |
 | PJ | 6,923 | 7,898 | 12,462 |
-| CJ | 5,818 | 7,344 | 12,095 |
-| PCJ | 9,725 | 11,739 | 18,699 |
+| CJ | 5,825 | 7,351 | 12,102 |
+| PCJ | 9,732 | 11,746 | 18,706 |
 
 ### Earlier development snapshot at 98257f2d
 
@@ -49,7 +49,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 1,127 | 760 |
 | E + A + I | 3,700 | 3,415 | 2,703 |
 | Including M | 5,909 | 5,811 | 5,058 |
-| Change in measured E | +719 | +571 | +709 |
+| Change in measured E | +719 | +578 | +709 |
 
 ### Earlier development snapshot at a7aebbb3
 
@@ -60,7 +60,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 1,111 | 717 |
 | E + A + I | 3,700 | 3,109 | 2,500 |
 | Including M | 5,909 | 5,505 | 4,855 |
-| Change in measured E | +719 | +873 | +912 |
+| Change in measured E | +719 | +880 | +912 |
 
 ### Earlier development snapshot at 7ac929bd
 
@@ -71,7 +71,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 443 | 373 |
 | E + A + I | 3,700 | 2,080 | 1,506 |
 | Including M | 5,909 | 4,476 | 3,861 |
-| Change in measured E | +719 | +1,831 | +1,895 |
+| Change in measured E | +719 | +1,838 | +1,895 |
 
 Changes combine new code and changes in coverage. None counts as a verified saving.
 
@@ -117,7 +117,7 @@ The test suite can also inspect the committed tables by leaving COST_SNAPSHOT un
 
 ## Handover converters
 
-This census covers the union of the checked paths and the retained native handover, compact, inline, full memo, wide, turbo, reuse, split, prefix, fast, interior and dense variants. Earlier totals come from the committed cost_totals.json at 98257f2d (inline), a7aebbb3 (handover) and 7ac929bd (before handover). Each normalized line still has one primary role. The changes from the older snapshot include newly covered staging and verification code. The comparison cannot isolate the cost of improving speed.
+This census covers the union of the checked paths and the retained native handover, compact, inline, full memo, wide, turbo, reuse, split, prefix, fast, interior, dense and rows variants. Earlier totals come from the committed cost_totals.json at 98257f2d (inline), a7aebbb3 (handover) and 7ac929bd (before handover). Each normalized line still has one primary role. The changes from the older snapshot include newly covered staging and verification code. The comparison cannot isolate the cost of improving speed.
 
 The audit runs handover.stage for C# and Julia in fresh temporary directories. It checks the shared compact and inline Julia stage, full memo, wide, turbo, reuse, fast, interior and dense settings with CPU, recursive and combined staging. It verifies the Julia worker adapter, factory call, cache limit, recovery counter and mode flags. The reuse checks cover CS_VA22 and POC7_VA22 in the trial identity and replay controls. The Julia stage enables reuse only with both wide and turbo active. It checks that every C# driver file and each top-level Julia include has a source classification. It compares all four origin digests, the three complete C# files, the Julia insertion into NativeCells.jl and the single reduction sink in main.jl. The previous R.cs inventory used the entry pin. The active converter uses the loop pin at 0925d0bc, with byte-identical R.cs content. These two observations are charged once. Removing an unused class or macro would require a tested narrower stage.
 

@@ -11,7 +11,7 @@ P,9,gpu-pilot/backends/cpp/host/pilot.cpp,E7,105
 P,10,kit/pilot/incumbent/src/sec_run.py,E7,97
 C,1,native-performance-recovery/cs/HandoverSchedule.cs,E5,375
 C,2,native-performance-recovery/cs/ScheduledEmitter.cs,E3,287
-C,3,native-performance-recovery/cs/RecursiveEmitter.cs,E4,220
+C,3,native-performance-recovery/cs/RecursiveEmitter.cs,E4,222
 C,4,native-performance-recovery/cs/ScheduledEmitter.cs,E5,206
 C,5,native-performance-recovery/cs/HandoverSchedule.cs,E3,193
 C,6,gpu-pilot/backends/dotnet/src/R.cs,E6,191

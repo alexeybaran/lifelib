@@ -126,7 +126,7 @@ if __name__=='__main__':
     parser.add_argument('destination',type=Path)
     args=parser.parse_args()
     root=Path(os.environ['RUN'])
-    if root.name not in ('compact-handover','wide-handover','turbo-handover','reuse-handover','split-handover','prefix-handover','fast-handover','interior-handover','dense-handover'):
+    if root.name not in ('compact-handover','wide-handover','turbo-handover','reuse-handover','split-handover','prefix-handover','fast-handover','interior-handover','dense-handover','rows-handover'):
         raise ValueError('select a separate converter workspace')
     report=collect(root,args.destination)
     (args.destination/'results.md').write_text(report)
