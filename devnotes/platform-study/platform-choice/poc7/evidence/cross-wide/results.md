@@ -28,6 +28,7 @@ Each pair runs the matched control and the editable candidate in fresh processes
 | myga-base | C | cpu | 1 | default | 1 | 1.8543 | 2.0891 | 88.8% |
 | myga-base | J | cpu | 1 | default | 1 | 1.4314 | 1.0601 | 135.0% |
 | myga-base | P | cpu | 1 | default | 1 | 1.0860 | 0.4125 | 263.3% |
+| myga-base | J | cpu | 4 | default | 1 | 0.5010 | 0.5883 | 85.2% |
 | myga-base | P | cpu | 4 | default | 1 | 0.4056 | 0.1866 | 217.4% |
 | myga-base | C | recursive | 1 | default | 1 | 9.9213 | 7.7949 | 127.3% |
 | myga-base | J | recursive | 1 | default | 1 | 9.2538 | 8.7442 | 105.8% |

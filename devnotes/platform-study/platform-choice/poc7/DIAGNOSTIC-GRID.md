@@ -6,12 +6,12 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 
 | Scope | Required | Pairs | Failed pairs | Launcher flags | Observed slots | Clean slots | Missing slots |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Union | 90 | 90 | 0 | 2 | 59 | 59 | 31 |
-| Route P | 30 | 27 | 0 | 0 | 24 | 24 | 6 |
+| Union | 90 | 93 | 0 | 2 | 60 | 60 | 30 |
+| Route P | 30 | 29 | 0 | 0 | 24 | 24 | 6 |
 | Route C | 30 | 43 | 0 | 0 | 24 | 24 | 6 |
-| Route J | 30 | 20 | 0 | 2 | 11 | 11 | 19 |
-| W1 | 36 | 55 | 0 | 1 | 33 | 33 | 3 |
-| W4 | 36 | 35 | 0 | 1 | 26 | 26 | 10 |
+| Route J | 30 | 21 | 0 | 2 | 12 | 12 | 18 |
+| W1 | 36 | 57 | 0 | 1 | 33 | 33 | 3 |
+| W4 | 36 | 36 | 0 | 1 | 27 | 27 | 9 |
 | W8 | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
 | compact | 90 | 11 | 0 | 0 | 6 | 6 | 84 |
 | dense | 90 | 4 | 0 | 0 | 4 | 4 | 86 |
@@ -21,8 +21,8 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 | reuse | 90 | 2 | 0 | 1 | 2 | 1 | 88 |
 | rows | 90 | 2 | 0 | 0 | 2 | 2 | 88 |
 | split | 90 | 1 | 0 | 0 | 1 | 1 | 89 |
-| turbo | 90 | 13 | 0 | 0 | 13 | 13 | 77 |
-| wide | 90 | 45 | 0 | 0 | 45 | 45 | 45 |
+| turbo | 90 | 15 | 0 | 0 | 15 | 15 | 75 |
+| wide | 90 | 46 | 0 | 0 | 46 | 46 | 44 |
 
 ## Launcher failures
 
@@ -38,12 +38,12 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | Route | Product | Revision | Mode | W | Policies | Fields | Diagnostic pairs |
 |---|---|---|---|---:|---:|---:|---|
 | P | myga | myga-base | recursive | 1 | 11200 | 16 | [wide L13 HF 111.2%](evidence/cross-wide/pairs.jsonl#L13) |
-| P | myga | myga-transfer | recursive | 1 | 11200 | 16 | [wide L41 HF 86.0%](evidence/cross-wide/pairs.jsonl#L41) |
+| P | myga | myga-transfer | recursive | 1 | 11200 | 16 | [turbo L14 HF 104.6%](evidence/cross-turbo/pairs.jsonl#L14)<br>[wide L41 HF 86.0%](evidence/cross-wide/pairs.jsonl#L41) |
 | P | myga | myga-base | recursive | 4 | 11200 | 16 | [wide L29 HF 114.0%](evidence/cross-wide/pairs.jsonl#L29) |
 | P | myga | myga-transfer | recursive | 4 | 11200 | 16 | [turbo L11 HF 101.9%](evidence/cross-turbo/pairs.jsonl#L11)<br>[wide L35 HF 74.7%](evidence/cross-wide/pairs.jsonl#L35) |
 | P | myga | myga-base | recursive | 8 | 11200 | 16 | Missing |
 | P | va | base-2 | recursive | 1 | 6647 | 20 | [wide L16 HF 106.6%](evidence/cross-wide/pairs.jsonl#L16) |
-| P | va | amount2-2 | recursive | 1 | 6647 | 22 | [wide L45 HF 94.8%](evidence/cross-wide/pairs.jsonl#L45) |
+| P | va | amount2-2 | recursive | 1 | 6647 | 22 | [turbo L15 HF 137.6%](evidence/cross-turbo/pairs.jsonl#L15)<br>[wide L45 HF 94.8%](evidence/cross-wide/pairs.jsonl#L45) |
 | P | va | base-2 | recursive | 4 | 6647 | 20 | [wide L33 HF 105.9%](evidence/cross-wide/pairs.jsonl#L33) |
 | P | va | amount2-2 | recursive | 4 | 6647 | 22 | [turbo L13 HF 129.6%](evidence/cross-turbo/pairs.jsonl#L13)<br>[wide L39 HF 110.3%](evidence/cross-wide/pairs.jsonl#L39) |
 | P | va | base-2 | recursive | 8 | 6647 | 20 | Missing |
@@ -114,7 +114,7 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | J | ulsg | ulsg-base | recursive | 8 | 9000 | 15 | Missing |
 | J | myga | myga-base | cpu | 1 | 11200 | 16 | [wide L9 HF 135.0%](evidence/cross-wide/pairs.jsonl#L9) |
 | J | myga | myga-transfer | cpu | 1 | 11200 | 16 | [compact L5 HF 153.2%](evidence/cross-compact/pairs.jsonl#L5)<br>[compact L7 FH 140.4%](evidence/cross-compact/pairs.jsonl#L7) |
-| J | myga | myga-base | cpu | 4 | 11200 | 16 | Missing |
+| J | myga | myga-base | cpu | 4 | 11200 | 16 | [wide L46 HF 85.2%](evidence/cross-wide/pairs.jsonl#L46) |
 | J | myga | myga-transfer | cpu | 4 | 11200 | 16 | Missing |
 | J | myga | myga-base | cpu | 8 | 100000 | 16 | Missing |
 | J | va | base-2 | cpu | 1 | 6647 | 20 | [dense L1 HF 122.6%](evidence/cross-dense/pairs.jsonl#L1)<br>[fast L2 HF 59.9%](evidence/cross-fast/pairs.jsonl#L2)<br>[interior L1 HF 82.8%](evidence/cross-interior/pairs.jsonl#L1)<br>[reuse L2 HF 41.7% ⚠ launcher](evidence/cross-reuse/pairs.jsonl#L2)<br>[wide L12 HF 31.3% (1156 recoveries)](evidence/cross-wide/pairs.jsonl#L12) |
