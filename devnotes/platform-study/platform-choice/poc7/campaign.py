@@ -88,7 +88,32 @@ def gate(root,spec):
             raise ValueError(f"unverified {spec['route']} {spec['case']} {mode}")
 
 
-def run(root,rows,phase,resume):
+def timed_side(root,spec,side):
+    """Reuse the original control tree even when the candidate lives in a separate build."""
+    if root.name!='wide-handover':
+        return dispatch(root,spec,side)
+    if os.environ.get('POC7_WIDE')!='1':
+        raise ValueError('use replay.sh wide bench for the wide converter')
+    import wide_screen
+    if side=='H':
+        return dispatch(root.parent,spec,side)
+    import migration
+    migration.verify_mode(root,spec)
+    migration.verify_backend(root,spec)
+    proof=wide_screen.shipped(root,spec)
+    wide_screen.check_width(spec,proof)
+    result=dispatch(root,spec,side)
+    if result['artifact']!=proof['artifact']:
+        raise ValueError('unverified wide artifact')
+    if spec['route']=='C' and spec['mode']=='cpu':
+        counters=result['worker']['handover']
+        if (len(counters)!=spec['workers'] or any(p['fallbacks'] for p in counters)
+                or sum(p['runs'] for p in counters)!=4*spec['policies']):
+            raise ValueError('incomplete native schedule')
+    return result
+
+
+def run(root,rows,phase,resume,one=False):
     if not rows:
         raise ValueError('empty selection')
     confirm=phase=='confirm'
@@ -101,6 +126,8 @@ def run(root,rows,phase,resume):
         print(json.dumps(dict(host,selected=len(rows),unavailable=sum(r['workers']>host['available'] for r in rows))))
         return 2
     if phase=='prepare':
+        if root.name=='wide-handover':
+            raise ValueError('prepare controls in the parent and use wide compare prepare for candidates')
         if any(s['route']=='C' for s in rows):
             nativebench.stage_cs(root)
         seen=set()
@@ -148,7 +175,7 @@ def run(root,rows,phase,resume):
         for side in spec['order']:
             attempt=dict(spec,phase=phase,side=side,start=time.time(),load=os.getloadavg(),identity=identity)
             try:
-                result=dispatch(root,spec,side)
+                result=timed_side(root,spec,side)
                 performance.passes(result)
                 if confirm and result['artifact']!=freeze['artifacts']['/'.join(k)][side]:
                     raise ValueError('unselected worker')
@@ -162,6 +189,8 @@ def run(root,rows,phase,resume):
         controls.append(path,pair)
         history[key(spec)]=pair
         print(phase,key(spec),min(pair['H']['runs_s'])/min(pair['F']['runs_s']),flush=True)
+        if one:
+            return 0
     return 2 if blocked else 0
 
 
@@ -169,6 +198,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('phase',choices=('plan','prepare','screen','confirm'),nargs='?',default='plan')
     parser.add_argument('--resume',action='store_true')
+    parser.add_argument('--one',action='store_true',help='stop after one new matched pair')
     filters=('route','product','case','mode','workers')
     for field in filters:
         parser.add_argument('--'+field,action='append',type=int if field=='workers' else str,
@@ -178,4 +208,4 @@ if __name__=='__main__':
     root=Path(os.environ['RUN'])
     with Path('/tmp/lifelib-poc7-benchmark.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        raise SystemExit(run(root,rows,args.phase,args.resume))
+        raise SystemExit(run(root,rows,args.phase,args.resume,args.one))

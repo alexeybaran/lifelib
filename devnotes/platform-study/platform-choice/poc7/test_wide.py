@@ -82,3 +82,24 @@ class CrossProduct(unittest.TestCase):
                 r['full']['audit']['demand_cell_methods']=1
             with self.assertRaises(ValueError):
                 wide_proofs.audit(altered)
+
+    def test_isolated_campaign(self):
+        import campaign
+        from unittest.mock import Mock
+        original=next(r for r in screen.load(screen.HERE/'evidence/cross-wide/pairs.jsonl')
+                      if r['route']=='C' and r['mode']=='cpu' and not r.get('error'))
+        root=Path('/scratch/wide-handover')
+        with patch.dict(os.environ,POC7_WIDE='1'), patch('migration.verify_mode'), \
+             patch('migration.verify_backend'), patch('wide_screen.shipped',return_value=original['validation']), \
+             patch.object(campaign,'dispatch',Mock(return_value=original['F'])) as run:
+            campaign.timed_side(root,original,'H')
+            run.assert_called_once_with(root.parent,original,'H')
+            campaign.timed_side(root,original,'F')
+            run.assert_called_with(root,original,'F')
+            run.return_value=copy.deepcopy(original['F'])
+            run.return_value['worker']['handover'][0]['fallbacks']=1
+            with self.assertRaises(ValueError):
+                campaign.timed_side(root,original,'F')
+            run.return_value=dict(original['F'],artifact='0'*64)
+            with self.assertRaises(ValueError):
+                campaign.timed_side(root,original,'F')
