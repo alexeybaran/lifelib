@@ -34,7 +34,7 @@ internal static class RecursiveHot
 
     public static SyntaxNode Prepare(SyntaxNode ast, SemanticModel model,
         Dictionary<string,MethodDeclarationSyntax> cells, Dictionary<MethodDeclarationSyntax,int> sizes,
-        StringBuilder source, List<object> layout)
+        StringBuilder source, List<object> layout, HashSet<MethodDeclarationSyntax>? safe)
     {
         var slots = new StringBuilder();
         var reset = new StringBuilder();
@@ -48,6 +48,11 @@ internal static class RecursiveHot
                 && sizes.GetValueOrDefault(method) == 1;
             if (parameters.Count == 0 || current)
                 slots.AppendLine($"public int key{name};");
+            else if (typed && safe?.Contains(method) == true)
+            {
+                reset.AppendLine($"native{name}.Reset();");
+                if (method.ReturnType.ToString() != "bool") reset.AppendLine($"reserved{name}?.Clear();");
+            }
             else if (typed)
                 reset.AppendLine($"native{name}.Reset(); guard{name}.Reset(Epoch);");
             if (method.Modifiers.Any(SyntaxKind.StaticKeyword)) continue;
@@ -85,7 +90,7 @@ internal static class RecursiveHot
     // Zero denotes an empty slot. Positive tags denote completed values,
     // negative tags an active fill. month+1 fits after the horizon check.
     public static void Slot(StringBuilder source, MethodDeclarationSyntax method,
-        string label, int months, List<object> layout, string hit, string miss)
+        string label, int months, List<object> layout, string hit, string miss, bool inlineSafe)
     {
         bool current = method.ParameterList.Parameters.Count == 1;
         string type = method.ReturnType.ToString(), name = method.Identifier.Text;
@@ -96,6 +101,24 @@ internal static class RecursiveHot
         string cycle = SymbolDisplay.FormatLiteral("Cycle at " + label, true);
         layout.Add(new { label, type, storage = current ? "current-with-exact-overflow" : "scalar",
                          slots = 1, reset = "bulk-keys" });
+        if (inlineSafe)
+        {
+            // Compute first. An exception leaves any previously completed key intact.
+            source.AppendLine($$"""
+                private {{type}} value{{name}};
+                [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+                public {{type}} {{name}}{{method.ParameterList}}
+                {
+                    {{check}}
+                    if (__keys.key{{name}} == {{tag}}) { {{hit}} return value{{name}}; }
+                    {{miss}}
+                    value{{name}} = Compute{{name}}({{args}});
+                    __keys.key{{name}} = {{tag}};
+                    return value{{name}};
+                }
+                """);
+            return;
+        }
         source.AppendLine($$"""
             private {{type}} value{{name}};
             [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]

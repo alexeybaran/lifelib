@@ -39,7 +39,8 @@ static class Timing
         var diag=workers.Select(w=>new long[discrete]).ToArray();
         var sums=workers.Select(w=>new double[length]).ToArray();
         var ids=book.Table<long>("point_id");
-        bool shortReduction=Environment.GetEnvironmentVariable("CS_REDUCTION")=="short";
+        bool activeVector=Environment.GetEnvironmentVariable("CS_REDUCTION")=="active-vector";
+        bool shortReduction=Environment.GetEnvironmentVariable("CS_REDUCTION")=="short" || activeVector;
         double Pass()
         {
             var clock=Stopwatch.StartNew();
@@ -58,10 +59,25 @@ static class Timing
                     if (shortReduction)
                     {
                         int projected=checked((int)w.ProjectionLength());
+                        if (projected<0 || projected>book.Months)
+                            throw new InvalidDataException("Invalid reduction horizon");
+                        // The policy has finished, including any checked replay.
+                        // Each lane adds one independent month of this policy.
+                        // Never read stale padding left by a longer previous row.
                         for (int c=0;c<full/book.Months;c++)
                         {
-                            int offset=c*book.Months;
-                            for (int t=0;t<projected;t++) total[offset+t]+=values[offset+t];
+                            int i=c*book.Months;
+                            int end=i+projected;
+                            if (activeVector)
+                            {
+                                int stride=System.Numerics.Vector<double>.Count;
+                                for (;i<=end-stride;i+=stride)
+                                {
+                                    var acc=new System.Numerics.Vector<double>(total,i);
+                                    (acc+new System.Numerics.Vector<double>(values,i)).CopyTo(total,i);
+                                }
+                            }
+                            for (;i<end;i++) total[i]+=values[i];
                         }
                     }
                     else
@@ -83,7 +99,7 @@ static class Timing
         File.WriteAllBytes(output,packed);
         Console.WriteLine(Json(new{handover=workers.Select(Handover).ToArray(),runs_s=seconds,warm_run_s=seconds.Min(),warmup_s,flags=0,
             image=Hash(File.ReadAllBytes(path+"/Policy.dll")),plan=Hash(File.ReadAllBytes(path+"/plan.json")),
-            server_gc=System.Runtime.GCSettings.IsServerGC,short_reduction=shortReduction,label,mode,n,threads,
+            server_gc=System.Runtime.GCSettings.IsServerGC,short_reduction=shortReduction,active_vector=activeVector,label,mode,n,threads,
             mvid=workers[0].GetType().Module.ModuleVersionId,output=Hash(packed),columns=full/book.Months,full,length,discrete}));
         return 0;
     }

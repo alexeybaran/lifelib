@@ -85,11 +85,14 @@ def audit_saved(directory):
     primary={key(r):r for r in full}
     expected={key(r) for r in trial.manifest.timing if r['workers']==1 and r['route'] in 'CJ'}
     inline=directory.name=='inline'
-    compact=directory.name in ('inline','compact')
+    memo=directory.name=='memo'
+    compact=directory.name in ('inline','compact','memo')
     if compact:
         expected={k for k in expected if k[0]=='C' or k[1]=='myga-transfer'}
     if inline:
         expected={k for k in expected if k[0]=='C' and k[1]=='myga-transfer'}
+    if memo:
+        expected={k for k in expected if k[0]=='J'}
     if primary.keys()!=expected:
         raise ValueError('native coverage')
     def dispatch(stats,n):
@@ -115,6 +118,12 @@ def audit_saved(directory):
             if k[2]=='cpu':
                 dispatch(r['worker']['handover'],p['ids'])
         widths[k]=r
+    if memo:
+        expected={k for k in expected if k[2]=='recursive'}
+    if inline:
+        k=('C','myga-transfer','recursive')
+        if not widths[k]['inlineSafe'] or widths[k]['inlineSafe']!=primary[k]['inlineSafe']:
+            raise ValueError('missing inline proof')
     if widths.keys()!={k for k in expected if k[0]=='C' or k[1].startswith('myga-')}:
         raise ValueError('shipped coverage')
     if not compact:

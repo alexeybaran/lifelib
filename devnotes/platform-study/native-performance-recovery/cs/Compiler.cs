@@ -123,8 +123,10 @@ public static class Compiler
         object plan;
         if (recursive)
         {
-            if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout);
-            foreach(var (label,m) in cells) RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache, sizes.GetValueOrDefault(m)==1);
+            var safe = RecursiveHot.Enabled(cache) && Environment.GetEnvironmentVariable("CS_INLINE_SAFE") == "1"
+                ? RecursiveInline.Prove(model, cells.Values) : null;
+            if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout, safe);
+            foreach(var (label,m) in cells) RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache, sizes.GetValueOrDefault(m)==1, safe?.Contains(m)==true);
             gen.AppendLine("""
                 public override long Run(int months,Span<double> output,Span<long> diagnostics)
                 {
@@ -146,6 +148,10 @@ public static class Compiler
             }
             gen.AppendLine("}return PointId(); }");
             plan=new { edges, layout, roots=roots.Select(r=>r.Cell), order=order.Select(m=>m.Identifier.Text) };
+            if (safe is not null)
+                plan=new { edges, layout, roots=roots.Select(r=>r.Cell), order=order.Select(m=>m.Identifier.Text),
+                    inlineSafe=cells.Values.Where(m=>safe.Contains(m) && (m.ParameterList.Parameters.Count==0 ||
+                        RecursiveEmitter.SupportsToolkit(m))).Select(m=>m.Identifier.Text) };
         }
         else
         {

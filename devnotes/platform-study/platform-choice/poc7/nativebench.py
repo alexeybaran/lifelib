@@ -55,6 +55,8 @@ def csharp(root,case,mode,workers,n=None):
     env=dict(os.environ,CS_REPORT=report,CS_MODE=mode,DOTNET_gcServer='1')
     for key in ('CS_REUSE','CS_BOOK','CS_CACHE','CS_REDUCTION','CS_EDIT'):
         env.pop(key,None)
+    if env.get('POC7_ACTIVE_VECTOR')=='1':
+        env['CS_REDUCTION']='active-vector'
     with np.load(root/'gold'/(case+'.npz')) as ref:
         expected=ref['values'][:,:20] if case=='base-2' else ref['values']
         ids=ref['ids']

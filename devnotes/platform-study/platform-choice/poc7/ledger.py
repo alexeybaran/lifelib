@@ -34,6 +34,8 @@ def measures(text,lang):
     # ambiguities in the census parser. Compilers still receive the original.
     if lang=='jl':
         text=re.sub(r'(?<!:):(if|elseif|for|while|let|return|function)\b',r':kw_\1',text)
+        # Julia permits primitive as an identifier outside a type declaration.
+        text=re.sub(r'^(\s*)primitive(?= = Symbol\()',r'\1local_key',text,flags=re.M)
     if lang=='cs':
         text=text.replace('BinaryExpressionSyntax or && or.', 'BinaryExpressionSyntax expr && expr.')
     if lang=='h':
@@ -108,20 +110,28 @@ def sources():
     yield unit('P',gpu+'backends/cpp/gen.py',(1,'E5'))
     yield unit('P',gpu+'backends/cpp/pyrt.h',(1,'E6'))
     yield unit('P',gpu+'backends/cpp/host/pilot.cpp',(1,'E7'),(153,'X'))
-    yield unit('C',p5+'cs/Compiler.cs',(1,'E8'),(55,'E1'),(75,'E2'),(80,'E3'),(118,'E4'),(149,'E5'),(156,'E8'))
-    yield unit('C',p5+'cs/RecursiveEmitter.cs',(1,'E4'),('bool handover = cache','E3'),
-               ('if (toolkit)','E4'),('var keys = parameters.Select','E3'),('layout.Add(new { label, type, storage = "Pilot.Runtime.','E4'))
+    yield unit('C',p5+'cs/Compiler.cs',(1,'E8'),(55,'E1'),(75,'E2'),(80,'E3'),(118,'E4'),
+               ('var safe = RecursiveHot.Enabled(','E3'),('if (RecursiveHot.Enabled(','E4'),
+               (156,'E5'),('Directory.CreateDirectory(folder)','E8'))
+    yield unit('C',p5+'cs/RecursiveEmitter.cs',(1,'E4'),('internal static bool SupportsToolkit(','E2'),
+               ('public static void Append(','E4'),('bool handover = cache','E3'),
+               ('if (hot && scalar)','E4'),('var keys = parameters.Select','E3'),('layout.Add(new { label, type, storage = "Pilot.Runtime.','E4'))
     yield unit('C',p5+'cs/ScheduledEmitter.cs',(1,'E3'),('public SyntaxNode PoisonDemandMethods','E5'),
                ('private Phase Add(','E3'),('private static string Slot(','E5'),
                ('private bool ExcludesOrdinaryMonth(','E3'),('private SemanticModel Semantic =>','E1'))
-    yield unit('C',p5+'cs/Runtime.cs',(1,'E1'),(22,'E4'),(36,'E6'),(48,'E4'))
-    yield unit('C',p5+'cs/Timing.cs',(1,'I'),(10,'X'),(18,'E7'),(23,'X'),(26,'E8'),(30,'E6'),(37,'E7'))
+    yield unit('C',p5+'cs/Runtime.cs',(1,'E1'),(22,'E4'),('protected static long Exact','E6'),('public struct Slot<','E4'))
+    yield unit('C',p5+'cs/Timing.cs',(1,'I'),(10,'X'),(18,'E7'),(23,'X'),(26,'E8'),(30,'E6'),
+               ('var workers=Enumerable.Range','E7'),('var warmup_s=Pass()','X'),
+               ('if(!sums[0].All','E7'),('var packed=MemoryMarshal','I'),('Console.WriteLine(Json(new{handover','X'))
     yield unit('C',p5+'cs/Program.cs',(1,'I'),(25,'E6'),(41,'E8'),(66,'E7'))
     yield unit('C','native-study/cs/InputBook.cs',(1,'E6'))
     yield unit('J',p5+'jl/NativeCells.jl',(1,'E1'),(30,'E2'),(47,'E1'),(115,'E4'),(296,'E3'),(339,'E4'),(453,'E1'))
     yield unit('J',p5+'jl/clock.jl',(1,'E3'))
-    yield unit('J',p5+'jl/loop.jl',(1,'E3'),(21,'E5'),(101,'E3'),(200,'E5'),(264,'E3'),
-               (317,'E5'),(344,'E3'),(392,'E6'),(404,'E5'),(846,'E3'),(888,'E5'))
+    yield unit('J',p5+'jl/loop.jl',(1,'E3'),(21,'E5'),('function literal(','E3'),
+               ('function emit_step_body(','E5'),('function temporal_schedule(','E3'),
+               ('function slot_index(','E5'),('function key_guards(','E3'),
+               ('@inline scheduled_power(','E6'),('function cache_powers!(','E5'),
+               (931,'E3'),('phases = NamedTuple[]','E5'))
     yield unit('J',p5+'jl/main.jl',(1,'E6'),(33,'E1'),(41,'E4'),(67,'X'),(100,'E7'),(132,'E8'),(147,'X'),(162,'E8'))
     for product,task in [('myga','myga'),('va','va'),('ulsg','unseen')]:
         path=f'round2/{task}-inputs/formulas.json'

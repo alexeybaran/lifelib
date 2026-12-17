@@ -12,7 +12,7 @@ def report():
            '| Build | Language | Mode | Order | H (s) | F (s) | F policies/s | Recovery |',
            '|---|---|---|---|---:|---:|---:|---:|']
     controls={}
-    for variant in ('native','compact','inline'):
+    for variant in ('native','compact','inline','memo'):
         directory=HERE/'evidence'/variant
         if not directory.exists():
             continue

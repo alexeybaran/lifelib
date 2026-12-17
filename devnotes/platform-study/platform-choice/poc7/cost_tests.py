@@ -35,7 +35,12 @@ class Scope(unittest.TestCase):
         self.assertEqual(phase('cs/Runtime.cs','E4',54),'runtime')
         self.assertEqual(phase('jl/NativeCells.jl','E4',227),'runtime')
         self.assertEqual(phase('jl/NativeCells.jl','E4',339),'compiler')
-        self.assertEqual(phase('jl/loop.jl','E5',325),'runtime')
+        self.assertEqual(phase('cs/RecursiveHot.cs','E4',49),'compiler')
+        self.assertEqual(phase('poc7/pilot_space.jl','E4',20),'runtime')
+        self.assertEqual(phase('poc7/pilot_space.jl','E4',94),'compiler')
+        self.assertEqual(phase('jl/loop.jl','E5',326),'runtime')
+        self.assertEqual(phase('jl/loop.jl','E5',422),'runtime')
+        self.assertEqual(phase('jl/loop.jl','E5',426),'compiler')
         self.assertEqual(phase('jl/loop.jl','E5',457),'compiler')
         self.assertEqual(phase('kit/pilot/julia/src/Cells.jl','E4',482),'compiler')
         self.assertEqual(phase('cs/HandoverSchedule.cs','E5',145),'compiler')
@@ -71,11 +76,11 @@ class Scope(unittest.TestCase):
         self.assertIn('kit/pilot/incumbent/src/gather_gen.py',paths)
 
     def test_staged_imports(self):
-        def stage():
+        def stage(compact=False):
             with tempfile.TemporaryDirectory() as work:
-                return verify_staging(ledger.STUDY,Path(work))
+                return verify_staging(ledger.STUDY,Path(work),compact)
         copies=stage()
-        self.assertEqual(copies,stage())
+        self.assertEqual(copies,stage(compact=True))
         self.assertEqual(set(copies),{canonical(spec) for _,spec,_ in IMPORTS.values()})
         self.assertEqual(len(copies),4)
         actual=handover.stage
@@ -86,6 +91,14 @@ class Scope(unittest.TestCase):
                     stream.write('injected = true')
         with patch.object(handover,'stage',tamper), self.assertRaisesRegex(ValueError,'different staged source'):
             stage()
+
+        def drop_space(lang,path):
+            actual(lang,path)
+            if lang=='jl':
+                main=path/'main.jl'
+                main.write_text(main.read_text().replace('const POC7_PILOT_SPACE = true',''))
+        with patch.object(handover,'stage',drop_space), self.assertRaisesRegex(ValueError,'space adapter'):
+            stage(compact=True)
 
     def test_snapshot(self):
         root=Path(__file__).resolve().parent
@@ -103,6 +116,25 @@ class Scope(unittest.TestCase):
         self.assertEqual(len(charged),4)
         self.assertEqual({r['sha256'] for r in charged},{r['sha256'] for r in imports})
         self.assertEqual({r['route'] for r in rows if r['origin'].endswith('/handover.py')},{'C','J','CJ'})
+        for name,route in [('RecursiveHot.cs','C'),('RecursiveInline.cs','C'),('pilot_space.jl','J')]:
+            self.assertEqual({r['route'] for r in rows if r['origin'].endswith('/'+name)},{route})
+        for name,marker,role,route in [
+            ('RecursiveInline.cs','bool Known(IOperation','E2','C'),
+            ('RecursiveInline.cs','if (opaque.Contains(m)','E3','C'),
+            ('Compiler.cs','? RecursiveInline.Prove(','E3','C'),
+            ('RecursiveHot.cs','if (inlineSafe)','E4','C'),
+            ('RecursiveEmitter.cs','reserveLookup = $$','E4','C'),
+            ('Timing.cs','if (activeVector)','E7','C'),
+            ('nativebench.py',"env['CS_REDUCTION']",'I','C'),
+            ('nativebench.py','def julia(','E8','J'),
+        ]:
+            with self.subTest(name=name,marker=marker):
+                spans=[r for r in rows if r['origin'].endswith('/'+name)]
+                path,={r['origin'] for r in spans}
+                lines=(ledger.STUDY/path).read_text().splitlines()
+                number,=[i for i,line in enumerate(lines,1) if line.lstrip().startswith(marker)]
+                span,=[r for r in spans if r['first']<=number<=r['last']]
+                self.assertEqual((span['component'],span['route']),(role,route))
         self.assertEqual(summary(rows),data['groups'])
         self.assertFalse(data['qualified'])
         self.assertNotEqual(digest(rows[:-1]),data['sources'])

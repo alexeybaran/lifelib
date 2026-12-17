@@ -49,3 +49,18 @@ class Handover(unittest.TestCase):
                 main=(folder/'main.jl').read_text()
                 self.assertEqual('const POC7_COMPACT = true' in main,mode=='cpu')
                 self.assertEqual('const POC7_PILOT_SPACE = true' in main,mode=='recursive')
+
+    def test_isolate_pilotcore_cache_setting(self):
+        import os
+        stages=[]
+        for flag in ('0','1'):
+            with tempfile.TemporaryDirectory() as work:
+                folder=Path(work)
+                for name in ('main.jl','NativeCells.jl'):
+                    (folder/name).write_bytes((handover.STUDY/'native-performance-recovery/jl'/name).read_bytes())
+                with patch.object(handover,'source',return_value=b'module Cells\nend'), patch.dict(
+                        os.environ,POC7_REPORT_MODE='recursive',POC7_FULL_MEMO=flag,POC7_PILOT_SPACE='1'):
+                    handover.stage('jl',folder)
+                stages.append((folder/'main.jl').read_text())
+        self.assertIn('cells.INLINE_LIMIT[] = 2',stages[0])
+        self.assertEqual(stages[0].replace('cells.INLINE_LIMIT[] = 2','cells.INLINE_LIMIT[] = 0'),stages[1])

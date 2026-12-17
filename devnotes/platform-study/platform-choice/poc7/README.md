@@ -137,3 +137,23 @@ done
 The compact C# schedule binds helper powers through Roslyn and passes prior-month values as typed locals when the graph proves their age. The recursive emitter checks exact keys, clears validity on reset and caches eligible calls to System.Math.Pow. The Julia loop generates typed calls and explicit storage for histories. If a speculative call fails after some months were added to totals, the checked projection resumes output at the first uncommitted month. The Julia recursive emitter creates PilotCore spaces from native cell declarations. Unsupported helpers, key shapes and unproved graphs use the checked pool. A MYGA compact comparison requires evidence of the selected lowering at benchmark width.
 
 Run `./replay.sh native-check` for Julia boundary cases, including recovery into partially committed totals, changes of book, adjacent large identifiers and cyclic calls. Regenerate full and benchmark reports before comparing a modified emitter. The saved first integration is in `evidence/native`. The compact reports are in `evidence/compact`. The previous checker, converter and raw transfer attempts remain accessible through commits 7ac929bd, a7aebbb3 and 590aa4e6.
+
+### Isolating remaining gaps
+
+To repeat the reverse order separately, use `--start-block 1 --blocks 1` on a prepared comparison. To test the release JIT flags, export `DOTNET_TC_QuickJitForLoops=0 DOTNET_TieredPGO=1 DOTNET_gcServer=1` for both .NET launches. The `inline` prefix adds an acyclic-call proof and vectorized reduction of only the projected months. The `memo` prefix keeps every PilotCore cell memoized in Julia recursion. Each prefix uses its own directory. Keep the already prepared controls in the parent RUN.
+
+```bash
+(
+    export DOTNET_TC_QuickJitForLoops=0 DOTNET_TieredPGO=1 DOTNET_gcServer=1
+    ./replay.sh compact compare measure --route C --case myga-transfer --mode cpu --blocks 2
+    ./replay.sh inline verify --route C --case myga-transfer --case M-cycle --case V-invalid
+    ./replay.sh inline compare prepare --route C --case myga-transfer
+    ./replay.sh inline compare measure --route C --case myga-transfer --mode cpu --blocks 2
+    ./replay.sh inline compare measure --route C --case myga-transfer --mode recursive --blocks 1
+)
+./replay.sh memo verify --route J --case myga-transfer
+./replay.sh memo compare prepare --route J --case myga-transfer --mode recursive
+./replay.sh memo compare measure --route J --case myga-transfer --mode recursive --blocks 1
+```
+
+The C# plan records `inlineSafe`. A symbol-bound analysis rejects calls with unknown effects and retains cycle guards for methods that can reach themselves. An eligible miss publishes only on success. A separate table holds legitimate values equal to the toolkit sentinel. Checked loop recovery finishes before the active-month reduction reads the row.

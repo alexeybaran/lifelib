@@ -37,7 +37,9 @@ def verify_backend(root,row):
         reports=list((work/'runs').glob('*/artifacts/report.jl'))
         if not reports:
             raise ValueError('missing benchmark emission')
-        if root.name=='compact-handover' and case.startswith('myga-'):
+        if root.name in ('compact-handover','inline-handover','memo-handover') and case.startswith('myga-'):
+            if mode=='recursive' and root.name=='memo-handover' and 'cells.INLINE_LIMIT[] = 0' not in (folder/'main.jl').read_text():
+                raise ValueError('missing full memo staging')
             marker='SCHEDULE_COMPACT = true' if mode=='cpu' else 'RECURSIVE_BACKEND = :PilotCoreSpace'
             if not all(marker in p.read_text() for p in reports):
                 raise ValueError('missing native lowering '+marker)
@@ -52,8 +54,8 @@ def verify_backend(root,row):
     return records
 
 
-def run(root,rows,prepare,blocks):
-    if os.environ.get('POC7_HANDOVER')!='1' or root.name not in ('native-handover','compact-handover'):
+def run(root,rows,prepare,blocks,start=0):
+    if os.environ.get('POC7_HANDOVER')!='1' or root.name not in ('native-handover','compact-handover','inline-handover','memo-handover'):
         raise ValueError('use replay.sh native compare with a separate native workspace')
     if prepare and any(r['route']=='C' for r in rows):
         c.nativebench.stage_cs(root)
@@ -71,7 +73,7 @@ def run(root,rows,prepare,blocks):
         if row['workers']>c.capacity()['available']:
             raise ValueError('insufficient CPU capacity')
         deps=verify_backend(root,row)
-        for block in range(blocks):
+        for block in range(start,start+blocks):
             pair=dict(row,source=src,dependencies=deps,block=block,order=('HF','FH')[block%2],
                       qualified=False,phase='diagnostic',variant=root.name)
             try:
@@ -101,9 +103,12 @@ if __name__=='__main__':
     parser.add_argument('--case',choices=sorted({x['case'] for x in c.manifest.timing}),action='append',required=True)
     parser.add_argument('--workers',type=int,choices=[1,4],default=1)
     parser.add_argument('--blocks',type=int,choices=[1,2,6],default=2)
+    parser.add_argument('--start-block',type=int,choices=range(6),default=0)
     a=parser.parse_args()
+    if a.start_block+a.blocks>6:
+        parser.error('at most six diagnostic blocks')
     rows=[r for r in c.manifest.timing if r['workers']==a.workers and r['route']==a.route
           and r['case'] in a.case and (a.mode is None or r['mode']==a.mode)]
     with Path('/tmp/lifelib-poc7-benchmark.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        run(Path(os.environ['RUN']),rows,a.action=='prepare',a.blocks)
+        run(Path(os.environ['RUN']),rows,a.action=='prepare',a.blocks,a.start_block)

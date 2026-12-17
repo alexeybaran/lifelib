@@ -13,11 +13,16 @@ export POC5_HOME=$RUN POC5_OUT=$RUN/native POC4_HOME=$RUN/p4 POC4_GOLD=$RUN/gold
 export POC4_BOOKS=$RUN/books POC5_BOOKS=$RUN/books POC5_JULIA_SCRATCH=$RUN/stages
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 unset CS_REUSE_DRIVER CS_EDIT CS_BOOK CS_REUSE CS_CACHE P6_RELEASE P6_BASELINE POC5_JULIA_EDIT
-if [[ $action == native || $action == compact ]]; then
+if [[ $action == native || $action == compact || $action == inline || $action == memo ]]; then
+    unset CS_INLINE_SAFE POC7_ACTIVE_VECTOR POC7_FULL_MEMO
+    if [[ $action == memo ]]; then export POC7_FULL_MEMO=1; fi
     export POC7_HANDOVER=1 CS_HANDOVER=1 CS_SCHEDULE=handover
     export POC7_STAGE="$here/handover.py"
     export POC7_CONTROL_DEPOT="$RUN/depot:"
-    if [[ $action == compact ]]; then
+    if [[ $action == inline ]]; then
+        export CS_INLINE_SAFE=1 POC7_ACTIVE_VECTOR=1
+    fi
+    if [[ $action == compact || $action == inline || $action == memo ]]; then
         export CS_SCHEDULE=compact CS_HANDOVER_HOT=1 POC7_COMPACT=1 POC7_PILOT_SPACE=1
     else
         unset CS_HANDOVER_HOT POC7_COMPACT POC7_PILOT_SPACE

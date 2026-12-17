@@ -10,6 +10,7 @@ from cost_handover import IMPORTS,canonical
 
 ENGINE={f'E{i}' for i in range(1,9)}
 GROUPS=('P','C','J','PC','PJ','CJ','PCJ')
+HANDOVER='a7aebbb3288400c043fc14633478386c4d2f4566'
 PREVIOUS='7ac929bd67b9e9183be3f3d5c828bb5ff69d66ad'
 
 
@@ -19,12 +20,13 @@ def phase(path,role,line):
     if role in {'E1','E2','E3'}:
         return 'compiler'
     if role in {'E4','E5'}:
-        if path.endswith(('/RecursiveEmitter.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
+        if path.endswith(('/RecursiveEmitter.cs','/RecursiveHot.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
                           '/export_schedule.py','/gen.py','/gather_gen.py','/main.jl')):
             return 'compiler'
         if ((path.endswith('/NativeCells.jl') and line>=339) or
                 (path.endswith('/Cells.jl') and line>=482) or
-                (path.endswith('/loop.jl') and line>=200 and not (324<=line<344 or 420<=line<426))):
+                (path.endswith('/pilot_space.jl') and line>=94) or
+                (path.endswith('/loop.jl') and line>=202 and not (326<=line<346 or 422<=line<426))):
             return 'compiler'
     return 'runtime'
 
@@ -120,14 +122,18 @@ def report(dest,table,dependencies,rules):
     for r in GROUPS[3:]:
         c=totals[r]
         lines.append(f"| {r} | {c['E']:,} | {c['E+A+I']:,} | {c['with_model']:,} |")
-    prior=git(Path(__file__).parent,'show',PREVIOUS+':devnotes/platform-study/platform-choice/poc7/cost_totals.json')
-    old=json.loads(prior)['groups']
-    lines+=['','### Earlier development snapshot at '+PREVIOUS[:8],'',
-            '| Measure | P | C | J |','|---|---:|---:|---:|']
-    for label,key in [('Engine E','E'),('Compiler','compiler'),('Runtime','runtime'),
-                      ('E + A + I','E+A+I'),('Including M','with_model')]:
-        lines.append('| '+label+' | '+' | '.join(f'{old[r][key]:,}' for r in 'PCJ')+' |')
-    lines+=['| Change in measured E | '+' | '.join(f"{totals[r]['E']-old[r]['E']:+,}" for r in 'PCJ')+' |',
+    snapshots=[]
+    for commit in (HANDOVER,PREVIOUS):
+        prior=git(Path(__file__).parent,'show',commit+':devnotes/platform-study/platform-choice/poc7/cost_totals.json')
+        old=json.loads(prior)['groups']
+        lines+=['','### Earlier development snapshot at '+commit[:8],'',
+                '| Measure | P | C | J |','|---|---:|---:|---:|']
+        for label,key in [('Engine E','E'),('Compiler','compiler'),('Runtime','runtime'),
+                          ('E + A + I','E+A+I'),('Including M','with_model')]:
+            lines.append('| '+label+' | '+' | '.join(f'{old[r][key]:,}' for r in 'PCJ')+' |')
+        lines+=['| Change in measured E | '+' | '.join(f"{totals[r]['E']-old[r]['E']:+,}" for r in 'PCJ')+' |']
+        snapshots.append(dict(commit=commit,sha256=hashlib.sha256(prior).hexdigest()))
+    lines+=[
             '', 'Changes combine new code and changes in coverage. None counts as a verified saving.',
             '', '### Staged handover source included above','',
             '| Staged name | Route | E | I | X | Pinned source |','|---|---|---:|---:|---:|---|']
@@ -158,7 +164,7 @@ def report(dest,table,dependencies,rules):
     (dest/'cost_totals.json').write_text(json.dumps(dict(
         qualified=False,sources=digest(table),dependencies=digest(dependencies),groups=totals,
         rules=digest(rules),reviewed_obligations=reviewed,
-        previous=dict(commit=PREVIOUS,sha256=hashlib.sha256(prior).hexdigest())),
+        previous=snapshots[1],handover=snapshots[0]),
         sort_keys=True,indent=2)+'\n')
     ranking=[]
     for route in 'PCJ':

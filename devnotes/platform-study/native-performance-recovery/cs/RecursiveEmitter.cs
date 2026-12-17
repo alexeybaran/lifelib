@@ -16,7 +16,7 @@ internal static class RecursiveEmitter
     }
 
     public static void Append(StringBuilder source, MethodDeclarationSyntax method, string label, int months,
-                              List<object> layout, bool instrument, string cache, bool currentOnly = false)
+                              List<object> layout, bool instrument, string cache, bool currentOnly = false, bool inlineSafe = false)
     {
         var parameters = method.ParameterList.Parameters;
         string name = method.Identifier.Text;
@@ -55,15 +55,15 @@ internal static class RecursiveEmitter
         bool dense = toolkit || denseIndex is not null;
         if (hot && scalar)
         {
-            RecursiveHot.Slot(source, method, label, months, layout, hit, miss);
+            RecursiveHot.Slot(source, method, label, months, layout, hit, miss, inlineSafe);
             return;
         }
         if (toolkit)
         {
             if (hot && current)
-                RecursiveHot.Slot(source, method, label, months, layout, hit, miss);
+                RecursiveHot.Slot(source, method, label, months, layout, hit, miss, inlineSafe);
             else
-                AppendToolkit(source, method, label, months, layout, current, hot, hit, miss);
+                AppendToolkit(source, method, label, months, layout, current, hot, hit, miss, inlineSafe);
         }
         else
             layout.Add(new { label, type, storage = scalar ? "scalar" : dense ? "dense-with-exact-overflow" : cache == "legacy" ? "legacy-closure" : "typed-sparse", slots = dense ? months * width : 0 });
@@ -169,7 +169,7 @@ internal static class RecursiveEmitter
     // The pinned Pilot.Runtime types are staged alongside the driver. Compute*
     // remains the user's Roslyn-bound C# and is invoked only on an actual miss.
     private static void AppendToolkit(StringBuilder source, MethodDeclarationSyntax method,
-        string label, int months, List<object> layout, bool current, bool hot, string hit, string miss)
+        string label, int months, List<object> layout, bool current, bool hot, string hit, string miss, bool inlineSafe)
     {
         var parameters = method.ParameterList.Parameters;
         string name = method.Identifier.Text;
@@ -233,12 +233,45 @@ internal static class RecursiveEmitter
         int slots = checked(months * width);
         layout.Add(new { label, type, storage = "Pilot.Runtime." + memo, slots, width, overflow = "typed-sparse" });
         string save = $"native{name}.Set({indices}, {store});";
+        string reserveField = "", reserveLookup = "";
         if (type != "bool")
         {
             string reserved = type == "double"
                 ? "BitConverter.DoubleToInt64Bits(__value) == Pilot.Runtime.MemoF.SENT"
                 : "__value == Pilot.Runtime.MemoL.SENT";
-            save = $"if ({reserved}) guard{name}.SaveReserved(__index, __value); else {save}";
+            if (inlineSafe)
+            {
+                // A sentinel is a legal result. Keep it in a lazily allocated
+                // side table with the same exact dense key as the guarded path.
+                reserveField = $"private System.Collections.Generic.Dictionary<int,{type}>? reserved{name};";
+                reserveLookup = $$"""
+                    int __index = (int)({{keys[0]}} * {{width}}L + {{row}});
+                    if (reserved{{name}} is not null && reserved{{name}}.TryGetValue(__index, out var __reserved))
+                    { {{hit}} return __reserved; }
+                    """;
+                save = $"if ({reserved}) (reserved{name} ??= new())[__index] = __value; else {save}";
+            }
+            else save = $"if ({reserved}) guard{name}.SaveReserved(__index, __value); else {save}";
+        }
+        if (inlineSafe)
+        {
+            source.AppendLine($$"""
+                private Pilot.Runtime.{{memo}} native{{name}} = new();
+                {{reserveField}}
+                {{Inline}}
+                {{signature}}
+                {
+                    if ({{bounds}}) return Sparse{{name}}({{args}});
+                    if (native{{name}}.TryGet({{indices}}, out var __stored))
+                    { {{hit}} return {{result}}; }
+                    {{reserveLookup}}
+                    {{miss}}
+                    var __value = Compute{{name}}({{args}});
+                    {{save}}
+                    return __value;
+                }
+                """);
+            return;
         }
         string valid = hot ? "" : $"guard{name}.Epoch == Epoch && ";
         string reset = hot ? "" : $$"""

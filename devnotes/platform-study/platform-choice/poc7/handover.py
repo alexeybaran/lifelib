@@ -60,6 +60,10 @@ def stage(lang,dest):
             body=body.replace(build,'recursive=mode == "recursive" && action == "query"')
             body=body.replace(factory,'        code, make_policy = space_report(m, continuous, discrete, data, assumptions, months)')
             body=body.replace(anchor,anchor+'\nconst POC7_PILOT_SPACE = true\n'+(HERE/'pilot_space.jl').read_text())
+            if os.environ.get('POC7_FULL_MEMO')=='1':
+                if body.count('cells.INLINE_LIMIT[] = 2')!=1:
+                    raise ValueError('PilotCore cache anchor changed')
+                body=body.replace('cells.INLINE_LIMIT[] = 2','cells.INLINE_LIMIT[] = 0')
         if os.environ.get('POC7_COMPACT')=='1' and mode!='recursive':
             body='const POC7_COMPACT = true\n'+body
         main.write_text('const POC7_HANDOVER = true\n'+body)
