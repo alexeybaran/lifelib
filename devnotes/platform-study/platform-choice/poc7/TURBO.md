@@ -1,0 +1,22 @@
+# Additional native conversions
+
+Keep the checked wide workers and original controls in place. The `turbo` prefix selects a separate build directory and enables all the wide settings. The [20 worker receipts](evidence/turbo.jsonl) cover six recursive P gathers, twelve C# workers and both Julia workers for ULSG base. This is a correctness experiment. It does not choose a finalist.
+
+* Python reads the compiled Projection layout to emit a reset for the worker's private item. Each rebinding clears validity, sparse helper caches and math reuse flags. The gather can read a completed value directly after bounds and validity checks. Misses call the same compiled Cell. Unknown private fields reject the build. The scheduled C++ path is unchanged.
+* The C# schedule uses Roslyn to find row constants and inline small typed bodies. Boundary months keep the original guards. The ULSG benchmark loop hoists 31 constants and removes the remaining 47 interior HotStep calls. VA retains eight calls. Recursive workers specialize additional ordinal key combinations and retain sparse overflow.
+* Julia specializes a finite selector family only when all calls have provable keys. Dynamic calls keep the original typed cache. The ULSG recursive worker emits 22 specialized Cells. The scheduled worker forwards previous values into primitive locals and moves six invariant expressions out of the loop. Both still execute the supplied Julia revision.
+
+Use the same parent workspace as the wide builds. Prepare the controls and verified editable Python models there first. Run the following in the study environment with the benchmark machine reserved. Split large verification batches by case when needed.
+
+```sh
+cases=(--case myga-base --case myga-transfer --case base-2 --case amount2-2 --case ulsg-base --case S-fee)
+./replay.sh turbo verify --route C "${cases[@]}" --case V-invalid --case M-cycle
+./replay.sh turbo compare prepare --route C "${cases[@]}"
+./replay.sh turbo verify --route J --case ulsg-base
+./replay.sh turbo compare prepare --route J --case ulsg-base
+./replay.sh turbo compare prepare --route P --mode recursive "${cases[@]}"
+RUN="$RUN/turbo-handover" python wide_proofs.py "$RUN/turbo.jsonl" --turbo
+python wide_proofs.py evidence/turbo.jsonl --check --turbo
+python -m unittest test_turbo
+./replay.sh turbo compare measure --route C --case ulsg-base --mode cpu --workers 1 --blocks 1
+```

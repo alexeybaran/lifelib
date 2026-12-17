@@ -49,3 +49,15 @@ class Turbo(unittest.TestCase):
             pxd.write_text(decl+'    cdef int unknown_state\n')
             with self.assertRaises(ValueError):
                 p_wide.turbo_gather(work,'demo',lines.copy())
+
+    def test_artifacts(self):
+        import wide_proofs as proof
+        rows=list(proof.load(Path(__file__).parent/'evidence/turbo.jsonl'))
+        self.assertEqual(proof.audit(rows,turbo=True),20)
+        for k in ('constants','inlined','invariants','split_cells'):
+            row=next(r for r in rows if r.get(k))
+            old=row[k]
+            row[k]=0
+            with self.assertRaises(ValueError):
+                proof.audit(rows,turbo=True)
+            row[k]=old
