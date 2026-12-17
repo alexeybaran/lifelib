@@ -245,6 +245,37 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
         int id = ordinals.Count;
         var formula = (MethodDeclarationSyntax)new OrdinalRewrite(this, method, id).Visit(method)!;
         formula = formula.WithAttributeLists(default).WithIdentifier(SyntaxFactory.Identifier($"OrdinalStep{id}"));
+        // An ordinal step can read only a fixed earlier key. A failed
+        // predecessor therefore makes this unconditional assignment fail
+        // with that exact exception. Carry the original object forward once
+        // per slot, and throw only when an actual reader demands that slot.
+        if (handover && Environment.GetEnvironmentVariable("CS_PREFIX") == "1")
+        {
+            var key = method.ParameterList.Parameters.Single().Identifier.ValueText;
+            var reads = formula.DescendantNodes().OfType<ExpressionStatementSyntax>()
+                .Where(stmt => stmt.Expression is AssignmentExpressionSyntax { Left: IdentifierNameSyntax,
+                    Right: InvocationExpressionSyntax { Expression: IdentifierNameSyntax fn } call } assign &&
+                    assign.IsKind(SyntaxKind.SimpleAssignmentExpression) && fn.Identifier.ValueText == $"OrdinalRead{id}" &&
+                    call.ArgumentList.Arguments.Single().Expression is BinaryExpressionSyntax {
+                        Left: IdentifierNameSyntax index, Right: LiteralExpressionSyntax } && index.Identifier.ValueText == key &&
+                    !stmt.Ancestors().Any(n => n is TryStatementSyntax or AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax));
+            formula = formula.ReplaceNodes(reads, (_,stmt) =>
+            {
+                var call = (InvocationExpressionSyntax)((AssignmentExpressionSyntax)stmt.Expression).Right;
+                var previous = call.ArgumentList.Arguments.Single().Expression;
+                return SyntaxFactory.ParseStatement($$"""
+                    {
+                        if (({{previous}}) >= {{domain.First}}L && ({{previous}}) < ordinalCursor{{id}} &&
+                            ordinalErrors{{id}}[({{previous}}) - {{domain.First}}L] is { } __priorFailure{{id}})
+                        {
+                            ordinalErrors{{id}}[ordinalCursor{{id}} - {{domain.First}}L] = __priorFailure{{id}};
+                            return default;
+                        }
+                        {{stmt}}
+                    }
+                    """).WithTriviaFrom(stmt);
+            });
+        }
         VerifyDomainMethod(method, domain.Clock);
         ordinals.Add(method, new(id, domain, formula));
         return $"OrdinalRead{id}";
