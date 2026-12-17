@@ -122,6 +122,20 @@ def audit_saved(directory):
         expected={k for k in expected if k[2]=='recursive'}
     if inline:
         k=('C','myga-transfer','recursive')
+        probe=read('probe')
+        plan=directory/'probe-plan.json'
+        if trial.screen.verify.digest(plan)!=probe[0]['plan'].lower():
+            raise ValueError('inline probe plan')
+        names=set(json.loads(plan.read_text())['inlineSafe'])
+        if names!={'PointId','Root','Current','Integer','F2'}:
+            raise ValueError('unsafe recursive fill')
+        tests=[r for r in probe if 'test' in r]
+        if len({r['test'] for r in tests})!=14 or not all(r['passed'] for r in tests):
+            raise ValueError('cache regression')
+        rejected=read('negative')
+        if {(r['case'],r['mode']) for r in rejected if r['status']=='refused'}!={
+                (case,mode) for case in ('M-cycle','V-invalid') for mode in ('cpu','recursive')}:
+            raise ValueError('inline refusal')
         if not widths[k]['inlineSafe'] or widths[k]['inlineSafe']!=primary[k]['inlineSafe']:
             raise ValueError('missing inline proof')
     if widths.keys()!={k for k in expected if k[0]=='C' or k[1].startswith('myga-')}:
