@@ -84,6 +84,41 @@ def history_proof(root, mode):
                 failure=error,reason='negative history at month -1 via Expenses -> Premiums (matched control)')
 
 
+def julia_history_proof(root,mode):
+    """Match the invalid call to a validated control and the worker that ran."""
+    import hashlib
+    base=root/'screen/J'
+    work=base/'V-invalid'/mode
+    a=work/'artifacts'
+    src=work/'tree/native-performance-recovery/jl'
+    control=screen.inspect(root,'J','amount2-2',mode)
+    if control['status']!='pass':
+        return None
+    original=(base/'amount2-2'/mode/'artifacts/revision.jl').read_text()
+    guard='t >= 2 ? fee_by_amount(premiums(t - 2))'
+    edit=guard.replace('>= 2','>= 1')
+    code=(a/'revision.jl').read_text()
+    if original.count(guard)!=1 or original.replace(guard,edit).rstrip()!=code.rstrip():
+        return None
+    planner=b'' if mode=='recursive' else (src/'loop.jl').read_bytes()+(src/'clock.jl').read_bytes()
+    pieces=[(P6.parent/'native-study/julia/models/va.jl').read_bytes(),code.encode(),
+            (a/'report.jl').read_bytes(),(src/'NativeCells.jl').read_bytes(),(src/'main.jl').read_bytes(),planner]
+    identity=hashlib.sha256(b'\0'.join(pieces)).hexdigest()
+    if identity!=(a/'artifact.sha256').read_text().strip():
+        return None
+    error=(work/'stderr.log').read_text()
+    line=code[:code.index(edit)].count('\n')+1
+    if mode=='recursive':
+        if not (re.search(r'the return scenario sets no return for subaccount \d+ by month -[1-9]\d*',error)
+                and 'inv_return_mth' in error and re.search(
+                    rf'\] premiums\s+@ [^\n]+\s+\[\d+\] macro expansion\s+@ ./revision\.jl:{line} \[inlined\]\s+\[\d+\] var"##expenses#',error)):
+            return None
+    elif not re.search(r'(unscheduled|uninitialized) month -1 in premiums\b',error):
+        return None
+    return dict(control=control['artifacts']['revision.jl'],failure=error,
+                reason='negative history at month -1 via expenses -> premiums (matched control)')
+
+
 def inspect(root, route, case, mode):
     book,key = options(root,case)
     row = screen.inspect(root,route,case,mode,book=book,native_key=key)
@@ -93,9 +128,9 @@ def inspect(root, route, case, mode):
             row['baseline_hashes'] = proof['hashes']
         except Exception as error:
             row.update(status='failed', reason=f'baseline replay: {error}')
-    if row['status']=='refused' and route=='C' and case=='V-invalid':
+    if row['status']=='refused' and route in ('C','J') and case=='V-invalid':
         try:
-            proof = history_proof(root,mode)
+            proof = (history_proof if route=="C" else julia_history_proof)(root,mode)
         except (OSError,ValueError,KeyError,IndexError):
             proof = None
         if not proof:

@@ -56,6 +56,11 @@ def check():
                 require('cycle' in reason,spec)
             else:
                 require(any(k in reason for k in ('negative history','month -1','index -1')),spec)
+                if row['route']=='J':
+                    control=slots['J','amount2-2',row['mode']]
+                    require(control['status']=='pass' and row['control']==control['artifacts']['revision.jl'],spec)
+                    marker='inv_return_mth' if row['mode']=='recursive' else 'month -1 in premiums'
+                    require(marker in row['failure'] and 'artifact.sha256' in row['artifacts'],spec)
                 if row['route']=='C':
                     control=slots['C','amount2-2',row['mode']]
                     require(control['status']=='pass' and row['control']==control['artifacts']['Source.cs'],spec)
