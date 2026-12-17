@@ -18,13 +18,16 @@ import tree_sitter_julia
 import tree_sitter_python
 
 from ownership import reconcile
+from cost_sources import extra_sources, dependencies, obligations
+from cost_tables import phase, origins, report
+from cost_checks import reductions
 
 STUDY=Path(__file__).resolve().parents[2]
 LANGUAGES={'py':tree_sitter_python,'jl':tree_sitter_julia,'cs':tree_sitter_c_sharp,
            'cpp':tree_sitter_cpp,'h':tree_sitter_cpp}
 
 
-def code_lines(text,lang):
+def measures(text,lang):
     """Mask actual comments without interpreting comment delimiters inside literals."""
     # Lexical substitutions preserve occupied lines while resolving syntax
     # ambiguities in the census parser. Compilers still receive the original.
@@ -41,6 +44,7 @@ def code_lines(text,lang):
     if tree.root_node.has_error:
         raise ValueError(f'unparsed source in {lang}')
     mask=bytearray(data)
+    tokens=[]
     stack=[tree.root_node]
     while stack:
         node=stack.pop()
@@ -50,6 +54,8 @@ def code_lines(text,lang):
                 if mask[i]!=10:
                     mask[i]=32
         else:
+            if node.child_count==0 and node.end_byte>node.start_byte:
+                tokens.append((node.start_point.row+1,node.start_byte,node.end_byte))
             stack.extend(node.children)
     if lang=='py':
         lines=mask.split(b'\n')
@@ -61,7 +67,24 @@ def code_lines(text,lang):
                     end=doc.end_col_offset if i==doc.end_lineno-1 else len(lines[i])
                     lines[i][start:end]=b' '*(end-start)
         mask=b'\n'.join(lines)
-    return {i for i,line in enumerate(mask.split(b'\n'),1) if line.strip()}
+    occupied=set()
+    normalized=set()
+    for i,line in enumerate(mask.split(b'\n'),1):
+        content=line.strip()
+        if not content:
+            continue
+        occupied.add(i)
+        if re.fullmatch(rb'[(){}\[\],;]+',content):
+            continue
+        if lang=='jl' and content in (b'end',b'end;'):
+            continue
+        normalized.add(i)
+    counts=Counter(i for i,start,end in tokens if mask[start:end].strip())
+    return occupied,normalized,counts
+
+
+def code_lines(text,lang):
+    return measures(text,lang)[0]
 
 
 def sources():
@@ -69,11 +92,12 @@ def sources():
     gpu='gpu-pilot/'
     def unit(route,file,*ranges):
         return route,file,(STUDY/file).read_text(),ranges,''
+    yield from extra_sources(STUDY)
     yield unit('PCJ','platform-choice/poc7/revision.py',(1,'E8'))
     yield unit('J','platform-choice/poc7/canonical.jl',(1,'E8'))
     yield unit('P','platform-choice/poc7/bookcheck.py',(1,'E6'))
     yield unit('P','platform-choice/p/normalize.py',(1,'E3'))
-    yield unit('P','platform-choice/p/run.py',(1,'X'),(99,'E1'),(114,'E3'),(129,'E8'),(168,'E7'),(190,'E8'),(203,'X'))
+    yield unit('P','platform-choice/p/run.py',(1,'X'),(99,'E1'),(114,'E3'),(129,'E8'),(168,'E7'),(190,'E8'),(201,'I'),(206,'X'),(215,'E6'),(219,'E1'),(222,'X'),(240,'E7'),(244,'E3'),(255,'E2'),(256,'E8'),(279,'I'),(283,'E8'),(287,'I'),(292,'E7'),(297,'I'))
     yield unit('P','end-to-end-trial/py/compiler.py',(1,'E3'),(59,'E2'),(66,'X'),(84,'E2'))
     yield unit('P','authoring-trial/lower.py',(1,'E3'))
     yield unit('P','verified/derive.py',(1,'E1'))
@@ -82,16 +106,16 @@ def sources():
     yield unit('P',gpu+'backends/cpp/gen.py',(1,'E5'))
     yield unit('P',gpu+'backends/cpp/pyrt.h',(1,'E6'))
     yield unit('P',gpu+'backends/cpp/host/pilot.cpp',(1,'E7'),(153,'X'))
-    yield unit('C',p5+'cs/Compiler.cs',(1,'E8'),(55,'E1'))
+    yield unit('C',p5+'cs/Compiler.cs',(1,'E8'),(55,'E1'),(75,'E2'),(80,'E3'),(118,'E4'),(149,'E5'),(156,'E8'))
     yield unit('C',p5+'cs/RecursiveEmitter.cs',(1,'E4'))
     yield unit('C',p5+'cs/ScheduledEmitter.cs',(1,'E3'),(40,'E5'),(161,'E3'),(359,'E5'))
-    yield unit('C',p5+'cs/Runtime.cs',(1,'E1'),(48,'E4'))
+    yield unit('C',p5+'cs/Runtime.cs',(1,'E1'),(22,'E4'),(36,'E6'),(48,'E4'))
     yield unit('C',p5+'cs/Timing.cs',(1,'E7'))
     yield unit('C',p5+'cs/Program.cs',(1,'I'),(25,'E6'),(41,'E8'),(66,'E7'))
     yield unit('C','native-study/cs/InputBook.cs',(1,'E6'))
-    yield unit('J',p5+'jl/NativeCells.jl',(1,'E1'),(112,'E4'),(290,'E1'))
+    yield unit('J',p5+'jl/NativeCells.jl',(1,'E1'),(27,'E2'),(44,'E1'),(112,'E4'),(290,'E1'))
     yield unit('J',p5+'jl/clock.jl',(1,'E3'))
-    yield unit('J',p5+'jl/loop.jl',(1,'E3'),(21,'E5'),(99,'E3'),(169,'E5'),(226,'E3'),(279,'E5'))
+    yield unit('J',p5+'jl/loop.jl',(1,'E3'),(21,'E5'),(99,'E3'),(198,'E5'),(262,'E3'),(315,'E5'),(342,'E3'),(388,'E5'))
     yield unit('J',p5+'jl/main.jl',(1,'E6'),(33,'E1'),(41,'E4'),(67,'X'),(100,'E7'),(132,'E8'),(147,'X'),(162,'E8'))
     for product,task in [('myga','myga'),('va','va'),('ulsg','unseen')]:
         path=f'round2/{task}-inputs/formulas.json'
@@ -107,17 +131,22 @@ def sources():
 
 def census(dest):
     files={}
+    texts={}
     spans=[]
     table=[]
     for route,path,text,ranges,product in sources():
         if path in files:
             raise ValueError('duplicate authoritative source '+path)
         try:
-            files[path]=code_lines(text,path.split('.')[-1])
+            files[path],sloc,tokens=measures(text,path.split('.')[-1])
         except ValueError as exc:
             raise ValueError(path) from exc
         lines=text.splitlines()
+        texts[path]=(route,text)
         digest=hashlib.sha256(text.encode()).hexdigest()
+        starts=[start for start,role in ranges]
+        if starts[0]!=1 or starts!=sorted(set(starts)) or starts[-1]>len(lines):
+            raise ValueError('invalid range in '+path)
         marks={}
         for i,(start,role) in enumerate(ranges):
             end=ranges[i+1][0]-1 if i+1<len(ranges) else len(lines)
@@ -130,15 +159,18 @@ def census(dest):
         previous=None
         for index in sorted(files[path]):
             role=marks[index]
-            if role!=previous:
+            segment=phase(path,role,index)
+            if (role,segment)!=previous:
                 spans.append(dict(source=path,role=role,first=index,last=index,owner='study',
                                   routes=route,rules=[path+'#'+role] if role.startswith('E') else []))
                 table.append(dict(route=route,product=product,origin=path,sha256=digest,first=index,last=index,
-                                  component=role,lines=0))
-                previous=role
+                                  component=role,lines=0,sloc=0,tokens=0,phase=segment))
+                previous=role,segment
             spans[-1]['last']=index
             table[-1]['last']=index
             table[-1]['lines']+=1
+            table[-1]['sloc']+=int(index in sloc)
+            table[-1]['tokens']+=tokens[index]
     totals=reconcile(files,spans,'PCJ')
     for route,counts in totals.items():
         del counts['rules']  # A component span is not a custom rule.
@@ -148,6 +180,9 @@ def census(dest):
                                               and r['product']==product and r['component']==role)
         if sum(counts[role] for role in ('M','A','I','E','X'))!=sum(r['lines'] for r in table if route in r['route']):
             raise ValueError('file and role mismatch')
+    origins(STUDY,table)
+    report(dest,table,dependencies(STUDY,dest),obligations(texts))
+    reductions(STUDY,dest,measures)
     with (dest/'spans.csv').open('w',newline='') as stream:
         writer=csv.DictWriter(stream,fieldnames=list(table[0]),lineterminator='\n')
         writer.writeheader()

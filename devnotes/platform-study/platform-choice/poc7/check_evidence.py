@@ -80,10 +80,6 @@ def check():
         require(all(r['status']=='unresolved' for r in csv.DictReader(stream)),'unverified speed')
 
 
-if __name__=='__main__':
-    check()
-
-
 def portfolio():
     import hashlib
     with (HERE/'portfolio.csv').open() as f:
@@ -109,10 +105,6 @@ def portfolio():
     require(not raw,'unmatched portfolio receipts')
 
 
-if __name__=='__main__':
-    portfolio()
-
-
 def adjacent():
     cases={(r,m) for r in 'PCJ' for m in trial.manifest.modes}
     hashes=set()
@@ -126,10 +118,6 @@ def adjacent():
                 (9,102195,95382,9),'changed book shape')
         hashes.add((report['input'],report['hashes']['ids'],report['hashes']['discrete'],report['hashes']['flags']))
     require(not cases and len(hashes)==1,'inconsistent changed books')
-
-
-if __name__=='__main__':
-    adjacent()
 
 
 def diagnostics():
@@ -148,5 +136,31 @@ def diagnostics():
     require(not keys,'missing diagnostic')
 
 
+def key_trials():
+    import performance
+    import hashlib
+    before,after=[json.loads(line) for line in (RAW/'j-key-probes.jsonl').read_text().splitlines()]
+    checked,small,large=[json.loads(line) for line in (RAW/'j-key-validation.jsonl').read_text().splitlines()]
+    require(before['artifact']!=after['artifact']==checked['artifact']==large['artifact'],'worker change')
+    require(before['result']['verified_output']==after['result']['verified_output'],'probe parity')
+    require(small==after['result'] and checked['checked']['values']==338100,'checked worker')
+    for probe in (before,after):
+        require((probe['policies'],probe['workers'],probe['qualified'])==(46,1,False),'probe scope')
+        require(probe['artifact']==probe['result']['artifact'],'probe image')
+    for record,n in [(before['result'],46),(small,46),(large,6647)]:
+        performance.passes(record)
+        require(record['worker']['policies']==n and record['worker']['columns']==20,'VA workload')
+        require(record['checked']['values']==14700 and not record['checked']['strict_errors'],'VA totals')
+    audit=json.loads((HERE/'independent.json').read_text())
+    for name in ('screen-pairs.jsonl','timing-attempts.jsonl'):
+        digest=hashlib.sha256((RAW/'screen'/name).read_bytes()).hexdigest()
+        key='pairs_sha256' if name=='screen-pairs.jsonl' else 'attempts_sha256'
+        require(digest==audit['development'][key],'timing evidence changed')
+
+
 if __name__=='__main__':
+    check()
+    portfolio()
+    adjacent()
     diagnostics()
+    key_trials()

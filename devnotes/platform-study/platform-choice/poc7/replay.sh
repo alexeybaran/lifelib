@@ -22,6 +22,7 @@ case "$action" in
     bash "$p5/replay.sh" preflight
     python "$here/manifest.py" > "$RUN/manifest.json"
     julia --startup-file=no "$here/test_clock.jl"
+    julia -O0 --startup-file=no "$here/j_keys_test.jl"
     python -m unittest discover -s "$here" ;;
   reference)
     bash "$p6/replay.sh" reference
@@ -49,6 +50,13 @@ case "$action" in
     python "$here/audit_history.py"
     python "$here/audit.py" "$RUN"
     python "$here/ledger.py" "$RUN" ;;
+  julia-probe) source "$here/runtime.sh"; python "$here/j_probe.py" "$@" ;;
+  development) python "$here/screen_report.py" "$RUN" ;;
+  cs-gap) source "$here/runtime.sh"; python "$here/cs_gap.py" "$@" ;;
+  experiment-p) source "$here/runtime.sh"; python "$here/p_experiment.py" "$@" ;;
+  experiment-j) source "$here/runtime.sh"; python "$here/j_experiment.py" "$@" ;;
+  independent) python "$here/independent_audit.py" "$@" ;;
+  lifecycle) python "$here/lifecycle.py" "$@" ;;
   bench) source "$here/runtime.sh"; python "$here/campaign.py" "$@" ;;
   incumbent) source "$here/runtime.sh"; python "$here/incumbent.py" "$@" ;;
   all)

@@ -1,0 +1,16 @@
+case,workers,common_blocks,status,control_us,own_ratio,P_us,C_us,J_us,share,residual_us
+myga-base,1,1,incomplete,224.2580714285714,0.17229244938211083,90.6387683035551,1295.3964642857143,1397.1692420535715,0.06996990558680705,1204.7576959821592
+myga-transfer,1,1,incomplete,203.21829464285713,0.25016070766878207,156.77126705359763,681.9749910714286,1430.215861875,0.22987832267470604,525.203724017831
+myga-base,4,0,incomplete,,,,,,,
+myga-transfer,4,0,incomplete,,,,,,,
+myga-base,8,0,incomplete,,,,,,,
+base-2,1,0,incomplete,,,,,,,
+amount2-2,1,0,incomplete,,,,,,,
+base-2,4,0,incomplete,,,,,,,
+amount2-2,4,0,incomplete,,,,,,,
+base-2,8,0,incomplete,,,,,,,
+ulsg-base,1,1,incomplete,146.21001111111113,0.13407645360578094,82.4242478889169,1033.9811444444445,2157.428800555556,0.07971542646766856,951.5568965555276
+S-fee,1,0,incomplete,,,,,,,
+ulsg-base,4,0,incomplete,,,,,,,
+S-fee,4,0,incomplete,,,,,,,
+ulsg-base,8,0,incomplete,,,,,,,

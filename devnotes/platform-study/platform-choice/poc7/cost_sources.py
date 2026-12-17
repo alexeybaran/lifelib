@@ -1,0 +1,129 @@
+"""Resolve maintained dependencies at their canonical origins without using staged copies."""
+import ast
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+HERE=Path(__file__).resolve().parent
+FREEZE=json.loads((HERE/'freeze.json').read_text())
+PINS=next(ast.literal_eval(s.value) for s in ast.parse((HERE/'incumbent.py').read_text()).body
+          if isinstance(s,ast.Assign) and getattr(s.targets[0],'id',None)=='PINS')
+
+
+def git(repo,*args):
+    return subprocess.check_output(['git','-C',str(repo),*args])
+
+
+def toolkit_sources():
+    # The *same* files build P's candidate, as well as an independent control.
+    # A control-only exclusion for these units would omit the whole compiled path.
+    root=Path(os.environ['KIT'])
+    units={
+        'sec_models.py':[(1,'I'),(41,'E8'),(59,'X'),(69,'E7'),(75,'I')],
+        'sec_build.py':[(1,'I'),(20,'E8'),(30,'X'),(44,'E3'),(68,'E2'),(81,'E1'),
+                        (109,'I'),(115,'E2'),(124,'E8'),(135,'X')],
+        'gather_gen.py':[(1,'E4'),(41,'E8')],
+        'sec_run.py':[(1,'I'),(23,'X'),(41,'E6'),(73,'I'),(80,'E7')],
+        'myga.py':[(1,'I'),(31,'E4'),(73,'X'),(83,'E7'),(110,'I'),(116,'X')],
+    }
+    for name,ranges in units.items():
+        path='pilot/incumbent/src/'+name
+        data=git(root,'show',FREEZE['toolkit']+':'+path)
+        yield 'P','kit/'+path,data.decode(),ranges,''
+
+
+def extra_sources(study):
+    def unit(route,file,*ranges):
+        return route,file,(study/file).read_text(),ranges,''
+    yield from toolkit_sources()
+    yield unit('P','platform-choice/poc7/incumbent.py',(1,'I'),(23,'X'),(31,'I'),(39,'E8'),
+               (49,'X'),(69,'E8'),(79,'I'),(109,'X'),(116,'I'),(118,'X'),(122,'E8'),(128,'E1'),(149,'I'),
+               (166,'X'),(177,'E8'),(201,'X'),(206,'E8'),(220,'X'))
+    yield unit('P','verified/oracle.py',(1,'E6'),(37,'X'))
+    yield unit('P','verified/experiment.py',(1,'I'),(21,'E8'),(34,'I'),(42,'X'),
+               (47,'E1'),(63,'X'),(66,'I'),(78,'E8'),(88,'X'))
+    yield unit('P','gpu-pilot/backends/cpp/host/common.h',(1,'I'),(83,'E6'),(158,'E7'),
+               (197,'I'),(233,'E7'),(239,'I'),(249,'X'))
+    yield unit('P','gpu-pilot/backends/cpp/host/json.h',(1,'I'))
+    yield unit('C','native-performance-recovery/cs/Query.cs',(1,'I'),(16,'E8'),(30,'E4'),
+               (35,'E2'),(41,'E4'),(44,'X'))
+    # Edits embedded in these helpers are harness inputs. Charge the source
+    # extraction and drift checks separately, even in a fixture-only file.
+    yield unit('C','native-performance-recovery/cs/Models.cs',(1,'E8'),(15,'X'))
+    yield unit('J','native-performance-recovery/jl/changes.jl',(1,'X'),(18,'E1'),(25,'X'))
+    yield unit('P','platform-choice/p/resident.py',(1,'I'),(19,'E8'),(25,'E7'),(29,'E8'),
+               (44,'I'),(49,'E8'),(53,'E7'),(64,'X'),(70,'I'))
+    yield unit('C','platform-choice/cs/Resident.cs',(1,'I'),(13,'X'),(21,'E8'),(29,'E4'),
+               (36,'E7'),(43,'E8'),(76,'I'),(88,'X'),(95,'E7'),(99,'I'),(107,'E8'),(108,'I'))
+    yield unit('J','platform-choice/jl/resident.jl',(1,'E4'),(13,'E7'),(26,'X'),(30,'I'),
+               (33,'E8'),(52,'I'))
+
+
+def dependencies(study,dest):
+    """Report separate sensitivity bounds. No guessed owner enters the audited total."""
+    rows=[]
+    for item in csv.DictReader((dest/'runtime.csv').read_text().splitlines()):
+        repo,revision=(Path(os.environ['KIT']),FREEZE['toolkit']) if item['path'].startswith('pilot/') else (study,FREEZE['base'])
+        name=item['path'] if item['path'].startswith('pilot/') else 'devnotes/platform-study/'+item['path']
+        data=git(repo,'show',revision+':'+name)
+        if hashlib.sha256(data).hexdigest()!=item['sha256'] or revision!=item['revision']:
+            raise ValueError('stale runtime receipt '+name)
+        rows.append((item['route'],'kit' if repo!=study else 'lifelib',revision,name,item['sha256'],
+                     len(data),len(data.splitlines()),'historical release only','trace loaded runtime before retaining'))
+    if len({r[3] for r in rows})!=8:
+        raise ValueError('missing or duplicate historical runtime')
+    # Never infer public-package ownership from the name of a project fork.
+    # Use immutable blobs from the isolated setup, ignoring editable build outputs.
+    for name,pin in PINS.items():
+        repo=dest/'inc/src'/name
+        if name!='lifelib' and not (repo/'.git').exists():
+            rows.append(('P',name,pin,'','','','','unavailable','run incumbent setup'))
+            continue
+        if name!='lifelib' and git(repo,'rev-parse','HEAD').decode().strip()!=pin:
+            raise ValueError('wrong dependency revision '+name)
+        if name=='lifelib':
+            paths=['lifelib/libraries/uslib/products/'+d+'/spec_sec.py' for d in
+                   ('fixed_deferred_annuity','guaranteed_ul','variable_annuity')]
+            reason='review manual cache domains as A or E3'
+        else:
+            prefix=name.replace('-','_')
+            entries=git(repo,'ls-tree','-r','--name-only',pin,'--',prefix).decode().splitlines()
+            paths=[p for p in entries if Path(p).suffix in {'.py','.pxd','.pyx','.h','.c','.cpp'}
+                   and not {'tests','testing','__pycache__'}.intersection(Path(p).parts)]
+            reason='compare clean upstream build and establish fork ownership'
+        if not paths:
+            raise ValueError('empty dependency inventory '+name)
+        for path in paths:
+            # The pinned lifelib library is extracted from this checkout, not a clone.
+            data=git(study if name=='lifelib' else repo,'show',pin+':'+path)
+            if repo.exists() and (repo/path).read_bytes()!=data:
+                raise ValueError('staged dependency drift '+path)
+            rows.append(('P',name,pin,path,hashlib.sha256(data).hexdigest(),len(data),len(data.splitlines()),
+                         'ownership pending',reason))
+    with (dest/'cost_dependencies.csv').open('w',newline='') as stream:
+        writer=csv.writer(stream,lineterminator='\n')
+        writer.writerow(['route','repo','revision','path','sha256','bytes','physical_ceiling','status','resolution'])
+        writer.writerows(rows)
+    return rows
+
+
+def obligations(files):
+    """Count obligations once per union, independent of duplicated implementations."""
+    with (HERE/'cost_rules.csv').open() as stream:
+        rules=list(csv.DictReader(stream))
+    if not rules or len({r['id'] for r in rules})!=len(rules):
+        raise ValueError('missing or duplicate reviewed rule')
+    for rule in rules:
+        if rule['routes']!=''.join(r for r in 'PCJ' if rule[r]):
+            raise ValueError('rule consumer mismatch '+rule['id'])
+        if not (HERE/rule['evidence']).is_file():
+            raise ValueError('missing evidence '+rule['id'])
+        for route in rule['routes']:
+            path,anchor=rule[route].split('#',1)
+            consumers,text=files[path]
+            if route not in consumers or not anchor or anchor not in text:
+                raise ValueError('stale rule site '+rule[route])
+    return rules

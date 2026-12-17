@@ -87,3 +87,20 @@ Without independent review packets, score leaves qualification blocked. A qualif
 The six records in evidence/adjacent.jsonl exercise the alternate ULSG book with adjacent Int64 IDs at the binary64 precision boundary. Each run checked the IDs against the changed input, revalidated every field and compared the worker with its baseline. The first Julia attempts failed the identity comparison because generated macro locations retained random staging directories. The report now records only the two known generator filenames and their original line numbers. This transformation runs on a detached copy. The staged generator itself is still hashed. A per-case and mode lock prevents replacing the Julia tree during a diagnostic or benchmark. The first concurrent rebuild interrupted one CPU diagnostic while it was collecting its artifact. Such runs are excluded from timing.
 
 The twelve MYGA records in evidence/smoke7.jsonl are integration tests. They cover one worker configuration per route and mode with both the original and the editable side, including three measured passes and checked totals. Other builds ran at the same time. No speed ratio from these runs enters bench.csv. The first Python recursive candidate attempt lacked a compiled receipt. The first Julia recursive attempt exposed the macro location problem. Both were retried, as was the interrupted Julia CPU diagnostic.
+
+## Development campaign and targeted experiments
+
+The primary coverage and shipped portfolio snapshot precede the Julia key guard experiment. The development attempt ledger in evidence/screen is from 5e39f9b6. Validate the original schedule and rebuild its descriptive rates with the commands below. The independent command returns 2 for the incomplete campaign. Preserve the interrupted attempt when replaying. Use a fresh RUN for a different build.
+
+```bash
+cd "$p7"
+./replay.sh independent --campaign "$p7/evidence/screen" --commit 5e39f9b6b14b9022fea3fc3dd25dd6ae01a73cee
+python screen_report.py evidence/screen
+python check_evidence.py
+./replay.sh julia-probe base-2 --fresh
+./replay.sh julia-probe amount2-2 --fresh
+```
+
+The Julia probe stages and validates a separate benchmark-width worker. It checks two cycles of the input book and estimates the cost of a full run before scheduling one. Exit 2 flags an estimate over 600 seconds. The candidate invocation itself has a ten-minute timeout. A small probe cannot qualify a workload. The raw before and after probes and full follow-up are in evidence/j-key-*.jsonl.
+
+See [independent.md](independent.md), [lifecycle.md](lifecycle.md), [CS-GAP.md](CS-GAP.md), [p_experiment.md](p_experiment.md) and [j_experiment.md](j_experiment.md) for additional replay commands. The corresponding runner stages are independent, lifecycle, cs-gap, experiment-p and experiment-j. Each timing experiment needs the host to itself.

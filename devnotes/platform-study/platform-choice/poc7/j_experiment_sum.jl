@@ -1,0 +1,13 @@
+# This sink is passed only to cyclic!, never to the full-report verifier.
+# Each output slot is emitted once per active month and policy. A padded
+# slot contributes zero. Preserve the cyclic order inside each worker.
+struct WorkerTotals
+    partials::Array{Float64,3}
+    worker::Int
+end
+Base.size(out::WorkerTotals, dim::Integer) = size(out.partials, dim)
+@inline function Base.setindex!(out::WorkerTotals, amount, t::Int, col::Int, i::Int)
+    i == 1 || throw(BoundsError())
+    out.partials[t, col, out.worker] += Float64(amount)
+    return out
+end

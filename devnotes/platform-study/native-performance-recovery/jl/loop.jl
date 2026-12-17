@@ -166,6 +166,35 @@ function reduce_branches(node, constants)
     return Expr(head, (reduce_branches(child, constants) for child in node.args)...)
 end
 
+# Prove a finite selector domain only for lookup(j) over the complete
+# zero-based policy range. These markers are never numeric bounds.
+struct PositionRange
+    count::Symbol
+end
+struct SelectedKey
+    count::Symbol
+    lookup::Symbol
+end
+
+function position_range(range)
+    Meta.isexpr(range, :call, 3) && range.args[1] === :(:) && range.args[2] === 0 || return nothing
+    hi = range.args[3]
+    Meta.isexpr(hi, :call, 3) && hi.args[1] === :- && hi.args[3] === 1 || return nothing
+    n = hi.args[2]
+    Meta.isexpr(n, :call, 1) && first(n.args) isa Symbol || return nothing
+    PositionRange(first(n.args))
+end
+
+function selected_key(expr, env)
+    if expr isa Symbol
+        value = get(env, expr, nothing)
+        return value isa SelectedKey ? value : nothing
+    end
+    Meta.isexpr(expr, :call, 2) && first(expr.args) isa Symbol || return nothing
+    index = get(env, expr.args[2], nothing)
+    index isa PositionRange ? SelectedKey(index.count, first(expr.args)) : nothing
+end
+
 function emit_step_body(c, body, constants, references, on_call; definitions=nothing)
     locals = NativeCells.local_names!(Set(c.keys), body)
     function rewrite(node, current)
@@ -195,8 +224,12 @@ function emit_step_body(c, body, constants, references, on_call; definitions=not
                 lhs, rhs = node.args
                 bound = clock_bound(rhs, current, definitions)
                 expression = recurse(rhs)
-                current[lhs] = bound
+                current[lhs] = isnothing(bound) ? selected_key(rhs, current) : bound
                 return Expr(:(=), lhs, expression)
+            elseif node.head in (:(+=), :(-=), :(*=), :(/=)) && node.args[1] isa Symbol
+                expression = Expr(node.head, map(recurse, node.args)...)
+                current[node.args[1]] = nothing
+                return expression
             elseif node.head === :for && Meta.isexpr(node.args[1], :(=)) && node.args[1].args[1] isa Symbol
                 binding, block = node.args
                 index, range = binding.args
@@ -206,6 +239,9 @@ function emit_step_body(c, body, constants, references, on_call; definitions=not
                     inner[name] = current[name] = nothing
                 end
                 inner[index] = induction_bound(range, current, definitions)
+                if isnothing(inner[index]) && index ∉ NativeCells.local_names!(Set{Symbol}(), block)
+                    inner[index] = position_range(range)
+                end
                 return Expr(:for, Expr(:(=), index, iter), rewrite(block, inner))
             elseif node.head in (:if, :&&, :||, :for, :while, :let)
                 # A branch may establish local bounds, but they cannot flow
@@ -280,6 +316,75 @@ function slot_index(slot, month)
     return :($(slot.offset) + ($month & $(slot.length - 1)))
 end
 
+# Recompute the mask for each policy, including when a loaded worker
+# changes books. If a speculative lookup fails, keep the full schedule.
+# The original selector and its errors remain at the actual read site.
+function compact_mask(p, count::F, lookup::G) where {F,G}
+    try
+        n = count(p)
+        0 <= n <= NativeCells.COMPACT_KEY_COUNT || return typemax(UInt64)
+        bits = zero(UInt64)
+        for j in 0:(n - 1)
+            key = lookup(p, j)
+            0 <= key < NativeCells.COMPACT_KEY_COUNT || return typemax(UInt64)
+            bits |= UInt64(1) << key
+        end
+        return bits
+    catch err
+        err isa Union{InterruptException,OutOfMemoryError,StackOverflowError} && rethrow()
+        return typemax(UInt64)
+    end
+end
+
+# Seed roots and absolute reads unconditionally. Each selector contributes
+# a union of possible keys. Propagate it through ordinary reads (including
+# delayed recurrences) until stable. No condition may suppress a direct read.
+function key_guards(roots, anchored, fixed, selected, leaf)
+    live = Set{Instance}()
+    needed = Dict{Instance,Dict{SelectedKey,UInt64}}()
+    function mark(node, domain, bits)
+        node in live && return
+        if isnothing(domain)
+            push!(live, node)
+        else
+            uses = get!(needed, node, Dict{SelectedKey,UInt64}())
+            prior = get(uses, domain, zero(UInt64))
+            prior & bits == bits && return
+            uses[domain] = prior | bits
+        end
+        for target in fixed[node]
+            mark(target, domain, bits)
+        end
+    end
+    for node in roots
+        mark(node, nothing, nothing)
+    end
+    for (node, _) in keys(anchored)
+        mark(node, nothing, nothing)
+    end
+    for (node, domain, key) in selected
+        mark(node, domain, UInt64(1) << key)
+    end
+    masks = Dict{SelectedKey,Symbol}()
+    init = Expr[]
+    guards = Dict{Instance,Expr}()
+    for node in sort!(collect(keys(needed)); by=n -> (n.name, n.keys))
+        node in live && continue
+        tests = Expr[]
+        for domain in sort!(collect(keys(needed[node])); by=d -> (d.count, d.lookup))
+            mask = get!(masks, domain) do
+                name = Symbol(:active_keys_, length(masks) + 1)
+                push!(init, :($name = compact_mask(p, $(leaf(domain.count)), $(leaf(domain.lookup)))))
+                name
+            end
+            bits = needed[node][domain]
+            push!(tests, :(($mask & $bits) != 0))
+        end
+        guards[node] = reduce((a,b) -> :($a || $b), tests)
+    end
+    return init, guards
+end
+
 function scheduled_report(m, continuous, discrete, data, assumptions, months)
     defs = copy(m.DEFINITIONS)
     names = [h.args[1].args[1].args[1] for h in m.EDIT_HELPERS]
@@ -297,6 +402,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     all_refs = Dict(name => getproperty(assumptions, name) for name in refs
                     if getproperty(assumptions, name) isa Union{Int,Bool})
     graph = Dict{Instance,Vector{RelativeEdge}}()
+    fixed_reads = Dict{Instance,Set{Instance}}()
+    selected_reads = Tuple{Instance,SelectedKey,Int}[]
     leaves = Dict{Symbol,Expr}()
     active = Set{Symbol}()
     native_helpers = Set{Symbol}()
@@ -463,7 +570,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             return emit_step_body(declaration, reduced, environment, refs, replace_call;
                                   definitions=defs)
         end
-        function replace_call(callee, args, rewrite, environment)
+        function replace_call(callee, args, rewrite, environment, selection=nothing)
             callee in edited_helpers && return Expr(:call, helper(callee), :p, map(rewrite, args)...)
             haskey(defs, callee) || return nothing
             consumer = defs[callee]
@@ -545,12 +652,23 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 count(isnothing, keys) == 1 || fail(def, "$callee requires multiple dynamic keys")
                 index = findfirst(isnothing, keys) + 1
                 selector = rewrite(args[index])
+                domain = selected_key(args[index], environment)
+                if !isnothing(domain)
+                    # Only use policy-invariant typed Cells. Unknown helpers,
+                    # mutable clocks and unconstrained selectors stay checked.
+                    valid(name, arity) = haskey(defs, name) && length(defs[name].keys) == arity &&
+                        defs[name].result === :Int && !is_timed(defs[name]) && pure(name)
+                    if !valid(domain.count, 0) || !valid(domain.lookup, 1) || NativeCells.COMPACT_KEY_COUNT > 64
+                        domain = nothing
+                    end
+                end
                 key = gensym(:key)
                 choice = :(throw(BoundsError()))
                 for k in 0:(NativeCells.COMPACT_KEY_COUNT - 1)
                     fixed = Any[args...]
                     fixed[index] = k
-                    value = replace_call(callee, fixed, rewrite, environment)
+                    condition = isnothing(domain) ? nothing : (domain, k)
+                    value = replace_call(callee, fixed, rewrite, environment, condition)
                     visiting || (choice = :($key === $k ? $value : $choice))
                 end
                 visiting && return :(nothing)
@@ -561,6 +679,11 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             visiting && rewrite(first(args))
             if visiting
                 push!(graph[node], (target, offsets...))
+                if isnothing(selection)
+                    push!(fixed_reads[node], target)
+                else
+                    push!(selected_reads, (target, selection...))
+                end
                 visit(target)
                 return :(nothing)
             end
@@ -587,6 +710,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     function visit(node)
         haskey(graph, node) && return
         graph[node] = RelativeEdge[]
+        fixed_reads[node] = Set{Instance}()
         body(node, true)
         unique!(graph[node])
         return
@@ -622,6 +746,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         counts[field] += 1
         anchored[key] = (; field, offset=counts[field], length=1)
     end
+    initialize_keys, activations = key_guards(roots, anchored, fixed_reads, selected_reads, leaf)
     steps = Expr[]
     for (id,node) in enumerate(limits.ordered)
         def = defs[node.name]
@@ -634,6 +759,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         end))
         delay = limits.delays[node]
         tail = limits.tail[node]
+        activation = get(activations, node, true)
         stores = Expr[]
         for ((target, month), state) in anchored
             node == target || continue
@@ -643,7 +769,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         end
         push!(steps, quote
             t = tick - $delay
-            if 0 <= t < horizon + $tail
+            if 0 <= t < horizon + $tail && $activation
                 write_step!($name, p, p.$(slot.field), $(slot_index(slot, :t)), t)
                 $(stores...)
             end
@@ -668,6 +794,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         horizon = $proj_len(p)
         0 <= horizon <= size(values, 1) || error("invalid projection length $horizon")
         ids[i] = $point_id(p)
+        $(initialize_keys...)
         for tick in 0:(horizon + $flush - 1)
             $(steps...)
         end
@@ -678,6 +805,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     push!(code.args, :(const SCHEDULE_PLAN = $(QuoteNode(plan))))
     Core.eval(m, :(const ScheduledPolicy = $ScheduledPolicy))
     Core.eval(m, :(const read_step = $read_step))
+    Core.eval(m, :(const compact_mask = $compact_mask))
     Core.eval(m, :(const write_step! = $write_step!))
     Core.eval(m, :(const reset_schedule! = $reset_schedule!))
     Core.eval(m, :(const copy_step! = $copy_step!))

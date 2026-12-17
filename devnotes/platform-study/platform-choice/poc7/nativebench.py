@@ -129,7 +129,7 @@ def _julia(root,case,mode,workers,n):
         cmd=['verify-bench',label,mode,folder/'report',str(width)]
     else:
         cmd=['timing',label,mode,str(workers),str(n),folder/'totals.bin',str(width)]
-    stamp=controls.invoke(['bash',engine/'replay.sh',*cmd],folder,env=env,timeout=3600)
+    stamp=controls.invoke(['bash',engine/'replay.sh',*cmd],folder,env=env,timeout=600)
     artifact=(folder/'artifacts/artifact.sha256').read_text().strip()
     if (folder/'artifacts/revision.jl').read_bytes()!=checked.read_bytes():
         raise ValueError('revision drift')

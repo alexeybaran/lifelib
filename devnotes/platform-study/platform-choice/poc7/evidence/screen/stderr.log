@@ -1,0 +1,82 @@
+
+======================================================================================
+Information request received. A stacktrace will print followed by a 1.0 second profile.
+--trace-compile is enabled during profile collection.
+======================================================================================
+
+cmd: /workspace/scratch/julia-1.13.4/bin/julia 29028 running 1 of 1
+
+signal (10): User defined signal 1
+pthread_sigmask at /lib/x86_64-linux-gnu/libc.so.6 (unknown line)
+_UIx86_64__mempool_alloc at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_dwarf_extract_proc_info_from_fde at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_dwarf_search_unwind_table at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_Iextract_dynamic_proc_info at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+local_find_proc_info at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_Ifind_dynamic_proc_info at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+fetch_proc_info at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+find_reg_state at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_dwarf_step at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_step at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+jl_unw_step at /cache/build/linux-amdci4-3/julialang/julia-ci/src/stackwalk.c:764 [inlined]
+jl_unw_stepn at /cache/build/linux-amdci4-3/julialang/julia-ci/src/stackwalk.c:104
+rec_backtrace at /cache/build/linux-amdci4-3/julialang/julia-ci/src/stackwalk.c:230
+record_backtrace at /cache/build/linux-amdci4-3/julialang/julia-ci/src/task.c:411
+ijl_throw at /cache/build/linux-amdci4-3/julialang/julia-ci/src/task.c:828
+macro expansion at ./models/va.jl:580 [inlined]
+scheduled_step_103 at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/loop.jl:633
+write_step! at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/loop.jl:71 [inlined]
+report! at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/loop.jl:647
+macro expansion at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/main.jl:124 [inlined]
+#cyclic!##2 at ./threadingconstructs.jl:291
+#cyclic!##0 at ./threadingconstructs.jl:258
+unknown function (ip: 0x7f1f6ef4c4c2) at (unknown file)
+_threads_call at ./threadingconstructs.jl:180
+#threading_run##0 at ./threadingconstructs.jl:190
+jfptr_YY.threading_runYY.YY.0_17989.1 at /workspace/scratch/julia-1.13.4/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/linux-amdci4-3/julialang/julia-ci/src/julia.h:2319 [inlined]
+start_task at /cache/build/linux-amdci4-3/julialang/julia-ci/src/task.c:1287
+unknown function (ip: (nil)) at (unknown file)
+
+
+==============================================================
+Profile collected. A report will print at the next yield point.
+Disabling --trace-compile
+==============================================================
+
+
+[29028] signal 15: Terminated
+in expression starting at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/main.jl:258
+pthread_sigmask at /lib/x86_64-linux-gnu/libc.so.6 (unknown line)
+_UIx86_64__mempool_alloc at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_dwarf_extract_proc_info_from_fde at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_dwarf_search_unwind_table at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_Iextract_dynamic_proc_info at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+local_find_proc_info at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_Ifind_dynamic_proc_info at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+fetch_proc_info at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+find_reg_state at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_dwarf_step at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+_ULx86_64_step at /workspace/scratch/julia-1.13.4/bin/../lib/julia/libunwind.so.8 (unknown line)
+jl_unw_step at /cache/build/linux-amdci4-3/julialang/julia-ci/src/stackwalk.c:764 [inlined]
+jl_unw_stepn at /cache/build/linux-amdci4-3/julialang/julia-ci/src/stackwalk.c:104
+rec_backtrace at /cache/build/linux-amdci4-3/julialang/julia-ci/src/stackwalk.c:230
+record_backtrace at /cache/build/linux-amdci4-3/julialang/julia-ci/src/task.c:411
+ijl_throw at /cache/build/linux-amdci4-3/julialang/julia-ci/src/task.c:828
+read_step at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/loop.jl:64 [inlined]
+macro expansion at ./models/va.jl:629 [inlined]
+scheduled_step_99 at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/loop.jl:633
+write_step! at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/loop.jl:71 [inlined]
+report! at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/loop.jl:647
+macro expansion at /workspace/scratch/portfolio/base-2/J/cpu/candidate.RcVXYThe/main.jl:124 [inlined]
+#cyclic!##2 at ./threadingconstructs.jl:291
+#cyclic!##0 at ./threadingconstructs.jl:258
+unknown function (ip: 0x7f1f6ef4c4c2) at (unknown file)
+_threads_call at ./threadingconstructs.jl:180
+#threading_run##0 at ./threadingconstructs.jl:190
+jfptr_YY.threading_runYY.YY.0_17989.1 at /workspace/scratch/julia-1.13.4/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/linux-amdci4-3/julialang/julia-ci/src/julia.h:2319 [inlined]
+start_task at /cache/build/linux-amdci4-3/julialang/julia-ci/src/task.c:1287
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 457987302 (Pool: 457987011; Big: 291); GC: 465
+Terminated

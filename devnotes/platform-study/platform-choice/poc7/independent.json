@@ -1,0 +1,319 @@
+{
+  "automated": true,
+  "binary_cases": [
+    "M-cycle",
+    "M-forward",
+    "M-reverse",
+    "S-alt",
+    "S-fee",
+    "S-fee-alt",
+    "S-grace",
+    "S-restore",
+    "S-tax",
+    "U1",
+    "U2",
+    "V-current-fee",
+    "V-current-fee-alt",
+    "V-elif",
+    "V-elif-threshold",
+    "V-elif-threshold-alt",
+    "V-guard-year",
+    "V-guard-year-alt",
+    "V-invalid",
+    "V-start",
+    "V-upstream",
+    "amount1-2",
+    "amount2-2",
+    "annual-2",
+    "annual-3",
+    "base-2",
+    "credit-2",
+    "credit-3",
+    "credit-4",
+    "current-2",
+    "distinct-new1-3",
+    "fee-2",
+    "guard-2",
+    "h1-2",
+    "h2-2",
+    "h2-3",
+    "lag1-2",
+    "lag2-2",
+    "month1-2",
+    "month2-2",
+    "myga-base",
+    "myga-transfer",
+    "new1-2",
+    "new2-2",
+    "new3-2",
+    "new4-2",
+    "new4-3",
+    "override-2",
+    "preissue-2",
+    "quarter-2",
+    "quarter-3",
+    "quarterdoc-2",
+    "quarterdoc-3",
+    "regression-annual-2",
+    "regression-annual-2-alternate",
+    "regression-guard-2",
+    "regression-threshold-2",
+    "regression-threshold-2-alternate",
+    "restore-2",
+    "ulsg-base",
+    "withdrawal-2"
+  ],
+  "binary_replays": 366,
+  "development": {
+    "attempts": 46,
+    "attempts_sha256": "7fa7f8c35cc0cc38317087be38629560a04f21358d2b95b6aec973d38ec1e857",
+    "commit": "5e39f9b6b14b9022fea3fc3dd25dd6ae01a73cee",
+    "failures_awaiting_review": [
+      {
+        "block": 0,
+        "case": "base-2",
+        "control": "julia",
+        "elapsed_s": 1559.3449075222015,
+        "error_sha256": "e9ce8a12c2e3ba60875b43736adffbd6d06f6ad2e7f7cb73ba45685798ffdba9",
+        "fields": 20,
+        "floor": 1.0,
+        "line": 46,
+        "mode": "cpu",
+        "order": "HF",
+        "phase": "screen",
+        "policies": 6647,
+        "product": "va",
+        "route": "J",
+        "side": "F",
+        "signal": 15,
+        "workers": 1
+      }
+    ],
+    "nearest_floor": null,
+    "next_pair": {
+      "block": 0,
+      "case": "base-2",
+      "control": "julia",
+      "fields": 20,
+      "floor": 1.0,
+      "mode": "cpu",
+      "order": "HF",
+      "phase": "screen",
+      "policies": 6647,
+      "product": "va",
+      "route": "J",
+      "workers": 1
+    },
+    "pairs": 22,
+    "pairs_sha256": "c62a15c5c29d59e5a69ca05716fa63743ea4fd9390784ced7518ddeb7504356b",
+    "ratios": {
+      "C/base-2/recursive/1": [
+        {
+          "best": 0.9515118846199008,
+          "block": 0,
+          "first": 1.054195022639155,
+          "middle": 1.054195022639155,
+          "order": "HF"
+        }
+      ],
+      "C/myga-base/cpu/1": [
+        {
+          "best": 0.17229244938211083,
+          "block": 0,
+          "first": 0.17229244938211083,
+          "middle": 0.17311925546456391,
+          "order": "HF"
+        }
+      ],
+      "C/myga-base/recursive/1": [
+        {
+          "best": 0.8177115357838758,
+          "block": 0,
+          "first": 0.8177115357838758,
+          "middle": 0.6570265451266043,
+          "order": "HF"
+        }
+      ],
+      "C/myga-transfer/cpu/1": [
+        {
+          "best": 0.25016070766878207,
+          "block": 0,
+          "first": 0.2979849661694889,
+          "middle": 0.2979849661694889,
+          "order": "HF"
+        }
+      ],
+      "C/myga-transfer/recursive/1": [
+        {
+          "best": 0.9078916379933003,
+          "block": 0,
+          "first": 0.7570857313337148,
+          "middle": 0.8234479765162646,
+          "order": "HF"
+        }
+      ],
+      "C/ulsg-base/cpu/1": [
+        {
+          "best": 0.13407645360578094,
+          "block": 0,
+          "first": 0.13416895968435605,
+          "middle": 0.14140491042481185,
+          "order": "HF"
+        }
+      ],
+      "C/ulsg-base/recursive/1": [
+        {
+          "best": 0.7658230208336955,
+          "block": 0,
+          "first": 0.7389823229891914,
+          "middle": 0.9267066182137392,
+          "order": "HF"
+        }
+      ],
+      "J/base-2/recursive/1": [
+        {
+          "best": 0.17671685279121813,
+          "block": 0,
+          "first": 0.18327485977678276,
+          "middle": 0.17095942061781297,
+          "order": "HF"
+        }
+      ],
+      "J/myga-base/cpu/1": [
+        {
+          "best": 0.08528968887030183,
+          "block": 0,
+          "first": 0.05351706223798225,
+          "middle": 0.07706461902846155,
+          "order": "HF"
+        }
+      ],
+      "J/myga-base/recursive/1": [
+        {
+          "best": 0.10674715274295338,
+          "block": 0,
+          "first": 0.10356473474209253,
+          "middle": 0.10853702669998078,
+          "order": "HF"
+        }
+      ],
+      "J/myga-transfer/cpu/1": [
+        {
+          "best": 0.1010664244131344,
+          "block": 0,
+          "first": 0.09200997426384185,
+          "middle": 0.09200997426384185,
+          "order": "HF"
+        }
+      ],
+      "J/myga-transfer/recursive/1": [
+        {
+          "best": 0.13779518327878934,
+          "block": 0,
+          "first": 0.14817039190456557,
+          "middle": 0.14722650292224068,
+          "order": "HF"
+        }
+      ],
+      "J/ulsg-base/cpu/1": [
+        {
+          "best": 0.04545240601725113,
+          "block": 0,
+          "first": 0.04828723372861353,
+          "middle": 0.0456436435802028,
+          "order": "HF"
+        }
+      ],
+      "J/ulsg-base/recursive/1": [
+        {
+          "best": 0.10137931419325438,
+          "block": 0,
+          "first": 0.10570852462389366,
+          "middle": 0.0991598593497129,
+          "order": "HF"
+        }
+      ],
+      "P/base-2/cpu/1": [
+        {
+          "best": 1.0867778769045908,
+          "block": 0,
+          "first": 1.0867778769045908,
+          "middle": 1.1911962862163092,
+          "order": "HF"
+        }
+      ],
+      "P/base-2/recursive/1": [
+        {
+          "best": 1.0254059437992435,
+          "block": 0,
+          "first": 0.9545486473035425,
+          "middle": 1.1435137674343785,
+          "order": "HF"
+        }
+      ],
+      "P/myga-base/cpu/1": [
+        {
+          "best": 1.0407196572900284,
+          "block": 0,
+          "first": 0.9740482422571027,
+          "middle": 0.9740482422571027,
+          "order": "HF"
+        }
+      ],
+      "P/myga-base/recursive/1": [
+        {
+          "best": 1.0966853111252046,
+          "block": 0,
+          "first": 0.742099636724047,
+          "middle": 1.0873159653353486,
+          "order": "HF"
+        }
+      ],
+      "P/myga-transfer/cpu/1": [
+        {
+          "best": 0.6071306203471395,
+          "block": 0,
+          "first": 0.6532256249459745,
+          "middle": 0.5550555455475294,
+          "order": "HF"
+        }
+      ],
+      "P/myga-transfer/recursive/1": [
+        {
+          "best": 0.7537297168726232,
+          "block": 0,
+          "first": 0.7551419357979212,
+          "middle": 0.7551419357979212,
+          "order": "HF"
+        }
+      ],
+      "P/ulsg-base/cpu/1": [
+        {
+          "best": 0.9378536500877671,
+          "block": 0,
+          "first": 0.8548775872641409,
+          "middle": 0.9211728486073926,
+          "order": "HF"
+        }
+      ],
+      "P/ulsg-base/recursive/1": [
+        {
+          "best": 1.3170469772583697,
+          "block": 0,
+          "first": 1.2310090669968785,
+          "middle": 1.2310090669968785,
+          "order": "HF"
+        }
+      ]
+    },
+    "required": 432,
+    "scope": "core",
+    "six_block_medians": {},
+    "strict_aggregate_deviations": 0
+  },
+  "human_review": false,
+  "portfolio": 72,
+  "positive": 354,
+  "primary": 366,
+  "qualified": false
+}
