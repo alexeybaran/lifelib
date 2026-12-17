@@ -51,3 +51,49 @@ def reductions(study,dest,measure):
         writer.writeheader()
         writer.writerows(rows)
     return rows
+
+
+def verify_python_staging(study, dest):
+    """Apply the wide overlays to isolated editable inputs without running a compiler."""
+    import ast
+    import os
+    import shutil
+    import incumbent
+    import p_experiment
+    import p_wide
+    from cost_sources import FREEZE
+
+    archive=study/'gpu-pilot/backends/results-laptop/followup/item1-cpp-caching/scripts/cpp_patch.py'
+    pinned=git(study,'show',FREEZE['base']+':devnotes/platform-study/'+str(archive.relative_to(study)))
+    if p_experiment.ARCHIVE!=archive or archive.read_bytes()!=pinned:
+        raise ValueError('unexpected C++ overlay origin')
+    for name in ('gen.py','host/pilot.cpp','run.sh'):
+        target=dest/'cpp'/name
+        target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(study/'gpu-pilot/backends/cpp'/name,target)
+    env={}
+    result=p_wide.cpp_stage(dest,env)
+    for field,path in [('archive',archive),('generator',dest/'cpp/gen.py'),
+                       ('host',dest/'cpp/host/pilot.cpp'),('patch',dest/'wide.patch')]:
+        if result[field]!=hashlib.sha256(path.read_bytes()).hexdigest():
+            raise ValueError('stale C++ overlay '+field)
+    source=(dest/'cpp/gen.py').read_text()
+    ast.parse(source)
+    if env.get('PILOT_SPEED')!='cache,hist' or 'self.cached_site(' in source or any(
+            x not in source for x in ('def memo_site(', 's->spmv_{i} = 0;', 's->sph{age}_{nm} = 0;')):
+        raise ValueError('unexpected C++ cache transformation')
+    if 'tot[tq * PILOT_NQ + q] += o[q];' not in (dest/'cpp/host/pilot.cpp').read_text():
+        raise ValueError('missing C++ reduction transformation')
+
+    src=dest/'pilot/incumbent/src'
+    incumbent.extract(os.environ['KIT'],FREEZE['toolkit'],dest,'pilot/incumbent/src')
+    incumbent.instrument(src)
+    p_wide.recursive_stage(src)
+    for file,markers in [('gather_gen.py',('invalid native projection extent','out[{q}, t] += p.')),
+                         ('myga.py',('finally:', 'del p, model.Projection[i]', 'foreign gather')),
+                         ('sec_run.py',('acc = outputs(model, i, acc)',))]:
+        text=(src/file).read_text()
+        ast.parse(text)
+        if any(marker not in text for marker in markers):
+            raise ValueError('missing gather transformation '+file)
+    return archive.relative_to(study).as_posix()

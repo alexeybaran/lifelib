@@ -107,15 +107,18 @@ def sources():
     yield unit('P','verified/derive.py',(1,'E1'))
     for name,role in [('model','E1'),('schedule','E3'),('stable_forms','E2'),('absint','E2'),('export_schedule','E5')]:
         yield unit('P',gpu+'looptool/'+name+'.py',(1,role))
+    yield unit('P',gpu+'backends/reference/precision.py',(1,'E2'))
     yield unit('P',gpu+'backends/cpp/gen.py',(1,'E5'))
     yield unit('P',gpu+'backends/cpp/pyrt.h',(1,'E6'))
     yield unit('P',gpu+'backends/cpp/host/pilot.cpp',(1,'E7'),(153,'X'))
     yield unit('C',p5+'cs/Compiler.cs',(1,'E8'),(55,'E1'),(75,'E2'),(80,'E3'),(118,'E4'),
-               ('var safe = RecursiveHot.Enabled(','E3'),('if (RecursiveHot.Enabled(','E4'),
-               (156,'E5'),('Directory.CreateDirectory(folder)','E8'))
+               ('bool inline = RecursiveHot.Enabled(','E3'),('if (RecursiveHot.Enabled(','E4'),
+               ('var emitter = new ScheduledEmitter(','E5'),('Directory.CreateDirectory(folder)','E8'))
     yield unit('C',p5+'cs/RecursiveEmitter.cs',(1,'E4'),('internal static bool SupportsToolkit(','E2'),
                ('public static void Append(','E4'),('bool handover = cache','E3'),
-               ('if (hot && scalar)','E4'),('var keys = parameters.Select','E3'),('layout.Add(new { label, type, storage = "Pilot.Runtime.','E4'))
+               ('if (hot && scalar)','E4'),('int width = parameters.Count == 1','E3'),
+               ('layout.Add(new { label, type, storage = "direct-epoch"','E4'),
+               ('var keys = parameters.Select','E3'),('layout.Add(new { label, type, storage = "Pilot.Runtime.','E4'))
     yield unit('C',p5+'cs/ScheduledEmitter.cs',(1,'E3'),('public SyntaxNode PoisonDemandMethods','E5'),
                ('private Phase Add(','E3'),('private static string Slot(','E5'),
                ('private bool ExcludesOrdinaryMonth(','E3'),('private SemanticModel Semantic =>','E1'))
@@ -131,8 +134,12 @@ def sources():
                ('function emit_step_body(','E5'),('function temporal_schedule(','E3'),
                ('function slot_index(','E5'),('function key_guards(','E3'),
                ('@inline scheduled_power(','E6'),('function cache_powers!(','E5'),
-               (931,'E3'),('phases = NamedTuple[]','E5'))
-    yield unit('J',p5+'jl/main.jl',(1,'E6'),(33,'E1'),(41,'E4'),(67,'X'),(100,'E7'),(132,'E8'),(147,'X'),(162,'E8'))
+               ('function scheduled_report(','E3'),('defs = copy(m.DEFINITIONS)','E1'),
+               ('graph = Dict{Instance,Vector{RelativeEdge}}','E3'),('function helper(name)','E1'),
+               ('function pure(name)','E3'),('prior, problem = gensym(','E5'),
+               ('haskey(graph, node) && return','E3'),('phases = NamedTuple[]','E5'))
+    yield unit('J',p5+'jl/main.jl',(1,'E6'),(33,'E1'),(41,'E4'),(67,'X'),(100,'E7'),(132,'E8'),(147,'X'),(162,'E8'),('if mode == "recursive"','E4'),
+               ('code, make_policy = scheduled_report(','E5'),('native = sprint(show,','E8'))
     for product,task in [('myga','myga'),('va','va'),('ulsg','unseen')]:
         path=f'round2/{task}-inputs/formulas.json'
         cells=json.loads((STUDY/path).read_text())['Projection']
@@ -203,6 +210,15 @@ def census(dest):
             table[-1]['lines']+=1
             table[-1]['sloc']+=int(index in sloc)
             table[-1]['tokens']+=tokens[index]
+    # replay.sh copies every driver .cs file. Julia's driver includes its
+    # native modules explicitly. A new helper must be classified before use.
+    engine=STUDY/'native-performance-recovery'
+    required=list((engine/'cs').glob('*.cs'))
+    main=engine/'jl/main.jl'
+    required.extend(main.parent/name for name in re.findall(r'^include\("([^"]+\.jl)"\)',main.read_text(),re.M))
+    for file in required:
+        if file.relative_to(STUDY).as_posix() not in files:
+            raise ValueError('unclassified staged driver source '+str(file))
     totals=reconcile(files,spans,'PCJ')
     for route,counts in totals.items():
         del counts['rules']  # A component span is not a custom rule.

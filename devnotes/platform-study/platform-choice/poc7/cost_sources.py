@@ -42,7 +42,8 @@ def extra_sources(study):
     yield from toolkit_sources()
     yield unit('P','platform-choice/poc7/incumbent.py',(1,'I'),(23,'X'),(31,'I'),(39,'E8'),
                (49,'X'),(69,'E8'),(79,'I'),(109,'X'),(116,'I'),(118,'X'),(122,'E8'),(128,'E1'),(149,'I'),
-               (166,'X'),(177,'E8'),(201,'X'),(206,'E8'),(220,'X'))
+               ("if action=='import-stock':",'X'),('elif wide:','I'),("log=(build/'compile.log')",'E8'),
+               ("folder=work/'runs'/",'I'),('if controls.digest(identity)!=artifact','E8'),('import numpy as np','X'))
     yield unit('P','verified/oracle.py',(1,'E6'),(37,'X'))
     yield unit('P','verified/experiment.py',(1,'I'),(21,'E8'),(34,'I'),(42,'X'),
                (47,'E1'),(63,'X'),(66,'I'),(78,'E8'),(88,'X'))
@@ -56,11 +57,15 @@ def extra_sources(study):
     yield unit('C','native-performance-recovery/cs/Models.cs',(1,'E8'),(15,'X'))
     yield unit('J','native-performance-recovery/jl/changes.jl',(1,'X'),(18,'E1'),(25,'X'))
     yield unit('P','platform-choice/p/resident.py',(1,'I'),(19,'E8'),(25,'E7'),(29,'E8'),
-               (44,'I'),(49,'E8'),(53,'E7'),(64,'X'),(70,'I'))
+               (44,'I'),(49,'E8'),(53,'E7'),("elif op == 'trace':",'X'),("elif op != 'query':",'I'))
     yield unit('C','platform-choice/cs/Resident.cs',(1,'I'),(13,'X'),(21,'E8'),(29,'E4'),
-               (36,'E7'),(43,'E8'),(76,'I'),(88,'X'),(95,'E7'),(99,'I'),(107,'E8'),(108,'I'))
-    yield unit('J','platform-choice/jl/resident.jl',(1,'E4'),(13,'E7'),(26,'X'),(30,'I'),
-               (33,'E8'),(52,'I'))
+               (36,'E7'),(43,'E8'),('while (Console.ReadLine()','I'),
+               ('case "trace":','X'),('case "series":','E7'),('default: throw new ArgumentException(op)','I'),
+               ('reply["revision"] =','E8'),('reply["peak_kib"] =','I'))
+    yield unit('J','platform-choice/jl/resident.jl',(1,'E4'),(13,'E7'),('elseif op == "trace"','X'),(38,'I'),
+               ('file = "models/va.jl"','E8'),('catch err','I'))
+    yield unit('J','platform-choice/jl/resident.py',(1,'I'),('if (op not in','E8'),('print(op, value','I'))
+    yield unit('PCJ','platform-choice/poc7/interrupt.py',(1,'I'),('def probe(','X'))
 
 
 def dependencies(study,dest):

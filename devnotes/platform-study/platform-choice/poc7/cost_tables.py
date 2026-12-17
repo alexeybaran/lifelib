@@ -10,6 +10,7 @@ from cost_handover import IMPORTS,canonical
 
 ENGINE={f'E{i}' for i in range(1,9)}
 GROUPS=('P','C','J','PC','PJ','CJ','PCJ')
+INLINE='98257f2d1d2d06039ec3e0b1f0cb8ee10deac429'
 HANDOVER='a7aebbb3288400c043fc14633478386c4d2f4566'
 PREVIOUS='7ac929bd67b9e9183be3f3d5c828bb5ff69d66ad'
 
@@ -21,11 +22,12 @@ def phase(path,role,line):
         return 'compiler'
     if role in {'E4','E5'}:
         if path.endswith(('/RecursiveEmitter.cs','/RecursiveHot.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
-                          '/export_schedule.py','/gen.py','/gather_gen.py','/main.jl')):
+                          '/export_schedule.py','/gen.py','/gather_gen.py','/main.jl',
+                          '/p_wide.py','/p_experiment.py','/cpp_patch.py','/handover.py')):
             return 'compiler'
         if ((path.endswith('/NativeCells.jl') and line>=339) or
                 (path.endswith('/Cells.jl') and line>=482) or
-                (path.endswith('/pilot_space.jl') and line>=94) or
+                (path.endswith('/pilot_space.jl') and line>=204) or
                 (path.endswith('/loop.jl') and line>=202 and not (326<=line<346 or 422<=line<426))):
             return 'compiler'
     return 'runtime'
@@ -123,7 +125,7 @@ def report(dest,table,dependencies,rules):
         c=totals[r]
         lines.append(f"| {r} | {c['E']:,} | {c['E+A+I']:,} | {c['with_model']:,} |")
     snapshots=[]
-    for commit in (HANDOVER,PREVIOUS):
+    for commit in (INLINE,HANDOVER,PREVIOUS):
         prior=git(Path(__file__).parent,'show',commit+':devnotes/platform-study/platform-choice/poc7/cost_totals.json')
         old=json.loads(prior)['groups']
         lines+=['','### Earlier development snapshot at '+commit[:8],'',
@@ -164,7 +166,7 @@ def report(dest,table,dependencies,rules):
     (dest/'cost_totals.json').write_text(json.dumps(dict(
         qualified=False,sources=digest(table),dependencies=digest(dependencies),groups=totals,
         rules=digest(rules),reviewed_obligations=reviewed,
-        previous=snapshots[1],handover=snapshots[0]),
+        previous=snapshots[2],handover=snapshots[1],inline=snapshots[0]),
         sort_keys=True,indent=2)+'\n')
     ranking=[]
     for route in 'PCJ':

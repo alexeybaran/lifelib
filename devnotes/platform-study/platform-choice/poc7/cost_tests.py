@@ -2,6 +2,8 @@
 from copy import deepcopy
 import csv
 import json
+import hashlib
+import os
 from pathlib import Path
 import unittest
 import tempfile
@@ -37,7 +39,10 @@ class Scope(unittest.TestCase):
         self.assertEqual(phase('jl/NativeCells.jl','E4',339),'compiler')
         self.assertEqual(phase('cs/RecursiveHot.cs','E4',49),'compiler')
         self.assertEqual(phase('poc7/pilot_space.jl','E4',20),'runtime')
-        self.assertEqual(phase('poc7/pilot_space.jl','E4',94),'compiler')
+        self.assertEqual(phase('poc7/pilot_space.jl','E4',204),'compiler')
+        self.assertEqual(phase('poc7/p_wide.py','E4',44),'compiler')
+        self.assertEqual(phase('poc7/p_wide.py','E7',61),'runtime')
+        self.assertEqual(phase('scripts/cpp_patch.py','E5',134),'compiler')
         self.assertEqual(phase('jl/loop.jl','E5',326),'runtime')
         self.assertEqual(phase('jl/loop.jl','E5',422),'runtime')
         self.assertEqual(phase('jl/loop.jl','E5',426),'compiler')
@@ -76,13 +81,16 @@ class Scope(unittest.TestCase):
         self.assertIn('kit/pilot/incumbent/src/gather_gen.py',paths)
 
     def test_staged_imports(self):
-        def stage(compact=False):
+        def stage(compact=False,**options):
             with tempfile.TemporaryDirectory() as work:
-                return verify_staging(ledger.STUDY,Path(work),compact)
+                return verify_staging(ledger.STUDY,Path(work),compact,**options)
         copies=stage()
         self.assertEqual(copies,stage(compact=True))
         self.assertEqual(set(copies),{canonical(spec) for _,spec,_ in IMPORTS.values()})
         self.assertEqual(len(copies),4)
+        for mode in ('cpu','recursive'):
+            for options in (dict(memo=True),dict(wide=True)):
+                self.assertEqual(copies,stage(True,mode=mode,**options))
         actual=handover.stage
         def tamper(lang,path):
             actual(lang,path)
@@ -100,8 +108,27 @@ class Scope(unittest.TestCase):
         with patch.object(handover,'stage',drop_space), self.assertRaisesRegex(ValueError,'space adapter'):
             stage(compact=True)
 
+        with patch.object(handover,'stage',drop_space), self.assertRaisesRegex(ValueError,'space adapter'):
+            stage(True,wide=True,mode='recursive')
+
+        def inject(lang,path):
+            actual(lang,path)
+            if lang=='cs':
+                (path/'Unclassified.cs').write_text('class Extra {}')
+        with patch.object(handover,'stage',inject), self.assertRaisesRegex(ValueError,'unexpected staged files'):
+            stage()
+
+    def test_overlay(self):
+        import p_experiment
+        from cost_checks import verify_python_staging
+        with tempfile.TemporaryDirectory() as work:
+            source=verify_python_staging(ledger.STUDY,Path(work))
+            self.assertEqual(ledger.STUDY/source,p_experiment.ARCHIVE)
+            with patch.object(p_experiment,'ARCHIVE',Path(work)/'cpp_patch.py'), self.assertRaisesRegex(ValueError,'origin'):
+                verify_python_staging(ledger.STUDY,Path(work))
+
     def test_snapshot(self):
-        root=Path(__file__).resolve().parent
+        root=Path(os.environ.get('COST_SNAPSHOT',Path(__file__).resolve().parent))
         with (root/'spans.csv').open() as stream:
             rows=list(csv.DictReader(stream))
         for row in rows:
@@ -109,6 +136,9 @@ class Scope(unittest.TestCase):
                 row[field]=int(row[field])
         data=json.loads((root/'cost_totals.json').read_text())
         self.assertEqual(digest(rows),data['sources'])
+        for origin,sha in {(r['origin'],r['sha256']) for r in rows if r['repository']=='lifelib'
+                           and r['provenance']!='handover' and '#' not in r['origin']}:
+            self.assertEqual(hashlib.sha256((ledger.STUDY/origin).read_bytes()).hexdigest(),sha,origin)
         imports=[r for r in rows if r['provenance']=='handover']
         self.assertEqual({r['origin'] for r in imports},{canonical(spec) for _,spec,_ in IMPORTS.values()})
         with (root/'cost_dependencies.csv').open() as stream:
@@ -121,7 +151,27 @@ class Scope(unittest.TestCase):
         for name,marker,role,route in [
             ('RecursiveInline.cs','bool Known(IOperation','E2','C'),
             ('RecursiveInline.cs','if (opaque.Contains(m)','E3','C'),
-            ('Compiler.cs','? RecursiveInline.Prove(','E3','C'),
+            ('Compiler.cs','var safe = inline ? RecursiveInline.Prove(','E3','C'),
+            ('RecursiveEmitter.cs','private static void AppendDirect(','E4','C'),
+            ('HandoverSchedule.cs','private static (int Lag,int Offset)? Retimed(','E3','C'),
+            ('HandoverSchedule.cs','private static bool InlineReturn(','E5','C'),
+            ('HandoverSchedule.cs','private const string RateCache','E6','C'),
+            ('cpp_patch.py','def memo_site(','E5','P'),
+            ('p_wide.py','def recursive_stage(','E4','P'),
+            ('p_wide.py','def recursive_build(','E8','P'),
+            ('p_experiment.py','def transpose(','E7','P'),
+            ('loops.py','wide=p_wide.cpp_stage(','I','P'),
+            ('pilot_space.jl','function space_captures!','E1','J'),
+            ('pilot_space.jl','function early_read(','E3','J'),
+            ('pilot_space.jl','cells.INLINE_LIMIT[] = 2','E4','J'),
+            ('loop.jl','resume, save = nothing','E5','J'),
+            ('handover.py',"if os.environ.get('POC7_FULL_MEMO')",'E4','J'),
+            ('handover.py',"if os.environ.get('POC7_WIDE')",'E5','J'),
+            ('migration.py',"if root.name!='wide-handover'",'E8','P'),
+            ('interrupt.py','def probe(','X','PCJ'),
+            ('Resident.cs','case "pause_portfolio":','E7','C'),
+            ('resident.jl','if op == "pause_portfolio"','E7','J'),
+            ('platform-choice/p/resident.py',"if op == 'pause_portfolio'",'E7','P'),
             ('RecursiveHot.cs','if (inlineSafe)','E4','C'),
             ('RecursiveEmitter.cs','reserveLookup = $$','E4','C'),
             ('Timing.cs','if (activeVector)','E7','C'),
@@ -129,7 +179,7 @@ class Scope(unittest.TestCase):
             ('nativebench.py','def julia(','E8','J'),
         ]:
             with self.subTest(name=name,marker=marker):
-                spans=[r for r in rows if r['origin'].endswith('/'+name)]
+                spans=[r for r in rows if r['origin']==name or r['origin'].endswith('/'+name)]
                 path,={r['origin'] for r in spans}
                 lines=(ledger.STUDY/path).read_text().splitlines()
                 number,=[i for i,line in enumerate(lines,1) if line.lstrip().startswith(marker)]

@@ -8,25 +8,25 @@ All three development inventories have unresolved dependencies. No complete befo
 | Measure | Python → C++ | C# | Julia |
 |---|---:|---:|---:|
 | Reviewed obligations | 9 | 13 | 13 |
-| Engine E | 3,294 | 2,365 | 2,307 |
-| Compiler within E | 2,360 | 1,238 | 1,547 |
-| Runtime and integration within E | 934 | 1,127 | 760 |
-| Engine occupied lines | 3,347 | 2,979 | 2,684 |
-| Engine syntax tokens | 42,250 | 33,273 | 28,762 |
-| Source and binding | 556 | 59 | 315 |
-| Types and semantics | 383 | 98 | 68 |
-| Planning | 607 | 412 | 411 |
-| Recursion | 62 | 544 | 495 |
-| Scheduling and loops | 787 | 376 | 621 |
-| Numeric and data | 327 | 502 | 61 |
-| Portfolio | 305 | 92 | 52 |
-| Integrity | 267 | 282 | 284 |
+| Engine E | 3,849 | 2,570 | 2,491 |
+| Compiler within E | 2,742 | 1,402 | 1,718 |
+| Runtime and integration within E | 1,107 | 1,168 | 773 |
+| Engine occupied lines | 3,903 | 3,236 | 2,907 |
+| Engine syntax tokens | 46,358 | 35,911 | 30,987 |
+| Source and binding | 556 | 62 | 401 |
+| Types and semantics | 475 | 123 | 68 |
+| Planning | 696 | 453 | 495 |
+| Recursion | 69 | 586 | 530 |
+| Scheduling and loops | 981 | 429 | 587 |
+| Numeric and data | 333 | 515 | 65 |
+| Portfolio | 344 | 100 | 58 |
+| Integrity | 395 | 302 | 287 |
 | Boilerplate A | 0 | 914 | 379 |
-| Support I | 406 | 136 | 17 |
-| E + A + I | 3,700 | 3,415 | 2,703 |
+| Support I | 533 | 184 | 99 |
+| E + A + I | 4,382 | 3,668 | 2,969 |
 | Models M | 2,209 | 2,396 | 2,355 |
-| Including M | 5,909 | 5,811 | 5,058 |
-| Experiments in these sources | 881 | 462 | 222 |
+| Including M | 6,591 | 6,064 | 5,324 |
+| Experiments in these sources | 1,511 | 768 | 534 |
 | MYGA M / A | 584 / 0 | 655 / 266 | 643 / 118 |
 | VA M / A | 1,078 / 0 | 1,127 / 379 | 1,105 / 154 |
 | ULSG M / A | 547 / 0 | 614 / 269 | 607 / 107 |
@@ -35,10 +35,21 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 
 | Route | Joint E | E + A + I | Including M |
 |---|---:|---:|---:|
-| PC | 5,605 | 7,061 | 11,666 |
-| PJ | 5,547 | 6,349 | 10,913 |
-| CJ | 4,579 | 6,014 | 10,765 |
-| PCJ | 7,819 | 9,660 | 16,620 |
+| PC | 6,345 | 7,928 | 12,533 |
+| PJ | 6,266 | 7,229 | 11,793 |
+| CJ | 4,958 | 6,475 | 11,226 |
+| PCJ | 8,733 | 10,735 | 17,695 |
+
+### Earlier development snapshot at 98257f2d
+
+| Measure | P | C | J |
+|---|---:|---:|---:|
+| Engine E | 3,294 | 2,365 | 2,307 |
+| Compiler | 2,360 | 1,238 | 1,547 |
+| Runtime | 934 | 1,127 | 760 |
+| E + A + I | 3,700 | 3,415 | 2,703 |
+| Including M | 5,909 | 5,811 | 5,058 |
+| Change in measured E | +555 | +205 | +184 |
 
 ### Earlier development snapshot at a7aebbb3
 
@@ -49,7 +60,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 1,111 | 717 |
 | E + A + I | 3,700 | 3,109 | 2,500 |
 | Including M | 5,909 | 5,505 | 4,855 |
-| Change in measured E | +0 | +302 | +203 |
+| Change in measured E | +555 | +507 | +387 |
 
 ### Earlier development snapshot at 7ac929bd
 
@@ -60,7 +71,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 443 | 373 |
 | E + A + I | 3,700 | 2,080 | 1,506 |
 | Including M | 5,909 | 4,476 | 3,861 |
-| Change in measured E | +0 | +1,260 | +1,186 |
+| Change in measured E | +555 | +1,465 | +1,370 |
 
 Changes combine new code and changes in coverage. None counts as a verified saving.
 
@@ -88,31 +99,32 @@ Use the checkout, pins, KIT, RUN and Python environment specified in README.md. 
 ```bash
 "$p7/replay.sh" audit
 cd "$p7"
-python -m unittest cost_tests
+COST_SNAPSHOT="$RUN" python -m unittest cost_tests
 cmp "$RUN/spans.csv" spans.csv
 cmp "$RUN/cost_totals.json" cost_totals.json
 cmp "$RUN/cost_summary.md" cost_summary.md
 ```
 
-The cost_totals.json digest covers the sorted-key JSON representation of the canonical rows in ledger order. Repeated staging cannot add rows. A separate path at the source remains chargeable even if its digest matches. The provenance column compares the entire source file to the entry pin, using Git blob identity. A modified file can contain inherited lines. Its entire size is neither growth nor a saving. The pin column identifies the baseline for that comparison or the immutable toolkit source. The SHA256 column binds the measured contents, including decoded formulas under their Projection names. The three release pins used by the compiled Python route come directly from incumbent.py.
+The test suite can also inspect the committed tables by leaving COST_SNAPSHOT unset. It checks the current local source digests as well as the table digest. The cost_totals.json digest covers the sorted-key JSON representation of the canonical rows in ledger order. Repeated staging cannot add rows. A separate path at the source remains chargeable even if its digest matches. The provenance column compares the entire source file to the entry pin, using Git blob identity. A modified file can contain inherited lines. Its entire size is neither growth nor a saving. The pin column identifies the baseline for that comparison or the immutable toolkit source. The SHA256 column binds the measured contents, including decoded formulas under their Projection names. The three release pins used by the compiled Python route come directly from incumbent.py.
 
 ## Reading the counts
 
 * spans.csv contains occupied source lines, normalized lines and syntax tokens per disjoint span. components.json retains the occupied-line convention for continuity. cost_totals.json reports the normalized standalone and joint subtotals. cost_largest.csv ranks the ten largest file and component combinations per route.
 * The tree-sitter versions in audit-requirements.txt mask comments. The counter also removes Python docstrings and Julia documentation attached to declarations. Normalization discards rows containing only delimiters and Julia block terminators. It preserves control flow, templates and directives. Tokens are syntax-tree leaves attributed to their first row after masking documentation. They include punctuation and use the enclosing language for embedded source. The parser substitutions for quoted and contextual Julia keywords, C# contextual keywords, C++ macros and a conditional branch preserve source rows. There is no formatter-based claim of equivalent complexity across languages.
 * E1 through E3 and the generator spans of E4 and E5 make up the compiler. See cost_tables.phase for the exact split. E6 through E8 and the remaining E4 and E5 spans form runtime and integration within E. The separate support column I includes file handling and command transport. The model split charges declarations before the first Cell to A and mixed formula signatures to M. C# Cell and finite-key attributes are A. A zero in this authoring subset does not settle costs of the inherited model or cache declarations.
-* The reviewer should inspect revision.py once across all routes, the code inside the Python staging templates, the C# sparse and generated recursive caches and the Julia policy banks and method generation. The separately maintained resident adapters also count. Query diagnostics, edit fixtures, independent comparisons, the unused portion of the oracle and the alternate device driver are experimental. A command wrapper with live source checks or formula binding contributes to E even when it also runs benchmarks.
+* The reviewer should inspect revision.py once across all routes, the code inside the Python staging templates, the C# sparse and generated recursive caches and the Julia policy banks and method generation. The resident adapters charge interrupted portfolio work and cleanup to E7, revision binding and edit validation to E8 and command transport to I. The shared interrupt.py client counts as support. Its independent session, cancellation and rollback checks are experiments. Query diagnostics, edit fixtures, independent comparisons, the unused portion of the oracle and the alternate device driver are experimental. A command wrapper with live source checks or formula binding contributes to E even when it also runs benchmarks.
 * Existing rules.csv records individual sites. The companion cost_rules.csv consolidates reviewed obligations across routes. Each row links to source anchors, evidence, the failure consequence and a possible simplification. These are counts of the reviewed subset only. Counting files, methods, AST nodes or spans cannot supply the missing semantic rule inventory. Compiler integration, transitive ownership, custom rules and reachability still need review before a comparable finalist can be scored.
 
 ## Handover converters
 
-This census covers the union of the checked paths and the retained handover, compact and inline variants. The earlier totals come from the committed cost_totals.json at a7aebbb3 (handover) and 7ac929bd (before handover). Each normalized line still has one primary role. The changes from the older snapshot include newly covered staging and verification code. The comparison cannot isolate the cost of improving speed.
+This census covers the union of the checked paths and the retained native handover, compact, inline, full memo and wide variants. Earlier totals come from the committed cost_totals.json at 98257f2d (inline), a7aebbb3 (handover) and 7ac929bd (before handover). Each normalized line still has one primary role. The changes from the older snapshot include newly covered staging and verification code. The comparison cannot isolate the cost of improving speed.
 
-The audit runs handover.stage for C# and Julia in fresh temporary directories with compact mode enabled and disabled. It verifies the compact Julia worker adapter, factory call and mode flags. It compares all four origin digests, the three complete C# files, the Julia insertion into NativeCells.jl and the single reduction sink in main.jl. The previous R.cs inventory used the entry pin. The active converter uses the loop pin at 0925d0bc, with byte-identical R.cs content. These two observations are charged once. Removing an unused class or macro would require a tested narrower stage.
+The audit runs handover.stage for C# and Julia in fresh temporary directories. It checks the shared compact and inline Julia stage, full memo and wide settings with CPU, recursive and combined staging. It verifies the Julia worker adapter, factory call, cache limit, recovery counter and mode flags. It checks that every C# driver file and each top-level Julia include has a source classification. It compares all four origin digests, the three complete C# files, the Julia insertion into NativeCells.jl and the single reduction sink in main.jl. The previous R.cs inventory used the entry pin. The active converter uses the loop pin at 0925d0bc, with byte-identical R.cs content. These two observations are charged once. Removing an unused class or macro would require a tested narrower stage.
 
-* C# charges the toolkit memo tables to recursive execution. Numeric helpers in Toolkit.cs, Util.cs and GapR.cs enter E6. File handling and profiling enter I and X. HandoverSchedule.cs includes overload validation, liveness analysis, generated hot and checked paths, and an exact power fallback. RecursiveInline.cs binds symbols (E1), checks operation eligibility (E2) and walks possible callbacks (E3). RecursiveHot.cs and RecursiveEmitter.cs charge slot generation, sentinel storage and resets to E4. Timing.cs charges vector reduction over active months to E7, with warmup, sample collection and telemetry in X. The reduction setting in nativebench.py is command transport (I). Both emitters share the power cache template, counted once in HandoverSchedule.cs. The generated reduction template is counted in cs_gap_emit.py at its source.
-* Julia charges actual Cells.jl code at the toolkit pin, including the typed caches, clock-independent numeric helpers, graph analysis, memo generator and macros. The pilot graph, typed state checks, pool generator, history locals and power cache added to the checked converter are separate maintained code. The compact step generator in loop.jl includes checked replay after speculative failure. The pilot_space.jl adapter includes declarations, key and graph checks, report generation and fallback. The j_experiment_sum.jl sink contributes to E7.
-* Shared preparation and identity checks in handover.py, nativebench.py and migration.py are charged by consuming route. The timing comparisons and standalone ablations are experiments. The earlier PilotCore wrapper, Common, ModelIO and proj_driver files remain disputed historical dependencies. Additional shell setup, deployment and closure evidence remain outside the measured subset.
+* Python charges the five pinned incumbent source files once, plus the active binding and build overlays in incumbent.py and p_wide.py. The ledger applies the wide gather changes in a temporary copy and checks projection bounds, additive writes and item cleanup. It applies the C++ changes to copies of gen.py and host/pilot.cpp and checks the archive against the entry pin. The entire maintained cpp_patch.py script counts, including the classification template removed by p_experiment.py before emission. The live patch logic, bitwise site memoization, initialized history and transposed reduction count separately at their own origins. The census includes precision.py as staged type analysis. Hurdle-only edits, optional counters and comparison runs remain in X. Generated workers and staged copies contribute no duplicate rows.
+* C# charges the toolkit memo tables to recursive execution. Numeric helpers in Toolkit.cs, Util.cs and GapR.cs enter E6. File handling and profiling enter I and X. HandoverSchedule.cs includes overload validation, liveness analysis, generated hot and checked paths, and an exact power fallback. RecursiveInline.cs binds symbols (E1), checks operation eligibility (E2) and walks possible callbacks (E3). RecursiveHot.cs and RecursiveEmitter.cs charge slot generation, sentinel storage, direct epoch arrays and resets to E4. Wide retiming is E3, single-return emission is E5 and the rate cache is E6. Timing.cs charges vector reduction over active months to E7, with warmup, sample collection and telemetry in X. The reduction setting in nativebench.py is command transport (I). Both emitters share the power cache template, counted once in HandoverSchedule.cs. The generated reduction template is counted in cs_gap_emit.py at its source.
+* Julia charges actual Cells.jl code at the toolkit pin, including the typed caches, clock-independent numeric helpers, graph analysis, memo generator and macros. The pilot graph, typed state checks, pool generator, history locals and power cache added to the checked converter are separate maintained code. The compact step generator in loop.jl includes checked replay after speculative failure. The pilot_space.jl adapter includes helper capture and binding, early read and key checks, power storage, report generation and fallback. The full memo limit replacement counts in handover.py. The wide compact loop and ordinal prefix reuse count in loop.jl. The j_experiment_sum.jl sink contributes to E7.
+* Shared preparation and identity checks in handover.py, nativebench.py, trial.py and migration.py are charged by consuming route. The timing comparisons and standalone ablations are experiments. The earlier PilotCore wrapper, Common, ModelIO and proj_driver files remain disputed historical dependencies. Additional shell setup, deployment and closure evidence remain outside the measured subset.
 
 ## Transitive ownership
 
