@@ -15,7 +15,13 @@ def stage(root):
             *['pilot/julia/src/'+x+'.jl' for x in ('Common','ModelIO','Cells','proj_driver')])
     for name in ('native-study','round2','verified'):
         (root/name).symlink_to(STUDY/name, target_is_directory=True)
-    source = STUDY / 'native-performance-recovery'
+    # The historical patch targets the original emitter interfaces. Keep its
+    # reproduction independent of later converter and cache changes.
+    frozen = root/'historical'
+    path = 'devnotes/platform-study/native-performance-recovery'
+    extract(STUDY.parents[1], '972f0f869bfab125bd321c91a3c1efb3906fc79f', frozen,
+            path+'/cs', path+'/jl')
+    source = frozen/path
     dest = root/'native'
     for lang in ('cs','jl'):
         shutil.copytree(source/lang, dest/lang, ignore=shutil.ignore_patterns('evidence','bin','obj'))

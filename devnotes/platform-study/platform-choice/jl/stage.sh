@@ -13,3 +13,6 @@ sed -i 's/, keys(m.DEFINITIONS)/, Base.keys(m.DEFINITIONS)/' "$file"
 grep -Fq 'native = sprint(show, Base.remove_linenums!(deepcopy(code)))' "$file"
 sed -i 's/native = sprint(show, Base.remove_linenums!(deepcopy(code)))/native = sprint(show, portable_report(Base.remove_linenums!(deepcopy(code))))/' "$file"
 sed -i "1r $(dirname "$0")/../poc7/canonical.jl" "$file"
+if [[ ${POC7_HANDOVER:-0} == 1 ]]; then
+    python "$(dirname "$0")/../poc7/handover.py" jl "$(dirname "$file")"
+fi

@@ -8,7 +8,7 @@ internal static class RecursiveEmitter
     private const string Inline = "[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]";
 
     public static void Append(StringBuilder source, MethodDeclarationSyntax method, string label, int months,
-                              List<object> layout, bool instrument, string cache)
+                              List<object> layout, bool instrument, string cache, bool currentOnly = false)
     {
         var parameters = method.ParameterList.Parameters;
         string name = method.Identifier.Text;
@@ -18,6 +18,11 @@ internal static class RecursiveEmitter
         string hit = instrument ? "CacheHits++;" : "";
         string miss = instrument ? "CacheMisses++;" : "";
         string memo = $"memo{name}";
+        bool handover = cache == "dense" && Environment.GetEnvironmentVariable("CS_HANDOVER") == "1";
+        bool toolkit = handover && parameters.Count is >= 1 and <= 3 &&
+            parameters.All(p => p.Type?.ToString() == "long") &&
+            (type == "double" || parameters.Count == 1 && type is "long" or "bool");
+        bool current = toolkit && currentOnly && parameters.Count == 1 && args == "month";
         bool scalar = cache is "dense" or "column" or "mono" && parameters.Count == 0;
         int width = 1;
         string? denseIndex = null;
@@ -40,8 +45,11 @@ internal static class RecursiveEmitter
                 width *= 16;
             }
         }
-        bool dense = denseIndex is not null;
-        layout.Add(new { label, type, storage = scalar ? "scalar" : dense ? "dense-with-exact-overflow" : cache == "legacy" ? "legacy-closure" : "typed-sparse", slots = dense ? months * width : 0 });
+        bool dense = toolkit || denseIndex is not null;
+        if (toolkit)
+            AppendToolkit(source, method, label, months, layout, current, hit, miss);
+        else
+            layout.Add(new { label, type, storage = scalar ? "scalar" : dense ? "dense-with-exact-overflow" : cache == "legacy" ? "legacy-closure" : "typed-sparse", slots = dense ? months * width : 0 });
         if (scalar)
         {
             source.AppendLine($$"""
@@ -69,7 +77,7 @@ internal static class RecursiveEmitter
                 """);
             return;
         }
-        if (dense)
+        if (dense && !toolkit)
         {
             source.AppendLine($$"""
                 private readonly long[] stamps{{name}} = new long[{{months * width}}];
@@ -105,6 +113,16 @@ internal static class RecursiveEmitter
             1 => (keyTypes, args),
             _ => ($"({keyTypes})", $"({args})"),
         };
+        if (handover && parameters.Any(p => p.Type?.ToString() == "double"))
+        {
+            // Dictionary<double,...> equates both signs of zero and distinct NaN
+            // payloads. Native methods may inspect those bits, so retain them.
+            string parts = string.Join(", ", parameters.Select(p => p.Type!.ToString() == "double"
+                ? $"BitConverter.DoubleToInt64Bits({p.Identifier.Text})" : p.Identifier.Text));
+            string types = string.Join(", ", parameters.Select(p => p.Type!.ToString() == "double"
+                ? "long" : p.Type!.ToString()));
+            (keyType, key) = parameters.Count == 1 ? (types, parts) : ($"({types})", $"({parts})");
+        }
         string sparseSignature = dense ? $"private {type} Sparse{name}{method.ParameterList}" : signature;
         if (cache == "legacy")
         {
@@ -125,6 +143,115 @@ internal static class RecursiveEmitter
                     return value;
                 }
                 catch { {{memo}}.Cancel({{key}}); throw; }
+            }
+            """);
+    }
+
+    // Typed demand wrappers follow pilot/dotnet/gen/py2cs.py (cac62ffa,
+    // tuned MemoF, MemoL and MemoF2) and the current-key path in release/Fast.cs.
+    // The pinned Pilot.Runtime types are staged alongside the driver. Compute*
+    // remains the user's Roslyn-bound C# and is invoked only on an actual miss.
+    private static void AppendToolkit(StringBuilder source, MethodDeclarationSyntax method,
+        string label, int months, List<object> layout, bool current, string hit, string miss)
+    {
+        var parameters = method.ParameterList.Parameters;
+        string name = method.Identifier.Text;
+        string type = method.ReturnType.ToString();
+        string signature = $"public {type} {name}{method.ParameterList}";
+        string cell = Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(label, true);
+        if (current)
+        {
+            layout.Add(new { label, type, storage = "current-with-exact-overflow", slots = 1 });
+            source.AppendLine($$"""
+                private long stamp{{name}}, last{{name}};
+                private {{type}} value{{name}};
+                {{Inline}}
+                {{signature}}
+                {
+                    if ((ulong)month >= {{months}}UL) return Sparse{{name}}(month);
+                    if (stamp{{name}} == Epoch && last{{name}} == month) { {{hit}} return value{{name}}; }
+                    return Fill{{name}}(month);
+                }
+                private {{type}} Fill{{name}}(long month)
+                {
+                    if (stamp{{name}} == -Epoch)
+                    {
+                        if (last{{name}} == month)
+                            throw new InvalidOperationException("Cycle at " + {{cell}} + "/" + month);
+                        // Preserve the active key across indirect out-of-order demand.
+                        return Sparse{{name}}(month);
+                    }
+                    stamp{{name}} = -Epoch;
+                    last{{name}} = month;
+                    {{miss}}
+                    try
+                    {
+                        value{{name}} = Compute{{name}}(month);
+                        stamp{{name}} = Epoch;
+                        return value{{name}};
+                    }
+                    catch { stamp{{name}} = 0; throw; }
+                }
+                """);
+            return;
+        }
+
+        // The small-key row is an injective radix-16 packing only after both
+        // bounds checks. No book-specific limit is imposed on the actual Cell.
+        var keys = parameters.Select(p => p.Identifier.Text).ToArray();
+        string args = string.Join(", ", keys);
+        string bounds = $"(ulong){keys[0]} >= {months}UL";
+        string row = "0L";
+        int width = 1;
+        foreach (var key in keys.Skip(1))
+        {
+            bounds += $" || (ulong){key} >= 16UL";
+            row = $"({row} * 16L + {key})";
+            width *= 16;
+        }
+        string memo = width != 1 ? "MemoF2" : type == "double" ? "MemoF" : "MemoL";
+        string indices = width == 1 ? keys[0] : $"{keys[0]}, {row}";
+        string result = type == "bool" ? "__stored != 0" : "__stored";
+        string store = type == "bool" ? "__value ? 1L : 0L" : "__value";
+        int slots = checked(months * width);
+        layout.Add(new { label, type, storage = "Pilot.Runtime." + memo, slots, width, overflow = "typed-sparse" });
+        string save = $"native{name}.Set({indices}, {store});";
+        if (type != "bool")
+        {
+            string reserved = type == "double"
+                ? "BitConverter.DoubleToInt64Bits(__value) == Pilot.Runtime.MemoF.SENT"
+                : "__value == Pilot.Runtime.MemoL.SENT";
+            save = $"if ({reserved}) guard{name}.SaveReserved(__index, __value); else {save}";
+        }
+        source.AppendLine($$"""
+            private Pilot.Runtime.{{memo}} native{{name}} = new();
+            private readonly DemandGuard<{{type}}> guard{{name}} = new({{slots}});
+            {{Inline}}
+            {{signature}}
+            {
+                if ({{bounds}}) return Sparse{{name}}({{args}});
+                if (guard{{name}}.Epoch == Epoch && native{{name}}.TryGet({{indices}}, out var __stored))
+                { {{hit}} return {{result}}; }
+                return Fill{{name}}({{args}});
+            }
+            private {{type}} Fill{{name}}{{method.ParameterList}}
+            {
+                if (guard{{name}}.Epoch != Epoch)
+                {
+                    native{{name}}.Reset();
+                    guard{{name}}.Reset(Epoch);
+                }
+                int __index = (int)({{keys[0]}} * {{width}}L + {{row}});
+                if (guard{{name}}.TryReservedOrBegin(__index, {{cell}}, out var __value))
+                { {{hit}} return __value; }
+                try
+                {
+                    {{miss}}
+                    __value = Compute{{name}}({{args}});
+                    {{save}}
+                    return __value;
+                }
+                finally { guard{{name}}.End(__index); }
             }
             """);
     }

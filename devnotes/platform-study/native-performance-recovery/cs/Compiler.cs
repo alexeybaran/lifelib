@@ -123,7 +123,7 @@ public static class Compiler
         object plan;
         if (recursive)
         {
-            foreach(var (label,m) in cells) RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache);
+            foreach(var (label,m) in cells) RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache, sizes.GetValueOrDefault(m)==1);
             gen.AppendLine("""
                 public override long Run(int months,Span<double> output,Span<long> diagnostics)
                 {

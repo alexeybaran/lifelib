@@ -4,6 +4,11 @@ import csv
 import json
 from pathlib import Path
 import unittest
+import tempfile
+from unittest.mock import patch
+
+import handover
+from cost_handover import verify_staging,IMPORTS,canonical
 
 import ledger
 from cost_tables import summary,phase,digest
@@ -28,10 +33,23 @@ class Scope(unittest.TestCase):
     def test_phase(self):
         self.assertEqual(phase('cs/RecursiveEmitter.cs','E4',125),'compiler')
         self.assertEqual(phase('cs/Runtime.cs','E4',54),'runtime')
-        self.assertEqual(phase('jl/NativeCells.jl','E4',227),'compiler')
+        self.assertEqual(phase('jl/NativeCells.jl','E4',227),'runtime')
+        self.assertEqual(phase('jl/NativeCells.jl','E4',339),'compiler')
+        self.assertEqual(phase('jl/loop.jl','E5',325),'runtime')
+        self.assertEqual(phase('jl/loop.jl','E5',457),'compiler')
+        self.assertEqual(phase('kit/pilot/julia/src/Cells.jl','E4',482),'compiler')
+        self.assertEqual(phase('cs/HandoverSchedule.cs','E5',145),'compiler')
         self.assertEqual(phase('jl/NativeCells.jl','E4',112),'runtime')
         self.assertEqual(phase('kit/gather_gen.py','E4',17),'compiler')
         self.assertEqual(phase('gpu-pilot/backends/cpp/pyrt.h','E6',1),'runtime')
+
+    def test_marker(self):
+        spec=[(1,'E8'),('bool handover =','E3')]
+        self.assertEqual(list(ledger.split_ranges('sample',['// setup','', '  bool handover = true'],spec)),
+                         [(1,'E8'),(3,'E3')])
+        for bad in ([],['bool handover = true','bool handover = false']):
+            with self.assertRaises(ValueError):
+                list(ledger.split_ranges('sample',bad,spec))
 
     def test_joint(self):
         def unit(route,n):
@@ -52,6 +70,23 @@ class Scope(unittest.TestCase):
         self.assertEqual(len(paths),5)
         self.assertIn('kit/pilot/incumbent/src/gather_gen.py',paths)
 
+    def test_staged_imports(self):
+        def stage():
+            with tempfile.TemporaryDirectory() as work:
+                return verify_staging(ledger.STUDY,Path(work))
+        copies=stage()
+        self.assertEqual(copies,stage())
+        self.assertEqual(set(copies),{canonical(spec) for _,spec,_ in IMPORTS.values()})
+        self.assertEqual(len(copies),4)
+        actual=handover.stage
+        def tamper(lang,path):
+            actual(lang,path)
+            if lang=='jl':
+                with (path/'NativeCells.jl').open('a') as stream:
+                    stream.write('injected = true')
+        with patch.object(handover,'stage',tamper), self.assertRaisesRegex(ValueError,'different staged source'):
+            stage()
+
     def test_snapshot(self):
         root=Path(__file__).resolve().parent
         with (root/'spans.csv').open() as stream:
@@ -61,6 +96,13 @@ class Scope(unittest.TestCase):
                 row[field]=int(row[field])
         data=json.loads((root/'cost_totals.json').read_text())
         self.assertEqual(digest(rows),data['sources'])
+        imports=[r for r in rows if r['provenance']=='handover']
+        self.assertEqual({r['origin'] for r in imports},{canonical(spec) for _,spec,_ in IMPORTS.values()})
+        with (root/'cost_dependencies.csv').open() as stream:
+            charged=[r for r in csv.DictReader(stream) if r['status']=='charged at origin']
+        self.assertEqual(len(charged),4)
+        self.assertEqual({r['sha256'] for r in charged},{r['sha256'] for r in imports})
+        self.assertEqual({r['route'] for r in rows if r['origin'].endswith('/handover.py')},{'C','J','CJ'})
         self.assertEqual(summary(rows),data['groups'])
         self.assertFalse(data['qualified'])
         self.assertNotEqual(digest(rows[:-1]),data['sources'])

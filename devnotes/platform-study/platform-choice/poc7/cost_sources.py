@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from cost_handover import IMPORTS
 
 HERE=Path(__file__).resolve().parent
 FREEZE=json.loads((HERE/'freeze.json').read_text())
@@ -65,6 +66,7 @@ def extra_sources(study):
 def dependencies(study,dest):
     """Report separate sensitivity bounds. No guessed owner enters the audited total."""
     rows=[]
+    included={spec[2]:stage for stage,(_,spec,_) in IMPORTS.items()}
     for item in csv.DictReader((dest/'runtime.csv').read_text().splitlines()):
         repo,revision=(Path(os.environ['KIT']),FREEZE['toolkit']) if item['path'].startswith('pilot/') else (study,FREEZE['base'])
         name=item['path'] if item['path'].startswith('pilot/') else 'devnotes/platform-study/'+item['path']
@@ -72,7 +74,9 @@ def dependencies(study,dest):
         if hashlib.sha256(data).hexdigest()!=item['sha256'] or revision!=item['revision']:
             raise ValueError('stale runtime receipt '+name)
         rows.append((item['route'],'kit' if repo!=study else 'lifelib',revision,name,item['sha256'],
-                     len(data),len(data.splitlines()),'historical release only','trace loaded runtime before retaining'))
+                     len(data),len(data.splitlines()),
+                     'charged at origin' if name in included else 'historical release only',
+                     'included as '+included[name] if name in included else 'trace loaded runtime before retaining'))
     if len({r[3] for r in rows})!=8:
         raise ValueError('missing or duplicate historical runtime')
     # Never infer public-package ownership from the name of a project fork.

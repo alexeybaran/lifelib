@@ -95,3 +95,32 @@ public sealed class SparseMemo<K, V> where K : struct
     public void Set(K key, V value) => entries[key] = (true, value);
     public void Cancel(K key) => entries.Remove(key);
 }
+
+// Only the miss path touches this side table. Pilot.Runtime.MemoF/MemoL
+// reserve a NaN payload and Int64.MinValue, both legal native return values.
+// Preserve such results without misreporting a hit on an uncomputed entry.
+// Like the pilot caches, an instance is owned by a single projection worker.
+public sealed class DemandGuard<T>(int slots) where T : struct
+{
+    private readonly bool[] active = new bool[slots];
+    private Dictionary<int,T>? reserved;
+    public long Epoch { get; private set; }
+
+    public void Reset(long epoch)
+    {
+        reserved?.Clear();
+        Epoch = epoch;
+    }
+
+    public bool TryReservedOrBegin(int slot, string cell, out T value)
+    {
+        if (reserved is not null && reserved.TryGetValue(slot, out value)) return true;
+        if (active[slot]) throw new InvalidOperationException($"Cycle at {cell}/{slot}");
+        active[slot] = true;
+        value = default;
+        return false;
+    }
+
+    public void SaveReserved(int slot, T value) => (reserved ??= new())[slot] = value;
+    public void End(int slot) => active[slot] = false;
+}

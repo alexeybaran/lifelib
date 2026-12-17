@@ -1,0 +1,59 @@
+"""Inject only model-independent source from immutable handover revisions."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE=Path(__file__).resolve().parent
+STUDY=HERE.parents[1]
+KIT=json.loads((HERE/'freeze.json').read_text())['toolkit']
+LOOP='0925d0bcbf2df6463226c3f0ef8d5129e7c94c1c'
+CS={'GapR.cs':(STUDY,LOOP,'devnotes/platform-study/gpu-pilot/backends/dotnet/src/R.cs'),
+    'Toolkit.cs':(None,KIT,'pilot/dotnet/src/Runtime/Runtime.cs'),
+    'Util.cs':(None,KIT,'pilot/dotnet/src/Runtime/Util.cs')}
+JL=(None,KIT,'pilot/julia/src/Cells.jl')
+
+
+def source(repo,pin,name):
+    return subprocess.check_output(['git','-C',str(repo or os.environ['KIT']),'show',pin+':'+name])
+
+
+def stage(lang,dest):
+    records=[]
+    def load(spec):
+        data=source(*spec)
+        records.append(dict(path=spec[2],revision=spec[1],sha256=hashlib.sha256(data).hexdigest()))
+        return data
+    if lang=='cs':
+        for name,spec in CS.items():
+            (dest/name).write_bytes(load(spec))
+    elif lang=='jl':
+        file=dest/'NativeCells.jl'
+        text=file.read_bytes()
+        marker=b'# POC7_PILOT_CELLS'
+        if text.count(marker)!=1:
+            raise ValueError('missing or ambiguous PilotCore insertion point')
+        file.write_bytes(text.replace(marker,load(JL)))
+        main=dest/'main.jl'
+        body=main.read_text()
+        # A worker owns one contiguous slice. The assignment sink preserves
+        # policy order and drops only contributions from zero padding.
+        anchor='function cyclic!(f, workers, months, q, n, policies)'
+        sink=(HERE/'j_experiment_sum.jl').read_text()
+        for old,new in ((anchor,sink+'\n'+anchor),
+                        ('values = zeros(months, q, 1)','values = WorkerTotals(partials, worker)'),
+                        ('            fill!(values, 0.0)\n',''),
+                        ('            @views partials[:, :, worker] .+= values[:, :, 1]\n','')):
+            if body.count(old)!=1:
+                raise ValueError('Julia reduction anchor changed '+old)
+            body=body.replace(old,new)
+        main.write_text('const POC7_HANDOVER = true\n'+body)
+    else:
+        raise ValueError(lang)
+    (dest/'handover.json').write_text(json.dumps(records,indent=2)+'\n')
+
+
+if __name__=='__main__':
+    stage(sys.argv[1],Path(sys.argv[2]))

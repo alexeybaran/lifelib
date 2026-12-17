@@ -22,7 +22,9 @@ function profile_case(m, f, make_policy, months, q, rows, policies, output, mode
         isempty(m.SCHEDULE_PLAN) && error("empty profile graph")
         getfield(m, Symbol(:scheduled_step_, isnothing(step) ? 1 : step))
     end
-    signature = (typeof(policy), Int)
+    # Handover steps take typed current values in addition to the worker and month.
+    extra = mode == "cpu" ? Base.unwrap_unionall(only(methods(cell)).sig).parameters[4:end] : ()
+    signature = (typeof(policy), Int, extra...)
     open(joinpath(output, "native-cell.llvm"), "w") do io
         code_llvm(io, cell, signature; debuginfo=:none, optimize=true)
     end

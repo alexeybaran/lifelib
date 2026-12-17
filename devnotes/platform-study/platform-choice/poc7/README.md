@@ -104,3 +104,20 @@ python check_evidence.py
 The Julia probe stages and validates a separate benchmark-width worker. It checks two cycles of the input book and estimates the cost of a full run before scheduling one. Exit 2 flags an estimate over 600 seconds. The candidate invocation itself has a ten-minute timeout. A small probe cannot qualify a workload. The raw before and after probes and full follow-up are in evidence/j-key-*.jsonl.
 
 See [independent.md](independent.md), [lifecycle.md](lifecycle.md), [CS-GAP.md](CS-GAP.md), [p_experiment.md](p_experiment.md) and [j_experiment.md](j_experiment.md) for additional replay commands. The corresponding runner stages are independent, lifecycle, cs-gap, experiment-p and experiment-j. Each timing experiment needs the host to itself.
+
+## Native handover integration
+
+Use the original RUN for the checked workers, inputs and controls. The native prefix redirects every writable candidate path to a separate native-handover directory. It stages the pinned generic C# memo types, Backend.R and Julia Cells module. Only the original control branch reads prepared plans. The C# worker derives its calls from Roslyn symbols. The Julia worker uses the model's parsed methods and typed keys. In traced Julia recursion, internal leaf calls remain memoized to make repeated queries visible. Those counts do not measure production misses.
+
+```bash
+./replay.sh native-check
+./replay.sh native verify --route C --route J --case myga-base --case myga-transfer
+./replay.sh native compare prepare --route C --case myga-base --case myga-transfer
+./replay.sh native compare prepare --route J --case myga-base --case myga-transfer
+./replay.sh native compare measure --route C --case myga-transfer --workers 1 --blocks 2
+./replay.sh native compare measure --route J --case myga-transfer --workers 1 --blocks 2
+```
+
+Preparation replaces the staged C# driver. Prepare all intended cases together and measure them under that same build. Timing compares the newly validated worker to the prevalidated H in RUN. Each comparison records both artifacts, exact input revision, native dependencies, pass observations, counters and failure details under native-handover/migration-*.jsonl. Replaying a checked projection in the C# hot loop is a failed fast-path diagnostic. The targeted blocks carry no confirmation credit. Keep results from different builds separate.
+
+The prior checked worker snapshot and original timing prefix are preserved in commit 7ac929bd. The original signed-zero and floating-key issue is documented in [recursive_probe.md](recursive_probe.md). It affects reuse of the checked cache on those additional inputs. The opt-in handover converter uses exact bit keys.

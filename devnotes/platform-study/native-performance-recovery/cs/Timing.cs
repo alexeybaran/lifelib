@@ -6,6 +6,15 @@ namespace NativeStudy;
 
 static class Timing
 {
+    // Read optional counters outside every timed region.
+    public static object? Handover(object worker)
+    {
+        object? Read(string field) => worker.GetType().GetField(field)?.GetValue(worker);
+        if (Read("HandoverRuns") is not long runs) return null;
+        return new { runs, fallbacks=Read("HandoverFallbacks"), ticks=Read("HandoverFallbackTicks"),
+                     reason=Read("HandoverReason") };
+    }
+
     public static int Run(string data,string root,string[] args)
     {
         string label=args[0],mode=args[1],output=args[4];
@@ -72,7 +81,7 @@ static class Timing
         if(!sums[0].All(double.IsFinite)) throw new InvalidDataException("nonfinite");
         var packed=MemoryMarshal.AsBytes(sums[0].AsSpan()).ToArray();
         File.WriteAllBytes(output,packed);
-        Console.WriteLine(Json(new{runs_s=seconds,warm_run_s=seconds.Min(),warmup_s,flags=0,
+        Console.WriteLine(Json(new{handover=workers.Select(Handover).ToArray(),runs_s=seconds,warm_run_s=seconds.Min(),warmup_s,flags=0,
             image=Hash(File.ReadAllBytes(path+"/Policy.dll")),plan=Hash(File.ReadAllBytes(path+"/plan.json")),
             server_gc=System.Runtime.GCSettings.IsServerGC,short_reduction=shortReduction,label,mode,n,threads,
             mvid=workers[0].GetType().Module.ModuleVersionId,output=Hash(packed),columns=full/book.Months,full,length,discrete}));

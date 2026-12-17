@@ -24,6 +24,9 @@ def stage_cs(root):
     shutil.copytree(P5/'cs',dest)
     for name in ('native-study','verified','round2'):
         (base/name).symlink_to(STUDY/name)
+    if os.environ.get('POC7_HANDOVER')=='1':
+        from cs_gap_emit import VECTOR_REDUCTION
+        change(dest/'Timing.cs','for(int i=0;i<length;i++) total[i]+=values[i];',VECTOR_REDUCTION)
     change(dest/'Timing.cs','var seconds=Enumerable.Range(0, mode=="recursive"?3:1).Select(_=>Pass()).ToArray();',
            '''var reference=(double[])sums[0].Clone();
         var seconds=new double[3];
@@ -33,7 +36,7 @@ def stage_cs(root):
             if (!sums[0].AsSpan().SequenceEqual(reference))
                 throw new InvalidDataException("unstable pass");
         }''')
-    env=dict(os.environ,HOME=str(root/'dotnet-home'),POC5_OUT=str(base),POC4_BOOKS=str(root/'books'))
+    env=dict(os.environ,POC7_STAGE=str(Path(__file__).with_name('handover.py')),HOME=str(root/'dotnet-home'),POC5_OUT=str(base),POC4_BOOKS=str(root/'books'))
     controls.invoke(['bash',dest/'replay.sh','build-driver'],base/'log',env=env)
 
 

@@ -87,7 +87,7 @@ foreach(var name in cases)
                     File.WriteAllBytes($"{dir}/{file}.bin",bytes);
                     return Hash(bytes);
                 }
-                Console.WriteLine(Json(new{mode,key,method=worker.GetType().GetMethod("Run")!.ToString(),
+                Console.WriteLine(Json(new{mode,key,handover=Timing.Handover(worker),method=worker.GetType().GetMethod("Run")!.ToString(),
                     mvid=worker.GetType().Module.ModuleVersionId,source=sourceHash,
                     plan=Hash(File.ReadAllBytes($"{folder}/plan.json")),image=Hash(File.ReadAllBytes($"{folder}/Policy.dll")),
                     formulas=Hash(File.ReadAllBytes($"{folder}/Formulas.cs")),generated=Hash(File.ReadAllBytes($"{folder}/Generated.cs")),values=Save("values",values),discrete=Save("discrete",discrete),

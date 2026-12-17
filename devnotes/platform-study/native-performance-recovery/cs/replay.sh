@@ -21,6 +21,10 @@ work=$(mktemp -d "${CS_SCRATCH:-$out}/stage.XXXXXXXX")
 mkdir -p "$work"/{books,bin,home}
 sha256sum ./*.cs ./*.csproj replay.sh isolated.sh models/*.cs ../../native-study/cs/InputBook.cs > "$work/source.sha256"
 cp ./*.cs Trial.csproj "$work/"
+if [[ ${POC7_HANDOVER:-0} == 1 ]]; then
+    python "${POC7_STAGE:-../../platform-choice/poc7/handover.py}" cs "$work"
+    cp "$work/handover.json" "$out/"
+fi
 cp ../../native-study/cs/InputBook.cs "$work/"
 cp models/*.cs ../../native-study/fixtures/*.json ../../verified/contract.json "$work/"
 for item in va:va myga:myga ulsg:unseen 3:3 4:4 h2:h2 override:override; do

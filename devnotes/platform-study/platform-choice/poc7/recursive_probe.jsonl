@@ -1,0 +1,25 @@
+{"path":"probe.cs","recursive":true,"source":"21B767285FE31C4FDA1AE180E182CA69FA18DB04BD35F014E98C7977FD631369","plan":"6CA6401AE37D75767FCD1A444B3BF66ECCE523D7604AFADFF02177E820E0331F","image":"3C12BC9DD62109F33E814DD386E41F428314FD0D9170E1D70577F2BEC5CE1459","bind":3.5966037,"analysis":0.06977239999999973,"generation":0.10542760000000007,"emit":1.8533201,"reachable":5,"edges":4}
+{"test":"generated cache layout","passed":true}
+{"test":"lazy branch and out-of-order current","passed":true}
+{"test":"MemoL sentinel","passed":true}
+{"test":"MemoF sentinel","passed":true}
+{"test":"signed zero","passed":true}
+{"test":"NaN payloads","passed":true}
+{"test":"tuple floating key","passed":true}
+{"test":"exact tuple overflow","passed":true}
+{"test":"integer extremes","passed":true}
+{"test":"cycle cancellation 1","passed":true}
+{"test":"cycle cancellation 2","passed":true}
+{"test":"exception retry","passed":true}
+{"test":"policy invalidation","passed":true}
+{"test":"epoch overflow leaves policy unchanged","passed":true}
+{"path":"probe.cs","recursive":true,"source":"21B767285FE31C4FDA1AE180E182CA69FA18DB04BD35F014E98C7977FD631369","plan":"C29758594DA5EABA816288F82735D657CE98A82DEE664CB662503AFF2F17EC97","image":"6843233E58686114BA888726CA6E44B5D5190E033F4F36E8AA131C1730FC5851","bind":0.1561729,"analysis":0.0020383999999999958,"generation":0.010883399999999988,"emit":0.7508471000000001,"reachable":5,"edges":4}
+{"baseline":"dense","signedZero":false,"payloads":false,"tuple":false,"qualified":false}
+{"path":"probe.cs","recursive":true,"source":"21B767285FE31C4FDA1AE180E182CA69FA18DB04BD35F014E98C7977FD631369","plan":"C29758594DA5EABA816288F82735D657CE98A82DEE664CB662503AFF2F17EC97","image":"2E9D26C275A93F180A2EA0FD509A41DD707DCFAE9E9A1F8D59152354AE65FAF9","bind":0.0641555,"analysis":0.0016185999999999978,"generation":0.006487999999999994,"emit":0.6152243000000001,"reachable":5,"edges":4}
+{"baseline":"column","signedZero":false,"payloads":false,"tuple":false,"qualified":false}
+{"path":"probe.cs","recursive":true,"source":"21B767285FE31C4FDA1AE180E182CA69FA18DB04BD35F014E98C7977FD631369","plan":"821291EAEF26EB0E7B0E7F325D0DCF572A8A5C64DB9214D513D1F39F474437C1","image":"58B0149FFB3B23E1DF77AFD646E4529CFF57065627B8635EABA773A5126688FF","bind":0.0903111,"analysis":0.002724399999999988,"generation":0.019737900000000003,"emit":0.7879039999999999,"reachable":5,"edges":4}
+{"baseline":"mono","signedZero":false,"payloads":false,"tuple":false,"qualified":false}
+{"path":"probe.cs","recursive":true,"source":"21B767285FE31C4FDA1AE180E182CA69FA18DB04BD35F014E98C7977FD631369","plan":"D0547DD952CCB65CEA272CF65105E1DE28490798CEB27CF9C2B92F41A84B6D1B","image":"5B0F456DDB9803BEAD80C6DEABB9D9C0A2B9FA16F1C27399C193F5197B9AD80A","bind":0.1060699,"analysis":0.0013849000000000083,"generation":0.021994100000000003,"emit":0.3359525,"reachable":5,"edges":4}
+{"baseline":"sparse","signedZero":false,"payloads":false,"tuple":false,"qualified":false}
+{"path":"probe.cs","recursive":true,"source":"21B767285FE31C4FDA1AE180E182CA69FA18DB04BD35F014E98C7977FD631369","plan":"B1C4F38B3F001AE4283B6BED6CC7D0CF52B59137BE8D6398606772042EBFE9AE","image":"8173B80B40D83C5EB5301B10A93ED86E8A084BC80E0361BEFCA1BFB46582079B","bind":0.0731011,"analysis":0.009658,"generation":0.012881299999999998,"emit":0.8625944000000001,"reachable":5,"edges":4}
+{"baseline":"legacy","signedZero":false,"payloads":false,"tuple":false,"qualified":false}

@@ -21,6 +21,7 @@ from ownership import reconcile
 from cost_sources import extra_sources, dependencies, obligations
 from cost_tables import phase, origins, report
 from cost_checks import reductions
+from cost_handover import converter_sources
 
 STUDY=Path(__file__).resolve().parents[2]
 LANGUAGES={'py':tree_sitter_python,'jl':tree_sitter_julia,'cs':tree_sitter_c_sharp,
@@ -32,7 +33,7 @@ def measures(text,lang):
     # Lexical substitutions preserve occupied lines while resolving syntax
     # ambiguities in the census parser. Compilers still receive the original.
     if lang=='jl':
-        text=re.sub(r'(?<!:):(if|elseif|for|while|let|return)\b',r':kw_\1',text)
+        text=re.sub(r'(?<!:):(if|elseif|for|while|let|return|function)\b',r':kw_\1',text)
     if lang=='cs':
         text=text.replace('BinaryExpressionSyntax or && or.', 'BinaryExpressionSyntax expr && expr.')
     if lang=='h':
@@ -93,6 +94,7 @@ def sources():
     def unit(route,file,*ranges):
         return route,file,(STUDY/file).read_text(),ranges,''
     yield from extra_sources(STUDY)
+    yield from converter_sources(STUDY)
     yield unit('PCJ','platform-choice/poc7/revision.py',(1,'E8'))
     yield unit('J','platform-choice/poc7/canonical.jl',(1,'E8'))
     yield unit('P','platform-choice/poc7/bookcheck.py',(1,'E6'))
@@ -107,15 +109,19 @@ def sources():
     yield unit('P',gpu+'backends/cpp/pyrt.h',(1,'E6'))
     yield unit('P',gpu+'backends/cpp/host/pilot.cpp',(1,'E7'),(153,'X'))
     yield unit('C',p5+'cs/Compiler.cs',(1,'E8'),(55,'E1'),(75,'E2'),(80,'E3'),(118,'E4'),(149,'E5'),(156,'E8'))
-    yield unit('C',p5+'cs/RecursiveEmitter.cs',(1,'E4'))
-    yield unit('C',p5+'cs/ScheduledEmitter.cs',(1,'E3'),(40,'E5'),(161,'E3'),(359,'E5'))
+    yield unit('C',p5+'cs/RecursiveEmitter.cs',(1,'E4'),('bool handover = cache','E3'),
+               ('if (toolkit)','E4'),('var keys = parameters.Select','E3'),('layout.Add(new { label, type, storage = "Pilot.Runtime.','E4'))
+    yield unit('C',p5+'cs/ScheduledEmitter.cs',(1,'E3'),('public SyntaxNode PoisonDemandMethods','E5'),
+               ('private Phase Add(','E3'),('private static string Slot(','E5'),
+               ('private bool ExcludesOrdinaryMonth(','E3'),('private SemanticModel Semantic =>','E1'))
     yield unit('C',p5+'cs/Runtime.cs',(1,'E1'),(22,'E4'),(36,'E6'),(48,'E4'))
-    yield unit('C',p5+'cs/Timing.cs',(1,'E7'))
+    yield unit('C',p5+'cs/Timing.cs',(1,'I'),(10,'X'),(18,'E7'),(23,'X'),(26,'E8'),(30,'E6'),(37,'E7'))
     yield unit('C',p5+'cs/Program.cs',(1,'I'),(25,'E6'),(41,'E8'),(66,'E7'))
     yield unit('C','native-study/cs/InputBook.cs',(1,'E6'))
-    yield unit('J',p5+'jl/NativeCells.jl',(1,'E1'),(27,'E2'),(44,'E1'),(112,'E4'),(290,'E1'))
+    yield unit('J',p5+'jl/NativeCells.jl',(1,'E1'),(30,'E2'),(47,'E1'),(115,'E4'),(296,'E3'),(339,'E4'),(453,'E1'))
     yield unit('J',p5+'jl/clock.jl',(1,'E3'))
-    yield unit('J',p5+'jl/loop.jl',(1,'E3'),(21,'E5'),(99,'E3'),(198,'E5'),(262,'E3'),(315,'E5'),(342,'E3'),(388,'E5'))
+    yield unit('J',p5+'jl/loop.jl',(1,'E3'),(21,'E5'),(101,'E3'),(200,'E5'),(264,'E3'),
+               (317,'E5'),(344,'E3'),(392,'E6'),(404,'E5'),(846,'E3'),(888,'E5'))
     yield unit('J',p5+'jl/main.jl',(1,'E6'),(33,'E1'),(41,'E4'),(67,'X'),(100,'E7'),(132,'E8'),(147,'X'),(162,'E8'))
     for product,task in [('myga','myga'),('va','va'),('ulsg','unseen')]:
         path=f'round2/{task}-inputs/formulas.json'
@@ -127,6 +133,18 @@ def sources():
             marker='[Cell(' if route=='C' else '@cells begin'
             first=next(i for i,s in enumerate(text.splitlines(),1) if marker in s)
             yield route,path,text,[(1,'A'),(first,'M')],product
+
+
+def split_ranges(path,lines,ranges):
+    # Markers on changing converter methods keep a new preamble or guard from
+    # moving every later phase. Never guess which of several sites is intended.
+    for start,*rest in ranges:
+        if isinstance(start,str):
+            matches=[i for i,line in enumerate(lines,1) if line.lstrip().startswith(start)]
+            if len(matches)!=1:
+                raise ValueError(f'{path} expected one span boundary at {start}')
+            start=matches[0]
+        yield (start,*rest)
 
 
 def census(dest):
@@ -144,28 +162,32 @@ def census(dest):
         lines=text.splitlines()
         texts[path]=(route,text)
         digest=hashlib.sha256(text.encode()).hexdigest()
-        starts=[start for start,role in ranges]
+        ranges=list(split_ranges(path,lines,ranges))
+        starts=[entry[0] for entry in ranges]
         if starts[0]!=1 or starts!=sorted(set(starts)) or starts[-1]>len(lines):
             raise ValueError('invalid range in '+path)
         marks={}
-        for i,(start,role) in enumerate(ranges):
+        for i,(start,role,*subset) in enumerate(ranges):
+            consumers=route if not subset else subset[0]
+            if not consumers or set(consumers)-set(route) or len(subset)>1:
+                raise ValueError('invalid consumer in '+path)
             end=ranges[i+1][0]-1 if i+1<len(ranges) else len(lines)
             for index in range(start,end+1):
-                marks[index]=role
+                marks[index]=(role,consumers)
         if product and route=='C':
             for index in files[path]:
                 if lines[index-1].lstrip().startswith(('[Cell(', '[FiniteKey(')):
-                    marks[index]='A'
+                    marks[index]=('A',route)
         previous=None
         for index in sorted(files[path]):
-            role=marks[index]
+            role,consumers=marks[index]
             segment=phase(path,role,index)
-            if (role,segment)!=previous:
+            if (role,segment,consumers)!=previous:
                 spans.append(dict(source=path,role=role,first=index,last=index,owner='study',
-                                  routes=route,rules=[path+'#'+role] if role.startswith('E') else []))
-                table.append(dict(route=route,product=product,origin=path,sha256=digest,first=index,last=index,
+                                  routes=consumers,rules=[path+'#'+role] if role.startswith('E') else []))
+                table.append(dict(route=consumers,product=product,origin=path,sha256=digest,first=index,last=index,
                                   component=role,lines=0,sloc=0,tokens=0,phase=segment))
-                previous=role,segment
+                previous=role,segment,consumers
             spans[-1]['last']=index
             table[-1]['last']=index
             table[-1]['lines']+=1

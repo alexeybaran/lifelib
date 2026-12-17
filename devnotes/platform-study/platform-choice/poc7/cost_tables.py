@@ -6,9 +6,11 @@ import json
 from pathlib import Path
 
 from cost_sources import FREEZE,git
+from cost_handover import IMPORTS,canonical
 
 ENGINE={f'E{i}' for i in range(1,9)}
 GROUPS=('P','C','J','PC','PJ','CJ','PCJ')
+PREVIOUS='7ac929bd67b9e9183be3f3d5c828bb5ff69d66ad'
 
 
 def phase(path,role,line):
@@ -17,11 +19,12 @@ def phase(path,role,line):
     if role in {'E1','E2','E3'}:
         return 'compiler'
     if role in {'E4','E5'}:
-        if path.endswith(('/RecursiveEmitter.cs','/ScheduledEmitter.cs','/Compiler.cs',
+        if path.endswith(('/RecursiveEmitter.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
                           '/export_schedule.py','/gen.py','/gather_gen.py','/main.jl')):
             return 'compiler'
-        if ((path.endswith('/NativeCells.jl') and line>=227) or
-                (path.endswith('/loop.jl') and line>=198 and not 322<=line<342)):
+        if ((path.endswith('/NativeCells.jl') and line>=339) or
+                (path.endswith('/Cells.jl') and line>=482) or
+                (path.endswith('/loop.jl') and line>=200 and not (324<=line<344 or 420<=line<426))):
             return 'compiler'
     return 'runtime'
 
@@ -69,8 +72,9 @@ def csv_rows(dest,rows):
 def origins(study,table):
     # Compare complete authoritative files at the entry pin, never staged copies.
     prefix='devnotes/platform-study/'
+    imported={canonical(spec):spec[1] for _,spec,_ in IMPORTS.values()}
     files=sorted({r['origin'].split('#Projection.')[0] for r in table
-                  if not r['origin'].startswith('kit/')})
+                  if not r['origin'].startswith('kit/') and r['origin'] not in imported})
     old={}
     for line in git(study,'ls-tree','--full-tree',FREEZE['base'],'--',
                     *(prefix+f for f in files)).decode().splitlines():
@@ -84,7 +88,10 @@ def origins(study,table):
         descriptions[file]=status
     for row in table:
         origin=row['origin'].split('#Projection.')[0]
-        if origin.startswith('kit/'):
+        if origin in imported:
+            row.update(repository='kit' if origin.startswith('kit/') else 'lifelib',
+                       provenance='handover',pin=imported[origin])
+        elif origin.startswith('kit/'):
             row.update(repository='kit',provenance='imported',pin=FREEZE['toolkit'])
         else:
             row.update(repository='lifelib',provenance=descriptions[origin],pin=FREEZE['base'])
@@ -113,6 +120,27 @@ def report(dest,table,dependencies,rules):
     for r in GROUPS[3:]:
         c=totals[r]
         lines.append(f"| {r} | {c['E']:,} | {c['E+A+I']:,} | {c['with_model']:,} |")
+    prior=git(Path(__file__).parent,'show',PREVIOUS+':devnotes/platform-study/platform-choice/poc7/cost_totals.json')
+    old=json.loads(prior)['groups']
+    lines+=['','### Earlier development snapshot at '+PREVIOUS[:8],'',
+            '| Measure | P | C | J |','|---|---:|---:|---:|']
+    for label,key in [('Engine E','E'),('Compiler','compiler'),('Runtime','runtime'),
+                      ('E + A + I','E+A+I'),('Including M','with_model')]:
+        lines.append('| '+label+' | '+' | '.join(f'{old[r][key]:,}' for r in 'PCJ')+' |')
+    lines+=['| Change in measured E | '+' | '.join(f"{totals[r]['E']-old[r]['E']:+,}" for r in 'PCJ')+' |',
+            '', 'Changes combine new code and changes in coverage. None counts as a verified saving.',
+            '', '### Staged handover source included above','',
+            '| Staged name | Route | E | I | X | Pinned source |','|---|---|---:|---:|---:|---|']
+    for staged,(route,spec,_) in IMPORTS.items():
+        name=canonical(spec)
+        rows=[r for r in table if r['origin']==name]
+        if not rows or any(r['pin']!=spec[1] or r['route']!=route for r in rows):
+            raise ValueError('missing or stale charged import '+name)
+        counts=Counter()
+        for row in rows:
+            key=row['component']
+            counts['E' if key in ENGINE else key]+=row['sloc']
+        lines.append(f"| {staged} | {route} | {counts['E']} | {counts['I']} | {counts['X']} | {name} @ {spec[1][:8]} |")
     lines+=['','| Unsettled files | P | C | J |','|---|---:|---:|---:|']
     for label,status in [('Fork and cache specifications','ownership pending'),
                          ('Historical release dependencies','historical release only')]:
@@ -129,7 +157,8 @@ def report(dest,table,dependencies,rules):
     (dest/'cost_summary.md').write_text('\n'.join(lines)+'\n')
     (dest/'cost_totals.json').write_text(json.dumps(dict(
         qualified=False,sources=digest(table),dependencies=digest(dependencies),groups=totals,
-        rules=digest(rules),reviewed_obligations=reviewed),
+        rules=digest(rules),reviewed_obligations=reviewed,
+        previous=dict(commit=PREVIOUS,sha256=hashlib.sha256(prior).hexdigest())),
         sort_keys=True,indent=2)+'\n')
     ranking=[]
     for route in 'PCJ':

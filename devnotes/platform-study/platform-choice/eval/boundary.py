@@ -74,7 +74,11 @@ def native(root,w,lang,case):
         edited=w/'edited.jl'
         env['POC5_JULIA_EDIT']=str(edited)
         report=w/'report'
-        cmd=['bash',P5/'jl/replay.sh','verify','amount2-2','recursive',report]
+        engine=P5
+        if env.get('POC7_HANDOVER')=='1':
+            subprocess.run(['bash',HERE/'jl/stage.sh',w/'tree'],env=env,check=True)
+            engine=w/'tree/native-performance-recovery'
+        cmd=['bash',engine/'jl/replay.sh','verify','amount2-2','recursive',report]
         if case=='width10':
             cmd.append(w/'data')
     edited.write_text(source)

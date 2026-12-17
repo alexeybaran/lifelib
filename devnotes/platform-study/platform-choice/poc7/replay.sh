@@ -13,6 +13,23 @@ export POC5_HOME=$RUN POC5_OUT=$RUN/native POC4_HOME=$RUN/p4 POC4_GOLD=$RUN/gold
 export POC4_BOOKS=$RUN/books POC5_BOOKS=$RUN/books POC5_JULIA_SCRATCH=$RUN/stages
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 unset CS_REUSE_DRIVER CS_EDIT CS_BOOK CS_REUSE CS_CACHE P6_RELEASE P6_BASELINE POC5_JULIA_EDIT
+if [[ $action == native ]]; then
+    export POC7_HANDOVER=1 CS_HANDOVER=1 CS_SCHEDULE=handover
+    export POC7_STAGE="$here/handover.py"
+    export RUN="$RUN/native-handover"
+    mkdir -p "$RUN"
+    for input in gold books; do
+        # References are inputs here. Never regenerate through a shared symlink.
+        if [[ -L $RUN/$input && ( ${1:-all} == all || ${1:-all} == reference ) ]]; then
+            echo "Refusing to overwrite shared $input via $RUN/$input" >&2
+            exit 2
+        fi
+        if [[ ! -e $RUN/$input && -d $RUN/../$input ]]; then
+            cp -a --reflink=auto "$RUN/../$input" "$RUN/$input"
+        fi
+    done
+    exec bash "$here/replay.sh" "$@"
+fi
 case "$action" in
   preflight)
     git merge-base --is-ancestor "$(jq -r .base "$here/freeze.json")" HEAD
@@ -50,6 +67,8 @@ case "$action" in
     python "$here/audit_history.py"
     python "$here/audit.py" "$RUN"
     python "$here/ledger.py" "$RUN" ;;
+  compare) source "$here/runtime.sh"; python "$here/migration.py" "$@" ;;
+  native-check) bash "$here/native_check.sh" ;;
   julia-probe) source "$here/runtime.sh"; python "$here/j_probe.py" "$@" ;;
   development) python "$here/screen_report.py" "$RUN" ;;
   cs-gap) source "$here/runtime.sh"; python "$here/cs_gap.py" "$@" ;;

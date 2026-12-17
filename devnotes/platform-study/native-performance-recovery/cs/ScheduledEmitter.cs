@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace NativeStudy;
 
-internal sealed class ScheduledEmitter(SemanticModel semanticModel, InputBook book)
+internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, InputBook book)
 {
     private sealed class Phase(int id, MethodDeclarationSyntax method, long[] keys, bool fullWindow)
     {
@@ -48,13 +48,14 @@ internal sealed class ScheduledEmitter(SemanticModel semanticModel, InputBook bo
 
     private readonly HashSet<MethodDeclarationSyntax> helpers = [];
 
-    public object Append(StringBuilder source, Dictionary<string, MethodDeclarationSyntax> cells,
+    private object AppendChecked(StringBuilder source, Dictionary<string, MethodDeclarationSyntax> cells,
         (string Cell, long[] Arguments)[] roots, int continuous)
     {
         if (!IsDirect(cells["proj_len"]) || !IsDirect(cells["point_id"]))
             throw Refuse(cells["proj_len"], "projection length and point ID must have acyclic native implementations");
         var outputs = roots.Select(root => Add(cells[root.Cell], root.Arguments, ContainsWindow(cells[root.Cell]))).ToArray();
         var plan = Order();
+        if (handover) { ordered = plan; requested = outputs; }
         foreach (var phase in plan) EmitPhase(source, phase, book.Months);
         foreach (var body in helperBodies) source.AppendLine(body.ToFullString());
         foreach (var selector in selectors) source.AppendLine(selector);
@@ -98,6 +99,10 @@ internal sealed class ScheduledEmitter(SemanticModel semanticModel, InputBook bo
                 }
                 """);
         }
+        // An explicitly reported key is demanded even when it disappears
+        // from the active set. Never expose a stale or default scalar instead.
+        foreach (var output in outputs.Where(o => o.Guard.Length > 0).Distinct())
+            source.AppendLine($"if (horizon > 0 && !({output.Guard})) throw new InvalidDataException(\"Absent reported key in {output.Method.Identifier}\");");
         foreach (var ordinal in ordinals.Values)
         {
             int id = ordinal.Id;
@@ -429,7 +434,12 @@ internal sealed class ScheduledEmitter(SemanticModel semanticModel, InputBook bo
 
         public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node)
         {
-            if (plan.Target(node) is not { } method) return base.VisitInvocationExpression(node);
+            if (plan.Target(node) is not { } method)
+            {
+                var visited = base.VisitInvocationExpression(node)!;
+                return plan.handover && plan.BoundPower(node) ?
+                    visited.WithAdditionalAnnotations(new SyntaxAnnotation(PowerSite)) : visited;
+            }
             if (!IsMonthly(method))
             {
                 var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
@@ -450,7 +460,10 @@ internal sealed class ScheduledEmitter(SemanticModel semanticModel, InputBook bo
             if (unknown.Length == 0)
             {
                 var producer = plan.Add(method, keys.Select(key => key!.Value).ToArray(), fullWindow);
-                return SyntaxFactory.ParseExpression(ReadAt(producer, rewrittenTime.ToString())).WithTriviaFrom(node);
+                var read = SyntaxFactory.ParseExpression(ReadAt(producer, rewrittenTime.ToString())).WithTriviaFrom(node);
+                if (plan.handover && within == consumer.Method && (offset.HasValue || semantic.GetSymbolInfo(time).Symbol is ILocalSymbol))
+                    read = read.WithAdditionalAnnotations(new SyntaxAnnotation(offset.HasValue ? FixedRead : DynamicRead, producer.Id.ToString()));
+                return read;
             }
             if (unknown.Length != 1 || plan.Domain(operation.TargetMethod.Parameters[unknown[0] + 1]) is not { } domain)
                 throw Refuse(node, "dynamic non-time key needs a finite declared domain");

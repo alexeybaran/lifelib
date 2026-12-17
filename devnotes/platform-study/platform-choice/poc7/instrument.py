@@ -21,8 +21,8 @@ def instrument(stage):
             outputs[pass]=Hash(bytes.ToArray());
         }
 ''' + source[end:]
-    source = source.replace('new{runs_s=seconds','new{outputs,runs_s=seconds')
-    if 'new{outputs,runs_s=seconds' not in source:
+    source = source.replace('runs_s=seconds','outputs,runs_s=seconds')
+    if 'outputs,runs_s=seconds' not in source:
         raise ValueError('unknown C# timing report')
     julia = jl.read_text().replace('1:(mode == "recursive" ? 3 : 1)','1:3')
     if 'for _ in 1:3]' not in julia or 'first.value == pass.value' not in julia:

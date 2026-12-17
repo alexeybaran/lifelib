@@ -36,12 +36,14 @@ mutable struct ScheduledPolicy{D,A}
     reals::StepBank{Float64}
     integers::StepBank{Int}
     booleans::StepBank{Bool}
+    powers::Vector{Tuple{Float64,Float64,Bool,Float64}}
 end
 
 function ScheduledPolicy(data, assumptions, counts)
     return ScheduledPolicy(data, assumptions, 0, Int32(1),
                            StepBank(Float64, counts[:reals]), StepBank(Int, counts[:integers]),
-                           StepBank(Bool, counts[:booleans]))
+                           StepBank(Bool, counts[:booleans]),
+                           fill((NaN, NaN, false, NaN), get(counts, :powers, 0)))
 end
 
 function reset_schedule!(p::ScheduledPolicy, row)
@@ -385,7 +387,124 @@ function key_guards(roots, anchored, fixed, selected, leaf)
     return init, guards
 end
 
+# The handover caches the last pair at each power site. Keep the exponent
+# dispatch as well as both signed zeros. An exception never fills a site.
+@inline scheduled_power(p, site, x, y) = x ^ y
+@inline function scheduled_power(p, site, x::Float64, y::Union{Int,Float64})
+    b = Float64(y)
+    isfinite(x) && isfinite(b) && b == y || return x ^ y
+    u, v, integral, answer = p.powers[site]
+    if integral != (y isa Int) || !isequal(u, x) || !isequal(v, b)
+        answer = x ^ y
+        p.powers[site] = (x, b, y isa Int, answer)
+    end
+    return answer
+end
+
+function cache_powers!(expr, counts)
+    expr isa Expr || return expr
+    expr.head in (:inert, :quote) && return expr
+    for i in eachindex(expr.args)
+        expr.args[i] = cache_powers!(expr.args[i], counts)
+    end
+    # Leave Julia's literal_pow lowering intact.
+    if Meta.isexpr(expr, :call, 3) && first(expr.args) === :^ && !(expr.args[3] isa Integer)
+        counts[:powers] += 1
+        return :(scheduled_power(p, $(counts[:powers]), $(expr.args[2]), $(expr.args[3])))
+    end
+    return expr
+end
+
+# Native locals carry the typed value and whether this instance completed.
+# A missing or failed value takes the original checked path only if demanded.
+struct TickValue{T}
+    value::T
+    ready::Bool
+end
+schedule_register(id, age) = Symbol("#scheduled_", id, "_", age)
+
+function checked_local(local_name, slot, month, name)
+    index = slot_index(slot, month)
+    :($local_name.ready ? $local_name.value :
+      read_step(p.$(slot.field), $index, $month, p.epoch, $(QuoteNode(name))))
+end
+
+# One handler per group replaces the checked emitter's per-step handlers.
+# On a speculative fault, publish the same error to the ring (and any anchor)
+# and resume at its successor. Completed steps and outputs never run twice.
+function flush_group!(steps, forward, recover)
+    isempty(forward) && return
+    push!(steps, quote
+        resume_at = 0
+        cursor = 0
+        while true
+            try
+                $(forward...)
+                break
+            catch problem
+                problem isa Union{InterruptException,OutOfMemoryError,StackOverflowError} && rethrow()
+                cursor > 0 || rethrow()
+                $(recover...)
+                resume_at = cursor + 1
+                cursor = 0
+            end
+        end
+    end)
+    empty!(forward)
+    empty!(recover)
+end
+
+function native_steps!(initial, steps, phases, stored, ages)
+    # Rotate all ages before any phase. A lagged consumer can precede
+    # its producer in this tick, including across handler groups.
+    groups, forward, recover = Expr[], Expr[], Expr[]
+    for phase in phases
+        (; node, id, result, slot, name, args, delay, tail, activation, stores) = phase
+        current = schedule_register(id, 0)
+        empty = :(TickValue(zero($result), false))
+        for age in get(ages, node, 0):-1:1
+            prev = schedule_register(id, age - 1)
+            push!(initial, :($prev = $empty))
+            push!(steps, :($(schedule_register(id, age)) = $prev))
+        end
+        push!(steps, :($current = $empty))
+        index = slot_index(slot, :t)
+        bank = :(p.$(slot.field))
+        save = node in stored ? quote
+            @inbounds $bank.values[$index] = $current.value
+            @inbounds $bank.months[$index] = t
+            @inbounds $bank.epochs[$index] = p.epoch
+        end : nothing
+        push!(forward, quote
+            t = tick - $delay
+            if resume_at <= $id && 0 <= t < horizon + $tail && $activation
+                cursor = $id
+                $current = TickValue($name(p, t, $(args...)), true)
+                cursor = 0
+                $save
+                $(stores...)
+            end
+        end)
+        push!(recover, quote
+            if cursor == $id
+                t = tick - $delay
+                $bank.failures[$index] = problem
+                $bank.months[$index] = t
+                $bank.epochs[$index] = -p.epoch
+                $(stores...)
+            end
+        end)
+        length(forward) == 16 && flush_group!(groups, forward, recover)
+    end
+    flush_group!(groups, forward, recover)
+    append!(steps, groups)
+end
+
 function scheduled_report(m, continuous, discrete, data, assumptions, months)
+    handover = isdefined(@__MODULE__, :POC7_HANDOVER) && getfield(@__MODULE__, :POC7_HANDOVER) === true
+    identifiers = Dict{Instance,Int}()
+    stored = Set{Instance}()
+    ages = Dict{Instance,Int}()
     defs = copy(m.DEFINITIONS)
     names = [h.args[1].args[1].args[1] for h in m.EDIT_HELPERS]
     edited_helpers = Set{Symbol}(names)
@@ -548,12 +667,13 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         leaves[name] = :(function $method(p::ScheduledPolicy, $(args...))::$(def.result)
             $bound
         end)
+        handover && (leaves[name] = :(@inline $(leaves[name])))
         push!(code.args, leaves[name])
         delete!(active, name)
         return method
     end
 
-    function body(node, visiting)
+    function body(node, visiting, inputs=Tuple{Symbol,Symbol}[])
         def = defs[node.name]
         constants = Dict{Symbol,Any}(all_refs)
         for key in NativeCells.local_names!(Set(def.keys), def.body)
@@ -688,6 +808,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 return :(nothing)
             end
             if checked
+                push!(stored, target)
                 index = rewrite(first(args))
                 state = slots[target]
                 return quote
@@ -700,6 +821,21 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             end
             month = rewrite(first(args))
             slot = slots[target]
+            # Derive register age in execution ticks, not calendar months.
+            # Only exact clock syntax can omit evaluation of the argument.
+            # Generated helpers and selected fanouts retain checked storage.
+            if handover && isempty(nonmonth_stack) && isnothing(selection) &&
+                    (month === :t || month == :(t - 1) || month == :(t - 2)) && offsets[1] == offsets[2]
+                age = limits.delays[node] - limits.delays[target] - offsets[1]
+                if 0 <= age <= 2
+                    local_name = schedule_register(identifiers[target], age)
+                    input = (local_name, consumer.result)
+                    input in inputs || push!(inputs, input)
+                    ages[target] = max(get(ages, target, 0), age)
+                    return checked_local(local_name, slot, month, callee)
+                end
+            end
+            push!(stored, target)
             return :(read_step(p.$(slot.field), $(slot_index(slot, month)),
                                $month, p.epoch, $(QuoteNode(callee))))
         end
@@ -734,7 +870,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     end
     limits = temporal_schedule(graph, roots)
     counts = Dict(field => 0 for field in NativeCells.BANKS)
-    for node in limits.ordered
+    for (id, node) in enumerate(limits.ordered)
+        identifiers[node] = id
         result = defs[node.name].result
         field = NativeCells.BANKS[findfirst(==(result), NativeCells.SCALARS)]
         size = nextpow(2, limits.depth[node] + 1)
@@ -742,21 +879,27 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         counts[field] += size
     end
     for key in sort!(collect(keys(anchored)); by=key -> (key[1].name, key[1].keys, key[2]))
+        push!(stored, key[1])
         field = slots[key[1]].field
         counts[field] += 1
         anchored[key] = (; field, offset=counts[field], length=1)
     end
     initialize_keys, activations = key_guards(roots, anchored, fixed_reads, selected_reads, leaf)
+    phases = NamedTuple[]
+    initial = Expr[]
     steps = Expr[]
     for (id,node) in enumerate(limits.ordered)
         def = defs[node.name]
         slot = slots[node]
         name = Symbol(:scheduled_step_, id)
-        expression, keys = body(node, false)
-        push!(code.args, :(function $name(p::ScheduledPolicy, t::Int)::$(def.result)
+        inputs = Tuple{Symbol,Symbol}[]
+        expression, keys = body(node, false, inputs)
+        parameters = [:($arg::TickValue{$kind}) for (arg,kind) in inputs]
+        method = :(function $name(p::ScheduledPolicy, t::Int, $(parameters...))::$(def.result)
             $(keys...)
             $expression
-        end))
+        end)
+        push!(code.args, handover && !haskey(activations, node) ? :(@inline $method) : method)
         delay = limits.delays[node]
         tail = limits.tail[node]
         activation = get(activations, node, true)
@@ -767,6 +910,11 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 copy_step!(p.$(slot.field), $(slot_index(slot, :t)), $(state.offset))
             end))
         end
+        if handover
+            push!(phases, (; node, id, result=def.result, slot, name, args=first.(inputs),
+                            delay, tail, activation, stores))
+            continue
+        end
         push!(steps, quote
             t = tick - $delay
             if 0 <= t < horizon + $tail && $activation
@@ -775,14 +923,16 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             end
         end)
     end
+    handover && native_steps!(initial, steps, phases, stored, ages)
     for (node,(field,column)) in zip(roots, targets)
         slot = slots[node]
         delay = limits.delays[node]
+        output = handover ? checked_local(schedule_register(identifiers[node], 0), slot, :t, node.name) :
+            :(read_step(p.$(slot.field), $(slot_index(slot, :t)), t, p.epoch, $(QuoteNode(node.name))))
         push!(steps, quote
             t = tick - $delay
             if 0 <= t < horizon
-                @inbounds $field[t + 1, $column, i] = read_step(
-                    p.$(slot.field), $(slot_index(slot, :t)), t, p.epoch, $(QuoteNode(node.name)))
+                @inbounds $field[t + 1, $column, i] = $output
             end
         end)
     end
@@ -795,6 +945,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         0 <= horizon <= size(values, 1) || error("invalid projection length $horizon")
         ids[i] = $point_id(p)
         $(initialize_keys...)
+        $(initial...)
         for tick in 0:(horizon + $flush - 1)
             $(steps...)
         end
@@ -803,6 +954,15 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     plan = [(node, limits.delays[node], limits.tail[node], limits.depth[node], slots[node], graph[node])
             for node in limits.ordered]
     push!(code.args, :(const SCHEDULE_PLAN = $(QuoteNode(plan))))
+    if handover
+        counts[:powers] = 0
+        cache_powers!(code, counts)
+        storage = [(id=phase.id, inputs=length(phase.args), ring=phase.node in stored,
+                    lag=get(ages, phase.node, 0)) for phase in phases]
+        push!(code.args, :(const SCHEDULE_STORAGE = $(QuoteNode(storage))))
+        Core.eval(m, :(const TickValue = $TickValue))
+        Core.eval(m, :(const scheduled_power = $scheduled_power))
+    end
     Core.eval(m, :(const ScheduledPolicy = $ScheduledPolicy))
     Core.eval(m, :(const read_step = $read_step))
     Core.eval(m, :(const compact_mask = $compact_mask))
