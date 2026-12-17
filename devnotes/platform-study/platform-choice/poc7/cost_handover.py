@@ -27,7 +27,7 @@ def canonical(spec):
     return 'kit/'+path if repo is None else path.removeprefix('devnotes/platform-study/')
 
 
-def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,reuse=False,mode=""):
+def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,reuse=False,flush=False,mode=""):
     """Run the actual stage in a fresh directory. Reject omitted or altered source."""
     receipts={}
     for language in ('cs','jl'):
@@ -40,7 +40,7 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
         flag='1' if compact else '0'
         with patch.dict(os.environ,POC7_COMPACT=flag,POC7_PILOT_SPACE=flag,
                         POC7_FULL_MEMO=str(int(memo)),POC7_WIDE=str(int(wide)),
-                        POC7_TURBO=str(int(turbo)),POC7_VA22=str(int(reuse)),POC7_REPORT_MODE=mode):
+                        POC7_TURBO=str(int(turbo)),POC7_VA22=str(int(reuse)),POC7_FLUSH=str(int(flush)),POC7_REPORT_MODE=mode):
             handover.stage(language,tree)
         if language=='cs' and any((tree/file.name).read_bytes()!=file.read_bytes() for file in inputs):
             raise ValueError('different staged source in C# driver')
@@ -79,6 +79,7 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
                         (b'const POC7_WIDE = true',wide),(b'sum(p -> hasproperty(p, :recoveries)',wide),
                         (b'const POC7_TURBO = true',wide and turbo),
                         (b'const POC7_VA22 = true',wide and turbo and reuse),
+                        (b'const POC7_FLUSH = true',wide and turbo and reuse and flush),
                         (b'function split_selectors(',space),
                         (b'const POC7_HANDOVER = true',True),
                         (b'values = WorkerTotals(partials, worker)',True)):
@@ -95,14 +96,15 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
 def converter_sources(study):
     with tempfile.TemporaryDirectory() as work:
         sources=verify_staging(study,Path(work))
+    # Split and prefix are C# options sharing the reuse Julia stage.
     # Inline and compact share a Julia stage. Memo, wide, turbo and reuse have
     # distinct rewrites, including route-specific stages for timed workers.
-    for variant in ('compact','memo','wide','turbo','reuse'):
+    for variant in ('compact','memo','wide','turbo','reuse','fast'):
         for mode in ('','cpu','recursive'):
             with tempfile.TemporaryDirectory() as work:
                 staged=verify_staging(study,Path(work),True,memo=variant=='memo',
-                                      wide=variant in ('wide','turbo','reuse'),
-                                      turbo=variant in ('turbo','reuse'),reuse=variant=='reuse',mode=mode)
+                                      wide=variant in ('wide','turbo','reuse','fast'),
+                                      turbo=variant in ('turbo','reuse','fast'),reuse=variant in ('reuse','fast'),flush=variant=='fast',mode=mode)
                 if sources!=staged:
                     raise ValueError(variant+' stage uses different handover imports')
     yield from sources.values()
@@ -182,7 +184,9 @@ def converter_sources(study):
                ('private static bool InlineReturn(','E5'),('private static int LocalLag(','E3'),('private int CacheHelpers(','E5'),
                ('private bool BoundRate(','E2'),('private const string RateCache','E6'),
                ('private bool BoundPower(','E2'),('public object Append(','E5'),
-               ('private const string PowerCache','E6'),('private void EmitHotLoop(','E5'),
+               ('private static string PowerCache(','E6'),('private sealed class MonthPart(','E3'),
+               ('private void EmitHotLoop(','E5'),('const int partSize =','E3'),
+               ('var clockGuards = new List<','E5'),
                ('var remaining = new int[ordered.Length]','E3'),('int powers = 0','E5'),
                ('var producer = phasesById[int.Parse(before.GetAnnotations(FixedRead)','E3'),
                ('string month = phase.Delay','E5'))

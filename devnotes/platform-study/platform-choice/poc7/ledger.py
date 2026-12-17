@@ -120,7 +120,8 @@ def sources():
                ('layout.Add(new { label, type, storage = "direct-epoch"','E4'),
                ('var keys = parameters.Select','E3'),('layout.Add(new { label, type, storage = "Pilot.Runtime.','E4'))
     yield unit('C',p5+'cs/ScheduledEmitter.cs',(1,'E3'),('public SyntaxNode PoisonDemandMethods','E5'),
-               ('private Phase Add(','E3'),('private static string Slot(','E5'),
+               ('private Phase Add(','E3'),('formula = formula.ReplaceNodes(reads,','E5'),
+               ('VerifyDomainMethod(method, domain.Clock)','E3'),('private static string Slot(','E5'),
                ('private bool ExcludesOrdinaryMonth(','E3'),('private SemanticModel Semantic =>','E1'))
     yield unit('C',p5+'cs/Runtime.cs',(1,'E1'),(22,'E4'),('protected static long Exact','E6'),('public struct Slot<','E4'))
     yield unit('C',p5+'cs/Timing.cs',(1,'I'),(10,'X'),(18,'E7'),(23,'X'),(26,'E8'),(30,'E6'),

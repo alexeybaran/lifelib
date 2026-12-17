@@ -331,7 +331,10 @@ internal sealed partial class ScheduledEmitter
     // One instance per call site and worker, including across Reset. The
     // prepared runtime compares doubles by value. Bypass both signed zeros
     // and the exceptional domain that it flags differently from Math.Pow.
-    private const string PowerCache = """
+    // The zero-initialized key is never a successful entry. A nonzero
+    // stored base means both arguments passed the domain tests and both
+    // are nonzero and finite, so an exact hit can skip those tests.
+    private static string PowerCache(bool fast) => $$"""
         private struct HotPower
         {
             private double a,b,value;
@@ -339,6 +342,7 @@ internal sealed partial class ScheduledEmitter
             [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
             public double Eval(double x,double y)
             {
+                {{(fast ? "if (x == a && y == b && a != 0 && flags == 0) return value;" : "")}}
                 if (!(x > 0) || y == 0 || !double.IsFinite(x) || !double.IsFinite(y)) return Math.Pow(x,y);
                 int errors = 0;
                 var result = Backend.R.PowM(x,y,ref a,ref b,ref value,ref flags,ref errors);
@@ -356,6 +360,87 @@ internal sealed partial class ScheduledEmitter
         public SortedSet<string> Imports { get; } = new(StringComparer.Ordinal);
         public SortedSet<int> Exports { get; } = [];
     }
+
+    // The checked path keeps its original exception slots. On a closed
+    // accelerated graph only marked scalar inputs and speculative scans
+    // can publish a fault. Keep their validity in value types and never
+    // read, clear or write managed exception references on a successful tick.
+    private sealed class FastReaders
+    {
+        private readonly Dictionary<string,string> gates = new(StringComparer.Ordinal);
+        private readonly HashSet<string> calls = new(StringComparer.Ordinal);
+        public readonly StringBuilder Reset = new();
+        public string Gate(Phase phase) => gates.GetValueOrDefault(phase.Guard,phase.Guard);
+
+        public MethodDeclarationSyntax Rewrite(MethodDeclarationSyntax method)
+        {
+            var sites = method.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(call =>
+                call.Expression is IdentifierNameSyntax name && calls.Contains(name.Identifier.ValueText));
+            return method.ReplaceNodes(sites,(_,call) => call.WithExpression(
+                SyntaxFactory.IdentifierName("Fast" + ((IdentifierNameSyntax)call.Expression).Identifier.ValueText)
+                    .WithTriviaFrom(call.Expression)));
+        }
+
+        public FastReaders(ScheduledEmitter plan,StringBuilder source,HashSet<Phase> guarded,HashSet<Phase> scans)
+        {
+            source.AppendLine("private bool fastFault;");
+            Reset.AppendLine("fastFault = false;");
+            foreach (var (axis,id) in plan.activeSets)
+            {
+                long n = axis.Last-axis.First+1;
+                if (n is < 1 or > 64) continue;
+                source.AppendLine($"private ulong hotMask{id};");
+                Reset.AppendLine($"hotMask{id} = 0; for (int bit=0;bit<{n};bit++) if (active{id}[bit]) hotMask{id} |= 1UL << bit;");
+                for (int i=0;i<n;i++) gates[$"active{id}[{i}]"] = $"(hotMask{id} & {1UL << i}UL) != 0";
+            }
+            foreach (var phase in plan.ordered)
+            {
+                calls.Add($"Read{phase.Id}");
+                if (phase.Table) calls.Add($"CheckedRead{phase.Id}");
+                if (guarded.Contains(phase))
+                {
+                    // A zero-history producer can be read only on its own
+                    // tick. A negative stamp cannot match any valid month.
+                    source.AppendLine($"private long failedAt{phase.Id};");
+                    Reset.AppendLine($"failedAt{phase.Id} = -1;");
+                }
+                if (scans.Contains(phase))
+                    source.AppendLine($"private readonly bool[] invalid{phase.Id} = new bool[{plan.ScanCapacity(phase)}];");
+            }
+            for (int i=0;i<plan.selectors.Count;i++) calls.Add($"Select{i}");
+        }
+
+        public void Emit(ScheduledEmitter plan,StringBuilder source,int[] remaining,
+            HashSet<Phase> guarded,HashSet<Phase> scans)
+        {
+            const string inline = "[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]";
+            foreach (var phase in plan.ordered)
+            {
+                int id = phase.Id;
+                if (remaining[id] == 0) continue;
+                string type = phase.Method.ReturnType.ToString();
+                string gate = Gate(phase);
+                string inactive = gate.Length == 0 ? "" : $" || !({gate})";
+                source.AppendLine(inline).AppendLine($"private {type} FastRead{id}(long month) {{");
+                source.AppendLine($"if (month < 0{inactive}) throw new ArgumentOutOfRangeException(nameof(month));");
+                if (guarded.Contains(phase)) source.AppendLine($"if (failedAt{id} == month) fastFault = true;");
+                if (scans.Contains(phase)) source.AppendLine($"if (invalid{id}[month]) fastFault = true;");
+                source.AppendLine($"return {Slot(phase,"month","value")}; }}");
+                if (!phase.Table) continue;
+                source.AppendLine(inline).AppendLine($"private {type} FastCheckedRead{id}(long month,int maxOffset) {{");
+                source.AppendLine($"if (month >= activeHorizon + {phase.Tail} || month > activeMonth + maxOffset) throw new ArgumentOutOfRangeException(nameof(month));");
+                source.AppendLine($"return FastRead{id}(month); }}");
+            }
+            foreach (string text in plan.selectors)
+            {
+                var selector = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(text)!;
+                var fast = Rewrite(selector).WithIdentifier(SyntaxFactory.Identifier("Fast" + selector.Identifier.ValueText));
+                source.AppendLine(inline).AppendLine(fast.ToFullString());
+            }
+        }
+    }
+
+    private int ScanCapacity(Phase phase) => Capacity(phase,book.Months + phase.Tail);
 
     private void EmitHotLoop(StringBuilder source, int continuous)
     {
@@ -418,6 +503,12 @@ internal sealed partial class ScheduledEmitter
             if (phase.Reads.Count > 0 && phase.Reads.All(r => guarded.Contains(r.Phase) && phase.Guard == r.Phase.Guard))
                 guarded.Add(phase);
         var deferred = guarded.Union(scans).ToHashSet();
+        // Lifted helpers can hide reads outside the rewritten methods.
+        // Keep the original readers for those graphs or unsupported faults.
+        FastReaders? fast = finite && Environment.GetEnvironmentVariable("CS_FAST") == "1" &&
+            helperBodies.Count == 0 && leaves.SetEquals(marked) && !requested.Any(deferred.Contains) &&
+            guarded.All(p => !p.Table && p.History == 0)
+            ? new FastReaders(this,source,guarded,scans) : null;
         if (scans.Count > 0)
             source.AppendLine("private readonly Exception pendingRead = new ArgumentOutOfRangeException(\"month\",\"Unproved speculative read\");");
         int powers = 0;
@@ -436,7 +527,8 @@ internal sealed partial class ScheduledEmitter
                 // a demanded fault causes the checked loop to re-evaluate
                 // the original guard, construct the message and throw.
                 formula = formula.ReplaceNodes(formula.DescendantNodes().OfType<ThrowStatementSyntax>(),
-                    (_,node) => SyntaxFactory.ParseStatement("{ deferredFailure = inputFailure; return default; }")
+                    (_,node) => SyntaxFactory.ParseStatement(fast == null ?
+                        "{ deferredFailure = inputFailure; return default; }" : "{ fastFault = true; return default; }")
                         .WithTriviaFrom(node));
             }
             if (keyCalls.Count > 0)
@@ -461,9 +553,10 @@ internal sealed partial class ScheduledEmitter
                     var args = call.ArgumentList.Arguments;
                     string key = args[0].Expression.ToString();
                     string limit = args[1].Expression.ToString();
+                    string failed = fast == null ? $"error{id}[activeMonth] = pendingRead;" : $"invalid{id}[activeMonth] = true;";
                     var guard = SyntaxFactory.ParseStatement(
                         $"if ({key} < 0 || {key} >= activeHorizon + {producer.Tail} || {key} > activeMonth + ({limit})) " +
-                        $"{{ error{id}[activeMonth] = pendingRead; return default; }}");
+                        $"{{ {failed} return default; }}");
                     // This is the identical bound already checked above;
                     // retain Read's key membership and deferred-error logic.
                     if (finite) after = after.WithCondition(SyntaxFactory.ParseExpression($"Read{producer.Id}({key})"));
@@ -549,11 +642,13 @@ internal sealed partial class ScheduledEmitter
             if (phase.Delay != 0) checks.Add($"tick >= {phase.Delay}");
             if (phase.Delay + phase.Tail != tail)
                 checks.Add($"{month} < horizon + {phase.Tail}");
-            if (phase.Guard.Length != 0) checks.Add(phase.Guard);
-            if (checks.Count > 0) AppendGuard(string.Join(" && ",checks),phase.Guard);
+            string membership = fast?.Gate(phase) ?? phase.Guard;
+            if (membership.Length != 0) checks.Add(membership);
+            if (checks.Count > 0) AppendGuard(string.Join(" && ",checks),membership);
             loops.AppendLine("{");
             if (phase.Reads.Any(r => r.Checked)) loops.AppendLine($"activeMonth = {month};");
-            if (scans.Contains(phase)) loops.AppendLine($"error{id}[activeMonth] = null;");
+            if (scans.Contains(phase)) loops.AppendLine(fast == null ?
+                $"error{id}[activeMonth] = null;" : $"invalid{id}[activeMonth] = false;");
             string keys = string.Concat(phase.Keys.Select(key => $", {key}L"));
             string args = string.Concat(inputs.Keys.Select(key => $", hotValue{key}"));
             foreach (var dep in inputs.Values)
@@ -579,6 +674,7 @@ internal sealed partial class ScheduledEmitter
                     return SyntaxFactory.IdentifierName($"policyConstant_{name}").WithTriviaFrom(call);
                 });
             }
+            if (fast != null) lowered = fast.Rewrite(lowered);
             if (!wide || protect || !(turbo && InlineBody(loops,lowered,phase,current,month,clockGuards) ||
                 InlineReturn(loops,lowered,phase,current,month)))
             {
@@ -601,18 +697,21 @@ internal sealed partial class ScheduledEmitter
                 }
             }
             if (guarded.Contains(phase))
-                loops.AppendLine($"{Slot(phase, month, "error")} = deferredFailure; deferredFailure = null;");
+                loops.AppendLine(fast == null ? $"{Slot(phase, month, "error")} = deferredFailure; deferredFailure = null;" :
+                    $"if (fastFault) {{ failedAt{id} = {month}; fastFault = false; }}");
             else if (phase.Reads.Any(r => deferred.Contains(r.Phase)))
-                loops.AppendLine("if (deferredFailure != null) throw deferredFailure;");
+                loops.AppendLine(fast == null ? "if (deferredFailure != null) throw deferredFailure;" :
+                    "if (fastFault) throw new ArgumentException(\"Demanded deferred input\");");
             // Later phases can still discover that this value only has local
             // consumers. Fill the storage decision after lowering every step.
             loops.AppendLine($"/* store {id} */").AppendLine("}");
         }
 
         int outputStart = loops.Length;
+        fast?.Emit(this,source,remaining,guarded,scans);
         if (compact) powers = CacheHelpers(source,powers);
         if (wide) source.AppendLine(RateCache);
-        if (powers>0) source.AppendLine(PowerCache);
+        if (powers>0) source.AppendLine(PowerCache(fast != null));
         var stores = new string[ordered.Length];
         foreach (var phase in ordered)
         {
@@ -643,6 +742,8 @@ internal sealed partial class ScheduledEmitter
             return text;
         }
         source.Append(storage).Append(bodies);
+        var aliases = new Dictionary<string,string>();
+        var stateReset = new StringBuilder();
         if (partition)
         {
             foreach (var root in requested) owners[root.Id].Exports.Add(root.Id);
@@ -653,10 +754,25 @@ internal sealed partial class ScheduledEmitter
                 if (previous[id] > 0) owners[id].Exports.Add(id);
                 if (owners[id].Exports.Contains(id))
                     source.AppendLine($"public {phase.Method.ReturnType} hotValue{id};");
+                // All imports happen before the part publishes any exports.
+                // If no later part consumes yesterday's value, that same
+                // slot is the previous value until this part completes.
+                string first = $"prior{id}_1";
+                if (fast != null && previous[id] == 1 &&
+                    !parts.Any(p => p.Start > owners[id].Start && p.Imports.Contains(first)))
+                {
+                    aliases[first] = $"hotValue{id}";
+                    stateReset.AppendLine($"__monthState.hotValue{id} = default;");
+                    continue;
+                }
                 for (int lag = 1; lag <= previous[id]; lag++)
+                {
                     source.AppendLine($"public {phase.Method.ReturnType} prior{id}_{lag};");
+                    stateReset.AppendLine($"__monthState.prior{id}_{lag} = default;");
+                }
             }
             source.AppendLine("}");
+            if (fast != null) source.AppendLine("private MonthState policyState;");
         }
         foreach (var name in used)
             source.AppendLine($"private {constants[name].ReturnType} policyConstant_{name};");
@@ -671,9 +787,14 @@ internal sealed partial class ScheduledEmitter
         {
             source.AppendLine(signature);
             source.AppendLine("if (checkedDirty) ClearCheckedFailures();");
+            if (fast != null) source.Append(fast.Reset);
             foreach (var name in used)
                 source.AppendLine($"policyConstant_{name} = {constants[name].Identifier.Text}();");
-            if (partition) source.AppendLine("MonthState __monthState = default;");
+            // Current values are published even on inactive phases (their
+            // locals start at default). Only lagged reads cross tick zero.
+            if (partition && fast != null)
+                source.AppendLine("ref MonthState __monthState = ref policyState;").Append(stateReset);
+            else if (partition) source.AppendLine("MonthState __monthState = default;");
             else foreach (var phase in ordered)
                 for (int lag = 1; lag <= previous[phase.Id]; lag++)
                     source.AppendLine($"{phase.Method.ReturnType} prior{phase.Id}_{lag} = default;");
@@ -694,6 +815,7 @@ internal sealed partial class ScheduledEmitter
             for (int lag = previous[id]; lag >= 1; lag--)
             {
                 string prior = $"prior{id}_{lag}";
+                if (aliases.ContainsKey(prior)) continue;
                 if (!partition)
                 {
                     arguments.Append($", ref {prior}");
@@ -750,7 +872,8 @@ internal sealed partial class ScheduledEmitter
                     source.AppendLine($"{prefix}{i}(tick,horizon,ref __monthState);");
                     methods.AppendLine("[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]");
                     methods.AppendLine($"private void {prefix}{i}(long tick,long horizon,ref MonthState __monthState) {{");
-                    foreach (string input in part.Imports) methods.AppendLine($"var {input} = __monthState.{input};");
+                    foreach (string input in part.Imports)
+                        methods.AppendLine($"var {input} = __monthState.{aliases.GetValueOrDefault(input,input)};");
                     methods.Append(Segment(part.Start,end,interior));
                     foreach (int id in part.Exports) methods.AppendLine($"__monthState.hotValue{id} = hotValue{id};");
                     methods.AppendLine("}");

@@ -121,15 +121,22 @@ class Scope(unittest.TestCase):
 
     def test_reuse_registry(self):
         here=Path(__file__).resolve().parent
-        flags=('CS_VA22','POC7_VA22')
+        flags={'CS_FAST':('1',{'fast'}),'POC7_FLUSH':('1',{'fast'}),'CS_VA22':('1',{'reuse','split','prefix','fast'}),
+               'POC7_VA22':('1',{'reuse','split','prefix','fast'}),
+               'CS_PARTITION':('24',{'split','prefix','fast'}),
+               'CS_PREFIX':('1',{'prefix','fast'})}
         trial=(here/'trial.py').read_text().split("identity['options']=",1)[1].split('}',1)[0]
         replay=(here/'replay.sh').read_text().splitlines()
-        for flag in flags:
+        for flag,(value,actions) in flags.items():
             self.assertIn(repr(flag),trial)
             self.assertTrue(any('unset ' in line and flag in line.split() for line in replay))
-            self.assertTrue(any('$action == reuse' in line and flag+'=1' in line for line in replay))
+            setting,=[line for line in replay if 'export ' in line and flag+'='+value in line]
+            for action in ('wide','turbo','reuse','split','prefix','fast'):
+                self.assertEqual('$action == '+action in setting,action in actions,(flag,action))
         for name in ('campaign.py','migration.py','wide_screen.py'):
-            self.assertIn("'reuse-handover'",(here/name).read_text(),name)
+            text=(here/name).read_text()
+            for action in ('reuse','split','prefix','fast'):
+                self.assertIn(repr(action+'-handover'),text,name)
 
     def test_overlay(self):
         import p_experiment
@@ -180,7 +187,7 @@ class Scope(unittest.TestCase):
             ('loop.jl','resume, save = nothing','E5','J'),
             ('handover.py',"if os.environ.get('POC7_FULL_MEMO')",'E4','J'),
             ('handover.py',"if os.environ.get('POC7_WIDE')",'E5','J'),
-            ('migration.py',"if root.name not in ('wide-handover','turbo-handover','reuse-handover')",'E8','P'),
+            ('migration.py',"if root.name not in ('wide-handover',",'E8','P'),
             ('p_wide.py','def turbo_gather(','E1','P'),
             ('p_wide.py','reset=[]','E4','P'),
             ('p_wide.py','slots[i] = slots.pop(i-1)','E7','P'),
@@ -188,6 +195,13 @@ class Scope(unittest.TestCase):
             ('HandoverSchedule.cs','private HashSet<string> EmitPolicyKeys(','E3','C'),
             ('HandoverSchedule.cs','private bool CanMarkInputFailure(','E2','C'),
             ('HandoverSchedule.cs','bool finite = turbo','E5','C'),
+            ('HandoverSchedule.cs','private sealed class MonthPart(','E3','C'),
+            ('HandoverSchedule.cs','bool partition = wide','E3','C'),
+            ('HandoverSchedule.cs','owners[producer].Exports.Add(','E3','C'),
+            ('HandoverSchedule.cs','void EmitParts(bool interior)','E5','C'),
+            ('ScheduledEmitter.cs','if (handover && Environment.GetEnvironmentVariable("CS_PREFIX")','E3','C'),
+            ('ScheduledEmitter.cs','formula = formula.ReplaceNodes(reads,','E5','C'),
+            ('ScheduledEmitter.cs','VerifyDomainMethod(method, domain.Clock)','E3','C'),
             ('loop.jl','function leading_guard(','E3','J'),
             ('loop.jl','function direct_guards(','E3','J'),
             ('loop.jl','validated_inputs = turbo','E3','J'),

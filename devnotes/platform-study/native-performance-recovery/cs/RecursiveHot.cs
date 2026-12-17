@@ -9,7 +9,7 @@ namespace NativeStudy;
 internal sealed partial class ScheduledEmitter
 {
     // Both native paths use the same domain guards around the pinned PowM.
-    internal static string RecursivePowerCache => PowerCache;
+    internal static string RecursivePowerCache => PowerCache(false);
     internal static string RecursiveRateCache => RateCache;
 }
 

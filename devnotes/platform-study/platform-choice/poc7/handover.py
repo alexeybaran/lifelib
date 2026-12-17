@@ -69,6 +69,8 @@ def stage(lang,dest):
         if os.environ.get('POC7_WIDE')=='1':
             if os.environ.get('POC7_TURBO')=='1':
                 if os.environ.get('POC7_VA22')=='1':
+                    if os.environ.get('POC7_FLUSH')=='1':
+                        body='const POC7_FLUSH = true\n'+body
                     body='const POC7_VA22 = true\n'+body
                 body='const POC7_TURBO = true\n'+body
             body='const POC7_WIDE = true\n'+body

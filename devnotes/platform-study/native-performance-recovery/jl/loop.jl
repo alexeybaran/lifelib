@@ -83,6 +83,20 @@ end
     return nothing
 end
 
+# Policy-local values are loaded only on first demand. Failures are never
+# published. A different row, changed book or checked replay starts a fresh
+# epoch. The compact key bound controls storage, not which reads are legal.
+@inline function policy_input(p, f::F, base, key::Int) where F
+    0 <= key < NativeCells.COMPACT_KEY_COUNT || return f(p, key)
+    slot = base + key
+    bank = p.reals
+    if bank.epochs[slot] != p.epoch
+        bank.values[slot] = f(p, key)
+        bank.epochs[slot] = p.epoch
+    end
+    return bank.values[slot]
+end
+
 function copy_step!(bank, source, target)
     @inbounds begin
         bank.months[target] = bank.months[source]
@@ -539,13 +553,14 @@ end
 # order. An output, a checked reader, a lag, or disagreement between readers
 # blocks elision. A zero placeholder is passed only to an unused argument:
 # it cannot be put in a ring, published or inspected by a demanded formula.
-function direct_guards(phases, identifiers, defs, roots, stored, ages, pure)
+function direct_guards(phases, identifiers, defs, roots, stored, ages, pure, finish)
     demand = Dict{Symbol,Int}()
     guards = Dict{Int,Symbol}()
     for phase in Iterators.reverse(phases)
         (; id, node, delay, args, result) = phase
         flag = get(demand, schedule_register(id, 0), 0)
         if 0 < flag < id && delay == 0 && result === :Float64 &&
+                (!finish || phases[flag].tail >= phase.tail) &&
                 node ∉ roots && node ∉ stored && get(ages, node, 0) == 0 && pure(node.name)
             guards[id] = schedule_register(flag, 0)
         else
@@ -563,7 +578,8 @@ end
 # Historical reads retain month/epoch checks. Flush ticks use checked writes
 # because the requested horizon need not cover every speculative tail.
 function compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                        initialize_keys, flush, ages, bindings, guards)
+                        initialize_keys, flush, ages, bindings, guards, finish, tagged)
+    extra = finish ? flush : 0
     direct, checked = Expr[], Expr[]
     seed, rotate, transfer = Expr[], Expr[], Expr[]
     outputs, resumed = Expr[], Expr[]
@@ -580,10 +596,11 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
             delay == 0 && activation === true || error("uncovered register history")
             previous = schedule_register(id, 1)
             push!(seed, :($previous = zero($(phase.result))))
-            push!(rotate, :($previous = $current))
+            push!(rotate, extra > tail ? :(tick < horizon + $tail && ($previous = $current)) :
+                                         :($previous = $current))
             # The checked flush consumes the final in-horizon predecessor.
             # Earlier writes have no reader when only age-one locals are used.
-            if flush > 0 && node ∉ stored
+            if !finish && flush > 0 && node ∉ stored
                 push!(transfer, quote
                     @inbounds $bank.values[$index] = $previous
                     @inbounds $bank.months[$index] = t
@@ -591,7 +608,11 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
                 end)
             end
         end
-        if node in stored
+        if finish && node in stored && node ∉ tagged
+            # Every direct reader has proved its slot. A checked replay
+            # rebuilds all tags and starts from a fresh policy epoch.
+            push!(work.args, :(@inbounds $bank.values[$index] = $current))
+        elseif node in stored
             push!(work.args, quote
                 @inbounds $bank.values[$index] = $current
                 @inbounds $bank.months[$index] = t
@@ -599,9 +620,16 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
                 $(stores...)
             end)
         end
-        # The primitive kernel runs only for tick < horizon. Tails are
-        # nonnegative, so only the lower limit and key mask remain.
-        if delay == 0 && activation === true
+        # Extra ticks obey the same shifted time window as checked writes.
+        # The upper bound is redundant if this phase ends at the last tick.
+        if extra > delay + tail
+            push!(direct, quote
+                t = tick - $delay
+                if 0 <= t < horizon + $tail && $activation
+                    $work
+                end
+            end)
+        elseif delay == 0 && activation === true
             push!(direct, :(t = tick), work)
         else
             push!(direct, quote
@@ -631,9 +659,10 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
         id = identifiers[node]
         current = schedule_register(id, 0)
         delay = phases[id].delay
+        publish = extra > delay ? :(0 <= t < horizon) : :(t >= 0)
         push!(outputs, quote
             t = tick - $delay
-            if t >= 0
+            if $publish
                 @inbounds $field[t+1, $column, i] = $current
             end
         end)
@@ -649,7 +678,7 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
         @noinline function compact_run!(p::ScheduledPolicy, values, discrete, i, horizon, $(masks...))
             $(seed...)
             $(bindings...)
-            for tick in 0:horizon-1
+            for tick in 0:$(extra == 0 ? :(horizon-1) : :(horizon + $extra - 1))
                 $(direct...)
                 $(rotate...)
                 p.committed = -1
@@ -686,7 +715,7 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
             p.recoveries += 1
             return checked_ticks!(p, values, discrete, i, horizon, 0, $(masks...))
         end
-        if $flush > 0
+        if $(finish ? 0 : flush) > 0
             checked_ticks!(p, values, discrete, i, horizon, horizon, $(masks...))
         end
     end
@@ -697,6 +726,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     wide = handover && isdefined(@__MODULE__, :POC7_WIDE) && getfield(@__MODULE__, :POC7_WIDE) === true
     turbo = wide && isdefined(@__MODULE__, :POC7_TURBO) && getfield(@__MODULE__, :POC7_TURBO) === true
     validated_inputs = turbo && isdefined(@__MODULE__, :POC7_VA22) && getfield(@__MODULE__, :POC7_VA22) === true
+    finish = validated_inputs && isdefined(@__MODULE__, :POC7_FLUSH) && getfield(@__MODULE__, :POC7_FLUSH) === true
+    tagged = Set{Instance}()
     hoist_math = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_MATH) || getfield(@__MODULE__, :POC7_TURBO_MATH))
     short_lags = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_LAGS) || getfield(@__MODULE__, :POC7_TURBO_LAGS))
     compact = false
@@ -923,6 +954,26 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         any(isnothing, costs) && return nothing
         return op in (:^, :exp, :log, :expm1, :log1p) || any(costs)
     end
+    # Recognize simple policy data getters, arithmetic and validation. No
+    # mutable or opaque helper calls and no other dynamic keys are admitted.
+    function policy_expression(expr)
+        expr isa Union{Number,Symbol,QuoteNode,LineNumberNode,AbstractString} && return true
+        expr isa Expr || return false
+        if expr.head === :call
+            op, args... = expr.args
+            if isempty(args) && haskey(defs, op) && isempty(defs[op].keys) && pure(op)
+                return policy_expression(single_return(defs[op]))
+            end
+            op in (:+, :-, :*, :/, :max, :min, :trunc, :Float64, :Int, :(<), :(>),
+                   :(==), :throw, :ErrorException, :string) || return false
+        elseif expr.head === :(=)
+            first(expr.args) isa Symbol || return false
+        elseif expr.head ∉ (:ref, :., :return, :block, :if, :||, :&&, :string)
+            return false
+        end
+        return all(policy_expression, expr.args)
+    end
+    keyed_inputs = Dict{Symbol,Int}()
     bindings = Expr[]
     prebound = Dict{Symbol,Symbol}()
     position_slots = Dict{SelectedKey,Int}()
@@ -998,8 +1049,24 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                             end
                         end
                     end
-                    if hoist_math && !visiting && isempty(nonmonth_stack) && isempty(args) &&
-                            isempty(consumer.keys) && math_cost(single_return(consumer)) === true
+                    if finish && !visiting && isempty(nonmonth_stack) && length(args) == 1 &&
+                            only(args) isa Symbol && consumer.result === :Float64 &&
+                            (haskey(activations, node) ||
+                             get(environment, only(args), nothing) isa SelectedKey) &&
+                            policy_expression(consumer.body)
+                        base = get!(keyed_inputs, callee) do
+                            start = counts[:reals] + 1
+                            counts[:reals] += NativeCells.COMPACT_KEY_COUNT
+                            start
+                        end
+                        return :($primitive ? policy_input(p, $(leaf(callee)), $base, $(read.args[3])) : $read)
+                    end
+                    if !visiting && isempty(nonmonth_stack) && isempty(args) && isempty(consumer.keys) &&
+                            ((hoist_math && math_cost(single_return(consumer)) === true) ||
+                             (finish && consumer.result === :Int &&
+                              Meta.isexpr(single_return(consumer), :call) &&
+                              first(single_return(consumer).args) in (:max, :min) &&
+                              policy_expression(single_return(consumer))))
                         local_name = get!(prebound, callee) do
                             name = Symbol("#scheduled_invariant_", length(bindings) + 1)
                             push!(bindings, :($name = $read))
@@ -1101,6 +1168,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 return :(nothing)
             end
             if checked
+                push!(tagged, target)
                 push!(stored, target)
                 index = rewrite(first(args))
                 state = slots[target]
@@ -1123,6 +1191,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             if short_lags && isempty(nonmonth_stack) && isnothing(selection) &&
                     limits.delays[target] == 0 && !haskey(activations, target) &&
                     offsets[1] == offsets[2] &&
+                    (!finish || limits.tail[target] >= limits.tail[node] + offsets[1]) &&
                     (month === :t || month == :(t - 1) || month == :(t + 1))
                 age = limits.delays[node] - offsets[1]
                 if age == 1 || (age == 0 && month !== :t)
@@ -1159,8 +1228,21 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 end
             end
             push!(stored, target)
-            return :(read_step(p.$(slot.field), $(slot_index(slot, month)),
-                               $month, p.epoch, $(QuoteNode(callee))))
+            checked_read = :(read_step(p.$(slot.field), $(slot_index(slot, month)),
+                                       $month, p.epoch, $(QuoteNode(callee))))
+            # Exact offsets are available by temporal_schedule's topological
+            # order, slot depth and both endpoints of the producer window.
+            # A selected key activates its own bit, including full masks.
+            if finish && isempty(nonmonth_stack) && offsets[1] == offsets[2] &&
+                    (month === :t || month == :(t - 1) || month == :(t + 1)) &&
+                    limits.tail[target] >= limits.tail[node] + offsets[1] &&
+                    (!haskey(activations, target) || !isnothing(selection) ||
+                     get(activations, node, nothing) == activations[target])
+                return :($primitive && $month >= 0 ?
+                    p.$(slot.field).values[$(slot_index(slot, month))] : $checked_read)
+            end
+            push!(tagged, target)
+            return checked_read
         end
         bound = lower(def, constants)
         return bound, [:( $(key) = $(value) ) for (key,value) in zip(def.keys[2:end], node.keys)]
@@ -1203,6 +1285,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     end
     for key in sort!(collect(keys(anchored)); by=key -> (key[1].name, key[1].keys, key[2]))
         push!(stored, key[1])
+        push!(tagged, key[1])
         field = slots[key[1]].field
         counts[field] += 1
         anchored[key] = (; field, offset=counts[field], length=1)
@@ -1287,11 +1370,11 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     proj_len = leaf(:proj_len)
     point_id = leaf(:point_id)
     validated_inputs && push!(initial, :(p.integers.values[$horizon_slot] = horizon))
-    guards = validated_inputs ? direct_guards(phases, identifiers, defs, roots, stored, ages, pure) :
+    guards = validated_inputs ? direct_guards(phases, identifiers, defs, roots, stored, ages, pure, finish) :
                                Dict{Int,Symbol}()
     projection = if compact
         compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                       initialize_keys, flush, ages, bindings, guards)
+                       initialize_keys, flush, ages, bindings, guards, finish, tagged)
     else
         :(for tick in 0:(horizon + $flush - 1)
             $(steps...)
@@ -1320,6 +1403,9 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         push!(code.args, :(const SCHEDULE_WIDE = $wide))
         if turbo
             push!(code.args, :(const SCHEDULE_TURBO = true))
+            finish && push!(code.args, :(const POLICY_INPUTS = $(length(keyed_inputs))))
+            finish && push!(code.args, :(const DIRECT_FLUSH = $flush))
+            finish && push!(code.args, :(const UNTAGGED_RINGS = $(length(setdiff(stored, tagged)))))
             validated_inputs && push!(code.args, :(const GUARDED_INPUTS = $(length(guards))))
             validated_inputs && push!(code.args, :(const VALIDATED_KEY_LISTS = $(length(position_slots))))
             push!(code.args, :(const PREBOUND_MATH = $(length(bindings))))
@@ -1327,6 +1413,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         Core.eval(m, :(const TickValue = $TickValue))
         Core.eval(m, :(const scheduled_power = $scheduled_power))
     end
+    finish && Core.eval(m, :(const policy_input = $policy_input))
     Core.eval(m, :(const ScheduledPolicy = $ScheduledPolicy))
     Core.eval(m, :(const read_step = $read_step))
     Core.eval(m, :(const compact_mask = $compact_mask))
