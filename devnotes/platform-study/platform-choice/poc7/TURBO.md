@@ -24,3 +24,9 @@ python -m unittest test_turbo
 ## First paired results
 
 The [one-worker comparisons](evidence/cross-turbo/results.md) and [all measured passes](evidence/cross-turbo/sensitivity.md) cover three C# base loops and the Julia ULSG loop. The C# ULSG worker dropped from 1.9612 seconds in the wide trial to 1.3520 seconds. MYGA dropped from 2.0891 to 1.4919 seconds. VA increased from 12.4788 to 12.9710 seconds despite the ratio improving because the control took longer. VA still requires investigation. Julia recorded 1,156 policy recoveries over 26,588 projections on the earlier wide VA worker, a frequency consistent with a single late-entry row on the 23-policy book. The two ULSG loop ratios exceed one on the best pass. The C# ULSG conclusion reverses on the first pass. Fresh balanced pairs are needed for qualification.
+
+## Reusing validated VA inputs
+
+The next [VA build](evidence/reuse.jsonl) reuses the already checked policy horizon and key list. Julia propagates a leading guard only to unretained values whose consumers agree on the same condition. C# stores proven helper values for the current policy and defers speculative input faults. The [paired journal](evidence/cross-reuse/results.md) records 36.6% for C# and 41.7% for Julia. The Julia worker recorded zero recoveries. Both Julia subprocesses exited successfully and all pass digests matched, but the outer shell printed a failure after the pair was journaled. Its exit reason was not captured. Treat this observation as diagnostic and repeat independently.
+
+Use the same commands as above with the `reuse` prefix and the VA case `base-2` in both modes. Prepare the CPU benchmark for each route. Check the archived source and report bindings with `python reuse_proofs.py evidence/reuse.jsonl --check`. The reuse workers were staged in a separate checkout with the same converter files as commit a03f8b88.
