@@ -89,7 +89,7 @@ class Scope(unittest.TestCase):
         self.assertEqual(set(copies),{canonical(spec) for _,spec,_ in IMPORTS.values()})
         self.assertEqual(len(copies),4)
         for mode in ('cpu','recursive'):
-            for options in (dict(memo=True),dict(wide=True)):
+            for options in (dict(memo=True),dict(wide=True),dict(wide=True,turbo=True)):
                 self.assertEqual(copies,stage(True,mode=mode,**options))
         actual=handover.stage
         def tamper(lang,path):
@@ -167,7 +167,17 @@ class Scope(unittest.TestCase):
             ('loop.jl','resume, save = nothing','E5','J'),
             ('handover.py',"if os.environ.get('POC7_FULL_MEMO')",'E4','J'),
             ('handover.py',"if os.environ.get('POC7_WIDE')",'E5','J'),
-            ('migration.py',"if root.name!='wide-handover'",'E8','P'),
+            ('migration.py',"if root.name not in ('wide-handover','turbo-handover')",'E8','P'),
+            ('p_wide.py','def turbo_gather(','E1','P'),
+            ('p_wide.py','reset=[]','E4','P'),
+            ('p_wide.py','slots[i] = slots.pop(i-1)','E7','P'),
+            ('Compiler.cs','bool turbo = wide','E3','C'),
+            ('HandoverSchedule.cs','private static bool InlineBody(','E5','C'),
+            ('HandoverSchedule.cs','private Dictionary<string,MethodDeclarationSyntax> PolicyConstants(','E3','C'),
+            ('loop.jl','function math_cost(expr)','E3','J'),
+            ('pilot_space.jl','function split_selectors(','E3','J'),
+            ('pilot_space.jl','function lower(node,env)','E4','J'),
+            ('handover.py',"if os.environ.get('POC7_TURBO')",'E5','J'),
             ('interrupt.py','def probe(','X','PCJ'),
             ('Resident.cs','case "pause_portfolio":','E7','C'),
             ('resident.jl','if op == "pause_portfolio"','E7','J'),

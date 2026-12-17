@@ -27,7 +27,7 @@ def phase(path,role,line):
             return 'compiler'
         if ((path.endswith('/NativeCells.jl') and line>=339) or
                 (path.endswith('/Cells.jl') and line>=482) or
-                (path.endswith('/pilot_space.jl') and line>=204) or
+                (path.endswith('/pilot_space.jl') and line>=34) or
                 (path.endswith('/loop.jl') and line>=202 and not (326<=line<346 or 422<=line<426))):
             return 'compiler'
     return 'runtime'

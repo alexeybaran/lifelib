@@ -27,7 +27,7 @@ def canonical(spec):
     return 'kit/'+path if repo is None else path.removeprefix('devnotes/platform-study/')
 
 
-def verify_staging(study,dest,compact=False,*,memo=False,wide=False,mode=""):
+def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,mode=""):
     """Run the actual stage in a fresh directory. Reject omitted or altered source."""
     receipts={}
     for language in ('cs','jl'):
@@ -39,7 +39,8 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,mode=""):
             (tree/file.name).write_bytes(file.read_bytes())
         flag='1' if compact else '0'
         with patch.dict(os.environ,POC7_COMPACT=flag,POC7_PILOT_SPACE=flag,
-                        POC7_FULL_MEMO=str(int(memo)),POC7_WIDE=str(int(wide)),POC7_REPORT_MODE=mode):
+                        POC7_FULL_MEMO=str(int(memo)),POC7_WIDE=str(int(wide)),
+                        POC7_TURBO=str(int(turbo)),POC7_REPORT_MODE=mode):
             handover.stage(language,tree)
         if language=='cs' and any((tree/file.name).read_bytes()!=file.read_bytes() for file in inputs):
             raise ValueError('different staged source in C# driver')
@@ -76,6 +77,8 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,mode=""):
                         (b'cells.INLINE_LIMIT[] = 2',space and not memo),
                         (b'const POC7_COMPACT = true',compact and mode!='recursive'),
                         (b'const POC7_WIDE = true',wide),(b'sum(p -> hasproperty(p, :recoveries)',wide),
+                        (b'const POC7_TURBO = true',wide and turbo),
+                        (b'function split_selectors(',space),
                         (b'const POC7_HANDOVER = true',True),
                         (b'values = WorkerTotals(partials, worker)',True)):
                     if not marker or main.count(marker)!=int(enabled):
@@ -91,12 +94,13 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,mode=""):
 def converter_sources(study):
     with tempfile.TemporaryDirectory() as work:
         sources=verify_staging(study,Path(work))
-    # Inline and compact share a Julia stage. Memo and wide each have
+    # Inline and compact share a Julia stage. Memo, wide and turbo have
     # distinct rewrites, including route-specific stages for timed workers.
-    for variant in ('compact','memo','wide'):
+    for variant in ('compact','memo','wide','turbo'):
         for mode in ('','cpu','recursive'):
             with tempfile.TemporaryDirectory() as work:
-                staged=verify_staging(study,Path(work),True,memo=variant=='memo',wide=variant=='wide',mode=mode)
+                staged=verify_staging(study,Path(work),True,memo=variant=='memo',
+                                      wide=variant in ('wide','turbo'),turbo=variant=='turbo',mode=mode)
                 if sources!=staged:
                     raise ValueError(variant+' stage uses different handover imports')
     yield from sources.values()
@@ -116,7 +120,9 @@ def converter_sources(study):
                ("if 'no-lto' in features:",'X'),(129,'E8'),('def settings(','X'))
     yield unit('P',p+'p_wide.py',(1,'I'),('def cpp_stage(','E5'),('return dict(variant=','E8'),
                ('def recursive_stage(','E4'),("patch += change(src/'myga.py'",'E7'),
-               ('def recursive_build(','E8'))
+               ('def recursive_build(','E8'),('def turbo_enabled(','I'),('def turbo_gather(','E1'),
+               ("if fields.get('idx')",'E2'),('reset=[]','E4'),('def turbo_stage(','E4'),
+               ("patch+=change(src/'myga.py'",'E7'))
     yield unit('P',p+'loops.py',(1,'I'),('def amend(','X'),('def prepare(','I'),(45,'X'),
                ("elif side=='F':",'E8'),(58,'X'),(60,'E8'),(74,'E7'),(76,'X'),
                ('env=dict(os.environ,PILOT_CXXFLAGS_EXTRA','I'),('result=dict(plan=','E8'),
@@ -129,7 +135,7 @@ def converter_sources(study):
     # across C and J together, and in full for either one on its own.
     yield unit('CJ',p+'handover.py',(1,'E8'),(12,'E8','C'),(16,'E8','J'),(19,'E8'),
                (29,'E8','C'),(32,'E8','J'),(43,'E7','J'),(49,'E8','J'),(52,'E4','J'),(67,'E5','J'),
-               (71,'X','J'),(75,'E8','J'),(76,'E8'))
+               ('mark=r','X','J'),('main.write_text(','E8','J'),(78,'E8'))
     yield unit('CJ',p+'nativebench.py',(1,'I'),(18,'I','C'),(27,'E8','C'),(30,'X','C'),
                (39,'I','C'),(67,'X','C'),('source=controls.digest(artifacts/','E8','C'),
                ("stamp=controls.invoke(cmd+['timing'",'X','C'),("if (worker['image']",'E8','C'),
@@ -139,14 +145,24 @@ def converter_sources(study):
                (141,'X','J'),("if (worker['workers']",'E8','J'),("controls.append(root/'jbench.jsonl'",'X','J'))
     yield unit('PCJ',p+'migration.py',(1,'X'),(13,'E8'),(25,'E8','P'),(29,'E8','C'),
                (36,'E8','J'),('import handover,hashlib','E8','CJ'),('def run(root,rows','X'),
-               (89,'X','J'),(91,'E8','C'),(95,'X'))
+               ('proof=wide_screen.shipped(','E8'),('pair.update(validation=','X'),
+               ("if side=='F' and route=='J'",'X','J'),("if side=='F' and route=='C'",'E8','C'),
+               ("pair['ratio']=",'X'))
+    yield unit('PCJ',p+'campaign.py',(1,'X'),('def gate(','E8'),('def timed_side(','I'),
+               ('migration.verify_mode(','E8'),("if spec['route']=='C' and spec['mode']=='cpu':",'E8','C'),
+               ('def run(root,rows,phase','X'))
+    yield unit('PCJ',p+'wide_screen.py',(1,'X'),('def shipped(','E8'),
+               ("if route=='P' and mode=='recursive':",'E8','P'),('sub=Path(','E8'),
+               ('def verify(record)','X'),("origin={'P':'effective.json'",'E8'),("for side in 'HF':",'X'),
+               ("if record['route']=='C' and record['mode']=='cpu':",'E8','C'),("ratio=min(record['H']",'X'))
     yield unit('C',p+'cs_gap_emit.py',(1,'X'),(75,'E7'),(86,'X'))
     yield unit('J',p+'j_experiment_sum.jl',(1,'E7'))
     yield unit('J',p+'pilot_space.jl',(1,'E4'),('function checked_space_fallback(','E8'),
                ('@inline function space_slot!','E4'),('struct SpacePowerBank','E6'),
                ('function space_captures!','E1'),('function early_read(','E3'),
-               ('function space_declarations(','E1'),('function oversized(','E3'),
-               ('decls = Expr(:block)','E1'),('function space_report(','E3'),
+               ('function lower(node,env)','E4'),('function space_declarations(','E1'),('function oversized(','E3'),
+               ('decls = Expr(:block)','E1'),('if space_turbo()','E3'),
+               ('for c in sort!(collect(values(defs))','E4'),('function space_report(','E3'),
                ('cells = NativeCells.Cells','E4'),('engine = bytes2hex(','E8'),('holder = quote','E4'))
     yield unit('C','native-performance-recovery/cs/RecursiveInline.cs',(1,'E1'),
                ('var edges = cells.Values.ToDictionary','E3'),('var core = model.Compilation','E1'),
@@ -157,7 +173,8 @@ def converter_sources(study):
                ('bool typed = RecursiveEmitter.SupportsToolkit','E3'),
                ('if (parameters.Count == 0 || current)','E4'))
     yield unit('C','native-performance-recovery/cs/HandoverSchedule.cs',
-               (1,'E8'),('private static (int Lag,int Offset)? Retimed(','E3'),
+               (1,'E8'),('private Dictionary<string,MethodDeclarationSyntax> PolicyConstants(','E3'),
+               ('private static bool InlineBody(','E5'),('private static (int Lag,int Offset)? Retimed(','E3'),
                ('private static bool InlineReturn(','E5'),('private static int LocalLag(','E3'),('private int CacheHelpers(','E5'),
                ('private bool BoundRate(','E2'),('private const string RateCache','E6'),
                ('private bool BoundPower(','E2'),('public object Append(','E5'),

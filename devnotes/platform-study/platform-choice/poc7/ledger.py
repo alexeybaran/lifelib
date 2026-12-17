@@ -137,6 +137,7 @@ def sources():
                ('function scheduled_report(','E3'),('defs = copy(m.DEFINITIONS)','E1'),
                ('graph = Dict{Instance,Vector{RelativeEdge}}','E3'),('function helper(name)','E1'),
                ('function pure(name)','E3'),('prior, problem = gensym(','E5'),
+               ('function math_cost(expr)','E3'),('function body(node, visiting','E5'),
                ('haskey(graph, node) && return','E3'),('phases = NamedTuple[]','E5'))
     yield unit('J',p5+'jl/main.jl',(1,'E6'),(33,'E1'),(41,'E4'),(67,'X'),(100,'E7'),(132,'E8'),(147,'X'),(162,'E8'),('if mode == "recursive"','E4'),
                ('code, make_policy = scheduled_report(','E5'),('native = sprint(show,','E8'))

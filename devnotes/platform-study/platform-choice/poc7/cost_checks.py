@@ -96,4 +96,15 @@ def verify_python_staging(study, dest):
         ast.parse(text)
         if any(marker not in text for marker in markers):
             raise ValueError('missing gather transformation '+file)
+    # The pooled variant injects a generator directly from p_wide.py.
+    # Require exactly that body and the private worker lifecycle in its callers.
+    import inspect
+    p_wide.turbo_stage(src)
+    for file,markers in [('gather_gen.py',(inspect.getsource(p_wide.turbo_gather),'    turbo_gather(build, name, lines)')),
+                         ('myga.py',('gather(p, out, i)','foreign gather')),
+                         ('sec_run.py',('slots[i] = slots.pop(i-1)','del base[i]'))]:
+        text=(src/file).read_text()
+        ast.parse(text)
+        if any(text.count(marker)!=1 for marker in markers):
+            raise ValueError('missing or duplicate pooled gather transformation '+file)
     return archive.relative_to(study).as_posix()
