@@ -168,7 +168,8 @@ def sources():
     yield unit('J',p5+'jl/profile.jl',(1,'X'))
     yield unit('J',p5+'jl/loop.jl',(1,'E3'),(21,'E5'),('function literal(','E3'),
                ('function emit_step_body(','E5'),('function temporal_schedule(','E3'),
-               ('function slot_index(','E5'),('function key_guards(','E3'),
+               ('function slot_index(','E5'),('function bool_scan_tail(','E3'),
+               ('function lower_period_scans!(','E5'),('function key_guards(','E3'),
                ('@inline scheduled_power(','E6'),('function cache_powers!(','E5'),
                ('function leading_guard(','E3'),('@inline replay_pow(x,y)','E6'),
                ('function replay_formula(','E2'),('function replay_constants!','E3'),

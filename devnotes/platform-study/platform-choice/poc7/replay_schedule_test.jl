@@ -241,3 +241,130 @@ end
         end
     end
 end
+
+# Different identifiers and period width from the production contract.
+const PERIOD_SCAN_MODEL = """
+module ScanFixture
+using ..NativeCells
+struct Refs end
+struct Data
+    elapsed::Int
+    count::Int
+    stop::Int
+    seed::Bool
+    hit::Int
+end
+@cells begin
+    @cell function proj_len()::Int
+        return data.count
+    end
+    @cell function point_id()::Int
+        return idx
+    end
+    @cell function offset()::Int
+        return data.elapsed
+    end
+    @cell function limit_age()::Int
+        return data.stop
+    end
+    @cell function elapsed(t)::Int
+        return offset() + t
+    end
+    @cell function covered(t)::Bool
+        return 0 <= elapsed(t) < limit_age()
+    end
+    @cell function entry()::Int
+        return max(0,-offset())
+    end
+    @cell function ordinal(t)::Int
+        return fld(elapsed(t),3) + 1
+    end
+    @cell function date(k)::Int
+        return k - offset()
+    end
+    @cell function closing(t)::Bool
+        return covered(t) && mod(elapsed(t) + 1,3) == 0
+    end
+    @cell function last_tick(t)::Int
+        return t + 2 - mod(elapsed(t),3)
+    end
+    @cell function carried()::Bool
+        return data.seed
+    end
+    @cell function event(t)::Bool
+        return t == data.hit
+    end
+    @cell function seen(t)::Bool
+        if !covered(t)
+            return false
+        end
+        start = date(3 * (ordinal(t) - 1))
+        if start < entry() && carried()
+            return true
+        end
+        for j in max(entry(),start):(min(start + 3,proj_len()) - 1)
+            if event(j)
+                return true
+            end
+        end
+        return false
+    end
+    @cell function at_close(t)::Float64
+        if !closing(t) || !covered(t)
+            return 0.0
+        end
+        return seen(t) ? 1.0 : 0.0
+    end
+    @cell function future(t)::Float64
+        return covered(t) && seen(last_tick(t)) ? 1.0 : 0.0
+    end
+end
+end
+"""
+
+@testset "Period scan proof, horizon and edited readers" begin
+    make_model(source) = build_model(source,"","period_scan.jl"; recursive=false)
+    m = make_model(PERIOD_SCAN_MODEL)
+    @test isempty(lower_period_scans!(copy(Base.invokelatest(getfield,m,:DEFINITIONS)),Set([:seen])))
+    for (before,after) in (("t + 2 - mod","t + 1 - mod"),
+                           ("if !closing(t) ||","if closing(t) ||"),
+                           ("if event(j)","if event(j) && j > 1"),
+                           ("fld(elapsed(t),3)","fld(elapsed(t),4)"),
+                           ("start + 3","start + 4"),
+                           ("seen(last_tick(t))","seen(t)"))
+        amended = make_model(replace(PERIOD_SCAN_MODEL,before=>after))
+        @test isempty(lower_period_scans!(copy(Base.invokelatest(getfield,amended,:DEFINITIONS)),Set{Symbol}()))
+    end
+    Base.invokelatest() do
+        original = deepcopy(m.DEFINITIONS[:seen].body)
+        cases = [m.Data(1,8,9,true,4), m.Data(-2,8,6,false,3),
+                 m.Data(0,7,9,false,7), m.Data(0,7,9,false,6),
+                 m.Data(0,7,7,false,6)]
+        code, make = scheduled_report(m,[["at_close"],["future"]],[],first(cases),m.Refs(),8)
+        @test m.DEFINITIONS[:seen].body == original
+        Core.eval(m,code)
+        Base.invokelatest() do
+            @test m.REPLAY_PREFIXES == (:seen,)
+            delays = Dict(node.name=>delay for (node,delay,rest...) in m.SCHEDULE_PLAN)
+            @test delays[:seen] == delays[:at_close] == 0
+            @test delays[:future] == 2
+            @test m.INTERIOR_START == 2
+            p = make()
+            for data in cases
+                p.data = data
+                v = zeros(8,2,1)
+                m.report!(p,v,zeros(Int,8,0,1),zeros(Int,1),1,0)
+                for t in 0:data.count-1
+                    start = t - mod(data.elapsed+t,3)
+                    stop = start + 2
+                    found = (start < 0 && data.seed) ||
+                        max(start,0) <= data.hit < min(stop+1,data.count)
+                    active = 0 <= data.elapsed+t < data.stop
+                    @test v[t+1,1,1] == (active && stop==t && found)
+                    @test v[t+1,2,1] == (active && data.elapsed+stop < data.stop && found)
+                end
+                @test all(iszero,v[data.count+1:end,:,:])
+            end
+        end
+    end
+end

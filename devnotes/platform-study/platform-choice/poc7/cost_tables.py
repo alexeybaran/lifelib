@@ -21,14 +21,14 @@ def phase(path,role,line):
     if role in {'E1','E2','E3'}:
         return 'compiler'
     if role in {'E4','E5'}:
-        if path.endswith(('/RecursivePilot.cs','/PilotSchedule.cs','/RecursiveEmitter.cs','/RecursiveHot.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
+        if path.endswith(('/RecursivePilot.cs','/PilotSchedule.cs','/PilotWindow.cs','/RecursiveEmitter.cs','/RecursiveHot.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
                           '/export_schedule.py','/gen.py','/gather_gen.py','/main.jl',
                           '/p_wide.py','/csv_cpp.py','/p_experiment.py','/cpp_patch.py','/stage_native.jl')):
             return 'compiler'
         if ((path.endswith('/NativeCells.jl') and line>=339) or
                 (path.endswith('/Cells.jl') and line>=482) or
                 (path.endswith('/pilot_space.jl') and line>=34) or
-                (path.endswith('/loop.jl') and line>=202 and not (329<=line<352 or 429<=line<433))):
+                (path.endswith('/loop.jl') and line>=202 and not (346<=line<372 or 564<=line<587))):
             return 'compiler'
     return 'runtime'
 

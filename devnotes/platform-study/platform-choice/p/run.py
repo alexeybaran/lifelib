@@ -13,6 +13,8 @@ import numpy as np
 
 STUDY = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(STUDY / 'end-to-end-trial/py'))
+sys.path.insert(0, str(STUDY / 'gpu-pilot'))
+from looptool.model import Folder
 from compiler import annual_split, e, fn, lower, product, revision, save, strict_types, typed
 from oracle import Model
 
@@ -119,12 +121,14 @@ def live(model, book, case, idx=0):
 
 
 def check_cycles(cells):
-    # Conservative subset. Reject direct same-month cycles even under guards.
+    # Use the same literal folding and termination rules as the monthly
+    # compiler. A policy-dependent branch can still close a same-tick cycle.
     from graphlib import TopologicalSorter
     graph = TopologicalSorter()
     for name, source in cells.items():
         tree = fn(source)
         if [a.arg for a in tree.args.args] == ['t']:
+            tree.body = Folder({}, {}, {'t'}).fold_block(tree.body)
             graph.add(name, *(node.func.id for node in ast.walk(tree)
                               if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                               and [ast.unparse(a) for a in node.args] == ['t']))

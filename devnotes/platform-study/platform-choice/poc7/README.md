@@ -1,5 +1,7 @@
 # PoC 7 development trial
 
+See [monthly scheduling](SCHEDULING.md) for the common semantics, native conformance tests and latest six-revision audit.
+
 See [native handover replay](PILOT-REPLAY.md) for the Roslyn and Julia generators and matched comparison commands.
 
 The current standalone workers read source CSVs for MYGA, VA and ULSG. See [results](CSV-RESULTS.md) and [CSV paths and report replay](NATIVE.md#direct-csv-input) for all four execution paths and the separate compiled modelx check. Historical diagnostic ratios predate this change.

@@ -391,6 +391,130 @@ function bool_scan_tail(body)
     return (; index, bounds, predicate=condition.args[1], block, position=indices[end-1])
 end
 
+# A final existential scan is equivalent to a rolling prefix at a period
+# close. Prove the clock identities from the effective methods, including
+# the conversion between elapsed and projection months. A prefix cannot
+# replace a query made in the middle of the period.
+function period_scan(def, defs)
+    def.result === :Bool && def.keys == [:t] || return nothing
+    scan = bool_scan_tail(def.body)
+    isnothing(scan) && return nothing
+    statements(block) = filter(x -> !(x isa LineNumberNode),block.args)
+    lines = statements(def.body)
+    length(lines) == 5 || return nothing
+    guard, start, seed = lines[1:3]
+    returns(stmt, v) = Meta.isexpr(stmt,:if,2) && Meta.isexpr(stmt.args[2],:block) &&
+        statements(stmt.args[2]) == [Expr(:return,v)]
+    returns(guard,false) && returns(seed,true) && Meta.isexpr(start,:(=),2) || return nothing
+    call(x,f,n) = Meta.isexpr(x,:call,n+1) && first(x.args) === f
+    function cell(x, args, result)
+        Meta.isexpr(x,:call) && x.args[2:end] == args || return nothing
+        c = get(defs,first(x.args),nothing)
+        !isnothing(c) && c.result === result && length(c.keys) == length(args) || return nothing
+        return c
+    end
+    timed(x,result) = begin
+        c = cell(x,[:t],result)
+        !isnothing(c) && is_timed(c) ? single_return(c) : nothing
+    end
+    call(guard.args[1],:!,1) || return nothing
+    active = guard.args[1].args[2]
+    test = timed(active,:Bool)
+    Meta.isexpr(test,:comparison,5) || return nothing
+    _,_,elapsed,_,stop = test.args
+    test == :(0 <= $elapsed < $stop) && !isnothing(cell(stop,[], :Int)) || return nothing
+    clock = timed(elapsed,:Int)
+    call(clock,:+,2) && clock.args[3] === :t || return nothing
+    offset = clock.args[2]
+    isnothing(cell(offset,[],:Int)) && return nothing
+
+    # max(entry, first):min(first + width, horizon) - 1
+    _,lo,hi = scan.bounds.args
+    first_month, rhs = start.args
+    first_month isa Symbol && first_month ∉ (:t,scan.index) || return nothing
+    call(lo,:max,2) && lo.args[3] === first_month || return nothing
+    entry = lo.args[2]
+    entry_cell = cell(entry,[],:Int)
+    !isnothing(entry_cell) && single_return(entry_cell) == :(max(0,-$offset)) || return nothing
+    call(hi,:-,2) && hi.args[3] === 1 && call(hi.args[2],:min,2) || return nothing
+    _,limit,horizon = hi.args[2].args
+    call(limit,:+,2) && limit.args[2] === first_month || return nothing
+    width = limit.args[3]
+    width isa Int && width > 0 && !isnothing(cell(horizon,[],:Int)) || return nothing
+    # Start = width * fld(elapsed(t),width) - offset.
+    Meta.isexpr(rhs,:call,2) || return nothing
+    scale = rhs.args[2]
+    call(scale,:*,2) && scale.args[2] === width && call(scale.args[3],:-,2) || return nothing
+    scale.args[3].args[3] === 1 || return nothing
+    year = scale.args[3].args[2]
+    timed(year,:Int) == :(fld($elapsed,$width) + 1) || return nothing
+    origin = cell(rhs,[scale],:Int)
+    !isnothing(origin) && single_return(origin) == :($(only(origin.keys)) - $offset) || return nothing
+    condition = seed.args[1]
+    Meta.isexpr(condition,:&&,2) && condition.args[1] == :($first_month < $entry) &&
+        !isnothing(cell(condition.args[2],[],:Bool)) || return nothing
+    event = cell(scan.predicate,[scan.index],:Bool)
+    !isnothing(event) && is_timed(event) || return nothing
+    return (; active, elapsed, width, lo, hi, event=event.name, head=lines[1:3])
+end
+
+function period_close_reads(reader, name, plan, defs)
+    (; active, elapsed, width) = plan
+    function closes(x, result, formula)
+        Meta.isexpr(x,:call,2) && x.args[2] === :t || return false
+        c = get(defs,first(x.args),nothing)
+        !isnothing(c) && c.keys == [:t] && c.result === result && single_return(c) == formula
+    end
+    function excludes_open(x)
+        Meta.isexpr(x,:||,2) && return any(excludes_open,x.args)
+        Meta.isexpr(x,:call,2) && first(x.args) === :! &&
+            closes(x.args[2], :Bool, :($active && mod($elapsed + 1,$width) == 0))
+    end
+    dominated = false
+    function safe(x)
+        x isa Expr && x.head ∉ (:inert,:quote) || return true
+        if Meta.isexpr(x,:call) && first(x.args) === name
+            length(x.args)==2 && is_timed(reader) || return false
+            arg = x.args[2]
+            return (dominated && arg === :t) ||
+                closes(arg,:Int,:(t + $(width-1) - mod($elapsed,$width)))
+        end
+        all(safe,x.args)
+    end
+    for stmt in reader.body.args
+        safe(stmt) || return false
+        if Meta.isexpr(stmt,:if,2) && terminates(stmt.args[2]) && excludes_open(stmt.args[1])
+            dominated = true
+        end
+    end
+    true
+end
+
+function lower_period_scans!(defs, outputs)
+    lowered = Symbol[]
+    for name in sort!(collect(keys(defs)))
+        name in outputs && continue
+        def = defs[name]
+        plan = period_scan(def,defs)
+        isnothing(plan) && continue
+        all(c -> period_close_reads(c,name,plan,defs),values(defs)) || continue
+        # Preserve early success, entry state and the original exclusive
+        # horizon. Read the prior prefix first, as the source visits months
+        # in ascending order and skips later predicates after a success.
+        (; lo, hi, event, head) = plan
+        body = quote
+            $(head...)
+            if t > $lo && $name(t - 1)
+                return true
+            end
+            return $lo <= t <= $hi && $event(t)
+        end
+        defs[name] = NativeCells.Cell(name,def.keys,def.result,body,def.location)
+        push!(lowered,name)
+    end
+    lowered
+end
+
 function memo_scan!(def, emitted, defs, slots, stored, tagged, activations, counts, primitive)
     def.result === :Bool && def.keys == [:t] || return false
     src = bool_scan_tail(def.body)
@@ -1216,6 +1340,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     refs = Set(fieldnames(typeof(assumptions)))
     if replay
         isdefined(@__MODULE__, :RT) || error("missing pinned Julia replay runtime")
+        outputs = Set(Symbol(first(c)) for c in Iterators.flatten((continuous,discrete)))
+        prefixes = lower_period_scans!(defs,outputs)
         for name in sort!(collect(Base.keys(defs)))
             c = defs[name]
             revised = replay_formula(c.body, defs, refs, rewrite_sites)
@@ -1980,6 +2106,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         counts[:powers] = 0
         if replay
             push!(code.args, :(const SCHEDULE_REPLAY = true))
+            push!(code.args, :(const REPLAY_PREFIXES = $(QuoteNode(Tuple(prefixes)))))
             push!(code.args, :(const REPLAY_STABLE = $(QuoteNode(Tuple(rewrite_sites)))))
             sites = sort!(collect(Base.keys(month_cached)); by=n -> (n.name,n.keys))
             push!(code.args, :(const REPLAY_MONTH_CACHED = $(QuoteNode(Tuple(sites)))))

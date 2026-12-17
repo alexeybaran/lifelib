@@ -56,10 +56,11 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
             throw Refuse(cells["proj_len"], "projection length and point ID must have acyclic native implementations");
         if (pilotReplay) ClassifyPilotFunctions((ClassDeclarationSyntax)cells["proj_len"].Parent!);
         var outputs = roots.Select(root => Add(cells[root.Cell], root.Arguments, ContainsWindow(cells[root.Cell]))).ToArray();
-        var plan = Order();
+        var plan = Order(outputs);
         if (handover) { ordered = plan; requested = outputs; }
         foreach (var phase in plan) EmitPhase(source, phase, book.Months);
         foreach (var body in helperBodies) source.AppendLine(body.ToFullString());
+        foreach (var body in pilotMembers.Values) source.AppendLine(body.Code);
         foreach (var selector in selectors) source.AppendLine(selector);
         foreach (var (domain, active) in activeSets)
             source.AppendLine($"private readonly bool[] active{active}=new bool[{domain.Last-domain.First+1}];");
@@ -332,7 +333,7 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
     private static InvalidDataException Refuse(SyntaxNode node, string reason) =>
         new($"{node.GetLocation().GetLineSpan()}: {reason}: {node.ToString().Split('\n')[0]}");
 
-    private Phase[] Order()
+    private Phase[] Order(Phase[] outputs)
     {
         // Every edge satisfies consumer.Delay >= producer.Delay + offset.
         for (int pass = 0; ; pass++)
@@ -348,6 +349,17 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
                 }
             if (!changed) break;
             if (pass >= phases.Count) throw Refuse(phases.Values.First().Method, "positive temporal dependency cycle");
+        }
+        // A delayed temporary need not be projected through the last
+        // logical month if all its readers finish earlier. Every ordinary
+        // tick before horizon remains covered. Checked dynamic reads can
+        // select any earlier month, so keep their entire prior domain.
+        if (pilotReplay)
+        {
+            foreach (var phase in phases.Values) phase.Tail = -phase.Delay;
+            foreach (var output in outputs) output.Tail = 0;
+            foreach (var read in phases.Values.SelectMany(p => p.Reads).Where(r => r.Checked))
+                read.Phase.Tail = 0;
         }
         for (int pass = 0; ; pass++)
         {
@@ -486,6 +498,11 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
                 throw Refuse(node, "implicit or expanded Cell argument");
             var time = ((ArgumentSyntax)args[0].Syntax).Expression;
             int? offset = TimeOffset(time);
+            if (plan.pilotReplay && offset == 0 && plan.PilotMember(node,method) is { } member)
+            {
+                var call = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
+                return call.WithExpression(SyntaxFactory.IdentifierName(member).WithTriviaFrom(node.Expression));
+            }
             if (plan.pilotReplay && plan.PilotFunction(node,method,offset) is { } function)
             {
                 var call = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;

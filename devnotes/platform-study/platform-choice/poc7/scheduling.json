@@ -1,0 +1,1044 @@
+{
+  "S-fee": {
+    "C": {
+      "artifact": "e81b8e9b551e6a5b170110e1d0a96d9a7df83d1acae64cc1571e10e1ac2efc7e",
+      "checked": {
+        "max_abs_error": 1.1368683772161603e-13,
+        "output_sha256": "6d4a9297bbcb22386c1879ca19c9de9c8d32862afd8d9a2c2b998a53fe555be3",
+        "strict_errors": 0,
+        "values": 102195
+      },
+      "count": 95,
+      "csv": [
+        "class_factor_table.csv",
+        "coi_rates.csv",
+        "corridor_factors.csv",
+        "lapse_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rop_table.csv",
+        "surr_charge_table.csv"
+      ],
+      "delay_counts": {
+        "0": 94,
+        "1": 1
+      },
+      "drain": 0,
+      "fallbacks": 0,
+      "generated": "31915beb026e4473cb32b72285ac948b1eb28045e60cef85995dc45c26b5544a",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "4c54fce1f153d837bae7cae4be7a504a3dcf3e08f3ba687b2e3fc7a159a7067b",
+      "trace_sha256": "7fb7551ae0fc2cd73c8eb8f947edbfe3f52e035aec046b13ffb4727eadf81a17"
+    },
+    "J": {
+      "artifact": "3a7c3c321b20f273fd9e2ba372831894cbfc92e6bd51601e9963385f816226ac",
+      "checked": {
+        "max_abs_error": 7.952330633997917e-07,
+        "output_sha256": "a91c3752bc2416e1d89531bd90e3f0358a02e4bdc95cff03c0b31b4785a43f6f",
+        "strict_errors": 0,
+        "values": 102195
+      },
+      "count": 93,
+      "csv": [
+        "class_factor_table.csv",
+        "coi_rates.csv",
+        "corridor_factors.csv",
+        "lapse_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rop_table.csv",
+        "surr_charge_table.csv"
+      ],
+      "delay_counts": {
+        "0": 92,
+        "1": 1
+      },
+      "drain": 0,
+      "generated": "6c6d580f022a771610db974ba8a1e53c0479326cff3b8fd9ad0b2ba2dade8b89",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "6c6d580f022a771610db974ba8a1e53c0479326cff3b8fd9ad0b2ba2dade8b89",
+      "skipped": 0,
+      "trace_sha256": "2ad4ba229c0ea7c010f05a2ea3433585df371f92a94c7d2e00b7feb7395d2c2a"
+    },
+    "P": {
+      "artifact": "b48261f2bd6c48d9f238b29e349bbff2c930e66d44acb437654508c2c68e910d",
+      "checked": {
+        "max_abs_error": 1.1368683772161603e-13,
+        "output_sha256": "6d4a9297bbcb22386c1879ca19c9de9c8d32862afd8d9a2c2b998a53fe555be3",
+        "strict_errors": 0,
+        "values": 102195
+      },
+      "count": 96,
+      "csv": [
+        "class_factor_table.csv",
+        "coi_rates.csv",
+        "corridor_factors.csv",
+        "lapse_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rop_table.csv",
+        "surr_charge_table.csv"
+      ],
+      "delay_counts": {
+        "0": 96
+      },
+      "drain": 0,
+      "generated": "67c89781a99a7a1c838db5301290eb770e43539314260d9d4fc2d1f654f28e57",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "0100825e9d0a21ba155ac777253da8527110cbcf2192b98571709a8b0caeeb59",
+      "trace_sha256": "e88942015189f876a38764ef38c89c62ffe732efb2d2d7b804aae0ec935ce99a"
+    },
+    "columns": [
+      "pols_if",
+      "premiums",
+      "claims_death",
+      "claims_lapse",
+      "claims_refund",
+      "withdrawals",
+      "expenses",
+      "premium_taxes",
+      "net_cf",
+      "av_pp",
+      "sg_pp",
+      "mth_deduction_forgone_pp",
+      "status",
+      "grace_mth",
+      "is_guar_active"
+    ],
+    "inputs": {
+      "class_factor_table.csv": "e109c3494b135596065e94e0119f8679e914258bc7a88e1020c389427ea42f4e",
+      "coi_rates.csv": "5414c3e7d89fb38ee53ef26ed6c97bbcadb249ebd25dec67c19319d4ff750799",
+      "corridor_factors.csv": "ab060eceee1266bc5fb52314d4be6833e3fe69ebc5981000b3873a4e9e87e7ef",
+      "lapse_table.csv": "d2c110ec8680f761c5032c62cd158e958e8987a23c8f61944ce45c904175231c",
+      "model_point_table_sec.csv": "4ce3d1791951857a633a9c1b9af2ac2bf0616d210afcce8126bf5d6fe5bfae01",
+      "mort_table.csv": "16c3a0dac0cfbc2f3299a6cddaa3b52e8dd5f115f592109b6f821317a989603f",
+      "rop_table.csv": "52459c07cf9884522539c4242cfd0cd010aa2a347212caae713332e214848814",
+      "surr_charge_table.csv": "3d5fe7ef49f90fd3eee1e5e65befe02498c9d423b64491dd4c78c91d2cae2db6"
+    }
+  },
+  "amount2-2": {
+    "C": {
+      "artifact": "9eef520227e3a9082db53900b01352e2007f05a0d91a6826a4682a1628c951a0",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "210e8d57f13a198d33f01644eb4bd25952065dbc8c0cb15bab1eddb6bf7ec25f",
+        "strict_errors": 0,
+        "values": 371910
+      },
+      "count": 173,
+      "csv": [
+        "cdsc_table.csv",
+        "fund_table.csv",
+        "gawa_pct_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rate_scenario_sec.csv",
+        "return_scenario_sec.csv",
+        "transaction_table.csv"
+      ],
+      "delay_counts": {
+        "0": 143,
+        "10": 18,
+        "11": 12
+      },
+      "drain": 11,
+      "fallbacks": 0,
+      "generated": "5b8ac92ee4a0e3ae2d88671d78ab10e3da6b095ccbe886451951bfdbb2965536",
+      "outputs": [
+        10,
+        11,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11,
+        0,
+        10,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        0
+      ],
+      "sha256": "851a3f72de8768abd1dc87fd722dbda6d96f1f880af024ce7a11ecae575a765e",
+      "trace_sha256": "42261a7daed19b6314cc9b9de98ae9b00913658fdd04a0ea1ada5e64519827f5"
+    },
+    "J": {
+      "artifact": "c4289fb0cb56c79e1bd96a3570459e4f378ea5b12db0ab9ee40ef2b39b023fad",
+      "checked": {
+        "max_abs_error": 3.754394128918648e-08,
+        "output_sha256": "a80c512adc3392dc3a2b23d8bd146efe42f4d4798f16d2c20d1f3aa6be4a1247",
+        "strict_errors": 0,
+        "values": 371910
+      },
+      "count": 200,
+      "csv": [
+        "cdsc_table.csv",
+        "fund_table.csv",
+        "gawa_pct_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rate_scenario_sec.csv",
+        "return_scenario_sec.csv",
+        "transaction_table.csv"
+      ],
+      "delay_counts": {
+        "0": 170,
+        "10": 18,
+        "11": 12
+      },
+      "drain": 11,
+      "generated": "3dfff9e6c1a7e402eba37851126631ef67f8a60cfc281bc7581cd4f83509aa00",
+      "outputs": [
+        10,
+        11,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11,
+        0,
+        10,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        0
+      ],
+      "sha256": "3dfff9e6c1a7e402eba37851126631ef67f8a60cfc281bc7581cd4f83509aa00",
+      "skipped": 56,
+      "trace_sha256": "1bb675eaecda41c6642865a6d3767480cf980b8f2d5cf77a20cd678088f7cb62"
+    },
+    "P": {
+      "artifact": "5fbdca00c96696e5178494895debe312bd6e5f521e64ef6e5d69e55db4c51245",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "210e8d57f13a198d33f01644eb4bd25952065dbc8c0cb15bab1eddb6bf7ec25f",
+        "strict_errors": 0,
+        "values": 371910
+      },
+      "count": 175,
+      "csv": [
+        "cdsc_table.csv",
+        "fund_table.csv",
+        "gawa_pct_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rate_scenario_sec.csv",
+        "return_scenario_sec.csv",
+        "transaction_table.csv"
+      ],
+      "delay_counts": {
+        "0": 145,
+        "10": 18,
+        "11": 12
+      },
+      "drain": 11,
+      "generated": "836d52321abeac59c0ac904d4b587ddb1adbaab4682405af2f0973de740a1325",
+      "outputs": [
+        10,
+        11,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11,
+        0,
+        10,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        0
+      ],
+      "sha256": "e4a73eb4265bd2c1e249371bcf63a59df2bc9c9dee828b418771e99a40c29099",
+      "trace_sha256": "546ff316c7fbb1268fd79b0bdeba342bc2728a2f534c52c54b88d1f98a8dbdad"
+    },
+    "columns": [
+      "pols_if",
+      "pols_lapse",
+      "premiums",
+      "asset_charges",
+      "fees_glwb",
+      "fees_gmdb",
+      "maint_fees",
+      "withdrawals",
+      "glwb_payments",
+      "claims_death",
+      "claims_lapse",
+      "surr_benefit_pp",
+      "expenses",
+      "net_cf",
+      "av_pp",
+      "sa_pp_1",
+      "fund_expense_pp",
+      "gwb_pp",
+      "gawa_pp",
+      "db_pp",
+      "lapse_wd_factor",
+      "bonus_pp"
+    ],
+    "inputs": {
+      "cdsc_table.csv": "bcd05b3b19dc49e7272780ba5e5e1ab6f130d207374112007313eeee9426326b",
+      "fund_table.csv": "7563be7e433e5db58af201804a247475ecabe148de78ab0420f02340d117f0cc",
+      "gawa_pct_table.csv": "cad99f41cbe4c337df86289f3c4a8fa404427ceb4e7ee1ed191c35f85f0e483a",
+      "model_point_table_sec.csv": "08a2831d4e0a489112933e8478fba3b1dcc41128996dcde4c018c92b49f609ec",
+      "mort_table.csv": "d25baf7c12e518c8762c55beb94498325cec6bf6ce070b120cc7b61f214e0da7",
+      "rate_scenario_sec.csv": "3c8ea1b93f5a07e716b01e5e25aa5530bef5c80c6d3a86cc28881f5b08cf8b18",
+      "return_scenario_sec.csv": "ae81537e1be54ce2b3c3defa4d76a8b433f78820d26674cfc9048d1b1bdce4a3",
+      "transaction_table.csv": "3654ae6e5c425cccbe96e25c207aa03603b13f320dbf2e74597eaf29739cf921"
+    }
+  },
+  "base-2": {
+    "C": {
+      "artifact": "034a9e1375400978b7971048ecea65c1b0e34a75c79a0f6c50b7cbb643c6c4e0",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf",
+        "strict_errors": 0,
+        "values": 338100
+      },
+      "count": 173,
+      "csv": [
+        "cdsc_table.csv",
+        "fund_table.csv",
+        "gawa_pct_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rate_scenario_sec.csv",
+        "return_scenario_sec.csv",
+        "transaction_table.csv"
+      ],
+      "delay_counts": {
+        "0": 143,
+        "10": 18,
+        "11": 12
+      },
+      "drain": 11,
+      "fallbacks": 0,
+      "generated": "1445aff740e3132fada64ba768512c01cd54bca578b2050ef4d5459499ce145d",
+      "outputs": [
+        10,
+        11,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11,
+        0,
+        10,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "9fb17b6b616b0ad0deb0e886e629ee535486f69d79a098f2cc53848a99d86d62",
+      "trace_sha256": "748c037d8ae41fdccc6947e28cf02da83357734b7bd1fd5fac24a6af430036dd"
+    },
+    "J": {
+      "artifact": "76732268578c520f9c6ba088504797fb65c29aa491a293699111d6afc77e3bab",
+      "checked": {
+        "max_abs_error": 3.754394128918648e-08,
+        "output_sha256": "cc0f358822e0fcc685fc2d8653bfac8fedfe5395b64eaa35f6424dacdb7172b2",
+        "strict_errors": 0,
+        "values": 338100
+      },
+      "count": 200,
+      "csv": [
+        "cdsc_table.csv",
+        "fund_table.csv",
+        "gawa_pct_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rate_scenario_sec.csv",
+        "return_scenario_sec.csv",
+        "transaction_table.csv"
+      ],
+      "delay_counts": {
+        "0": 170,
+        "10": 18,
+        "11": 12
+      },
+      "drain": 11,
+      "generated": "fe5e990e70bc0ea0a11116df26ae8194b7e3da910a8ff39ef398ff2eba42e990",
+      "outputs": [
+        10,
+        11,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11,
+        0,
+        10,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "fe5e990e70bc0ea0a11116df26ae8194b7e3da910a8ff39ef398ff2eba42e990",
+      "skipped": 56,
+      "trace_sha256": "71b2729e1375c1a56775c65a1b8c1fbf5adc13cb22efec28a477d697236c3d6f"
+    },
+    "P": {
+      "artifact": "ebd60e7b4b5bf259ab981b49ce26d3c0632c62f5186f849307a393f26583205b",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "511d40afec56fc44a0f274ebcc153c53ec7fe8c6e3e4136ce39d797c0c2dabcf",
+        "strict_errors": 0,
+        "values": 338100
+      },
+      "count": 175,
+      "csv": [
+        "cdsc_table.csv",
+        "fund_table.csv",
+        "gawa_pct_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rate_scenario_sec.csv",
+        "return_scenario_sec.csv",
+        "transaction_table.csv"
+      ],
+      "delay_counts": {
+        "0": 145,
+        "10": 18,
+        "11": 12
+      },
+      "drain": 11,
+      "generated": "420b3788db475d233a6ebab54858b515cf42cb3e78e113dddaafd309046139c9",
+      "outputs": [
+        10,
+        11,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        11,
+        0,
+        10,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "a1fe13f362f0613de44dab6b0421fc52b90e24f3050a173240fa3fb22ed460c9",
+      "trace_sha256": "70ecf6a8c6f6268c2c0ae955a2d2285a3cb2a0fd217a9af5159c8e379355e0a6"
+    },
+    "columns": [
+      "pols_if",
+      "pols_lapse",
+      "premiums",
+      "asset_charges",
+      "fees_glwb",
+      "fees_gmdb",
+      "maint_fees",
+      "withdrawals",
+      "glwb_payments",
+      "claims_death",
+      "claims_lapse",
+      "surr_benefit_pp",
+      "expenses",
+      "net_cf",
+      "av_pp",
+      "sa_pp_1",
+      "fund_expense_pp",
+      "gwb_pp",
+      "gawa_pp",
+      "db_pp"
+    ],
+    "inputs": {
+      "cdsc_table.csv": "bcd05b3b19dc49e7272780ba5e5e1ab6f130d207374112007313eeee9426326b",
+      "fund_table.csv": "7563be7e433e5db58af201804a247475ecabe148de78ab0420f02340d117f0cc",
+      "gawa_pct_table.csv": "cad99f41cbe4c337df86289f3c4a8fa404427ceb4e7ee1ed191c35f85f0e483a",
+      "model_point_table_sec.csv": "08a2831d4e0a489112933e8478fba3b1dcc41128996dcde4c018c92b49f609ec",
+      "mort_table.csv": "d25baf7c12e518c8762c55beb94498325cec6bf6ce070b120cc7b61f214e0da7",
+      "rate_scenario_sec.csv": "3c8ea1b93f5a07e716b01e5e25aa5530bef5c80c6d3a86cc28881f5b08cf8b18",
+      "return_scenario_sec.csv": "ae81537e1be54ce2b3c3defa4d76a8b433f78820d26674cfc9048d1b1bdce4a3",
+      "transaction_table.csv": "3654ae6e5c425cccbe96e25c207aa03603b13f320dbf2e74597eaf29739cf921"
+    }
+  },
+  "myga-base": {
+    "C": {
+      "artifact": "aef3d71bc4f9e686999158ac96dfb494b618d75175a9168809b9ed7067f417e2",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "0fd24ac475b4a78f23caf11ba5267a0187adc875913caf63caaefe1062d212b1",
+        "strict_errors": 0,
+        "values": 110880
+      },
+      "count": 79,
+      "csv": [
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "mva_factor_table.csv",
+        "rate_scenario.csv",
+        "surr_charge_age_cap.csv",
+        "surr_charge_table.csv",
+        "withdrawal_table.csv"
+      ],
+      "delay_counts": {
+        "0": 79
+      },
+      "drain": 0,
+      "fallbacks": 0,
+      "generated": "483894af5c9ee3336be7be4aa2162679319cf74b1993f055fb519a23caa62585",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "96b51be8e68f81f5a79f566577d4816c32f086df105c06bde498ffe7656da1c6",
+      "trace_sha256": "d93bf33264e0dd3db73dcd46b590f536921eb4e66f648d1629db095bf5995401"
+    },
+    "J": {
+      "artifact": "ada582ab2cc601944ce55be84bdb79b7426af737167c6da02014e3dcf854a752",
+      "checked": {
+        "max_abs_error": 2.3515895009040833e-08,
+        "output_sha256": "f0421ef8e14b493b00f024eb12cfd85cf091796abbd75af05487298014e8ec0d",
+        "strict_errors": 0,
+        "values": 110880
+      },
+      "count": 79,
+      "csv": [
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "mva_factor_table.csv",
+        "rate_scenario.csv",
+        "surr_charge_age_cap.csv",
+        "surr_charge_table.csv",
+        "withdrawal_table.csv"
+      ],
+      "delay_counts": {
+        "0": 79
+      },
+      "drain": 0,
+      "generated": "6068b901acadf8cba86ccf86fda025dc14461eb9c1a1d84d762fbcd7ce625682",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "6068b901acadf8cba86ccf86fda025dc14461eb9c1a1d84d762fbcd7ce625682",
+      "skipped": 0,
+      "trace_sha256": "7d12a0a4f590b89e075ecf1b7dce0587fb203b386a679386b1f3c44573a5ca82"
+    },
+    "P": {
+      "artifact": "d51623f2f9ab44c2db0d24151575894bcd0483813102af34976f43c954ec77b2",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "69649780918595382865305ade0b042554253b70b4cd9736ba15d64be607661b",
+        "strict_errors": 0,
+        "values": 110880
+      },
+      "count": 79,
+      "csv": [
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "mva_factor_table.csv",
+        "rate_scenario.csv",
+        "surr_charge_age_cap.csv",
+        "surr_charge_table.csv",
+        "withdrawal_table.csv"
+      ],
+      "delay_counts": {
+        "0": 79
+      },
+      "drain": 0,
+      "generated": "f9fb34dcd99486d77a9eb7b0020be661b48367a7bb51230f6ed615c697e1a078",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "004c962f7bbc60c8fd1a52ea54d9643771a8e3479c3d4c8129422416d298c639",
+      "trace_sha256": "c8d3dc062464cd6ada46b27fbbcb68e7e64d854465ec2af5c3187948f14e744a"
+    },
+    "columns": [
+      "pols_if",
+      "premiums",
+      "withdrawals",
+      "claims_death",
+      "claims_lapse",
+      "claims_annuitization",
+      "claims_maturity",
+      "commissions",
+      "expenses",
+      "premium_taxes",
+      "net_cf",
+      "av_pp",
+      "mgsv_pp",
+      "mva_pp",
+      "surr_value_pp",
+      "pols_lapse"
+    ],
+    "inputs": {
+      "model_point_table_sec.csv": "a6d128f728c704c085111bb02c160af66814bb42f1e4c338f78c565245117ea8",
+      "mort_table.csv": "d25baf7c12e518c8762c55beb94498325cec6bf6ce070b120cc7b61f214e0da7",
+      "mva_factor_table.csv": "d180ce7df4fd80334ceaf61baf0984b2345f602aab6b7f67b9d0652693146680",
+      "rate_scenario.csv": "0aac080e4ac423f64677d09ad3fd3706b3b7314f729bb086eb6eefeec02d6467",
+      "surr_charge_age_cap.csv": "f2621f56907a5026d81bfbb690c80c140cdd93236241e91ecf4e9a2ec4551654",
+      "surr_charge_table.csv": "87e92fde78f63b9d038c710021058f201177ca46f7d2c81f1c02721dca20955a",
+      "withdrawal_table.csv": "d78af8e00b6e5f96fbed058c1bba402949d0a55c3f26c895161ecebcb455d628"
+    }
+  },
+  "myga-transfer": {
+    "C": {
+      "artifact": "e41538306805a4c870d94d4dc59baf8ab848143ed80834b5b4b274d6da922963",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "a888e738d71be6be0ae54059e28df24df64f7a69290fb56d025e145253c91e1d",
+        "strict_errors": 0,
+        "values": 110880
+      },
+      "count": 79,
+      "csv": [
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "mva_factor_table.csv",
+        "rate_scenario.csv",
+        "surr_charge_age_cap.csv",
+        "surr_charge_table.csv",
+        "withdrawal_table.csv"
+      ],
+      "delay_counts": {
+        "0": 79
+      },
+      "drain": 0,
+      "fallbacks": 0,
+      "generated": "175f7adb49f6a8a8a77d29fe48f8180fddca5eda8a39bbd6190af663d3405c4d",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "748e3030b19f70b4ddecfb4b447d1c05a1f5c06c2747cf8db648f527f22e633e",
+      "trace_sha256": "c7399bb72276dbc918c049dc65f258e9a48101d8038ff1243e9e53d4641b63df"
+    },
+    "J": {
+      "artifact": "76665a937ad193d543c97123919bf945648aa567134d306b49c90c2f8edf4e1d",
+      "checked": {
+        "max_abs_error": 2.3515895009040833e-08,
+        "output_sha256": "4657c50c96b9fd7f924deac41d4db13f87ed1dc4ce333380b679510cf0e6f2d8",
+        "strict_errors": 0,
+        "values": 110880
+      },
+      "count": 79,
+      "csv": [
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "mva_factor_table.csv",
+        "rate_scenario.csv",
+        "surr_charge_age_cap.csv",
+        "surr_charge_table.csv",
+        "withdrawal_table.csv"
+      ],
+      "delay_counts": {
+        "0": 79
+      },
+      "drain": 0,
+      "generated": "5b6116d8834fb872d82a3f980bc0cc83b39f3c4c7ccd7da17cb084f99bc97441",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "5b6116d8834fb872d82a3f980bc0cc83b39f3c4c7ccd7da17cb084f99bc97441",
+      "skipped": 0,
+      "trace_sha256": "2d4dcb2e46deaa231fddee5f233c65be64c64f671a113869a50d3bc17e5dd564"
+    },
+    "P": {
+      "artifact": "e9bb787a2427282b25567009c5a1353a5934efbc4f870bcf0877bed3ea9aff57",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "11a12d5f90994483ece814e1c6de1657aa1e4df4c7219478d33b4e83c88be861",
+        "strict_errors": 0,
+        "values": 110880
+      },
+      "count": 79,
+      "csv": [
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "mva_factor_table.csv",
+        "rate_scenario.csv",
+        "surr_charge_age_cap.csv",
+        "surr_charge_table.csv",
+        "withdrawal_table.csv"
+      ],
+      "delay_counts": {
+        "0": 79
+      },
+      "drain": 0,
+      "generated": "b966a315a3b23746f31f8c34f3f887203cf83963f6069eff8a1035dde8050243",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "90cdb537a98040c7f4e29749feb1166bf0a0e56d5920a0b337bb02b4eed1be48",
+      "trace_sha256": "5f54144f70ce68e80b0b070a2bb312e86abac66d936c4a06733b02b845142b2a"
+    },
+    "columns": [
+      "pols_if",
+      "premiums",
+      "withdrawals",
+      "claims_death",
+      "claims_lapse",
+      "claims_annuitization",
+      "claims_maturity",
+      "commissions",
+      "expenses",
+      "premium_taxes",
+      "net_cf",
+      "av_pp",
+      "mgsv_pp",
+      "mva_pp",
+      "surr_value_pp",
+      "pols_lapse"
+    ],
+    "inputs": {
+      "model_point_table_sec.csv": "a6d128f728c704c085111bb02c160af66814bb42f1e4c338f78c565245117ea8",
+      "mort_table.csv": "d25baf7c12e518c8762c55beb94498325cec6bf6ce070b120cc7b61f214e0da7",
+      "mva_factor_table.csv": "d180ce7df4fd80334ceaf61baf0984b2345f602aab6b7f67b9d0652693146680",
+      "rate_scenario.csv": "0aac080e4ac423f64677d09ad3fd3706b3b7314f729bb086eb6eefeec02d6467",
+      "surr_charge_age_cap.csv": "f2621f56907a5026d81bfbb690c80c140cdd93236241e91ecf4e9a2ec4551654",
+      "surr_charge_table.csv": "87e92fde78f63b9d038c710021058f201177ca46f7d2c81f1c02721dca20955a",
+      "withdrawal_table.csv": "d78af8e00b6e5f96fbed058c1bba402949d0a55c3f26c895161ecebcb455d628"
+    }
+  },
+  "ulsg-base": {
+    "C": {
+      "artifact": "ed70b09f3652b8a521b72be43951da42080e0076b4b77f4976a235583144c19e",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "69e6ff243f220f0c82784155f11becaaac52d73121009007722644824d326d49",
+        "strict_errors": 0,
+        "values": 102195
+      },
+      "count": 94,
+      "csv": [
+        "class_factor_table.csv",
+        "coi_rates.csv",
+        "corridor_factors.csv",
+        "lapse_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rop_table.csv",
+        "surr_charge_table.csv"
+      ],
+      "delay_counts": {
+        "0": 93,
+        "1": 1
+      },
+      "drain": 0,
+      "fallbacks": 0,
+      "generated": "45bef2a9eb934132becc572422b47256ff4a73b0a6cc45eb75b762b1f7425d00",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "216db3b1cb79bb469e1c87f7c0eb4a715308c54e2775cb67e305aa60b80ed39f",
+      "trace_sha256": "03bae018c9cdff880dddb7c140ffe0e757b737dde68b08a5887f996d5d1edb47"
+    },
+    "J": {
+      "artifact": "d79e6253cfb83a8d2652ffd5c638404afe6908f64fa5051b5f8827e842a91a23",
+      "checked": {
+        "max_abs_error": 7.952330633997917e-07,
+        "output_sha256": "92db7c0baeafa7b915bb843ca7eb394449cbe22fb179e8a12bccdbd7eaa8e997",
+        "strict_errors": 0,
+        "values": 102195
+      },
+      "count": 92,
+      "csv": [
+        "class_factor_table.csv",
+        "coi_rates.csv",
+        "corridor_factors.csv",
+        "lapse_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rop_table.csv",
+        "surr_charge_table.csv"
+      ],
+      "delay_counts": {
+        "0": 91,
+        "1": 1
+      },
+      "drain": 0,
+      "generated": "cce28f1166deda0320b0a86d117cdc26d9237f5978b870cf0929eefc7c7dbd12",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "cce28f1166deda0320b0a86d117cdc26d9237f5978b870cf0929eefc7c7dbd12",
+      "skipped": 0,
+      "trace_sha256": "dd77f66a06c3ab9e0127512950a6051b0237d7b4c161ab7bd77ba3419e693a97"
+    },
+    "P": {
+      "artifact": "c9a0b953cf39367866ebb88144474a622990fbcb96c8a02c19a862c16e72f7f9",
+      "checked": {
+        "max_abs_error": 0.0,
+        "output_sha256": "69e6ff243f220f0c82784155f11becaaac52d73121009007722644824d326d49",
+        "strict_errors": 0,
+        "values": 102195
+      },
+      "count": 95,
+      "csv": [
+        "class_factor_table.csv",
+        "coi_rates.csv",
+        "corridor_factors.csv",
+        "lapse_table.csv",
+        "model_point_table_sec.csv",
+        "mort_table.csv",
+        "rop_table.csv",
+        "surr_charge_table.csv"
+      ],
+      "delay_counts": {
+        "0": 95
+      },
+      "drain": 0,
+      "generated": "45378beb308dbda01b810462f3df836abd52200cce283123f01f8275d4f9e628",
+      "outputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sha256": "0d20e59fa617db21c899f69d7f9bd13df4be59bcd3464baf0607fd93de044af2",
+      "trace_sha256": "9d45510ec64370c08d7c7f3bd71179d48ec36eff6cfebdaee1225bdea8ebc18d"
+    },
+    "columns": [
+      "pols_if",
+      "premiums",
+      "claims_death",
+      "claims_lapse",
+      "claims_refund",
+      "withdrawals",
+      "expenses",
+      "premium_taxes",
+      "net_cf",
+      "av_pp",
+      "sg_pp",
+      "mth_deduction_forgone_pp",
+      "status",
+      "grace_mth",
+      "is_guar_active"
+    ],
+    "inputs": {
+      "class_factor_table.csv": "e109c3494b135596065e94e0119f8679e914258bc7a88e1020c389427ea42f4e",
+      "coi_rates.csv": "5414c3e7d89fb38ee53ef26ed6c97bbcadb249ebd25dec67c19319d4ff750799",
+      "corridor_factors.csv": "ab060eceee1266bc5fb52314d4be6833e3fe69ebc5981000b3873a4e9e87e7ef",
+      "lapse_table.csv": "d2c110ec8680f761c5032c62cd158e958e8987a23c8f61944ce45c904175231c",
+      "model_point_table_sec.csv": "4ce3d1791951857a633a9c1b9af2ac2bf0616d210afcce8126bf5d6fe5bfae01",
+      "mort_table.csv": "16c3a0dac0cfbc2f3299a6cddaa3b52e8dd5f115f592109b6f821317a989603f",
+      "rop_table.csv": "52459c07cf9884522539c4242cfd0cd010aa2a347212caae713332e214848814",
+      "surr_charge_table.csv": "3d5fe7ef49f90fd3eee1e5e65befe02498c9d423b64491dd4c78c91d2cae2db6"
+    }
+  }
+}

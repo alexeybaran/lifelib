@@ -1,0 +1,11 @@
+case	cells in dependency order (name:delay:history)	python output(t)	julia output(t)	C# output(long month)
+current	stock:0:1 output:0:0	return stock(t)	return stock(t)	return stock(month);
+history	stock:0:3 output:0:0|output:0:0 stock:0:3	return stock(t-3) if t >= 3 else 0.0	return t >= 3 ? stock(t-3) : 0.0	return month >= 3 ? stock(month-3) : 0.0;
+forward	stock:0:1 output:1:0	return stock(t+1) if t < 11 else 0.0	return t < 11 ? stock(t+1) : 0.0	return month < 11 ? stock(month+1) : 0.0;
+branches	stock:0:5 output:2:0	if t >= 3: return stock(t-3)\nreturn stock(t+2)	if t >= 3; return stock(t-3); end; return stock(t+2)	if (month >= 3) return stock(month-3); return stock(month+2);
+chain	stock:0:1 ahead:2:0 output:3:0	return ahead(t+1) if t < 9 else 0.0	return t < 9 ? ahead(t+1) : 0.0	return month < 9 ? ahead(month+1) : 0.0;
+prior	stock:0:1 ahead:2:0 output:1:0	return ahead(t-1) if t > 0 else 0.0	return t > 0 ? ahead(t-1) : 0.0	return month > 0 ? ahead(month-1) : 0.0;
+guarded-cycle	same-tick	if t == 0: return 0.0\nreturn output(t)	if t == 0; return 0.0; end; return output(t)	if (month == 0) return 0.0; return output(month);
+future-cycle	positive-cycle	if t == 11: return 0.0\nreturn output(t+1)	if t == 11; return 0.0; end; return output(t+1)	if (month == 11) return 0.0; return output(month+1);
+dead-branch	stock:0:1 output:0:0	if 1 == 2: return output(t)\nreturn stock(t)	if 1 == 2; return output(t); end; return stock(t)	if (1 == 2) return output(month); return stock(month);
+value-branch	stock:0:3 output:2:0	if t == 0 or t >= 10: return 0.0\nreturn stock(t-1) if stock(t) > 0 else stock(t+2)	if t == 0 || t >= 10; return 0.0; end; return stock(t) > 0 ? stock(t-1) : stock(t+2)	if (month == 0 || month >= 10) return 0.0; return stock(month) > 0 ? stock(month-1) : stock(month+2);

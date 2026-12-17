@@ -26,6 +26,8 @@ internal sealed partial class ScheduledEmitter
         firstFull = ordered.Max(p => p.Delay),
         drain = ordered.Max(p => p.Delay + p.Tail),
         rings = pilotRings,
+        prefixScans = pilotScans,
+        finiteFunctions = pilotMembers.Keys.Select(m => m.Identifier.ValueText),
         pureFunctions = pilotFunctions.Keys.Select(m => new { name = m.Identifier.ValueText, monthCached = pilotCached.Contains(m) }),
         outputDelays = requested.Select(p => p.Delay)
     };
@@ -37,7 +39,7 @@ internal sealed partial class ScheduledEmitter
     private void ClassifyPilotFunctions(ClassDeclarationSyntax projection)
     {
         var candidates = projection.Members.OfType<MethodDeclarationSyntax>().Where(m =>
-            m.ParameterList.Parameters.All(p => p.AttributeLists.Count == 0) &&
+            (m.ParameterList.Parameters.All(p => p.AttributeLists.Count == 0) || HasMemberKey(m)) &&
             Semantic.GetOperation(m) is IMethodBodyOperation body &&
             body.DescendantsAndSelf().All(op => op is not IFieldReferenceOperation field ||
                 field.Field.IsConst || field.Field.Name == "PolicyRow" &&
@@ -48,7 +50,8 @@ internal sealed partial class ScheduledEmitter
             .Select(Target).OfType<MethodDeclarationSyntax>().ToArray());
         // Prove excludes a cycle through the root. Also exclude callers
         // reaching *any* recursive component, including keyed recurrences.
-        while (proven.RemoveWhere(m => calls[m].Any(child => !proven.Contains(child))) != 0) { }
+        while (proven.RemoveWhere(m => calls[m].Any(child => !proven.Contains(child) ||
+            HasMemberKey(child) && !ForwardsMemberKey(m,child))) != 0) { }
         bool MonthGuardedThrow(MethodDeclarationSyntax m)
         {
             var dependent = new HashSet<ISymbol>(SymbolEqualityComparer.Default)
@@ -86,7 +89,7 @@ internal sealed partial class ScheduledEmitter
 
     private string? PilotFunction(InvocationExpressionSyntax call,MethodDeclarationSyntax method,int? offset)
     {
-        if (!pilotPure.Contains(method) || !pilotLazy.Contains(method) && offset is <= 0 ||
+        if (!pilotPure.Contains(method) || HasMemberKey(method) || !pilotLazy.Contains(method) && offset is <= 0 ||
             call.Expression is not IdentifierNameSyntax ||
             call.ArgumentList.Arguments.Any(a => a.NameColon != null) ||
             method.ParameterList.Parameters.Any(p => p.Type?.ToString() != "long" || p.Default != null) ||
@@ -190,7 +193,9 @@ internal sealed partial class ScheduledEmitter
         int head = ordered.Max(p => p.Delay);
         int tail = ordered.Max(p => p.Delay + p.Tail);
         EmitPilotFunctions(source,constants,used);
+        if (pilotScans.Count > 0) source.AppendLine(PilotPrefix);
         source.AppendLine("private struct PilotState { public long row, length;");
+        foreach (int id in pilotScans) source.AppendLine($"public PrefixScan scan{id};");
         foreach (var (method,id) in pilotFunctions.Where(p => pilotCached.Contains(p.Key)))
         {
             source.AppendLine($"public long lt{id}; public {method.ReturnType} lv{id};");
@@ -217,6 +222,7 @@ internal sealed partial class ScheduledEmitter
         source.AppendLine("checkedDirty = false; }");
         source.AppendLine("private void PilotInit(ref PilotState s,long horizon) {");
         source.AppendLine("s.row = PolicyRow; s.length = horizon; if (checkedDirty) ClearCheckedFailures();");
+        foreach (int id in pilotScans) source.AppendLine($"s.scan{id} = default;");
         foreach (var method in pilotCached) source.AppendLine($"s.lt{pilotFunctions[method]} = -1;");
         if (fast != null) source.Append(fast.Reset);
         foreach (var key in used) source.AppendLine($"s.k_{key} = {constants[key].Identifier.Text}();");

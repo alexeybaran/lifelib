@@ -551,6 +551,8 @@ internal sealed partial class ScheduledEmitter
             }
             if (scans.Contains(phase))
             {
+                if (pilotReplay && fast != null)
+                    formula = PrefixWindow(phase,formula,phasesById,deferred);
                 var conditions = formula.DescendantNodes().OfType<InvocationExpressionSyntax>()
                     .Where(CanDefer).Select(c => (IfStatementSyntax)c.Parent!);
                 formula = formula.ReplaceNodes(conditions, (before,after) =>

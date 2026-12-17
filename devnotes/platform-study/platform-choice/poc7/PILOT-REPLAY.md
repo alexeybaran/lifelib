@@ -1,5 +1,7 @@
 # Native reproduction of the GPU pilot's CPU paths
 
+The [monthly scheduling audit](SCHEDULING.md) supersedes the earlier loop phase counts and delays below. Earlier measurements describe the builds at the time of each experiment.
+
 Use `POC7_REPLAY=1` for the native generators described here. The earlier profiles and their results remain available. This is a CPU comparison against the GPU handover's recursive and FP64 loop implementations. It does not measure GPU execution.
 
 ## Run without Python
