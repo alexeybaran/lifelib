@@ -84,3 +84,11 @@ The comparison script takes the campaign lock, runs the matched control and
 candidate separately, and checks the aggregate and artifact before recording
 a diagnostic. Use FH for the reverse order. Raw records are written to
 `$RUN/csv-reports/diagnostics.jsonl`. A single pair cannot establish parity.
+
+## Test changed and missing CSV files
+
+Run `./native_csv_test.sh C` and `./native_csv_test.sh J` with RUN and KIT set.
+Each script copies the MYGA tables to temporary scratch, changes the first
+premium to 100000.125, checks both the initial and memoized query and then
+removes the SEC policy table. Both workers must refuse the missing input.
+The tests leave the original product directory untouched.
