@@ -32,3 +32,7 @@ Seven comparisons have the same source but different recorded artifact digests. 
 ### Reading a future timing replay
 
 The optional campaign check reproduces the seeded confirmation order, matches fresh launches against raw attempts, checks worker dimensions and digests, rejects reused run paths and keeps failed attempts visible. It recomputes H best warm time divided by F best warm time. Each complete comparison requires ten pairs in each order. The interval uses 10,000 seeded resamples of the 20 pair ratios. The unrounded lower endpoint must reach 1.0 and order review must be clear. A weakest row is reported only among complete intervals. Missing rows remain unresolved. The audit checks recorded output digests and cannot reconstruct omitted binaries or attest to the reviewer's independence.
+
+### Subsequent interruption probe
+
+The separate [live interruption receipts](evidence/interruption.jsonl) cover the VA resident recursive clients for all three routes. They establish cooperative cancellation after one policy, a concurrent assumption edit, rejection of a broken lag, rollback to the original revision and a complete 23 × 735 net cash flow replay. This narrows the session gap. It does not certify every batch artifact or cancellation during an individual formula.

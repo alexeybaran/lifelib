@@ -73,6 +73,7 @@ void Edit(string op, JsonElement value)
         throw;
     }
 }
+string RevisionKey() => Hash(Encoding.UTF8.GetBytes(source + "\n" + book.Assumption<double>("phi_glwb_curr").ToString("R")));
 while (Console.ReadLine() is string line)
 {
     var reply = new Dictionary<string, object?> { ["session"] = Environment.ProcessId, ["error"] = null };
@@ -93,8 +94,20 @@ while (Console.ReadLine() is string line)
                 reply["sources"] = source.Split('\n').Where(l => l.Contains("FeeByAmount")).ToArray();
                 break;
             case "series": reply["series"] = Series(policy); break;
+            case "pause_portfolio":
             case "portfolio":
-                reply["rows"] = ids.Select((id,i) => new object[]{ id, Series(Create(image, book, i)) }).ToArray();
+                var rows = new List<object[]>();
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    rows.Add(new object[]{ ids[i], Series(Create(image, book, i)) });
+                    if (op == "pause_portfolio" && i == 0)
+                    {
+                        output.WriteLine(Json(new { session=Environment.ProcessId, revision=RevisionKey(), completed=1, pending=true }));
+                        output.Flush();
+                        if (Console.ReadLine() != "continue") throw new OperationCanceledException("cancelled");
+                    }
+                }
+                reply["rows"] = rows;
                 break;
             default: throw new ArgumentException(op);
         }
@@ -104,7 +117,7 @@ while (Console.ReadLine() is string line)
         reply["misses"] = policy.CacheMisses;
     }
     catch (Exception ex) { reply["error"] = ex.GetBaseException().Message; }
-    reply["revision"] = Hash(Encoding.UTF8.GetBytes(source + "\n" + book.Assumption<double>("phi_glwb_curr").ToString("R")));
+    reply["revision"] = RevisionKey();
     reply["peak_kib"] = System.Diagnostics.Process.GetCurrentProcess().PeakWorkingSet64 / 1024;
     output.WriteLine(Json(reply));
 }

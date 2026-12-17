@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for line in sys.stdin:
             req = json.loads(line)
             op, value = req['op'], req['value']
-            if (op not in {'query','portfolio','series','trace','lag','rate','assumption'}
+            if (op not in {'query','portfolio','pause_portfolio','series','trace','lag','rate','assumption'}
                     or (op == 'lag' and (type(value) is not int or not 1 <= value <= 120))
                     or (op in {'assumption','rate'} and (type(value) is not float or not 0 <= value <= 1))):
                 print(json.dumps(dict(session=worker.pid,error='bad command or type')),flush=True)
@@ -30,6 +30,11 @@ with tempfile.TemporaryDirectory() as tmp:
             print(op, value if op in {'lag','assumption','rate'} else 0,
                   sep='\t',file=worker.stdin,flush=True)
             row = json.loads(worker.stdout.readline())
+            if row.get('pending'):
+                print(json.dumps(dict(row,session=worker.pid)),flush=True)
+                decision = sys.stdin.readline().strip()
+                print('continue' if decision=='continue' else 'cancel',file=worker.stdin,flush=True)
+                row = json.loads(worker.stdout.readline())
             row['session'] = worker.pid
             print(json.dumps(row),flush=True)
         worker.stdin.close()

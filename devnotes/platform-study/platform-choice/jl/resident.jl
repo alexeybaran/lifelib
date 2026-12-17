@@ -16,9 +16,17 @@ function output(s, op, digest)
     extra = ""
     if op == "series"
         extra = ",\"series\":" * string([m.net_cf(p,t) for t=0:s.months-1])
-    elseif op == "portfolio"
+    elseif op == "portfolio" || op == "pause_portfolio"
         rows = String[]
         for (i,id) in enumerate(s.ids)
+            if op == "pause_portfolio" && i == 2
+                println("{\"revision\":\"$digest\",\"completed\":1,\"pending\":true}")
+                flush(stdout)
+                if readline(stdin) != "continue"
+                    println("{\"revision\":\"$digest\",\"error\":\"cancelled\"}")
+                    return
+                end
+            end
             q = s.policy(i-1)
             push!(rows, "[$id," * string([m.net_cf(q,t) for t=0:s.months-1]) * "]")
         end

@@ -52,12 +52,17 @@ for line in sys.stdin:
             reply.update(retained={k: len(p.cells[k]) for k in ('premiums', 'expenses', 'net_cf')})
         elif op == 'series':
             reply.update(series=series())
-        elif op == 'portfolio':
+        elif op in ('portfolio','pause_portfolio'):
             try:
                 rows = []
                 for i in range(len(ids)):
                     p.idx = i
                     rows.append((p.point_id(), series()))
+                    if op == 'pause_portfolio' and i == 0:
+                        print(json.dumps(dict(session=os.getpid(), revision=digest,
+                                              completed=1, pending=True)),flush=True)
+                        if sys.stdin.readline().strip() != 'continue':
+                            raise InterruptedError('cancelled')
                 reply.update(rows=rows)
             finally:
                 p.idx = ids.index(6)
