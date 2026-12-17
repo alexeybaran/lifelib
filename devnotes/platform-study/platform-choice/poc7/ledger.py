@@ -117,7 +117,16 @@ def sources():
     yield unit('J','platform-choice/poc7/canonical.jl',(1,'E8'))
     yield unit('P','platform-choice/poc7/bookcheck.py',(1,'E6'))
     yield unit('P','platform-choice/p/normalize.py',(1,'E3'))
-    yield unit('P','platform-choice/p/run.py',(1,'X'),(99,'E1'),(114,'E3'),(129,'E8'),(168,'E7'),(190,'E8'),(201,'I'),(206,'X'),(215,'E6'),(219,'E1'),(222,'X'),(240,'E7'),(244,'E3'),(255,'E2'),(256,'E8'),(279,'I'),(283,'E8'),(287,'I'),(292,'E7'),(297,'I'))
+    yield unit('P','platform-choice/p/run.py',(1,'X'),('def live(','E6'),
+               ("base = model.new_space('Projection'",'E1'),('def check_cycles(','E3'),
+               ('def capture(','E8'),('def project(','E7'),('def identity(','E8'),
+               ('def run(case,','I'),("name = 'myga' if case",'X'),('cfg, book, schema = e.stage','E6'),
+               ('model = mx.new_model()','E1'),('selected = {k: s','X'),
+               ('labels = e.RULES','E7'),("elif mode == 'cpu':",'E3'),('strict_types(stage)','E2'),
+               ("if case.endswith('-alternate') or os.getenv('P7_REUSE'):\nprevious =", 'E8'),
+               ('for path in (binary, plan,','I'),('if identity(artifacts,','E8'),
+               ("binary = artifacts / 'pilot'",'I'),('verify_identity(artifacts,','E8'),
+               ('for src, dst in zip(','I'),("np.zeros(schema['points']", 'E7'),('model.close()','I'))
     yield unit('P','end-to-end-trial/py/compiler.py',(1,'E3'),(59,'E2'),(66,'X'),(84,'E2'))
     yield unit('P','authoring-trial/lower.py',(1,'E3'))
     yield unit('P','verified/derive.py',(1,'E1'))
@@ -149,6 +158,7 @@ def sources():
     yield unit('C','native-study/cs/InputBook.cs',(1,'E6'))
     yield unit('J',p5+'jl/NativeCells.jl',(1,'E1'),(30,'E2'),(47,'E1'),(115,'E4'),(296,'E3'),(339,'E4'),(453,'E1'))
     yield unit('J',p5+'jl/clock.jl',(1,'E3'))
+    yield unit('J',p5+'jl/profile.jl',(1,'X'))
     yield unit('J',p5+'jl/loop.jl',(1,'E3'),(21,'E5'),('function literal(','E3'),
                ('function emit_step_body(','E5'),('function temporal_schedule(','E3'),
                ('function slot_index(','E5'),('function key_guards(','E3'),
@@ -159,7 +169,9 @@ def sources():
                ('function pure(name)','E3'),('prior, problem = gensym(','E5'),
                ('function math_cost(expr)','E3'),('function body(node, visiting','E5'),
                ('haskey(graph, node) && return','E3'),('phases = NamedTuple[]','E5'))
-    yield unit('J',p5+'jl/main.jl',(1,'E6'),(33,'E1'),(41,'E4'),(67,'X'),(100,'E7'),(132,'E8'),(147,'X'),(162,'E8'),('if mode == "recursive"','E4'),
+    yield unit('J',p5+'jl/main.jl',(1,'E6'),('function build_model(','E1'),('function make_report(','E4'),
+               ('function verify(','X'),('function cyclic!(','E7'),('function run(','E8'),
+               ('function show_query(','X'),('function execute(','E8'),('if mode == "recursive"','E4'),
                ('code, make_policy = scheduled_report(','E5'),('native = sprint(show,','E8'))
     for product,task in [('myga','myga'),('va','va'),('ulsg','unseen')]:
         path=f'round2/{task}-inputs/formulas.json'
@@ -238,8 +250,10 @@ def census(dest):
     # native modules explicitly. A new helper must be classified before use.
     engine=STUDY/'native-performance-recovery'
     required=list((engine/'cs').glob('*.cs'))
+    required.extend(file for file in (STUDY/'platform-choice/poc7').glob('csv_*')
+                    if file.suffix in ('.py','.cpp','.h','.sh') and not file.stem.endswith('_test'))
     main=engine/'jl/main.jl'
-    required.extend(main.parent/name for name in re.findall(r'^include\("([^"]+\.jl)"\)',main.read_text(),re.M))
+    required.extend(main.parent/name for name in re.findall(r'\binclude\("([^"]+\.jl)"\)',main.read_text()))
     for file in required:
         if file.relative_to(STUDY).as_posix() not in files:
             raise ValueError('unclassified staged driver source '+str(file))

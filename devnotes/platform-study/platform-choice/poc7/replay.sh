@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-if [[ ${1:-} == standalone ]]; then shift; exec bash "$here/native_run.sh" "$@"; fi
+if [[ ${1:-} == csv-check ]]; then shift; exec bash "$here/csv_trace.sh" "$@"; fi
+if [[ ${1:-} == standalone ]]; then
+    shift
+    if [[ ${1:-} == P ]]; then shift; exec python "$here/csv_worker.py" "$@"; fi
+    exec bash "$here/native_run.sh" "$@"
+fi
 cd "$here/../../../.."
 p6=$(dirname "$here")
 p5=$PWD/devnotes/platform-study/native-performance-recovery

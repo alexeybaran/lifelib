@@ -12,6 +12,15 @@ if [[ ${POC7_HANDOVER:-0} == 1 ]]; then
     "${STUDY_JULIA:-julia}" --startup-file=no "$here/stage_native.jl" "$engine"
 fi
 cp "$here/../jl/resident.jl" "$here/native_resident.jl" "$engine/"
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    # Bind each edit digest to exactly the CSV snapshot this worker opened.
+    POC7_CSV_ROOT=$(realpath -e "$POC7_CSV_ROOT")
+    if [[ -n ${RUN:-} ]]; then
+        export POC7_CSV_RECEIPT="$(realpath -m "$RUN/julia/resident/inputs.sha256")"
+    fi
+    grep -Fq 'sha256(source * change * string(a))' "$engine/resident.jl"
+    sed -i 's/sha256(source \* change \* string(a))/sha256(source * change * string(a) * read("inputs.sha256", String))/' "$engine/resident.jl"
+fi
 script="$engine/replay.sh"
 [[ $(grep -Fxc 'cd "$stage"' "$script") == 1 ]]
 [[ $(grep -Fc -- '-O3 --startup-file=no main.jl "$@"' "$script") == 1 ]]

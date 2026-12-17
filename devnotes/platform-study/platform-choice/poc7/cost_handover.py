@@ -101,7 +101,10 @@ def deployment_sources(study):
     def unit(route,file,*ranges):
         return route,file,(study/file).read_text(),ranges,''
     p='platform-choice/poc7/'
-    yield unit('CJ',p+'native_run.sh',(1,'I'),('C) sdk=','I','C'),('J) sdk=','I','J'),
+    yield unit('PCJ',p+'replay.sh',(1,'I'),('if [[ ${1:-} == P ]];','I','P'),
+               ('exec bash "$here/native_run.sh"','I','CJ'),('cd "$here/../../../.."','X'))
+    yield unit('CJ',p+'native_run.sh',(1,'I'),('export POC7_CSV_ROOT=','E6'),
+               ('mkdir -p "$RUN"','I'),('C) sdk=','I','C'),('J) sdk=','I','J'),
                ('*) echo','I'),('export POC7_HANDOVER=','E8'),
                ('export POC7_PILOT_SPACE=','E8','J'),('export CS_HANDOVER=','E8','C'),
                ('source "$here/runtime.sh"','I'),('entry=native_resident.sh','I','J'),
@@ -116,13 +119,16 @@ def deployment_sources(study):
                ('if (Starts("V-elif"))','X'),('Console.OpenStandardOutput()','I'))
     yield unit('C',p+'native_cs.sh',(1,'I'),('edit=${CS_EDIT','E8'),
                ('root="$POC5_OUT/$id/','I'),('width=2','E8'),('book="$driver/books','E6'),
+               ('sha256sum "$POC7_CSV_ROOT/$tables"','E8'),('cp -r "$book"/{data','E6'),
                ('S-grace) jq','X'),('ln -s "$product"','E8'),('report=full','X'),
                ('export CS_REPORT=','E8'),('totals=${6:-','X'),('check_hash "$totals"','E8'))
-    yield unit('C','platform-choice/cs/resident.sh',(1,'I'),('cp "$here"/Resident.cs','E8'),
-               ('export HOME=','I'))
+    yield unit('C','platform-choice/cs/resident.sh',(1,'I'),('driver=${POC7_RESIDENT_DRIVER','E6'),
+               ('sha256sum "$POC7_CSV_ROOT/variable_annuity"','E8'),('cd "$work"','I'),
+               ('cp "$here"/Resident.cs','E8'),('export HOME=','I'),
+               ('if [[ -n ${POC7_CSV_ROOT:-} ]]; then sha256sum','E8'))
     yield unit('C','native-performance-recovery/cs/replay.sh',(1,'I'),
                ('if [[ -n ${CS_REUSE_DRIVER','E8'),('work=$(mktemp','I'),('sha256sum ./*.cs ./*.csproj','E8'),
-               ('cp ../../native-study/cs/InputBook.cs','I'),('for item in va:va','E6'),
+               ('cp ../../native-study/cs/InputBook.cs','E6'),
                ('if [[ -n ${CS_EDIT:-} ]]; then cp','E8'),('entry=$PWD','I'),
                ("sed -i '/<ItemGroup>",'E8'),('export PATH=','I'),('/usr/bin/sha256sum','E8'),
                ('if [[ ${1:-} == build-driver','I'))
@@ -141,10 +147,10 @@ def deployment_sources(study):
                ('function reply(','I'),('function launch(','E8'))
     yield unit('J','platform-choice/jl/stage.sh',(1,'I'),('file=$root/','E8'),
                ('if [[ ${POC7_JL_BENCHMARK','X'))
-    yield unit('J','native-performance-recovery/jl/replay.sh',(1,'I'),('product=va','E6'),
+    yield unit('J','native-performance-recovery/jl/replay.sh',(1,'I'),('stage_csv_book()','E6'),
+               ('if [[ ${BASH_SOURCE[0]}','I'),('product=va','E6'),
                ('threads=1','I'),('timing|profile)','X'),('julia="${STUDY_JULIA','I'),
-               ('cp "$here/"{NativeCells','E8'),('cp -r "$dataset"','I'),
-               ('if [[ $action == verify &&','E6'),('cd "$stage"','E8'))
+               ('cp "$here/"{NativeCells','E8'),('if [[ -n ${POC7_CSV_ROOT:-} ]]; then\nif [[ -n ${P7_REUSE:-}','E6'),('cd "$stage"','E8'))
     yield unit('J',p+'edits.jl',(1,'I'),('function substitute(','E8'),
                ('if product ==','X'),('expense = only(match(','E1'),('println(substitute(replace','X'))
     yield unit('J','platform-choice/jl/edit.jl',(1,'I'),('function cell(','E1'),
@@ -185,11 +191,14 @@ def converter_sources(study):
                ('def recursive_build(','E8'),('def turbo_enabled(','I'),('def turbo_gather(','E1'),
                ("if fields.get('idx')",'E2'),('reset=[]','E4'),('def turbo_stage(','E4'),
                ("patch+=change(src/'myga.py'",'E7'))
-    yield unit('P',p+'loops.py',(1,'I'),('def amend(','X'),('def prepare(','I'),(45,'X'),
-               ("elif side=='F':",'E8'),(58,'X'),(60,'E8'),(74,'E7'),(76,'X'),
-               ('env=dict(os.environ,PILOT_CXXFLAGS_EXTRA','I'),('result=dict(plan=','E8'),
-               ('def run(','I'),('artifact=controls.digest(binary)','E8'),(117,'I'),
-               ('with np.load(','X'))
+    yield unit('P',p+'loops.py',(1,'I'),('def amend(','X'),('def csv_enabled(','E6'),
+               ('def prepare(','I'),("if side=='H':\nbase,matched=",'X'),
+               ("elif side=='F':",'E8'),("if side=='H' and case in",'X'),
+               ("if side=='F' and case=='base-2':",'E8'),("change(host,'#pragma omp for",'E7'),
+               ("change(host,'    for (int r =",'X'),('env=dict(os.environ,PILOT_CXXFLAGS_EXTRA','I'),
+               ('csv=csv_cpp.stage(','E8'),('wide=p_wide.cpp_stage(','I'),('result=dict(plan=','E8'),
+               ('def run(','I'),('artifact=controls.digest(binary)','E8'),("folder=work/'runs'/",'I'),
+               ("worker=controls.last_json(folder/",'E8'),('with np.load(','X'))
     yield unit('PCJ',p+'trial.py',(1,'X'),('def execute(','I'),('identity = dict(commit=','E8'),
                ("if route=='C':\ndriver=root/'native/cs/driver'",'E8','C'),("if route=='J':",'E8','J'),
                ('clean = not subprocess.check_output','E8'),('if work.exists():','X'))

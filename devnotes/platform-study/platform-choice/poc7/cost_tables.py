@@ -23,7 +23,7 @@ def phase(path,role,line):
     if role in {'E4','E5'}:
         if path.endswith(('/RecursiveEmitter.cs','/RecursiveHot.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
                           '/export_schedule.py','/gen.py','/gather_gen.py','/main.jl',
-                          '/p_wide.py','/p_experiment.py','/cpp_patch.py','/stage_native.jl')):
+                          '/p_wide.py','/csv_cpp.py','/p_experiment.py','/cpp_patch.py','/stage_native.jl')):
             return 'compiler'
         if ((path.endswith('/NativeCells.jl') and line>=339) or
                 (path.endswith('/Cells.jl') and line>=482) or
@@ -73,6 +73,10 @@ def csv_rows(dest,rows):
         writer.writerows(rows)
 
 
+def origin_path(study,name):
+    return (study.parents[1] if name.startswith('lifelib/') else study)/name
+
+
 def origins(study,table):
     # Compare complete authoritative files at the entry pin, never staged copies.
     prefix='devnotes/platform-study/'
@@ -81,12 +85,12 @@ def origins(study,table):
                   if not r['origin'].startswith('kit/') and r['origin'] not in imported})
     old={}
     for line in git(study,'ls-tree','--full-tree',FREEZE['base'],'--',
-                    *(prefix+f for f in files)).decode().splitlines():
+                    *(f if f.startswith('lifelib/') else prefix+f for f in files)).decode().splitlines():
         details,path=line.split('\t',1)
         old[path.removeprefix(prefix)]=details.split()[2]
     descriptions={}
     for file in files:
-        data=(study/file).read_bytes()
+        data=origin_path(study,file).read_bytes()
         oid=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
         status='new' if file not in old else 'inherited' if old[file]==oid else 'edited'
         descriptions[file]=status

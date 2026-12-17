@@ -14,6 +14,8 @@ Usage: native_cs.sh build-driver
 MODE is recursive or cpu. ROW is zero-based. CELL is a C# method name.
 Set RUN and KIT. Extra books default to RUN/books or set POC4_BOOKS.
 CS_EDIT selects a complete source file. P7_BOOK or CS_BOOK selects raw input.
+Set POC7_CSV_ROOT to the source products directory for direct CSV input.
+In CSV mode P7_BOOK selects only assumptions and report configuration.
 CS_ASSUMPTION is a JSON object for a second query with changed assumptions.
 Run verify-bench before timing with the same case, mode, flags and inputs.
 USAGE
@@ -35,14 +37,21 @@ RUN=$(realpath -m "${RUN:?set RUN to native scratch}")
 KIT=$(realpath "${KIT:?set KIT to the toolkit checkout}")
 export RUN KIT POC7_HANDOVER=1 POC7_CS_BENCHMARK=1 POC7_NATIVE_DIR=$here
 export POC4_BOOKS="$(realpath -m "${POC4_BOOKS:-$RUN/books}")" POC5_OUT="$RUN/native-cs"
-export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 UseSharedCompilation=false
 edit=${CS_EDIT:-}
 custom_book=${P7_BOOK:-${CS_BOOK:-}}
 unset CS_REUSE CS_REUSE_DRIVER CS_ISOLATE CS_EDIT CS_BOOK
 driver="$POC5_OUT/cs/driver"
-if [[ $action == build-driver || ! -f $driver/native.sha256 ]]; then
+format=binary
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    POC7_CSV_ROOT=$(realpath -e "$POC7_CSV_ROOT")
+    export POC7_CSV_ROOT
+    format=csv
+fi
+if [[ $action == build-driver || ! -f $driver/native.sha256 || ! -f $driver/input-format || $(<"$driver/input-format") != "$format" ]]; then
     bash "$engine/replay.sh" build-driver >&2
     sha256sum "$here"/{stage_native_cs.sh,freeze.json} > "$driver/native.sha256"
+    printf '%s\n' "$format" > "$driver/input-format"
 fi
 (cd "$driver"; sha256sum --quiet -c host.sha256 native.sha256)
 (cd "$engine"; sha256sum --quiet -c "$driver/source.sha256")
@@ -85,12 +94,28 @@ case $id in
     h2-3) book="$POC4_BOOKS/h2" ;;
     *-3|*-4) book="$POC4_BOOKS/$width" ;;
 esac
+if [[ $format == csv && $book != "$driver/books/$product" &&
+      $POC7_CSV_ROOT == "$(realpath -m "$here/../../../../lifelib/libraries/uslib/products")" ]]; then
+    fail "$id needs its alternate source CSV directory via POC7_CSV_ROOT and matching report metadata via P7_BOOK."
+fi
 book=$(realpath -e "${custom_book:-$book}")
 # Materialize only the selected book. Apply assumption edits to a private copy
 # so the full worker, the timing worker and queries see identical references.
 selected="$data/books/$product"
 mkdir "$selected"
-cp -r "$book"/{data,data.json,refs.json} "$selected/"
+cp "$book/refs.json" "$selected/"
+if [[ $format == csv ]]; then
+    case $product in
+        myga) tables=fixed_deferred_annuity ;;
+        va) tables=variable_annuity ;;
+        ulsg) tables=guaranteed_ul ;;
+    esac
+    # Hash the original inputs, never a converted cache. Preserve this
+    # manifest for audit and check it again after reading or executing.
+    sha256sum "$POC7_CSV_ROOT/$tables"/*.csv > "$data/csv.sha256"
+else
+    cp -r "$book"/{data,data.json} "$selected/"
+fi
 jq '{points,T,timing_policies,quantities} + (if has("calls") then {calls} else {} end)' "$book/results.json" > "$selected/results.json"
 case $id in
     S-grace) jq '.refs.grace_months.value=3' "$book/refs.json" > "$selected/refs.json" ;;
@@ -112,6 +137,7 @@ fi
 if [[ $action == query ]]; then
     cp "$source_file" "$data/edit-$product.cs"
     CS_REVISION=$revision "${host[@]}" query "$product" "$4" "$5" "$6"
+    if [[ $format == csv ]]; then sha256sum --quiet -c "$data/csv.sha256"; fi
     exit 0
 fi
 
@@ -132,7 +158,12 @@ stamp="$artifact/verified.sha256"
 fingerprint() {
     (
         cd "$data"
-        sha256sum "$product.json" "edit-$name.cs" books/"$product"/*.json books/"$product"/data/*.bin
+        sha256sum "$product.json" "edit-$name.cs" books/"$product"/*.json
+        if [[ $format == csv ]]; then
+            cat csv.sha256
+        else
+            sha256sum books/"$product"/data/*.bin
+        fi
         sha256sum "$driver/bin/Trial.dll" "$artifact"/{Policy.dll,identity.json,contract.json}
         for key in "${!CS_@}"; do
             if [[ $key != CS_BOOK && $key != CS_ASSUMPTION ]]; then printf '%s=%q\n' "$key" "${!key}"; fi
@@ -151,6 +182,7 @@ if [[ $action == timing ]]; then
     totals=${6:-$root/totals-$4-$5.bin}
     mkdir -p "$(dirname "$totals")"
     "${host[@]}" timing "$label" "$mode" "$5" "$4" "$totals" | tee "$data/result"
+    if [[ $format == csv ]]; then sha256sum --quiet -c "$data/csv.sha256"; fi
     check_hash "$totals" "$(jq -er 'select((.runs_s|length)==3) | .output' "$data/result")"
     check_hash "$artifact/Policy.dll" "$(jq -er .image "$data/result")"
     cp "$data/result" "$totals.json"
@@ -169,5 +201,9 @@ for field in ids values flags discrete; do
     if [[ ! $file -ef $out/$field.bin ]]; then cp "$file" "$out/"; fi
 done
 cp "$data/receipt.json" "$out/"
+if [[ $format == csv ]]; then
+    sha256sum --quiet -c "$data/csv.sha256"
+    cp "$data/csv.sha256" "$out/"
+fi
 fingerprint > "$data/verified"
 mv "$data/verified" "$stamp"

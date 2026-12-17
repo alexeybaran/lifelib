@@ -8,6 +8,8 @@ shift
 export RUN=$(realpath -m "${RUN:?set RUN to native scratch}")
 export KIT=$(realpath "${KIT:?set KIT to the toolkit checkout}")
 export POC7_NATIVE_DIR=$here
+export POC7_CSV_ROOT=$(realpath -e "${POC7_CSV_ROOT:-$here/../../../../lifelib/libraries/uslib/products}")
+[[ -d $POC7_CSV_ROOT ]] || exit 1
 mkdir -p "$RUN"
 # Constrain lookup to the requested runtime and basic staging tools. A missing
 # interpreter or tool is an error, never a request to install a package.
@@ -35,7 +37,7 @@ if [[ ${1:-} == resident ]]; then
     else
         entry=../cs/resident.sh
         export POC7_RESIDENT_DRIVER=$RUN/native-cs/cs/driver
-        if [[ ! -e $POC7_RESIDENT_DRIVER/native.sha256 ]]; then
+        if [[ -z ${POC7_CSV_ROOT:-} && ! -e $POC7_RESIDENT_DRIVER/native.sha256 ]]; then
             bash "$here/native_cs.sh" build-driver >&2
         fi
     fi

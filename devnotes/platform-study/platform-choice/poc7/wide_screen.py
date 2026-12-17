@@ -31,11 +31,11 @@ def shipped(root,spec):
     route,case,mode=key(spec)
     if route=='P' and mode=='recursive':
         rows=[r for r in load(root/'incumbent.jsonl') if r['case']==case and r['side']=='F'
-              and 'wide' in r and r['timing']['book']=='shipped']
+              and ('csv' in r)==bool(os.environ.get('POC7_CSV_ROOT')) and 'wide' in r and r['timing']['book']=='shipped']
         if not rows:
             raise ValueError('missing compiled gather validation')
         return rows[-1]
-    sub=Path('cpp/F-wide') if route=='P' else Path(route)/mode
+    sub=Path('cpp/F-wide-csv' if os.environ.get('POC7_CSV_ROOT') else 'cpp/F-wide') if route=='P' else Path(route)/mode
     return json.loads((root/'portfolio'/case/sub/'validated.json').read_text())
 
 

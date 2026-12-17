@@ -8,6 +8,7 @@ import time
 
 import numpy as np
 from incumbent import controls, change, STUDY
+import csv_cpp
 import manifest
 import p_wide
 
@@ -36,6 +37,10 @@ def amend(plan, case):
     else:
         raise ValueError(case)
     result['x']=real('add',a=result['x'],b=fee)
+
+
+def csv_enabled(side):
+    return side == 'F' and bool(os.environ.get('POC7_CSV_ROOT'))
 
 
 def prepare(root,case,side,work):
@@ -91,10 +96,15 @@ def prepare(root,case,side,work):
         anchor='        require_clean();\n    }'
         change(host,anchor,anchor+'\n    if (shipped) write_i64(out + "/policy.bin", B->f_point_id, N);')
     env=dict(os.environ,PILOT_CXXFLAGS_EXTRA='-ffp-contract=off')
+    csv=csv_cpp.stage(work,model) if csv_enabled(side) else None
+    if csv is None and (work/'cpp/host/csv_data').exists():
+        raise ValueError('CSV source requires POC7_CSV_ROOT')
     wide=p_wide.cpp_stage(work,env) if p_wide.enabled(side) else None
     controls.invoke(['bash',work/'cpp/run.sh','loop-build',model,'f64'],work/'build',env=env)
     report=controls.last_json(work/'build/stdout.log')
     result=dict(plan=controls.digest(target),original=controls.digest(path),build=report)
+    if csv is not None:
+        result['csv']=csv
     if wide is not None:
         wide.update(p_wide.cpp_check(work/'cpp/build'/model/'f64/bin/pilot',report))
         result['wide']=wide
@@ -104,7 +114,9 @@ def prepare(root,case,side,work):
 def run(root,case,side,workers,n=None):
     model=manifest.product(case)
     key=controls.PRODUCTS[model][1]
-    work=root/'portfolio'/case/'cpp'/('F-wide' if p_wide.enabled(side) else side)
+    variant='F-wide' if p_wide.enabled(side) else side
+    csv=csv_enabled(side)
+    work=root/'portfolio'/case/'cpp'/(variant+'-csv' if csv else variant)
     if n is None:
         if work.exists():
             work.rename(work.with_name(work.name+'-'+str(time.time_ns())))
@@ -112,16 +124,30 @@ def run(root,case,side,workers,n=None):
     binary=work/'cpp/build'/model/'f64/bin/pilot'
     receipt=work/'validated.json'
     artifact=controls.digest(binary)
-    if n is not None and json.loads(receipt.read_text())['artifact']!=artifact:
-        raise ValueError('unverified worker')
+    if n is not None:
+        provenance=json.loads(receipt.read_text())
+        if provenance['artifact']!=artifact:
+            raise ValueError('unverified worker')
+    if csv and provenance['csv']['inputs']!=csv_cpp.snapshot(model):
+        raise ValueError('CSV inputs changed since validation')
     folder=work/'runs'/str(time.time_ns())
     out=folder/'out'
     out.mkdir(parents=True)
     data=STUDY/'round2'/(key+'-inputs')
     env=dict(os.environ,PILOT_DATA=str(data),PILOT_REPS='3',PILOT_CPU_SORT='0',
              OMP_NUM_THREADS=str(workers),OMP_DYNAMIC='FALSE')
+    if csv:
+        env.pop('PILOT_DATA',None)
+        env['POC7_CSV_ROOT']=str(Path(env['POC7_CSV_ROOT']).resolve())
+    else:
+        env.pop('POC7_CSV_ROOT',None)
     stamp=controls.invoke([binary,'loop-run','shipped' if n is None else str(n),str(workers),out],folder,env=env)
     worker=controls.last_json(folder/'stdout.log')
+    if csv:
+        inputs=provenance['csv']['inputs']
+        if (worker.get('input_format')!='csv' or worker['data']!=inputs['directory'] or
+                inputs!=csv_cpp.snapshot(model)):
+            raise ValueError('CSV worker read a different book')
     with np.load(root/'gold'/(case+'.npz')) as ref:
         expected=ref['values'][:,:20] if case=='base-2' else ref['values']
         if n is None:
@@ -139,8 +165,10 @@ def run(root,case,side,workers,n=None):
     if n is None:
         result.update(provenance)
         receipt.write_text(json.dumps(result))
+    if csv:
+        result['csv']=provenance['csv']
     if p_wide.enabled(side) and n is not None:
-        result['wide']=json.loads(receipt.read_text())['wide']
+        result['wide']=provenance['wide']
     controls.append(root/'loops.jsonl',result)
     return result
 

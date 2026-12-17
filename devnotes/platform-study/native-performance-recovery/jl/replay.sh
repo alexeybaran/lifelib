@@ -1,12 +1,44 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Bind only the native reader's product tables. Hash relative paths so
+# receipts are reproducible when the source checkout moves.
+stage_csv_book() {
+    local product=$1 engine=$2 dest=$3 folder table
+    local -a paths=()
+    local -a tables=(model_point_table_sec mort_table)
+    case "$product" in
+        myga)
+            folder=fixed_deferred_annuity
+            tables+=(surr_charge_table surr_charge_age_cap rate_scenario withdrawal_table mva_factor_table) ;;
+        va)
+            folder=variable_annuity
+            tables+=(fund_table return_scenario_sec rate_scenario_sec gawa_pct_table cdsc_table transaction_table) ;;
+        ulsg)
+            folder=guaranteed_ul
+            tables+=(coi_rates corridor_factors class_factor_table lapse_table surr_charge_table rop_table) ;;
+        *) printf 'Unknown CSV product %s\n' "$product" >&2; return 2 ;;
+    esac
+    cp "$engine/csvbook.jl" "$dest/"
+    for table in "${tables[@]}"; do
+        paths+=("$folder/$table.csv")
+    done
+    (cd "$POC7_CSV_ROOT" && sha256sum "${paths[@]}") > "$dest/csv.sha256"
+}
+verify_csv_book() {
+    (cd "$POC7_CSV_ROOT" && sha256sum --quiet -c "$1/csv.sha256")
+}
+# The standalone worker shares the same input selection without starting
+# this replay driver.
+if [[ ${BASH_SOURCE[0]} != "$0" ]]; then return 0; fi
+
 here="$(cd "$(dirname "$0")" && pwd)"
 study="$(cd "$here/../.." && pwd)"
 # Scratch contains raw inputs and native source only.
 scratch="${POC5_JULIA_SCRATCH:-${TMPDIR:-/workspace/scratch/poc5/julia}}"
 mkdir -p "$scratch"
 stage="$(mktemp -d "$scratch/candidate.XXXXXXXX")"
+stage=$(realpath "$stage")
 trap 'rm -rf "$stage"' EXIT
 
 action="${1:?expected verify, verify-bench, timing or profile}"
@@ -57,11 +89,20 @@ cp "$here/models/"*.jl "$stage/models"
 if [[ -n ${POC5_JULIA_EDIT:-} ]]; then
   cp "$POC5_JULIA_EDIT" "$stage/models/override.jl"
 fi
-cp -r "$dataset" "$stage/data"
-if [[ $action == verify && ${P7_REUSE:-} != "" ]]; then
-    cp -r "$book/data" "$stage/baseline"
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    if [[ -n ${P7_REUSE:-} || $(realpath -m "$dataset") != "$(realpath -m "$book/data")" ]]; then
+        printf 'The CSV worker requires the shipped product book for %s\n' "$case_label" >&2
+        exit 2
+    fi
+    POC7_CSV_ROOT=$(realpath -e "$POC7_CSV_ROOT")
+    stage_csv_book "$product" "$here" "$stage"
+else
+    cp -r "$dataset" "$stage/data"
+    if [[ $action == verify && ${P7_REUSE:-} != "" ]]; then
+        cp -r "$book/data" "$stage/baseline"
+    fi
+    jq -r 'to_entries[] | [.key,.value.kind,.value.dtype,.value.value,.value.shape[]?]|@tsv' "$book/data.json" > "$stage/schema"
 fi
-jq -r 'to_entries[] | [.key,.value.kind,.value.dtype,.value.value,.value.shape[]?]|@tsv' "$book/data.json" > "$stage/schema"
 jq -r '.refs|to_entries[] | [.key,.value.kind,.value.value]|@tsv' "$book/refs.json" > "$stage/refs"
 jq -r '.assumptions|to_entries[] | [.key,"number",.value]|@tsv' "$fixture" >> "$stage/refs"
 jq -r '.numeric|to_entries[] | [.key,.value[]]|@tsv' "$fixture" > "$stage/inline"
@@ -76,13 +117,31 @@ case "$case_label" in
     ;;
 esac
 cd "$stage"
-find . -type f -print0 | sort -z | xargs -0 sha256sum > inputs.sha256
 artifact_env=()
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    find . -type f ! -path ./inputs.sha256 -print0 | sort -z | xargs -0 sha256sum > inputs.sha256
+    artifact_env+=("POC7_CSV_ROOT=$POC7_CSV_ROOT")
+    if [[ -n ${POC5_JULIA_ARTIFACTS:-} ]]; then
+        mkdir -p "$POC5_JULIA_ARTIFACTS"
+        cp csv.sha256 "$POC5_JULIA_ARTIFACTS/"
+    fi
+    if [[ -n ${POC7_CSV_RECEIPT:-} ]]; then
+        mkdir -p "$(dirname "$POC7_CSV_RECEIPT")"
+        cp inputs.sha256 "$POC7_CSV_RECEIPT"
+        cp csv.sha256 "$(dirname "$POC7_CSV_RECEIPT")/"
+    fi
+else
+    find . -type f -print0 | sort -z | xargs -0 sha256sum > inputs.sha256
+fi
 if [[ -n ${POC5_JULIA_ARTIFACTS:-} ]]; then
   artifact_env+=("POC5_JULIA_ARTIFACTS=$(realpath -m "$POC5_JULIA_ARTIFACTS")")
 fi
 if [[ -n ${POC5_JULIA_ASSUME:-} ]]; then
   artifact_env+=("POC5_JULIA_ASSUME=$POC5_JULIA_ASSUME")
 fi
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then verify_csv_book "$stage"; fi
+status=0
 env -i HOME="$stage" JULIA_DEPOT_PATH="$stage/depot:" OPENBLAS_NUM_THREADS=1 "${artifact_env[@]}" \
-  "$julia" --threads="$threads" -O3 --startup-file=no main.jl "$@"
+  "$julia" --threads="$threads" -O3 --startup-file=no main.jl "$@" || status=$?
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then verify_csv_book "$stage"; fi
+exit "$status"

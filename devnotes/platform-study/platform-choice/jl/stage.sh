@@ -7,6 +7,10 @@ mkdir -p "$root/native-performance-recovery"
 cp -r "$src" "$root/native-performance-recovery/jl"
 for d in native-study round2 verified; do ln -s "$src/../../$d" "$root/$d"; done
 file=$root/native-performance-recovery/jl/main.jl
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    [[ -d $POC7_CSV_ROOT && -s $(dirname "$file")/csvbook.jl ]] ||
+        { echo 'Missing Julia CSV reader or product directory' >&2; exit 2; }
+fi
 grep -Fq ', keys(m.DEFINITIONS)' "$file"
 sed -i 's/, keys(m.DEFINITIONS)/, Base.keys(m.DEFINITIONS)/' "$file"
 # Include the identity transform itself in the hash of main.jl.

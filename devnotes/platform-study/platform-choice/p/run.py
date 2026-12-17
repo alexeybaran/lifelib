@@ -98,7 +98,12 @@ def authored(case, original):
 
 
 def live(model, book, case, idx=0):
-    raw = Model(book, book, False)
+    if os.getenv("POC7_CSV_ROOT"):
+        sys.path.insert(0,str(STUDY/"platform-choice/poc7"))
+        from csv_worker import read_projection
+        raw = read_projection(book, case)
+    else:
+        raw = Model(book, book, False)
     base = model.new_space('Projection', refs=dict(raw.refs, data=raw.data, idx=idx))
     original = e.read(book / 'formulas.json')['Projection']
     changes, refs = authored(case, original)
@@ -177,7 +182,7 @@ def project(p, schema, labels, dest):
         p.idx = i
         ids[i] = p.point_id()
         length = p.proj_len()
-        if length != schema['proj_len'][i]:
+        if not 0 <= length <= h or ('proj_len' in schema and length != schema['proj_len'][i]):
             raise ValueError(('horizon', i, length))
         for t in range(length):
             for j, (cell, args) in enumerate(roots):
@@ -215,9 +220,13 @@ def run(case, mode, dest):
     if name == 'va':
         sys.path.insert(0,str(STUDY/'platform-choice/poc7'))
         from bookcheck import positions
-        positions(book)
+        if not os.getenv("POC7_CSV_ROOT"):
+            positions(book)
     model = mx.new_model()
     p = live(model, book, case)
+    if os.getenv("POC7_CSV_ROOT"):
+        schema["points"] = len(p.data.point_id().a)
+        schema.pop("proj_len", None)
     cells, original = capture(p, stage, artifacts)
     if name == 'va':
         selected = {k: s for k, s in cells.items() if k in lower.ROOTS or k not in original}
@@ -264,6 +273,10 @@ def run(case, mode, dest):
         else:
             if os.environ.get('P6_RELEASE') == '1':
                 e.RULES['compiler_flags'] = '-ffp-contract=off'
+            if os.getenv("POC7_CSV_ROOT"):
+                from csv_cpp import stage as stage_csv
+                csv_receipt = stage_csv(stage, name)
+                save(artifacts / "csv.json", csv_receipt)
             save(artifacts / 'build.json', e.build(stage, name))
             binary = stage / f'cpp/build/{name}/f64/bin/pilot'
             plan = stage / f'schedule/{name}.json'
@@ -278,9 +291,14 @@ def run(case, mode, dest):
         binary = artifacts / 'pilot'
         report = stage / 'report'
         report.mkdir()
+        if os.getenv("POC7_CSV_ROOT"):
+            from csv_cpp import snapshot
+            csv_before = snapshot(name)
         result = json.loads(e.run(stage, binary, 'loop-run', 'shipped', '1', report,
                                   PILOT_DATA=str(book), PILOT_REPS='1'))
         verify_identity(artifacts, name)
+        if os.getenv("POC7_CSV_ROOT") and (result.get("input_format") != "csv" or snapshot(name) != csv_before):
+            raise ValueError("CSV inputs changed or the wrong loader ran")
         save(artifacts / 'status.json', result)
         if not result['ok'] or result['errors']['flags'] or result['precision'] != 'f64':
             raise ValueError(result)

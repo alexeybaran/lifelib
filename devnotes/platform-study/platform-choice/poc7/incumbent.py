@@ -198,7 +198,14 @@ def execute(root,case,side,action,workers):
         (work/'identity.json').write_text(json.dumps(hashes,sort_keys=True))
         return
     identity=work/'identity.json'
-    artifact=controls.digest(identity)
+    artifact=image_digest=controls.digest(identity)
+    csv_input=None
+    if side=='F' and os.environ.get('POC7_CSV_ROOT'):
+        import csv_mx2cy
+        csv_input=csv_mx2cy.identity(model)
+        command=[work/'venv/bin/python',HERE/'csv_mx2cy.py']
+        env['PYTHONPATH']=env['PILOT_LIFELIB']
+        artifact=hashlib.sha256((artifact+json.dumps(csv_input,sort_keys=True)).encode()).hexdigest()
     if side=='F':
         origin=root/'screen/P'/case
         for mode in ('cpu','recursive'):
@@ -221,7 +228,7 @@ def execute(root,case,side,action,workers):
     book='shipped' if shipped else 'timing'+str(n)
     inputs=work/'pilot-package'/(key+'-inputs')
     stamp=controls.invoke(command+[key,inputs,folder,book,str(workers)],folder,env=env)
-    if controls.digest(identity)!=artifact or any(controls.digest(work/name)!=digest
+    if controls.digest(identity)!=image_digest or any(controls.digest(work/name)!=digest
             for name,digest in json.loads(identity.read_text()).items()):
         raise ValueError('compiled artifact changed during projection')
     passes=json.loads((folder/'passes.json').read_text())
@@ -242,6 +249,11 @@ def execute(root,case,side,action,workers):
                 case=case,side=side,gather=env['P7_GATHER'])
     if wide:
         result['wide']=json.loads((work/'wide.json').read_text())
+    if csv_input is not None:
+        if csv_mx2cy.identity(model)!=csv_input:
+            raise ValueError('CSV source changed during projection')
+        result['csv']=csv_input
+        result['timing']['process_s']=stamp['wall_s']
     controls.append(root/'incumbent.jsonl',result)
     print(json.dumps(result))
     return result

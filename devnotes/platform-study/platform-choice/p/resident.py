@@ -10,7 +10,12 @@ from run import STUDY, e, live, mx, np
 
 book = STUDY / 'round2/va-inputs'
 schema = e.read(book / 'results.json')
-ids = np.fromfile(book / 'data/point_id.bin', '<i8').tolist()
+if os.getenv("POC7_CSV_ROOT"):
+    sys.path.insert(0,str(STUDY/"platform-choice/poc7"))
+    from csv_inputs import load
+    ids = load("va")["point_id"].tolist()
+else:
+    ids = np.fromfile(book / "data/point_id.bin", "<i8").tolist()
 model = mx.new_model()
 p = live(model, book, 'amount2-2', ids.index(6))
 base = p.expenses.formula.source

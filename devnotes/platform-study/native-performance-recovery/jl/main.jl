@@ -3,6 +3,8 @@ include("NativeCells.jl")
 include("changes.jl")
 include("clock.jl")
 include("loop.jl")
+csv_mode() = !isempty(get(ENV, "POC7_CSV_ROOT", ""))
+csv_mode() && include("csvbook.jl")
 
 tsv(file) = [split(line, '\t') for line in readlines(file)]
 
@@ -12,6 +14,15 @@ function loadbook(m, overrides)
         refs[key] = value
     end
     r = m.Refs((refs[String(k)] for k in fieldnames(m.Refs))...)
+    data = csv_mode() ? CSVBook.load(m, ENV["POC7_CSV_ROOT"]) : binary_book(m)
+    if hasproperty(data, :fund_sub_count)
+        all(count -> 0 <= count <= size(data.fund_sub_ids, 2), data.fund_sub_count) ||
+            error("unsupported subaccount width")
+    end
+    return data, r
+end
+
+function binary_book(m)
     schema = Dict(key => spec for (key,spec...) in tsv("schema"))
     extra = Dict(key => parse.(Float64, nums) for (key,nums...) in tsv("inline"))
     arrays = map(fieldnames(m.Data)) do k
@@ -22,12 +33,7 @@ function loadbook(m, overrides)
         T = Dict("float64" => Float64, "int64" => Int64)[ty]
         reshape(copy(reinterpret(T, read("data/$key.bin"))), parse.(Int, shape)...)
     end
-    data = m.Data(arrays...)
-    if hasproperty(data, :fund_sub_count)
-        all(count -> 0 <= count <= size(data.fund_sub_ids, 2), data.fund_sub_count) ||
-            error("unsupported subaccount width")
-    end
-    return data, r
+    return m.Data(arrays...)
 end
 
 function build_model(source, edits, file; recursive=true)
@@ -66,6 +72,7 @@ end
 
 function verify(f, p, months, policies, q, d, output)
     if isdir("baseline")
+        csv_mode() && error("binary baseline not supported in CSV mode")
         # Run both books through the same loaded function and policy caches.
         changed = p.data
         arrays = map(fieldnames(typeof(changed))) do k
@@ -162,6 +169,7 @@ end
 function execute(m, action, mode, product, dest, source, edits, extra, overrides)
     months, count = parse.(Int, readlines("shape"))
     data, assumptions = loadbook(m, overrides)
+    csv_mode() && (count = length(data.point_id))
     if action == "query"
         mode == "recursive" || error("query requires recursive mode")
         row, name = parse(Int, dest), Symbol(first(extra))
@@ -196,6 +204,7 @@ function execute(m, action, mode, product, dest, source, edits, extra, overrides
     end
     native = sprint(show, Base.remove_linenums!(deepcopy(code)))
     planner = mode == "cpu" ? join(read.(["loop.jl", "clock.jl"], String)) : ""
+    csv_mode() && (planner *= read(joinpath(@__DIR__, "csvbook.jl"), String))
     identity = bytes2hex(sha256(join((source, edits, native, read("NativeCells.jl", String),
                                       read("main.jl", String), planner), '\0')))
     if haskey(ENV, "POC5_JULIA_ARTIFACTS")

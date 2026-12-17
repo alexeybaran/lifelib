@@ -36,14 +36,56 @@ def toolkit_sources():
         yield 'P','kit/'+path,data.decode(),ranges,''
 
 
+def csv_sources(study):
+    """Charge the original conversion code once, independently of staged copies."""
+    p='platform-choice/poc7/'
+    def unit(route,file,*ranges):
+        return route,file,(study/file).read_text(),ranges,''
+    yield unit('PCJ',p+'csv_audit.py',(1,'X'))
+    yield unit("PCJ",p+"csv_compare.py",(1,"X"))
+    yield unit("PCJ",p+"csv_trace.sh",(1,"X"))
+    yield unit('P',p+'csv_inputs.py',(1,'E6'))
+    yield unit('P',p+'csv_worker.py',(1,'I'),('def read_projection(','E6'),
+               ('def main(','I'),('run.run(case,','E7'),('import shutil','I'))
+    yield unit('P',p+'csv_mx2cy.py',(1,'I'),('def identity(','E8'),('def main(','I'),
+               ('source = (Path(','E6'),('sec_models.run(','E7'),('if __name__','I'))
+    yield unit('P',p+'csv_cpp.py',(1,'I'),('def _digest(','E8'),('def _table(','E6'),
+               ('def stage(','E8'),('reader = (DATA / product)','E6'),
+               ('sources = {','E8'),("pilot = _once(pilot, '#include",'E6'),
+               ('anchor = "    L += table(','E5'),('folder.mkdir(','I'),
+               ('return dict(inputs=','E8'))
+    yield unit('P',p+'csv_cpp.h',(1,'E6'))
+    cpp='gpu-pilot/backends/cpp/data/'
+    # The stage drops this writer. Attribute no CSV runtime work to that block.
+    yield unit('P',cpp+'table.h',(1,'E6'),('// ---- the prepared-inputs writer','X'),
+               ('// step-fill:','E6'))
+    from csv_inputs import FOLDERS
+    for name,folder in FOLDERS.items():
+        yield unit('P',cpp+name+'.cpp',(1,'E6'))
+        # These modelx Data cells perform conversion and validation. Their
+        # source is outside devnotes. A matching toolkit copy adds no charge.
+        path=f'lifelib/libraries/uslib/products/{folder}/{name.upper()}_US_SEC/Data/__init__.py'
+        data=(study.parents[1]/path).read_bytes()
+        copy='pilot-package/models/'+path.split('products/',1)[1]
+        other=git(Path(os.environ['KIT']),'show',FREEZE['toolkit']+':'+copy)
+        if data!=other:
+            yield 'P','kit/'+copy,other.decode(),[(1,'E6')],''
+        yield 'P',path,data.decode(),[(1,'E6')],''
+    yield unit('C','native-performance-recovery/cs/CsvBook.cs',(1,'E6'))
+    yield unit('J','native-performance-recovery/jl/csvbook.jl',(1,'E6'))
+
+
 def extra_sources(study):
     def unit(route,file,*ranges):
         return route,file,(study/file).read_text(),ranges,''
     yield from toolkit_sources()
+    yield from csv_sources(study)
     yield unit('P','platform-choice/poc7/incumbent.py',(1,'I'),(23,'X'),(31,'I'),(39,'E8'),
                (49,'X'),(69,'E8'),(79,'I'),(109,'X'),(116,'I'),(118,'X'),(122,'E8'),(128,'E1'),(149,'I'),
                ("if action=='import-stock':",'X'),('elif wide:','I'),("log=(build/'compile.log')",'E8'),
-               ("folder=work/'runs'/",'I'),('if controls.digest(identity)!=artifact','E8'),('import numpy as np','X'))
+               ("folder=work/'runs'/",'I'),('if controls.digest(identity)!=','E8'),
+               ('import numpy as np','X'),('if csv_input is not None:','E8'),
+               ("result['timing']['process_s']",'X'))
     yield unit('P','verified/oracle.py',(1,'E6'),(37,'X'))
     yield unit('P','verified/experiment.py',(1,'I'),(21,'E8'),(34,'I'),(42,'X'),
                (47,'E1'),(63,'X'),(66,'I'),(78,'E8'),(88,'X'))
@@ -57,8 +99,9 @@ def extra_sources(study):
     # extraction and drift checks separately, even in a fixture-only file.
     yield unit('C','native-performance-recovery/cs/Models.cs',(1,'E8'),(15,'X'))
     yield unit('J','native-performance-recovery/jl/changes.jl',(1,'X'),(18,'E1'),(25,'X'))
-    yield unit('P','platform-choice/p/resident.py',(1,'I'),(19,'E8'),(25,'E7'),(29,'E8'),
-               (44,'I'),(49,'E8'),(53,'E7'),("elif op == 'trace':",'X'),("elif op != 'query':",'I'))
+    yield unit('P','platform-choice/p/resident.py',(1,'I'),('book = STUDY','E6'),('model = mx.new_model()','E8'),
+               ('def series(','E7'),('def edit(','E8'),('for line in sys.stdin:','I'),
+               ("if op in ('lag',",'E8'),("elif op == 'series':",'E7'),("elif op == 'trace':",'X'),("elif op != 'query':",'I'))
     yield unit('C','platform-choice/cs/Resident.cs',(1,'I'),(13,'X'),(21,'E8'),(29,'E4'),
                (36,'E7'),(43,'E8'),('while (Console.ReadLine()','I'),
                ('case "trace":','X'),('case "series":','E7'),('default: throw new ArgumentException(op)','I'),

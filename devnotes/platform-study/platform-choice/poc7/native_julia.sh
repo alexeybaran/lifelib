@@ -11,6 +11,7 @@ Usage: native_julia.sh verify CASE MODE OUTPUT_DIR
        native_julia.sh query CASE recursive ROW CELL [INTEGER_KEY ...]
 MODE is cpu or recursive. ROW is zero-based.
 POC5_JULIA_EDIT selects an explicit Julia revision. P7_BOOK selects a book.
+POC7_CSV_ROOT selects the source products directory for shipped books.
 POC5_JULIA_ASSUME=NAME=VALUE additionally repeats a query with that reference.
 USAGE
     exit 2
@@ -84,8 +85,16 @@ case "$id" in
     h2-3) book="$books/h2" ;;
     *-3|*-4) book="$books/${id: -1}" ;;
 esac
-book=$(realpath "${P7_BOOK:-$book}")
-[[ -d $book/data ]] || { printf 'Missing input data in %s\n' "$book" >&2; exit 2; }
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    if [[ $book != "$shipped" || $(realpath -m "${P7_BOOK:-$book}") != "$(realpath "$shipped")" ]]; then
+        printf 'The CSV worker requires the shipped product book for %s\n' "$id" >&2
+        exit 2
+    fi
+    POC7_CSV_ROOT=$(realpath -e "$POC7_CSV_ROOT")
+else
+    book=$(realpath "${P7_BOOK:-$book}")
+    [[ -d $book/data ]] || { printf 'Missing input data in %s\n' "$book" >&2; exit 2; }
+fi
 if (( POC7_JL_BENCHMARK )); then
     if [[ -z $columns && $id == amount2-2 ]]; then columns=22; fi
     args+=("${columns:-$(jq '.quantities | length' "$book/results.json")}")
@@ -125,9 +134,16 @@ fi
 # Preserve the worker's file interface and hashing order for every action,
 # including alternate inputs, without requiring the study harness.
 cd "$stage"
-cp -r "$book/data" data
-if [[ $action == verify && $reuse == 1 ]]; then cp -r "$shipped/data" baseline; fi
-jq -r 'to_entries[] | [.key,.value.kind,.value.dtype,.value.value,.value.shape[]?]|@tsv' "$book/data.json" > schema
+csv_env=()
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    source "$engine/replay.sh"
+    stage_csv_book "$product" "$engine" "$stage"
+    csv_env+=("POC7_CSV_ROOT=$POC7_CSV_ROOT")
+else
+    cp -r "$book/data" data
+    if [[ $action == verify && $reuse == 1 ]]; then cp -r "$shipped/data" baseline; fi
+    jq -r 'to_entries[] | [.key,.value.kind,.value.dtype,.value.value,.value.shape[]?]|@tsv' "$book/data.json" > schema
+fi
 jq -r '.refs|to_entries[] | [.key,.value.kind,.value.value]|@tsv' "$book/refs.json" > refs
 jq -r '.assumptions|to_entries[] | [.key,"number",.value]|@tsv' "$fixture" >> refs
 jq -r '.numeric|to_entries[] | [.key,.value[]]|@tsv' "$fixture" > inline
@@ -144,14 +160,25 @@ if [[ $action == timing ]]; then
     verified="$RUN/julia/$id/$mode/verify-bench/artifacts"
     [[ $verified != "$artifacts" ]] || exit 1
     cmp "$verified/inputs.sha256" inputs.sha256
+    if [[ -n ${POC7_CSV_ROOT:-} ]]; then cmp "$verified/csv.sha256" csv.sha256; fi
     target=${args[0]}
     mkdir -p "$(dirname "$target")"
     args[0]="$work/totals.bin"
 fi
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    mkdir -p "$artifacts"
+    cp csv.sha256 "$artifacts/"
+    if [[ $action == query ]]; then cp inputs.sha256 "$artifacts/"; fi
+    verify_csv_book "$stage"
+fi
+status=0
 env -i HOME="$stage" JULIA_DEPOT_PATH="$stage/depot:" OPENBLAS_NUM_THREADS=1 \
+    "${csv_env[@]}" \
     POC5_JULIA_ARTIFACTS="$artifacts" POC5_JULIA_ASSUME="${POC5_JULIA_ASSUME:-}" \
     "$julia" --threads="$threads" -O3 --startup-file=no main.jl \
-    "$action" "$base" "$mode" "$product" "${args[@]}"
+    "$action" "$base" "$mode" "$product" "${args[@]}" || status=$?
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then verify_csv_book "$stage"; fi
+if (( status != 0 )); then exit "$status"; fi
 if [[ $action == timing ]]; then
     for stamp in inputs.sha256 artifact.sha256 revision.jl; do
         cmp "$verified/$stamp" "$artifacts/$stamp"

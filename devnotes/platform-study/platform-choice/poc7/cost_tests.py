@@ -13,7 +13,7 @@ import handover
 from cost_handover import verify_staging,IMPORTS,canonical
 
 import ledger
-from cost_tables import summary,phase,digest
+from cost_tables import summary,phase,digest,origin_path
 from cost_sources import toolkit_sources
 
 
@@ -172,7 +172,16 @@ class Scope(unittest.TestCase):
         self.assertEqual(digest(rows),data['sources'])
         for origin,sha in {(r['origin'],r['sha256']) for r in rows if r['repository']=='lifelib'
                            and r['provenance']!='handover' and '#' not in r['origin']}:
-            self.assertEqual(hashlib.sha256((ledger.STUDY/origin).read_bytes()).hexdigest(),sha,origin)
+            self.assertEqual(hashlib.sha256(origin_path(ledger.STUDY,origin).read_bytes()).hexdigest(),sha,origin)
+        from csv_inputs import FOLDERS
+        for product,folder in FOLDERS.items():
+            source=f'lifelib/libraries/uslib/products/{folder}/{product.upper()}_US_SEC/Data/__init__.py'
+            reader='gpu-pilot/backends/cpp/data/'+product+'.cpp'
+            for path in (source,reader):
+                seen=[r for r in rows if r['origin']==path]
+                self.assertEqual({(r['route'],r['component'],r['phase']) for r in seen},
+                                 {('P','E6','runtime')},path)
+                self.assertEqual(len(seen),1,path)
         imports=[r for r in rows if r['provenance']=='handover']
         self.assertEqual({r['origin'] for r in imports},{canonical(spec) for _,spec,_ in IMPORTS.values()})
         with (root/'cost_dependencies.csv').open() as stream:
@@ -182,6 +191,8 @@ class Scope(unittest.TestCase):
         for oracle in ('handover.py','cs_gap_emit.py'):
             self.assertEqual({r['component'] for r in rows if r['origin'].endswith('/'+oracle)},{'X'})
         for name,route in [('RecursiveHot.cs','C'),('RecursiveInline.cs','C'),('pilot_space.jl','J'),
+                           ('csv_inputs.py','P'),('csv_worker.py','P'),('csv_mx2cy.py','P'),
+                           ('csv_cpp.py','P'),('csv_cpp.h','P'),('CsvBook.cs','C'),('csvbook.jl','J'),
                            ('native_resident.sh','J'),('native_resident.jl','J'),('native_julia.sh','J'),
                            ('stage_native.jl','J'),('NativeEdits.cs','C'),('native_cs.sh','C'),
                            ('stage_native_cs.sh','C')]:
@@ -217,7 +228,15 @@ class Scope(unittest.TestCase):
             ('native_cs.sh','fingerprint()','E8','C'),
             ('platform-choice/cs/resident.sh','cp "$here"/Resident.cs','E8','C'),
             ('native-performance-recovery/cs/replay.sh','bash "$native_dir/stage_native_cs.sh"','E8','C'),
-            ('native-performance-recovery/jl/replay.sh','find . -type f','E8','J'),
+            ('native-performance-recovery/jl/replay.sh','find . -type f !','E8','J'),
+            ('csv_inputs.py','def load(','E6','P'),
+            ('csv_mx2cy.py','def identity(','E8','P'),
+            ('csv_cpp.py','def _table(','E6','P'),
+            ('csv_cpp.h','class Prepared','E6','P'),
+            ('CsvBook.cs','static partial void ReadCsv(','E6','C'),
+            ('csvbook.jl','function table(','E6','J'),
+            ('platform-choice/p/run.py','raw = read_projection(','E6','P'),
+            ('platform-choice/p/resident.py','from csv_inputs import load','E6','P'),
             ('native_resident.jl','function request(line)','E2','J'),
             ('native_julia.sh','shopt -s globstar','E8','J'),
             ('Program.cs','if(cases is ["--source",','E8','C'),
@@ -263,7 +282,7 @@ class Scope(unittest.TestCase):
             with self.subTest(name=name,marker=marker):
                 spans=[r for r in rows if r['origin']==name or r['origin'].endswith('/'+name)]
                 path,={r['origin'] for r in spans}
-                lines=(ledger.STUDY/path).read_text().splitlines()
+                lines=origin_path(ledger.STUDY,path).read_text().splitlines()
                 number,=[i for i,line in enumerate(lines,1) if line.lstrip().startswith(marker)]
                 span,=[r for r in spans if r['first']<=number<=r['last']]
                 self.assertEqual((span['component'],span['route']),(role,route))

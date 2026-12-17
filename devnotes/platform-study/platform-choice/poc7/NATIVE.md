@@ -14,3 +14,73 @@ From this directory, set RUN to an empty writable scratch path and KIT to the pi
 Use cpu for the scheduled mode. Use verify for the complete decisions and report. The timing command requires verify-bench first. The small timing example exercises the worker protocol only. Use resident to run a long-lived VA session on standard input.
 
 The C# worker uses Roslyn, NativeEdits.cs and a pinned .NET runtime source import. The Julia worker loads Julia expressions, changes.jl, edits.jl and the staged Cells.jl module. Both modes use the same authored source. Source and report digests for each route are compared with the earlier checked reports by native_isolation.sh. This external check needs strace. Its inspect argument reads an existing run without executing the workers again.
+
+## Direct CSV input
+
+The standalone launchers read the SEC policy table and assumption tables under
+`lifelib/libraries/uslib/products`. Set `POC7_CSV_ROOT` to a different directory
+containing the same product subdirectories to try a changed CSV. The product
+directories are `fixed_deferred_annuity`, `variable_annuity` and `guaranteed_ul`.
+Leave the model files in the checkout. The external directory supplies data only.
+
+C# parses the tables with .NET. Julia parses them with Julia. Both check input
+digests across execution and require fresh verification if the inputs change
+before timing. The live Python candidate uses modelx Data cells. Its compiled
+recursive version binds the Data space to the same directory. The generated CPU
+executable reads CSV with the handover C++ table code. Existing JSON files supply
+the model contracts, field names and scalar references. The workers still write
+binary **outputs** for exact comparisons. No conversion to a binary input book
+is required for standalone execution.
+
+The scope here is the six shipped SEC benchmark revisions. The C++ worker
+requires the compiled dimensions. Synthetic alternate and expanded books from
+older experiments retain their own replay path. The historical H controls use
+their pinned loaders. Their inputs are kept separate from the editable workers.
+
+## Report replay
+
+After preparing the independent gold reports and the compiled incumbent builds
+as described in the README, use the following from this directory. The evaluator
+requires Python and strace. It runs outside the two native implementations.
+
+```bash
+for name in myga-base myga-transfer base-2 amount2-2 ulsg-base S-fee; do
+    ./replay.sh csv-check P-compiled "$name" recursive || exit 1
+    for route in P C J; do
+        for mode in recursive cpu; do
+            ./replay.sh csv-check "$route" "$name" "$mode" || exit 1
+        done
+    done
+done
+./replay.sh csv-check audit > "$RUN/csv-reports.jsonl"
+RUN="$RUN/csv-reports" ./native_isolation.sh inspect
+```
+
+Each invocation saves the file trace and report separately. The audit checks
+the required table paths, compares shipped reports to gold, rejects binary
+book reads and checks native process names. For original VA the standalone
+Python check selects the 20 requested fields from the full 22-field report.
+Use the separate 20-field loop build for performance comparisons. These
+traced correctness runs carry no performance credit.
+
+## Short performance diagnostics
+
+Use a prepared control root and turbo builds, with the original reports verified
+as above. Rebuild the CSV C++ performance image for each revision before its
+first comparison. One example follows.
+
+```bash
+source runtime.sh
+export POC7_CSV_ROOT="$(realpath ../../../../lifelib/libraries/uslib/products)"
+POC7_WIDE=1 POC7_TURBO=1 python -c 'from pathlib import Path
+import loops, os
+loops.run(Path(os.environ["RUN"])/"turbo-handover","myga-base","F",1)'
+python csv_compare.py check P myga-base cpu 1
+timeout -k 8 510 python csv_compare.py run P myga-base cpu 1 --order HF
+```
+
+For C and J, the standalone verification provides the checked artifact.
+The comparison script takes the campaign lock, runs the matched control and
+candidate separately, and checks the aggregate and artifact before recording
+a diagnostic. Use FH for the reverse order. Raw records are written to
+`$RUN/csv-reports/diagnostics.jsonl`. A single pair cannot establish parity.

@@ -4,12 +4,14 @@ from pathlib import Path
 import numpy as np
 
 
-def positions(book):
+def positions(book, values=None):
     schema=json.loads((book/'data.json').read_text())
     def table(name):
         info=schema[name]
         if info['dtype']!='int64':
             raise ValueError(f'{name} must be Int64')
+        if values is not None:
+            return values[name]
         return np.fromfile(book/'data'/(name+'.bin'),'<i8').reshape(info['shape'],order='F')
     counts=table('fund_sub_count')
     positions=table('fund_sub_ids')

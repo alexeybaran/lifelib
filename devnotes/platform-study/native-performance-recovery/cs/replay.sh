@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    POC7_CSV_ROOT=$(realpath -e "$POC7_CSV_ROOT")
+    export POC7_CSV_ROOT
+fi
 cd "$(dirname "$0")"
+if [[ -n ${POC7_CSV_ROOT:-} && ! -f CsvBook.cs ]]; then
+    echo "Missing native CSV loader CsvBook.cs" >&2
+    exit 1
+fi
 sdk=$(realpath "$(command -v dotnet)")
 out=${POC5_OUT:-/workspace/poc5-out}/cs
 books=${POC4_BOOKS:-/workspace/poc5-books}
@@ -37,7 +45,15 @@ elif [[ ${POC7_CS_BENCHMARK:-0} == 1 ]]; then
     POC7_HANDOVER=0 bash "${POC7_NATIVE_DIR:-../../platform-choice/poc7}/stage_native_cs.sh" "$work"
 fi
 cp ../../native-study/cs/InputBook.cs "$work/"
-cp models/*.cs ../../native-study/fixtures/*.json ../../verified/contract.json "$work/"
+cp models/*.cs ../../verified/contract.json "$work/"
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    # CSV supplies all policy fields, including tax basis and text metadata.
+    for fixture in ../../native-study/fixtures/*.json; do
+        jq '{assumptions}' "$fixture" > "$work/${fixture##*/}"
+    done
+else
+    cp ../../native-study/fixtures/*.json "$work/"
+fi
 for item in va:va myga:myga ulsg:unseen 3:3 4:4 h2:h2 override:override; do
     dest="$work/books/${item%:*}"
     src="${item#*:}"
@@ -48,7 +64,10 @@ for item in va:va myga:myga ulsg:unseen 3:3 4:4 h2:h2 override:override; do
     esac
     if [[ -d "$dir" ]]; then
         mkdir "$dest"
-        cp -r "$dir"/{data,data.json,refs.json} "$dest/"
+        cp "$dir/refs.json" "$dest/"
+        if [[ -z ${POC7_CSV_ROOT:-} ]]; then
+            cp -r "$dir"/{data,data.json} "$dest/"
+        fi
         jq '{points, T, timing_policies, quantities} + (if has("calls") then {calls} else {} end)' "$dir/results.json" > "$dest/results.json"
     fi
 done
@@ -57,7 +76,15 @@ entry=$PWD
 cd "$work"
 export DOTNET_ROOT="$(dirname "$sdk")" DOTNET_CLI_HOME="$work/home" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 sed -i '/<ItemGroup>/a\    <Compile Remove="va.cs;myga.cs;ulsg.cs;h1.cs;h2.cs;edit-*.cs"/>' Trial.csproj
-sha256sum ./*.cs ./*.json ./*.csproj books/*/*.json books/*/data/*.bin > inputs.sha256
+if [[ -n ${POC7_CSV_ROOT:-} ]]; then
+    shopt -s nullglob
+    tables=("$POC7_CSV_ROOT"/{fixed_deferred_annuity,variable_annuity,guaranteed_ul}/*.csv)
+    shopt -u nullglob
+    (( ${#tables[@]} > 0 )) || { echo "No product CSVs under $POC7_CSV_ROOT" >&2; exit 1; }
+    sha256sum ./*.cs ./*.json ./*.csproj books/*/*.json "${tables[@]}" > inputs.sha256
+else
+    sha256sum ./*.cs ./*.json ./*.csproj books/*/*.json books/*/data/*.bin > inputs.sha256
+fi
 if [[ ${CS_ISOLATE:-0} == 1 ]]; then
     exec bash "$entry/isolated.sh" "$work" "$DOTNET_ROOT" "$out" "$@"
 fi

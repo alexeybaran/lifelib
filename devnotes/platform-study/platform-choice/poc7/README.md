@@ -1,5 +1,7 @@
 # PoC 7 development trial
 
+The current standalone workers read source CSVs for MYGA, VA and ULSG. See [CSV paths and report replay](NATIVE.md#direct-csv-input) for all four execution paths and the separate compiled modelx check. Historical diagnostic ratios predate this change.
+
 For the Python-free C# and Julia implementations, see [native builds and checks](NATIVE.md). Run `./replay.sh standalone` with C or J and the desired command. The broader research harness below includes the Python candidate and independent scoring.
 
 All 366 primary checks and 72 benchmark-width reports passed in development. Performance and selection remain open. See [DECISION.md](DECISION.md) for gates and [reuse.md](reuse.md) for the execution paths. A passing correctness report verifies a particular report against the independent oracle. It does not certify edit isolation, speed, engine cost or release eligibility.

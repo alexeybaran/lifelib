@@ -13,8 +13,12 @@ public sealed class Table<T>(T[] data, int[] shape)
     public int Stride(int axis) => axis < strides.Length ? strides[axis] : 1;
 }
 
-public sealed class InputBook
+public sealed partial class InputBook
 {
+    // CSV support is compiled into the native C# driver. Other study
+    // consumers can still compile this file independently.
+    static partial void ReadCsv(string products, string model, Dictionary<string, object> fields,
+        List<JsonElement> policies);
     private readonly Dictionary<string, object> assumptions = new(StringComparer.Ordinal);
     private readonly Dictionary<string, object> data = new(StringComparer.Ordinal);
     public required int Policies { get; init; }
@@ -55,10 +59,20 @@ public sealed class InputBook
     {
         using var config = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "results.json")));
         using var refs = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "refs.json")));
-        using var fields = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "data.json")));
+        string? csv = Environment.GetEnvironmentVariable("POC7_CSV_ROOT");
+        var inputs = new Dictionary<string, object>(StringComparer.Ordinal);
+        var metadata = new List<JsonElement>();
+        if (csv is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(csv);
+            string model = supplement is null ? new DirectoryInfo(root).Name : Path.GetFileNameWithoutExtension(supplement);
+            ReadCsv(csv, model, inputs, metadata);
+            if (metadata.Count == 0) throw new InvalidDataException("CSV reader unavailable or empty policy table");
+        }
         var spec = config.RootElement;
         var book = new InputBook {
-            Policies = spec.GetProperty("points").GetInt32(), Months = spec.GetProperty("T").GetInt32(),
+            Policies = csv is null ? spec.GetProperty("points").GetInt32() : metadata.Count,
+            PolicyMetadata = metadata, Months = spec.GetProperty("T").GetInt32(),
             TimingPolicies = spec.GetProperty("timing_policies").GetInt32(),
             Quantities = spec.GetProperty("quantities").EnumerateArray().Select(q => q.GetString()!).ToArray(),
             Calls = new()
@@ -80,34 +94,44 @@ public sealed class InputBook
             else
                 book.Calls[q] = (q, []);
         }
-        foreach (var field in fields.RootElement.EnumerateObject())
-        {
-            var entry = field.Value;
-            if (entry.GetProperty("kind").GetString() == "scalar")
-            {
-                var value = entry.GetProperty("value");
-                book.data[field.Name] = value.TryGetInt64(out long integer) ? (object)integer : ReadFloat(value);
-                continue;
-            }
-            int[] shape = entry.GetProperty("shape").EnumerateArray().Select(e => e.GetInt32()).ToArray();
-            var bytes = File.ReadAllBytes(Path.Combine(root, "data", field.Name + ".bin"));
-            book.data[field.Name] = entry.GetProperty("dtype").GetString() switch
-            {
-                "float64" => ReadTable<double>(bytes, shape), "int64" => ReadTable<long>(bytes, shape),
-                _ => throw new InvalidDataException(field.Name),
-            };
-        }
+        if (csv is null) book.LoadFixtureData(root);
+        else foreach (var item in inputs) book.data.Add(item.Key, item.Value);
         if (supplement is not null)
         {
             using var additions = JsonDocument.Parse(File.ReadAllBytes(supplement));
             var extra = additions.RootElement;
             foreach (var field in extra.GetProperty("assumptions").EnumerateObject())
                 book.assumptions[field.Name] = field.Value.TryGetInt64(out long integer) ? (object)integer : ReadFloat(field.Value);
-            foreach (var field in extra.GetProperty("numeric").EnumerateObject())
-                book.data[field.Name] = new Table<double>(field.Value.EnumerateArray().Select(ReadFloat).ToArray(), [book.Policies]);
-            book.PolicyMetadata = extra.GetProperty("policy_metadata").EnumerateArray().Select(row => row.Clone()).ToArray();
+            if (csv is null)
+            {
+                foreach (var field in extra.GetProperty("numeric").EnumerateObject())
+                    book.data[field.Name] = new Table<double>(field.Value.EnumerateArray().Select(ReadFloat).ToArray(), [book.Policies]);
+                book.PolicyMetadata = extra.GetProperty("policy_metadata").EnumerateArray().Select(row => row.Clone()).ToArray();
+            }
         }
         return book;
+    }
+
+    private void LoadFixtureData(string root)
+    {
+        using var fields = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "data.json")));
+        foreach (var field in fields.RootElement.EnumerateObject())
+        {
+            var entry = field.Value;
+            if (entry.GetProperty("kind").GetString() == "scalar")
+            {
+                var value = entry.GetProperty("value");
+                data[field.Name] = value.TryGetInt64(out long integer) ? (object)integer : ReadFloat(value);
+                continue;
+            }
+            int[] shape = entry.GetProperty("shape").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+            var bytes = File.ReadAllBytes(Path.Combine(root, "data", field.Name + ".bin"));
+            data[field.Name] = entry.GetProperty("dtype").GetString() switch
+            {
+                "float64" => ReadTable<double>(bytes, shape), "int64" => ReadTable<long>(bytes, shape),
+                _ => throw new InvalidDataException(field.Name),
+            };
+        }
     }
 
     private static Table<T> ReadTable<T>(byte[] bytes, int[] shape) where T : unmanaged
