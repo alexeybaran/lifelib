@@ -1,5 +1,6 @@
 """PoC 7 correctness run and offline report verification."""
 import argparse
+import fcntl
 import csv
 import json
 import os
@@ -156,6 +157,15 @@ def inspect(root, route, case, mode):
 
 
 def execute(root, route, case, mode, resume):
+    # Keep report, logs and receipt together while replacing the work tree.
+    directory=root/'screen'/route/case
+    directory.mkdir(parents=True,exist_ok=True)
+    with (directory/(mode+'.lock')).open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        return _execute(root,route,case,mode,resume)
+
+
+def _execute(root, route, case, mode, resume):
     work = root/'screen'/route/case/mode
     book,key = options(root,case)
     env = dict(os.environ,RUN=str(root))

@@ -235,3 +235,16 @@ class StageLockTest(unittest.TestCase):
                     nativebench.julia(*args)
             with patch.object(nativebench,'_julia',in_flight):
                 nativebench.julia(*args,n=11200)
+
+    def test_primary_report_cannot_move_during_verification(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import trial
+        with tempfile.TemporaryDirectory() as work:
+            args=(Path(work),'J','new4-2','cpu',False)
+            def in_flight(*unused):
+                with self.assertRaises(BlockingIOError):
+                    trial.execute(*args)
+            with patch.object(trial,'_execute',in_flight):
+                trial.execute(*args)
