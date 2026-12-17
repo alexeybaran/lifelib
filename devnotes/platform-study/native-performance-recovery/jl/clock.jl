@@ -109,3 +109,20 @@ function induction_bound(range, env, defs)
     (isnothing(lo) || isnothing(hi) || lo.terms != hi.terms || lo.low > hi.high) && return nothing
     ClockBound(lo.terms, lo.low, hi.high)
 end
+
+# Earlier conditional returns may specialize a base case. Only traverse
+# side-effect-free guard prefixes with no reads of the predecessor.
+function recurrence_start(body, key, name, exits)
+    calls_self(x) = x isa Expr && ((x.head === :call && first(x.args) === name) ||
+                                    any(calls_self, x.args))
+    for guard in body.args
+        guard isa LineNumberNode && continue
+        Meta.isexpr(guard, :if, 2) && exits(guard.args[2]) && !calls_self(guard) || return nothing
+        test = guard.args[1]
+        if Meta.isexpr(test, :call, 3) && test.args[1] === :<= &&
+                test.args[2] === key && test.args[3] isa Int
+            return test.args[3]
+        end
+    end
+    nothing
+end

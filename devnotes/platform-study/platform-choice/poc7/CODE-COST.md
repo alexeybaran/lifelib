@@ -18,7 +18,7 @@ The counting policy requires one authoritative source ID per maintained copy. ow
 
 ## Reviewed slice
 
-The first span review in ownership.csv covers three different responsibilities. P has 38 lines in normalize.py, including the partial-helper rewrite assigned primarily to planning. C has 126 in the recursive cache generator including its embedded templates. J has 98 in the integer clock analysis. The audit regenerates these rows, including source hashes. This is a check of the counting machinery across languages. These components differ in scope and cannot serve as comparable engine totals.
+The first span review in ownership.csv covers three different responsibilities. P has 38 lines in normalize.py, including the partial-helper rewrite assigned primarily to planning. C has 126 in the recursive cache generator including its embedded templates. J has 112 in the integer clock analysis. The audit regenerates these rows, including source hashes. This is a check of the counting machinery across languages. These components differ in scope and cannot serve as comparable engine totals.
 
 ## Development source census
 
@@ -26,10 +26,10 @@ The new spans.csv and components.json cover the specific sources listed in ledge
 
 | Observed subset | Python | C# | Julia |
 |---|---:|---:|---:|
-| E1–E8 combined | 2,696 | 1,290 | 1,256 |
+| E1–E8 combined | 2,696 | 1,290 | 1,264 |
 | Integration I | 0 | 23 | 0 |
-| E + A + I | 2,696 | 2,242 | 1,641 |
-| Including M | 4,905 | 6,779 | 4,955 |
+| E + A + I | 2,696 | 2,242 | 1,649 |
+| Including M | 4,905 | 6,779 | 4,963 |
 | MYGA M / A | 584 / 0 | 1,240 / 271 | 892 / 120 |
 | VA M / A | 1,078 / 0 | 2,108 / 384 | 1,562 / 156 |
 | ULSG M / A | 547 / 0 | 1,189 / 274 | 860 / 109 |

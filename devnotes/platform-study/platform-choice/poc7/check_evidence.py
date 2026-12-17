@@ -125,3 +125,23 @@ def adjacent():
 
 if __name__=='__main__':
     adjacent()
+
+
+def diagnostics():
+    keys={(r,m,s) for r in 'PCJ' for m in trial.manifest.modes for s in 'HF'}
+    pairs={}
+    for line in (RAW/'smoke7.jsonl').read_text().splitlines():
+        record=json.loads(line)
+        key=record['route'],record['mode'],record['side']
+        keys.remove(key)
+        require(record['qualified'] is False and record['case']=='myga-base',key)
+        spec=next(s for s in trial.manifest.timing if all(s[k]==record[k]
+                  for k in ('route','mode','case','workers')))
+        require(all(record[k]==v for k,v in spec.items()),key)
+        require(pairs.setdefault(key[:2],record['workers'])==record['workers'],key)
+        trial.performance.passes(record['result'])
+    require(not keys,'missing diagnostic')
+
+
+if __name__=='__main__':
+    diagnostics()

@@ -17,3 +17,11 @@ canonical = portable_report(deepcopy(ex))
 @test canonical.args[3] == ex.args[3]
 @test canonical.args[2] != ex.args[2]
 @test portable_report(LineNumberNode(17, Symbol("/other/loop.jl"))) == LineNumberNode(17, Symbol("/other/loop.jl"))
+
+base_guard = :(if k <= 1; return 0; end)
+start_with(prefix) = recurrence_start(Expr(:block, prefix, base_guard), :k, :f,
+                                      x -> any(y -> Meta.isexpr(y, :return), x.args))
+@test start_with(:(if k == 1 && count() == 3; return 1; end)) == 1
+@test isnothing(start_with(:(if f(k - 1) == 1; return 1; end)))
+@test isnothing(start_with(:(if k == 1; return f(k - 1); end)))
+@test isnothing(start_with(:(k = k - 1)))

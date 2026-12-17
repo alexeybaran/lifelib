@@ -376,14 +376,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         haskey(ordinals, c.name) && return ordinals[c.name]
         length(c.keys) == 1 || return nothing
         key = only(c.keys)
-        statements = filter(x -> !(x isa LineNumberNode), c.body.args)
-        isempty(statements) && return nothing
-        guard = first(statements)
-        Meta.isexpr(guard, :if) && terminates(guard.args[2]) || return nothing
-        test = guard.args[1]
-        Meta.isexpr(test, :call, 3) && test.args[1] === :<= &&
-            test.args[2] === key && test.args[3] isa Int || return nothing
-        start = test.args[3]
+        start = recurrence_start(c.body, key, c.name, terminates)
+        isnothing(start) && return nothing
         function eligible(x)
             x isa Expr || return true
             if x.head === :call
