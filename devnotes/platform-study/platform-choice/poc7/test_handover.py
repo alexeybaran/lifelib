@@ -64,3 +64,32 @@ class Handover(unittest.TestCase):
                 stages.append((folder/'main.jl').read_text())
         self.assertIn('cells.INLINE_LIMIT[] = 2',stages[0])
         self.assertEqual(stages[0].replace('cells.INLINE_LIMIT[] = 2','cells.INLINE_LIMIT[] = 0'),stages[1])
+
+    def test_transfer_evidence_rejects_missing_or_changed_pairs(self):
+        import json
+        import migration_evidence as evidence
+        import shutil
+        source=Path(__file__).parent/'evidence/compact'
+        with tempfile.TemporaryDirectory() as root:
+            folder=Path(root)/'compact'
+            shutil.copytree(source,folder)
+            self.assertEqual(evidence.audit_saved(folder),(14,14,9))
+            raw=folder/'transfer.jsonl'
+            original=raw.read_text().splitlines()
+            for altered in (original[:-1],original+[original[-1]]):
+                raw.write_text('\n'.join(altered))
+                with self.assertRaises(ValueError):
+                    evidence.audit_saved(folder)
+            for field in ('artifact','flags','fields','dispatch'):
+                row=json.loads(original[0])
+                if field=='fields':
+                    row['fields']+=1
+                elif field=='dispatch':
+                    row['F']['worker']['handover']=[]
+                elif field=='flags':
+                    row['F']['flags']=1
+                else:
+                    row['F']['artifact']=row['F']['verified_artifact']='0'*64
+                raw.write_text('\n'.join([json.dumps(row),*original[1:]]))
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    evidence.audit_saved(folder)

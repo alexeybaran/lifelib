@@ -133,7 +133,11 @@ def audit_saved(directory):
         if len({r['test'] for r in tests})!=14 or not all(r['passed'] for r in tests):
             raise ValueError('cache regression')
         rejected=read('negative')
-        if {(r['case'],r['mode']) for r in rejected if r['status']=='refused'}!={
+        for r in rejected:
+            reason='cycle' if r['case']=='M-cycle' else 'negative history'
+            if not r['exit'] or reason not in r['reason'].lower():
+                raise ValueError('incorrect rejection')
+        if len(rejected)!=4 or {(r['case'],r['mode']) for r in rejected if r['status']=='refused'}!={
                 (case,mode) for case in ('M-cycle','V-invalid') for mode in ('cpu','recursive')}:
             raise ValueError('inline refusal')
         if not widths[k]['inlineSafe'] or widths[k]['inlineSafe']!=primary[k]['inlineSafe']:
@@ -156,7 +160,12 @@ def audit_saved(directory):
                 raise ValueError('unreviewed attempt')
             continue
         block=r['block']
+        spec=next(s for s in trial.manifest.timing if key(s)==k and s['workers']==1)
+        if any(r[name]!=value for name,value in spec.items()):
+            raise ValueError('transfer workload')
         for side in 'HF':
+            if r[side]['checked']['strict_errors'] or r[side]['checked']['values']!=7920:
+                raise ValueError('transfer aggregate')
             if r[side]['stamp']['exit']!=0:
                 raise ValueError('worker exit')
         jit=r['F']['stamp']['settings']['DOTNET_TC_QuickJitForLoops']=='0'
@@ -176,8 +185,16 @@ def audit_saved(directory):
         if min(passes(r['H']))/min(passes(r['F']))!=r['ratio']:
             raise ValueError('ratio')
         if k[0]=='C' and k[2]=='cpu':
+            if len(r['F']['worker']['handover'])!=1:
+                raise ValueError('missing schedule counters')
             for stats in r['F']['worker']['handover']:
                 dispatch(stats,4*r['policies'])
-    if {k for k,b,jit in seen if b==0}!={k for k in expected if k[1]=='myga-transfer'}:
+    required={(k,0,inline) for k in expected if k[1]=='myga-transfer'}
+    if directory.name=='compact':
+        required.update((k,1,False) for k,b,jit in list(required) if k[0]=='C' or k[2]=='cpu')
+        required.update((('C','myga-transfer','cpu'),b,True) for b in (0,1))
+    if inline:
+        required.add((('C','myga-transfer','cpu'),1,True))
+    if seen!=required:
         raise ValueError('transfer coverage')
     return count,len(widths),len(seen)

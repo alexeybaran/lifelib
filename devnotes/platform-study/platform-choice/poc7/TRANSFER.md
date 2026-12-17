@@ -20,6 +20,7 @@ Every row uses 11,200 policies, 16 fields and one worker. Times are the fastest 
 | inline (release JIT) | C# | Loop | HF | 1.8733 | 2.2218 | 5,041 | 84.3% |
 | inline (release JIT) | C# | Loop | FH | 1.8419 | 1.7011 | 6,584 | 108.3% |
 | inline (release JIT) | C# | Recursive | HF | 6.5429 | 9.4554 | 1,185 | 69.2% |
+| memo | Julia | Recursive | HF | 8.0197 | 10.8875 | 1,029 | 73.7% |
 
 These pairs are exploratory. The controls are unchanged across builds. Process order, background load and JIT state can affect individual pairs. The release JIT setting disables quick compilation of loops and enables tiered PGO and server GC for both .NET processes.
 
