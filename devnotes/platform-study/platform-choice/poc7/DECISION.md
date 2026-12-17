@@ -74,3 +74,18 @@ The [wide converter receipts](evidence/wide-base.jsonl) cover 18 base workers ac
 On ULSG at one worker the C# loop improved from 30.7% in the [earlier run](evidence/cross-compact/results.md) to 74.4%. In the emitted benchmark loop the wider schedule reduces 107 clock checks to one. The control time also changed between samples. These measurements do not isolate the effect of this optimization. The Julia loop achieved 80.2% with no policy recovery. The Python loop exceeded its matched control. For Python recursion the best warm pass reached 101.8% but the first and median pass fell short. Balanced repeats are required before treating that marginal result as recovery.
 
 All three ULSG recursive workers exceeded their controls on the best pass of the first matched pair. C# reached 135.3% and Julia 106.4%. This W1 diagnostic used the base revision. It leaves edited and multiworker performance unresolved.
+
+### First complete base comparison at one worker
+
+The [wide journal](evidence/cross-wide/pairs.jsonl) now contains one matched pair per base comparison. Each cell below shows the best warm control time divided by the best warm candidate time. The [specialized worker journal](evidence/cross-turbo/pairs.jsonl) adds four separate comparisons. Dashes mean the second build was not timed.
+
+| Product | Mode | Python wide | C# wide | Julia wide | C# turbo | Julia turbo |
+|---|---|---:|---:|---:|---:|---:|
+| MYGA | Recursive | 111.2% | 127.3% | 105.8% | — | — |
+| VA | Recursive | 106.6% | 122.7% | 103.2% | — | — |
+| ULSG | Recursive | 101.8% | 135.3% | 106.4% | — | — |
+| MYGA | Loop | 263.3% | 88.8% | 135.0% | 165.9% | — |
+| VA | Loop | 148.7% | 26.8% | 31.3% | 29.3% | — |
+| ULSG | Loop | 226.4% | 74.4% | 80.2% | 136.2% | 125.1% |
+
+The wide build reached the target in 13 of 18 comparisons. The additional builds exceeded three of the five missed controls. No single frozen build has demonstrated parity across this table. The remaining VA loop deficits are large. See [the converter notes](TURBO.md) for the controls, the candidate regression and first-pass reversals. These runs cover 18 of 90 configurations with one diagnostic pair each. They do not replace the six development blocks or the 20 fresh confirmation pairs.
