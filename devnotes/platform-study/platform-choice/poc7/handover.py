@@ -57,6 +57,10 @@ def stage(lang,dest):
                 if body.count(old)!=1:
                     raise ValueError('Julia monthly totals anchor changed '+old)
                 body=body.replace(old,new)
+            if os.environ.get('POC7_DENSE')=='1':
+                body='const POC7_DENSE = true\n'+body
+            if os.environ.get('POC7_RANGE')=='1':
+                body='const POC7_RANGE = true\n'+body
             body='const POC7_INTERIOR = true\n'+body
         mode=os.environ.get('POC7_REPORT_MODE')
         if os.environ.get('POC7_PILOT_SPACE')=='1' and mode!='cpu':

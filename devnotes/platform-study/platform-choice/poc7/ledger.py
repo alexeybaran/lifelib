@@ -36,6 +36,7 @@ def measures(text,lang):
         text=re.sub(r'(?<!:):(if|elseif|for|while|let|return|function)\b',r':kw_\1',text)
         # Julia permits primitive as an identifier outside a type declaration.
         text=re.sub(r'^(\s*)primitive(?= = Symbol\()',r'\1local_key',text,flags=re.M)
+        text=re.sub(r'(?<=counts, )primitive(?=\))','local_key',text)
     if lang=='cs':
         text=text.replace('BinaryExpressionSyntax or && or.', 'BinaryExpressionSyntax expr && expr.')
     if lang=='h':

@@ -1,0 +1,12 @@
+Thu Dec 17 12:41:23 UTC 2026
+interior 1 0
+/workspace/scratch/interior-handover/migration-1797511284310914589.jsonl
+diagnostic J base-2 cpu 1 0 0.8282883636710046
+Thu Dec 17 12:46:19 UTC 2026
+interior 4 0
+/workspace/scratch/interior-handover/migration-1797511579951243000.jsonl
+diagnostic J base-2 cpu 4 0 0.9786719302203285
+Thu Dec 17 12:50:34 UTC 2026
+fast 4 0
+/workspace/scratch/fast-handover/migration-1797511834622307016.jsonl
+diagnostic J base-2 cpu 4 0 0.656469442165511

@@ -39,13 +39,14 @@ mutable struct ScheduledPolicy{D,A}
     powers::Vector{Tuple{Float64,Float64,Bool,Float64}}
     committed::Int
     recoveries::Int
+    dense_misses::Int
 end
 
 function ScheduledPolicy(data, assumptions, counts)
     return ScheduledPolicy(data, assumptions, 0, Int32(1),
                            StepBank(Float64, counts[:reals]), StepBank(Int, counts[:integers]),
                            StepBank(Bool, counts[:booleans]),
-                           fill((NaN, NaN, false, NaN), get(counts, :powers, 0)), 0, 0)
+                           fill((NaN, NaN, false, NaN), get(counts, :powers, 0)), 0, 0, 0)
 end
 
 function reset_schedule!(p::ScheduledPolicy, row)
@@ -334,6 +335,98 @@ function slot_index(slot, month)
     return :($(slot.offset) + ($month & $(slot.length - 1)))
 end
 
+# A final existential scan may be reused only after a successful read.
+# Its first resident slot proves that the successful prefix is still in
+# the ring. An unmasked producer visits consecutive months in order, and
+# the first slot is overwritten before any later slot of this interval.
+@inline function interval_any(p, bounds::UnitRange{Int}, offset, width, memo, endpoint, cell)
+    bank = p.booleans
+    lo, hi = first(bounds), last(bounds)
+    start = offset + (lo & (width - 1))
+    if bank.epochs[memo] == p.epoch && bank.months[memo] == lo &&
+            p.integers.values[endpoint] == hi &&
+            bank.months[start] == lo && bank.epochs[start] == p.epoch
+        return bank.values[memo]
+    end
+    found = false
+    for month in bounds
+        if read_step(bank, offset + (month & (width - 1)), month, p.epoch, cell)
+            found = true
+            break
+        end
+    end
+    bank.values[memo] = found
+    bank.months[memo] = lo
+    p.integers.values[endpoint] = hi
+    bank.epochs[memo] = p.epoch
+    return found
+end
+
+# Accept only a terminal "for i = low:high; if P(i); return true; end;
+# end; return false". In particular, do not summarize accumulators, nested
+# conditions, helper calls, keyed reads, or a guard on the selected month.
+function bool_scan_tail(body)
+    Meta.isexpr(body, :block) || return nothing
+    single(block) = if Meta.isexpr(block, :block)
+        items = filter(x -> !(x isa LineNumberNode), block.args)
+        length(items) == 1 ? only(items) : nothing
+    end
+    indices = findall(x -> !(x isa LineNumberNode), body.args)
+    length(indices) >= 2 || return nothing
+    loop, failure = body.args[indices[end-1]], body.args[indices[end]]
+    Meta.isexpr(failure, :return, 1) && only(failure.args) === false || return nothing
+    Meta.isexpr(loop, :for, 2) || return nothing
+    binding, block = loop.args
+    Meta.isexpr(binding, :(=), 2) || return nothing
+    index, bounds = binding.args
+    index isa Symbol && Meta.isexpr(bounds, :call, 3) && first(bounds.args) === :(:) || return nothing
+    condition = single(block)
+    Meta.isexpr(condition, :if, 2) || return nothing
+    success = single(condition.args[2])
+    Meta.isexpr(success, :return, 1) && only(success.args) === true || return nothing
+    return (; index, bounds, predicate=condition.args[1], block, position=indices[end-1])
+end
+
+function memo_scan!(def, emitted, defs, slots, stored, tagged, activations, counts, primitive)
+    def.result === :Bool && def.keys == [:t] || return false
+    src = bool_scan_tail(def.body)
+    isnothing(src) && return false
+    Meta.isexpr(src.predicate, :call, 2) && src.predicate.args[2] === src.index || return false
+    name = first(src.predicate.args)
+    name isa Symbol && haskey(defs, name) || return false
+    producer = defs[name]
+    producer.result === :Bool && producer.keys == [:t] || return false
+    target = Instance(name, ())
+    target in stored && target in tagged && !haskey(activations, target) || return false
+    slot = slots[target]
+    slot.field === :booleans && ispow2(slot.length) || return false
+    out = bool_scan_tail(emitted)
+    isnothing(out) && return false
+    out.index === src.index || return false
+    expected = :(read_step(p.booleans, $(slot_index(slot, out.index)), $(out.index),
+                            p.epoch, $(QuoteNode(name))))
+    out.predicate == expected || return false
+    # Allocate disjoint policy-local storage after all phase and anchor
+    # slots. The Bool bank's epoch also validates the upper endpoint.
+    memo = (counts[:booleans] += 1)
+    endpoint = (counts[:integers] += 1)
+    bounds = Symbol("#scheduled_interval")
+    emitted.args[out.position] = quote
+        let $bounds = $(out.bounds)
+            if $primitive && $bounds isa UnitRange{Int} &&
+                    0 <= Base.first($bounds) <= Base.last($bounds) &&
+                    Base.last($bounds) - Base.first($bounds) < $(slot.length)
+                return interval_any(p, $bounds, $(slot.offset), $(slot.length),
+                                    $memo, $endpoint, $(QuoteNode(name)))
+            end
+            for $(out.index) in $bounds
+                $(out.block)
+            end
+        end
+    end
+    return true
+end
+
 # Recompute the mask for each policy, including when a loaded worker
 # changes books. If a speculative lookup fails, keep the full schedule.
 # The original selector and its errors remain at the actual read site.
@@ -363,7 +456,7 @@ end
 # Seed roots and absolute reads unconditionally. Each selector contributes
 # a union of possible keys. Propagate it through ordinary reads (including
 # delayed recurrences) until stable. No condition may suppress a direct read.
-function key_guards(roots, anchored, fixed, selected, leaf, reserve=nothing)
+function key_guards(roots, anchored, fixed, selected, leaf, reserve=nothing, dependencies=nothing)
     live = Set{Instance}()
     needed = Dict{Instance,Dict{SelectedKey,UInt64}}()
     function mark(node, domain, bits)
@@ -394,6 +487,7 @@ function key_guards(roots, anchored, fixed, selected, leaf, reserve=nothing)
     guards = Dict{Instance,Expr}()
     for node in sort!(collect(keys(needed)); by=n -> (n.name, n.keys))
         node in live && continue
+        isnothing(dependencies) || (dependencies[node] = needed[node])
         tests = Expr[]
         for domain in sort!(collect(keys(needed[node])); by=d -> (d.count, d.lookup))
             mask = get!(masks, domain) do
@@ -408,6 +502,37 @@ function key_guards(roots, anchored, fixed, selected, leaf, reserve=nothing)
         guards[node] = reduce((a,b) -> :($a || $b), tests)
     end
     return init, guards
+end
+
+# Propose one short ordered key vector from this book, using the same
+# generated native lookup and count methods as the actual policy validator.
+# No projection values are evaluated. Unsupported or failing rows do not
+# vote. A proposal only affects speed: every subsequent row is revalidated.
+function dense_candidate(data, assumptions, domain, leaves, leaf_name)
+    hasproperty(data, :point_id) && data.point_id isa AbstractVector || return nothing
+    probe = Module(:SelectorProbe)
+    Core.eval(probe, :(const ScheduledPolicy = $ScheduledPolicy))
+    for name in sort!(collect(keys(leaves)))
+        Core.eval(probe, deepcopy(leaves[name]))
+    end
+    nkeys = Base.invokelatest(getfield, probe, leaf_name(domain.count))
+    lookup = Base.invokelatest(getfield, probe, leaf_name(domain.lookup))
+    p = ScheduledPolicy(data, assumptions, Dict(field => 0 for field in NativeCells.BANKS))
+    votes = Dict{Tuple,Int}()
+    for row in 0:(length(data.point_id)-1)
+        p.row = row
+        try
+            n = Base.invokelatest(nkeys, p)
+            1 <= n <= 4 || continue
+            ids = ntuple(j -> Base.invokelatest(lookup, p, j-1), n)
+            all(k -> 0 <= k < NativeCells.COMPACT_KEY_COUNT, ids) && allunique(ids) || continue
+            votes[ids] = get(votes, ids, 0) + 1
+        catch problem
+            problem isa Union{InterruptException, OutOfMemoryError, StackOverflowError} && rethrow()
+        end
+    end
+    isempty(votes) && return nothing
+    first(sort!(collect(keys(votes)); by=ids -> (-votes[ids], ids)))
 end
 
 # The handover caches the last pair at each power site. Keep the exponent
@@ -579,7 +704,7 @@ end
 # outside the common interval. The checked fallback remains available for
 # any speculative fault, including those after the first delayed output.
 function compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                        initialize_keys, flush, ages, bindings, guards, finish, tagged, interior)
+                        initialize_keys, flush, ages, bindings, guards, finish, tagged, interior, dense)
     extra = finish ? flush : 0
     # Handover gen.jl month_ng: max(delay) <= tick < horizon implies
     # 0 <= tick - delay < horizon + tail for every phase and output.
@@ -599,6 +724,24 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
         current = schedule_register(id, 0)
         index = slot_index(slot, :t)
         bank = :(p.$(slot.field))
+        # The false specialization ignores the placeholder arguments and
+        # resolves every current read lazily from the checked bank instead.
+        fallback = Symbol(:checked_step_, id)
+        args0 = [:(zero($kind)) for (_,kind) in signatures[id]]
+        push!(code.args, :(@noinline function $fallback(p::ScheduledPolicy, t::Int)
+            $name(p, t, false, $(args0...))
+        end))
+        push!(checked, quote
+            t = tick - $delay
+            if 0 <= t < horizon + $tail && $activation
+                write_step!($fallback, p, $bank, $index, t)
+                $(stores...)
+            end
+        end)
+        if !isnothing(dense)
+            node in dense.skip && continue
+            activation = true
+        end
         expression = :($name(p, t, true, $(args...)))
         haskey(guards, id) && (expression = :($(guards[id]) ? $expression : 0.0))
         work = Expr(:block, :($current = $expression))
@@ -666,20 +809,6 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
                 end
             end)
         end
-        # The false specialization ignores the placeholder arguments and
-        # resolves every current read lazily from the checked bank instead.
-        fallback = Symbol(:checked_step_, id)
-        args0 = [:(zero($kind)) for (_,kind) in signatures[id]]
-        push!(code.args, :(@noinline function $fallback(p::ScheduledPolicy, t::Int)
-            $name(p, t, false, $(args0...))
-        end))
-        push!(checked, quote
-            t = tick - $delay
-            if 0 <= t < horizon + $tail && $activation
-                write_step!($fallback, p, $bank, $index, t)
-                $(stores...)
-            end
-        end)
     end
     for (node, (field, column)) in zip(roots, targets)
         slot = slots[node]
@@ -749,10 +878,31 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
             return nothing
         end
     end)
+    dispatch = Expr[]
+    if !isnothing(dense)
+        (; ids, bits, slot, skip) = dense
+        mask = only(masks)
+        matched = :($mask == $bits && p.integers.values[$slot] == $(length(ids)))
+        for (j, key) in enumerate(ids)
+            matched = :($matched && p.integers.values[$(slot + j)] == $key)
+        end
+        # The original checked graph contains every instance, and takes
+        # no direct inputs. Use it unchanged on a different or failed lookup.
+        push!(dispatch, quote
+            if !$matched
+                p.dense_misses += 1
+                p.recoveries += 1
+                return checked_ticks!(p, values, discrete, i, horizon, 0, $(masks...))
+            end
+        end)
+        push!(code.args, :(const DENSE_KEYS = $(QuoteNode(ids))))
+        push!(code.args, :(const DENSE_SKIPPED = $(length(skip))))
+    end
     # A speculative fault rebuilds history with deferred errors but never
     # publishes a tick twice, even with a fused reduction and mixed delays.
     return quote
         p.committed = 0
+        $(dispatch...)
         try
             compact_run!(p, values, discrete, i, horizon, $(masks...))
         catch problem
@@ -775,6 +925,11 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     validated_inputs = turbo && isdefined(@__MODULE__, :POC7_VA22) && getfield(@__MODULE__, :POC7_VA22) === true
     finish = validated_inputs && isdefined(@__MODULE__, :POC7_FLUSH) && getfield(@__MODULE__, :POC7_FLUSH) === true
     interior = finish && isdefined(@__MODULE__, :POC7_INTERIOR) && getfield(@__MODULE__, :POC7_INTERIOR) === true
+    specialize = interior && isdefined(@__MODULE__, :POC7_DENSE) && getfield(@__MODULE__, :POC7_DENSE) === true
+    dense = nothing
+    scalar_selectors = Ref(0)
+    reuse_intervals = interior && isdefined(@__MODULE__, :POC7_RANGE) && getfield(@__MODULE__, :POC7_RANGE) === true
+    interval_sites = 0
     tagged = Set{Instance}()
     hoist_math = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_MATH) || getfield(@__MODULE__, :POC7_TURBO_MATH))
     short_lags = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_LAGS) || getfield(@__MODULE__, :POC7_TURBO_LAGS))
@@ -1013,7 +1168,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                 return policy_expression(single_return(defs[op]))
             end
             op in (:+, :-, :*, :/, :max, :min, :trunc, :Float64, :Int, :(<), :(>),
-                   :(==), :throw, :ErrorException, :string) || return false
+                   :(==), :(>=), :(<=), :throw, :ErrorException, :string) || return false
         elseif expr.head === :(=)
             first(expr.args) isa Symbol || return false
         elseif expr.head ∉ (:ref, :., :return, :block, :if, :||, :&&, :string)
@@ -1082,7 +1237,11 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                             return :(p.integers.values[$horizon_slot])
                         elseif isempty(args) && haskey(count_slots, callee)
                             slot = count_slots[callee]
-                            return :(p.integers.values[$slot] >= 0 ? p.integers.values[$slot] : $read)
+                            count_read = :(p.integers.values[$slot] >= 0 ? p.integers.values[$slot] : $read)
+                            if !isnothing(dense) && isempty(nonmonth_stack) && callee === dense.domain.count
+                                return :($primitive ? $(length(dense.ids)) : $count_read)
+                            end
+                            return count_read
                         elseif length(args) == 1 && only(args) isa Symbol
                             index = only(args)
                             range = get(environment, index, nothing)
@@ -1091,8 +1250,12 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                                 # Only an unmodified induction variable from
                                 # 0:count()-1 can reach this specialization.
                                 if slot > 0
-                                    return :(0 <= $index < p.integers.values[$slot] ?
+                                    validated = :(0 <= $index < p.integers.values[$slot] ?
                                         p.integers.values[$slot + 1 + $index] : $read)
+                                    if !isnothing(dense) && isempty(nonmonth_stack) && slot == dense.slot
+                                        return :($primitive ? $(QuoteNode(dense.ids))[$index + 1] : $validated)
+                                    end
+                                    return validated
                                 end
                             end
                         end
@@ -1190,16 +1353,29 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                         domain = nothing
                     end
                 end
+                # The checked branch still dispatches over the full domain.
+                # For a validated short vector keep only live scalar choices
+                # in the primitive branch, in original position order.
+                narrow = !visiting && !isnothing(dense) && domain == dense.domain &&
+                         isempty(nonmonth_stack) && !checked && first(args) === :t
                 key = gensym(:key)
                 choice = :(throw(BoundsError()))
+                direct_choice = :(throw(BoundsError()))
                 for k in 0:(NativeCells.COMPACT_KEY_COUNT - 1)
                     fixed = Any[args...]
                     fixed[index] = k
                     condition = isnothing(domain) ? nothing : (domain, k)
                     value = replace_call(callee, fixed, rewrite, environment, condition)
                     visiting || (choice = :($key === $k ? $value : $choice))
+                    if narrow && k in dense.ids
+                        direct_choice = :($key === $k ? $value : $direct_choice)
+                    end
                 end
                 visiting && return :(nothing)
+                if narrow
+                    scalar_selectors[] += 1
+                    return :(let $key = $selector; $primitive ? $direct_choice : $choice; end)
+                end
                 return :(let $key = $selector; $choice; end)
             end
             target = Instance(callee, Tuple(keys))
@@ -1235,9 +1411,17 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             # Generated helpers and selected fanouts retain checked storage.
             # A local is available only on the same execution tick, when
             # every producer window covers the entire consumer window.
-            # A dynamically chosen fanout always reads its checked slot.
+            # After the policy gate every live keyed producer is unconditional.
+            # Only selected keys with a covering phase can be passed directly.
+            # The false specialization ignores all local arguments.
+            dense_live = !isnothing(dense) && target ∉ dense.skip && node ∉ dense.skip
+            if !isnothing(dense) && !isnothing(selection) && first(selection) == dense.domain &&
+                    isempty(nonmonth_stack) && month === :t && first(args) === :t &&
+                    last(selection) ∉ dense.ids
+                return :(read_step(p.$(slot.field), $(slot_index(slot, :t)), t, p.epoch, $(QuoteNode(callee))))
+            end
             if short_lags && isempty(nonmonth_stack) && isnothing(selection) &&
-                    limits.delays[target] == 0 && !haskey(activations, target) &&
+                    limits.delays[target] == 0 && (!haskey(activations, target) || dense_live) &&
                     offsets[1] == offsets[2] &&
                     (!finish || limits.tail[target] >= limits.tail[node] + offsets[1]) &&
                     (month === :t || month == :(t - 1) || month == :(t + 1))
@@ -1253,10 +1437,12 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                                   p.epoch, $(QuoteNode(callee))))
                 end
             end
-            if compact && isempty(nonmonth_stack) && month === :t && isnothing(selection) &&
+            if compact && isempty(nonmonth_stack) && month === :t &&
+                    (isnothing(selection) || (dense_live && first(selection) == dense.domain &&
+                     last(selection) in dense.ids && first(args) === :t)) &&
                     limits.delays[node] == limits.delays[target] &&
                     limits.tail[node] <= limits.tail[target] &&
-                    (!haskey(activations, target) ||
+                    (dense_live || !haskey(activations, target) ||
                      get(activations, node, nothing) == activations[target])
                 local_name = schedule_register(identifiers[target], 0)
                 input = (local_name, consumer.result)
@@ -1350,8 +1536,20 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         count_slots[domain.count] = slot
         return slot
     end
+    dependencies = Dict{Instance,Dict{SelectedKey,UInt64}}()
     initialize_keys, activations = key_guards(roots, anchored, fixed_reads, selected_reads, leaf,
-                                             validated_inputs ? reserve_positions : nothing)
+                                             validated_inputs ? reserve_positions : nothing, dependencies)
+    if specialize && length(position_slots) == 1
+        candidate_domain, pos_slot = only(position_slots)
+        if policy_expression(defs[candidate_domain.count].body) && policy_expression(defs[candidate_domain.lookup].body)
+            ids = dense_candidate(data, assumptions, candidate_domain, leaves, leaf_name)
+            if !isnothing(ids)
+                bits = foldl(|, (UInt64(1) << k for k in ids))
+                skip = Set(node for (node, needs) in dependencies if iszero(needs[candidate_domain] & bits))
+                dense = (; domain=candidate_domain, ids, bits, slot=pos_slot, skip)
+            end
+        end
+    end
     compact = wide || (handover && isdefined(@__MODULE__, :POC7_COMPACT) &&
         getfield(@__MODULE__, :POC7_COMPACT) === true && !dynamic[] &&
         isempty(anchored) && isempty(activations) &&
@@ -1366,6 +1564,10 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         name = Symbol(:scheduled_step_, id)
         inputs = Tuple{Symbol,Symbol}[]
         expression, keys = body(node, false, inputs)
+        if reuse_intervals && memo_scan!(def, expression, defs, slots, stored, tagged,
+                                         activations, counts, primitive)
+            interval_sites += 1
+        end
         parameters = if compact
             push!(signatures, inputs)
             [:($primitive::Bool); [:($arg::$kind) for (arg,kind) in inputs]]
@@ -1376,7 +1578,8 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             $(keys...)
             $expression
         end)
-        push!(code.args, handover && !haskey(activations, node) ? :(@inline $method) : method)
+        inline_step = handover && (!haskey(activations, node) || (!isnothing(dense) && node ∉ dense.skip))
+        push!(code.args, inline_step ? :(@inline $method) : method)
         delay = limits.delays[node]
         tail = limits.tail[node]
         activation = get(activations, node, true)
@@ -1422,7 +1625,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                                Dict{Int,Symbol}()
     projection = if compact
         compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                       initialize_keys, flush, ages, bindings, guards, finish, tagged, interior)
+                       initialize_keys, flush, ages, bindings, guards, finish, tagged, interior, dense)
     else
         :(for tick in 0:(horizon + $flush - 1)
             $(steps...)
@@ -1451,8 +1654,10 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         push!(code.args, :(const SCHEDULE_WIDE = $wide))
         if turbo
             push!(code.args, :(const SCHEDULE_TURBO = true))
+            specialize && push!(code.args, :(const DENSE_SELECTORS = $(scalar_selectors[])))
             finish && push!(code.args, :(const POLICY_INPUTS = $(length(keyed_inputs))))
             finish && push!(code.args, :(const DIRECT_FLUSH = $flush))
+            reuse_intervals && push!(code.args, :(const INTERVAL_SITES = $interval_sites))
             finish && push!(code.args, :(const UNTAGGED_RINGS = $(length(setdiff(stored, tagged)))))
             validated_inputs && push!(code.args, :(const GUARDED_INPUTS = $(length(guards))))
             validated_inputs && push!(code.args, :(const VALIDATED_KEY_LISTS = $(length(position_slots))))
@@ -1462,6 +1667,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         Core.eval(m, :(const scheduled_power = $scheduled_power))
     end
     finish && Core.eval(m, :(const policy_input = $policy_input))
+    interval_sites > 0 && Core.eval(m, :(const interval_any = $interval_any))
     Core.eval(m, :(const ScheduledPolicy = $ScheduledPolicy))
     Core.eval(m, :(const read_step = $read_step))
     Core.eval(m, :(const compact_mask = $compact_mask))

@@ -54,3 +54,18 @@ The [fast observations](evidence/cross-fast/results.md) use the same timing work
 For the first C# pair the measured candidate minima were 3.3118 seconds with one worker and 1.2684 seconds with four. These correspond to 111.0% and 116.7% of the matched controls. Julia still missed its target with one worker at 59.9%. Its first four-worker attempt wrote a valid pair, then the wrapper reported a shell parse failure after a live edit. The worker exits, hashes and times remain in the journal. This attempt is diagnostic only. The wrapper must stay unchanged during a measurement.
 
 To replay, use `fast verify` for both modes on base-2 and `fast compare prepare` for the CPU benchmark. C# was also checked on amount2-2 and V-invalid. The [profiling notes](va_profile/README.md) describe the separate workload that informed these changes.
+
+### Julia interior and common keys
+
+The [interior variant](evidence/cross-interior/results.md) groups membership tests inside the safe monthly interval and lays out monthly totals contiguously for the inner loop. The original VA comparison reached 82.8% with one worker and 97.9% with four. The [launcher log](evidence/cross-interior/launcher.log) also records a clean four-worker repeat of fast at 65.6%. Both fast observations remain visible.
+
+The dense variant derives the ordered key tuple from input data. It checks each policy before using the specialized schedule and retains the general schedule for other tuples. For the base VA report this excludes 84 nodes from the common path and narrows five selectors. One bounded Boolean scan can reuse a previous result within the same policy epoch while its producer data remain available. Neither the key tuple nor an answer is supplied by the model author.
+
+Run each step separately from this directory. Use the same parent workspace as the original controls. Repeat the last command for four workers and for amount2-2.
+
+```sh
+./replay.sh dense verify --route J --case base-2 --case amount2-2 --mode recursive
+./replay.sh dense verify --route J --case base-2 --case amount2-2 --mode cpu
+./replay.sh dense compare prepare --route J --case base-2 --case amount2-2 --mode cpu
+./replay.sh dense compare measure --route J --case base-2 --mode cpu --workers 1 --blocks 1
+```

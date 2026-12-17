@@ -7,6 +7,6 @@ Each pair runs the matched control and the editable candidate in fresh processes
 | base-2 | C | cpu | 1 | default | 1 | 3.6774 | 3.3118 | 111.0% |
 | base-2 | J | cpu | 1 | default | 1 | 1.5976 | 2.6650 | 59.9% |
 | base-2 | C | cpu | 4 | default | 1 | 1.4806 | 1.2684 | 116.7% |
-| base-2 | J | cpu | 4 | default | 1 | 0.9267 | 1.4947 | 62.0% |
+| base-2 | J | cpu | 4 | default | 2 | 0.9667 | 1.5141 | 63.8% |
 
 Failed attempts retained in this journal are excluded from ratios (0).

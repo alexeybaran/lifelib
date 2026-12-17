@@ -27,7 +27,7 @@ def canonical(spec):
     return 'kit/'+path if repo is None else path.removeprefix('devnotes/platform-study/')
 
 
-def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,reuse=False,flush=False,interior=False,mode=""):
+def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,reuse=False,flush=False,interior=False,dense=False,mode=""):
     """Run the actual stage in a fresh directory. Reject omitted or altered source."""
     receipts={}
     for language in ('cs','jl'):
@@ -40,7 +40,7 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
         flag='1' if compact else '0'
         with patch.dict(os.environ,POC7_COMPACT=flag,POC7_PILOT_SPACE=flag,
                         POC7_FULL_MEMO=str(int(memo)),POC7_WIDE=str(int(wide)),
-                        POC7_TURBO=str(int(turbo)),POC7_VA22=str(int(reuse)),POC7_FLUSH=str(int(flush)),POC7_INTERIOR=str(int(interior)),POC7_REPORT_MODE=mode):
+                        POC7_TURBO=str(int(turbo)),POC7_VA22=str(int(reuse)),POC7_FLUSH=str(int(flush)),POC7_INTERIOR=str(int(interior)),POC7_RANGE=str(int(dense)),POC7_DENSE=str(int(dense)),POC7_REPORT_MODE=mode):
             handover.stage(language,tree)
         if language=='cs' and any((tree/file.name).read_bytes()!=file.read_bytes() for file in inputs):
             raise ValueError('different staged source in C# driver')
@@ -84,7 +84,8 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
                         (b'const POC7_HANDOVER = true',True),
                         (b'values = WorkerTotals(partials, worker)',not interior),
                         (b'values = MonthlyTotals(partials, worker)',interior),
-                        (b'const POC7_INTERIOR = true',interior)):
+                        (b'const POC7_INTERIOR = true',interior),
+                        (b'const POC7_DENSE = true',dense),(b'const POC7_RANGE = true',dense)):
                     if not marker or main.count(marker)!=int(enabled):
                         raise ValueError('incorrect staged Julia space adapter '+str(marker[:45]))
             if path in receipts:
@@ -101,12 +102,12 @@ def converter_sources(study):
     # Split and prefix are C# options sharing the reuse Julia stage.
     # Inline and compact share a Julia stage. Memo, wide, turbo and reuse have
     # distinct rewrites, including route-specific stages for timed workers.
-    for variant in ('compact','memo','wide','turbo','reuse','fast','interior'):
+    for variant in ('compact','memo','wide','turbo','reuse','fast','interior','dense'):
         for mode in ('','cpu','recursive'):
             with tempfile.TemporaryDirectory() as work:
                 staged=verify_staging(study,Path(work),True,memo=variant=='memo',
-                                      wide=variant in ('wide','turbo','reuse','fast','interior'),
-                                      turbo=variant in ('turbo','reuse','fast','interior'),reuse=variant in ('reuse','fast','interior'),flush=variant in ('fast','interior'),interior=variant=='interior',mode=mode)
+                                      wide=variant in ('wide','turbo','reuse','fast','interior','dense'),
+                                      turbo=variant in ('turbo','reuse','fast','interior','dense'),reuse=variant in ('reuse','fast','interior','dense'),flush=variant in ('fast','interior','dense'),interior=variant in ('interior','dense'),dense=variant=='dense',mode=mode)
                 if sources!=staged:
                     raise ValueError(variant+' stage uses different handover imports')
     yield from sources.values()
