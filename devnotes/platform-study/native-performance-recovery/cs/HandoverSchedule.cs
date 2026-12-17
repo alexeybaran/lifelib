@@ -18,8 +18,54 @@ internal sealed partial class ScheduledEmitter
         _ => throw new ArgumentException("Unknown CS_SCHEDULE")
     };
     private readonly bool compact = Environment.GetEnvironmentVariable("CS_SCHEDULE") == "compact";
+    private bool Wide => compact && Environment.GetEnvironmentVariable("CS_WIDE") == "1";
     private readonly Dictionary<MethodDeclarationSyntax,MethodDeclarationSyntax> compactHelpers = [];
     private Phase[] ordered = [], requested = [];
+
+    // For a read at month + offset, the physical lag after retiming may
+    // differ from the source lag. Only plain integer offsets qualify. The
+    // lower bound is still tested lazily at the original call site.
+    private static (int Lag,int Offset)? Retimed(InvocationExpressionSyntax read, Phase producer, Phase consumer)
+    {
+        if (producer.Guard.Length > 0 && producer.Guard != consumer.Guard) return null;
+        var time = read.ArgumentList.Arguments.Single().Expression;
+        int offset = 0;
+        if (time is BinaryExpressionSyntax binary &&
+            (binary.IsKind(SyntaxKind.AddExpression) || binary.IsKind(SyntaxKind.SubtractExpression)) &&
+            binary.Right is LiteralExpressionSyntax literal && literal.Token.Value is int or long)
+        {
+            long delta = Convert.ToInt64(literal.Token.Value);
+            if (delta < 0 || delta > int.MaxValue) return null;
+            offset = binary.IsKind(SyntaxKind.AddExpression) ? (int)delta : -(int)delta;
+            time = binary.Left;
+        }
+        if (time is not IdentifierNameSyntax { Identifier.ValueText: "month" } ||
+            producer.Tail < (long)consumer.Tail + offset) return null;
+        long lag = (long)consumer.Delay - producer.Delay - offset;
+        return lag is >= 0 and <= 2 && producer.History >= lag ? ((int)lag,offset) : null;
+    }
+
+    // Inline only a single return into a fresh scope with the same typed
+    // formal parameters. Its target remains the declared result type.
+    private static bool InlineReturn(StringBuilder loop, MethodDeclarationSyntax method, Phase phase,
+        string current, string month)
+    {
+        if (method.Body is not { Statements: [ReturnStatementSyntax { Expression: { } expression }] } ||
+            expression.Span.Length > 300 || expression.DescendantNodesAndSelf().Any(node =>
+                node is AnonymousFunctionExpressionSyntax or QueryExpressionSyntax or DeclarationExpressionSyntax
+                or VariableDesignationSyntax || node is IdentifierNameSyntax name &&
+                name.Identifier.ValueText is "months" or "horizon" or "output" or "diagnostics" or "tick")) return false;
+        var parameters = phase.Method.ParameterList.Parameters;
+        if (parameters.Count != phase.Keys.Length + 1 || parameters.Any(p => p.Type?.ToString() != "long" ||
+            p.Identifier.ValueText is "months" or "horizon" or "output" or "diagnostics" or "tick")) return false;
+        for (int i = 0; i < parameters.Count; i++)
+        {
+            string value = i == 0 ? month : $"{phase.Keys[i-1]}L";
+            loop.AppendLine($"long {parameters[i].Identifier.Text} = {value};");
+        }
+        loop.AppendLine($"{current} = {expression};");
+        return true;
+    }
 
     // Keep an old value in a typed local only for an exact lag and an
     // unguarded producer with the same clock. A short-circuited read of an
@@ -48,11 +94,17 @@ internal sealed partial class ScheduledEmitter
         {
             if (Semantic.GetDeclaredSymbol(method) is not IMethodSymbol { IsStatic: false }) continue;
             var calls = method.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Where(c => BoundPower(c) && Semantic.GetEnclosingSymbol(c.SpanStart) is IMethodSymbol { IsStatic: false })
+                .Where(c => (BoundPower(c) || Wide && BoundRate(c)) && Semantic.GetEnclosingSymbol(c.SpanStart) is IMethodSymbol { IsStatic: false })
                 .ToArray();
             if (calls.Length == 0) continue;
-            compactHelpers[method] = method.ReplaceNodes(calls, (_,call) =>
+            compactHelpers[method] = method.ReplaceNodes(calls, (before,call) =>
             {
+                if (Wide && BoundRate(before))
+                {
+                    string cache = $"hotRate{first++}";
+                    source.AppendLine($"private HotRate {cache};");
+                    return call.WithExpression(SyntaxFactory.ParseExpression(cache + ".Eval").WithTriviaFrom(call.Expression));
+                }
                 string field = $"hotPower{first++}";
                 source.AppendLine($"private HotPower {field};");
                 return call.WithExpression(SyntaxFactory.ParseExpression(field + ".Eval").WithTriviaFrom(call.Expression));
@@ -60,6 +112,31 @@ internal sealed partial class ScheduledEmitter
         }
         return first;
     }
+
+    private bool BoundRate(InvocationExpressionSyntax node) =>
+        node.ArgumentList.Arguments is [{ NameColon: null }] &&
+        Semantic.GetOperation(node) is IInvocationOperation op &&
+        op.TargetMethod.Name == nameof(PolicyProjection.MonthlyEffectiveRate) &&
+        SymbolEqualityComparer.Default.Equals(op.TargetMethod.ContainingType,
+            Semantic.Compilation.GetTypeByMetadataName(typeof(PolicyProjection).FullName!));
+
+    private const string RateCache = """
+        private struct HotRate
+        {
+            private long key;
+            private bool valid;
+            private double result;
+            public double Eval(double rate)
+            {
+                long bits = BitConverter.DoubleToInt64Bits(rate);
+                if (valid && bits == key) return result;
+                result = PolicyProjection.MonthlyEffectiveRate(rate);
+                key = bits;
+                valid = true;
+                return result;
+            }
+        }
+        """;
 
     private bool BoundPower(InvocationExpressionSyntax node)
     {
@@ -146,6 +223,19 @@ internal sealed partial class ScheduledEmitter
         var bodies = new StringBuilder();
         var storage = new StringBuilder();
         var loops = new StringBuilder();
+        bool wide = Wide;
+        int tail = ordered.Max(p => p.Delay + p.Tail);
+        int head = ordered.Max(p => p.Delay);
+        bool split = wide && tail > 0;
+        // Record only the generated clock predicates, never predicates from
+        // model code. Interior ticks satisfy every phase's clock bounds.
+        var clockGuards = new List<(int Start,int Length,string Interior)>();
+        void AppendGuard(string predicate, string membership)
+        {
+            int start = loops.Length;
+            loops.AppendLine($"if ({predicate})");
+            if (split) clockGuards.Add((start,loops.Length-start,membership.Length == 0 ? "" : $"if ({membership})\n"));
+        }
         var previous = new int[ordered.Length];
         // Straight-through schedules have neither guard holes nor retiming.
         // Leave the mixed checked path in place for more complex graphs.
@@ -211,8 +301,26 @@ internal sealed partial class ScheduledEmitter
                 }
                 var producer = phasesById[int.Parse(before.GetAnnotations(FixedRead).Single().Data!)];
                 if (deferred.Contains(producer)) return after;
-                // Only an unconditional producer running on the same tick
-                // supplies a local. Other reads keep the checked selectors.
+                if (wide && Retimed(before,producer,phase) is { } exact)
+                {
+                    string value;
+                    if (exact.Lag == 0)
+                    {
+                        inputs[producer.Id] = producer;
+                        value = $"hotValue{producer.Id}";
+                    }
+                    else
+                    {
+                        lags[(producer.Id,exact.Lag)] = producer;
+                        previous[producer.Id] = Math.Max(previous[producer.Id],exact.Lag);
+                        value = $"prior{producer.Id}_{exact.Lag}";
+                    }
+                    remaining[producer.Id]--;
+                    retained[producer.Id]--;
+                    if (exact.Offset < 0)
+                        value = $"(month >= {-exact.Offset} ? {value} : throw new ArgumentOutOfRangeException(nameof(month)))";
+                    return SyntaxFactory.ParseExpression(value).WithTriviaFrom(after);
+                }
                 if (producer.Delay == phase.Delay && producer.Guard.Length == 0 && producer.Tail >= phase.Tail &&
                     before.ArgumentList.Arguments.Single().Expression is IdentifierNameSyntax { Identifier.ValueText: "month" })
                 {
@@ -244,10 +352,10 @@ internal sealed partial class ScheduledEmitter
             loops.AppendLine($"{type} {current} = default;");
             var checks = new List<string>();
             if (phase.Delay != 0) checks.Add($"tick >= {phase.Delay}");
-            if (phase.Delay + phase.Tail != ordered.Max(p => p.Delay + p.Tail))
+            if (phase.Delay + phase.Tail != tail)
                 checks.Add($"{month} < horizon + {phase.Tail}");
             if (phase.Guard.Length != 0) checks.Add(phase.Guard);
-            if (checks.Count > 0) loops.AppendLine($"if ({string.Join(" && ",checks)})");
+            if (checks.Count > 0) AppendGuard(string.Join(" && ",checks),phase.Guard);
             loops.AppendLine("{");
             if (phase.Reads.Any(r => r.Checked)) loops.AppendLine($"activeMonth = {month};");
             if (scans.Contains(phase)) loops.AppendLine($"error{id}[activeMonth] = null;");
@@ -263,15 +371,27 @@ internal sealed partial class ScheduledEmitter
                 lowered = lowered.AddParameterListParameters(SyntaxFactory.Parameter(SyntaxFactory.Identifier(prior))
                     .WithType(dep.Method.ReturnType.WithoutTrivia().WithTrailingTrivia(SyntaxFactory.Space)));
             }
-            // Keep argument conversions and short-circuit evaluation inside
-            // the bound method. The JIT can inline small expressions directly.
-            if (straight || lowered.Span.Length < 480)
-                bodies.AppendLine("[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-            bodies.AppendLine(lowered.WithAttributeLists(default).WithIdentifier(SyntaxFactory.Identifier($"HotStep{id}")).ToFullString());
-            if (leaves.Contains(phase)) loops.AppendLine("try {");
-            loops.AppendLine($"{current} = HotStep{id}({month}{keys}{args});");
-            if (leaves.Contains(phase))
-                loops.AppendLine("} catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or ArithmeticException) { deferredFailure = ex; }");
+            bool protect = leaves.Contains(phase);
+            if (!wide || protect || !InlineReturn(loops,lowered,phase,current,month))
+            {
+                if (straight || lowered.Span.Length < 480)
+                    bodies.AppendLine("[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
+                bodies.AppendLine(lowered.WithAttributeLists(default).WithIdentifier(SyntaxFactory.Identifier($"HotStep{id}")).ToFullString());
+                const string handler = "catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or ArithmeticException)";
+                if (wide && protect)
+                {
+                    // Leaf inputs have no phase arguments. Keep EH out of
+                    // the large loop, deferring exactly the same exceptions.
+                    bodies.AppendLine($"private {type} Protected{id}(long month) {{ try {{ return HotStep{id}(month{keys}); }} {handler} {{ deferredFailure = ex; return default; }} }}");
+                    loops.AppendLine($"{current} = Protected{id}({month});");
+                }
+                else
+                {
+                    if (protect) loops.AppendLine("try {");
+                    loops.AppendLine($"{current} = HotStep{id}({month}{keys}{args});");
+                    if (protect) loops.AppendLine($"}} {handler} {{ deferredFailure = ex; }}");
+                }
+            }
             if (guarded.Contains(phase))
                 loops.AppendLine($"{Slot(phase, month, "error")} = deferredFailure; deferredFailure = null;");
             else if (phase.Reads.Any(r => deferred.Contains(r.Phase)))
@@ -282,7 +402,9 @@ internal sealed partial class ScheduledEmitter
         }
 
         if (compact) powers = CacheHelpers(source,powers);
+        if (wide) source.AppendLine(RateCache);
         if (powers>0) source.AppendLine(PowerCache);
+        var stores = new string[ordered.Length];
         foreach (var phase in ordered)
         {
             int id = phase.Id;
@@ -303,7 +425,13 @@ internal sealed partial class ScheduledEmitter
                 storage.AppendLine($"private {type} HotRead{id}(long month) {{ if (month < 0{guard}) throw new ArgumentOutOfRangeException(nameof(month)); return HotSlot{id}(month); }}");
                 writes.AppendLine($"HotSlot{id}({month}) = hotValue{id};");
             }
-            loops.Replace($"/* store {id} */",writes.ToString());
+            stores[id] = writes.ToString();
+        }
+        StringBuilder FillStores(StringBuilder text)
+        {
+            foreach (var phase in ordered)
+                text.Replace($"/* store {phase.Id} */",stores[phase.Id]);
+            return text;
         }
         source.Append(storage).Append(bodies);
         const string signature = "private long HotLoop(int months,long horizon,Span<double> output,Span<long> diagnostics) {";
@@ -321,9 +449,23 @@ internal sealed partial class ScheduledEmitter
                 for (int lag = 1; lag <= previous[phase.Id]; lag++)
                     source.AppendLine($"{phase.Method.ReturnType} prior{phase.Id}_{lag} = default;");
         }
-        int tail = ordered.Max(p => p.Delay + p.Tail);
         source.AppendLine($"for (long tick = 0; tick < horizon + {tail}; tick++) {{");
-        source.Append(loops);
+        var shifts = new StringBuilder();
+        var arguments = new StringBuilder();
+        var parameters = new StringBuilder();
+        foreach (var phase in ordered)
+        {
+            int id = phase.Id;
+            for (int lag = previous[id]; lag >= 1; lag--)
+            {
+                string prior = $"prior{id}_{lag}";
+                arguments.Append($", ref {prior}");
+                parameters.Append($", ref {phase.Method.ReturnType} {prior}");
+                shifts.AppendLine($"{prior} = " + (lag == 2 ? $"prior{id}_1;" : $"hotValue{id};"));
+            }
+        }
+        if (split)
+            source.AppendLine($"if (tick < {head} || tick >= horizon) {{ BoundaryTick(tick,months,horizon,output,diagnostics{arguments}); continue; }}");
         for (int i=0;i<requested.Length;i++)
         {
             var phase = requested[i];
@@ -333,19 +475,23 @@ internal sealed partial class ScheduledEmitter
             if (i>=continuous && phase.Method.ReturnType.ToString()=="double") value = $"Exact({value})";
             string target = i<continuous ? $"output[{i}*months+(int){month}]" : $"diagnostics[{i-continuous}*months+(int){month}]";
             if (phase.Delay!=0 || tail!=0)
-                source.AppendLine($"if (tick >= {phase.Delay} && {month} < horizon)");
+                AppendGuard($"tick >= {phase.Delay} && {month} < horizon","");
             if (deferred.Contains(phase))
-                source.AppendLine($"{{ if ({Slot(phase,month,"error")} is {{ }} failure) throw failure; {target} = {value}; }}");
-            else source.AppendLine($"{target} = {value};");
+                loops.AppendLine($"{{ if ({Slot(phase,month,"error")} is {{ }} failure) throw failure; {target} = {value}; }}");
+            else loops.AppendLine($"{target} = {value};");
         }
         // Shift after *all* readers and stores, including self-recurrences.
         // Initial defaults are unreachable until the lazy lag guard succeeds.
-        foreach (var phase in ordered)
+        loops.Append(shifts);
+        if (split)
         {
-            int id = phase.Id;
-            if (previous[id] == 2) source.AppendLine($"prior{id}_2 = prior{id}_1;");
-            if (previous[id] >= 1) source.AppendLine($"prior{id}_1 = hotValue{id};");
+            var boundary = new StringBuilder(loops.ToString());
+            foreach (var guard in clockGuards.AsEnumerable().Reverse())
+                loops.Remove(guard.Start,guard.Length).Insert(guard.Start,guard.Interior);
+            source.Append(FillStores(loops)).AppendLine("} return PointId(); }");
+            source.AppendLine($"private void BoundaryTick(long tick,int months,long horizon,Span<double> output,Span<long> diagnostics{parameters}) {{");
+            source.Append(FillStores(boundary)).AppendLine("}");
         }
-        source.AppendLine("} return PointId(); }");
+        else source.Append(FillStores(loops)).AppendLine("} return PointId(); }");
     }
 }

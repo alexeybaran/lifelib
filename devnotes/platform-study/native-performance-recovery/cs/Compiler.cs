@@ -123,10 +123,18 @@ public static class Compiler
         object plan;
         if (recursive)
         {
-            var safe = RecursiveHot.Enabled(cache) && Environment.GetEnvironmentVariable("CS_INLINE_SAFE") == "1"
-                ? RecursiveInline.Prove(model, cells.Values) : null;
-            if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout, safe);
-            foreach(var (label,m) in cells) RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache, sizes.GetValueOrDefault(m)==1, safe?.Contains(m)==true);
+            bool inline = RecursiveHot.Enabled(cache) && Environment.GetEnvironmentVariable("CS_INLINE_SAFE") == "1";
+            bool wide = inline && Environment.GetEnvironmentVariable("CS_WIDE") == "1";
+            var safe = inline ? RecursiveInline.Prove(model, cells.Values, wide) : null;
+            // Direct arrays are reserved for reached, month-indexed dependencies.
+            // Report-only, sparse and high-dimensional requests keep toolkit storage.
+            var direct = wide ? cells.Values.Where(m => RecursiveEmitter.SupportsToolkit(m)
+                && m.ParameterList.Parameters.Count <= 2 && sizes.TryGetValue(m, out int depth)
+                && (depth > 1 || m.ParameterList.Parameters.Count == 2)).ToHashSet() : null;
+            if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout, safe, direct);
+            foreach(var (label,m) in cells)
+                RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache,
+                    sizes.GetValueOrDefault(m)==1, safe?.Contains(m)==true, direct?.Contains(m)==true);
             gen.AppendLine("""
                 public override long Run(int months,Span<double> output,Span<long> diagnostics)
                 {

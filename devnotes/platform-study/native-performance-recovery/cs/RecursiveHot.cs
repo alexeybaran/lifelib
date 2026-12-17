@@ -34,11 +34,14 @@ internal static class RecursiveHot
 
     public static SyntaxNode Prepare(SyntaxNode ast, SemanticModel model,
         Dictionary<string,MethodDeclarationSyntax> cells, Dictionary<MethodDeclarationSyntax,int> sizes,
-        StringBuilder source, List<object> layout, HashSet<MethodDeclarationSyntax>? safe)
+        StringBuilder source, List<object> layout, HashSet<MethodDeclarationSyntax>? safe,
+        HashSet<MethodDeclarationSyntax>? direct)
     {
         var slots = new StringBuilder();
         var reset = new StringBuilder();
         var sites = new Dictionary<SyntaxNode, string>();
+        if (direct?.Count > 0)
+            source.AppendLine("private struct WideMemo<T> { public long Epoch; public T Value; }");
         foreach (var method in cells.Values)
         {
             string name = method.Identifier.Text;
@@ -48,13 +51,16 @@ internal static class RecursiveHot
                 && sizes.GetValueOrDefault(method) == 1;
             if (parameters.Count == 0 || current)
                 slots.AppendLine($"public int key{name};");
-            else if (typed && safe?.Contains(method) == true)
+            // Direct slots expire automatically when the policy epoch advances.
+            else if (typed && direct?.Contains(method) != true)
             {
-                reset.AppendLine($"native{name}.Reset();");
-                if (method.ReturnType.ToString() != "bool") reset.AppendLine($"reserved{name}?.Clear();");
+                if (safe?.Contains(method) == true)
+                {
+                    reset.AppendLine($"native{name}.Reset();");
+                    if (method.ReturnType.ToString() != "bool") reset.AppendLine($"reserved{name}?.Clear();");
+                }
+                else reset.AppendLine($"native{name}.Reset(); guard{name}.Reset(Epoch);");
             }
-            else if (typed)
-                reset.AppendLine($"native{name}.Reset(); guard{name}.Reset(Epoch);");
             if (method.Modifiers.Any(SyntaxKind.StaticKeyword)) continue;
             foreach (var call in method.DescendantNodes().OfType<InvocationExpressionSyntax>())
             {

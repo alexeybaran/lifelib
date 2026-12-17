@@ -9,6 +9,7 @@ import time
 import numpy as np
 from incumbent import controls, change, STUDY
 import manifest
+import p_wide
 
 
 def amend(plan, case):
@@ -90,18 +91,23 @@ def prepare(root,case,side,work):
         anchor='        require_clean();\n    }'
         change(host,anchor,anchor+'\n    if (shipped) write_i64(out + "/policy.bin", B->f_point_id, N);')
     env=dict(os.environ,PILOT_CXXFLAGS_EXTRA='-ffp-contract=off')
+    wide=p_wide.cpp_stage(work,env) if p_wide.enabled(side) else None
     controls.invoke(['bash',work/'cpp/run.sh','loop-build',model,'f64'],work/'build',env=env)
-    return dict(plan=controls.digest(target),original=controls.digest(path),
-                build=controls.last_json(work/'build/stdout.log'))
+    report=controls.last_json(work/'build/stdout.log')
+    result=dict(plan=controls.digest(target),original=controls.digest(path),build=report)
+    if wide is not None:
+        wide.update(p_wide.cpp_check(work/'cpp/build'/model/'f64/bin/pilot',report))
+        result['wide']=wide
+    return result
 
 
 def run(root,case,side,workers,n=None):
     model=manifest.product(case)
     key=controls.PRODUCTS[model][1]
-    work=root/'portfolio'/case/'cpp'/side
+    work=root/'portfolio'/case/'cpp'/('F-wide' if p_wide.enabled(side) else side)
     if n is None:
         if work.exists():
-            work.rename(work.with_name(side+'-'+str(time.time_ns())))
+            work.rename(work.with_name(work.name+'-'+str(time.time_ns())))
         provenance=prepare(root,case,side,work)
     binary=work/'cpp/build'/model/'f64/bin/pilot'
     receipt=work/'validated.json'
@@ -133,6 +139,8 @@ def run(root,case,side,workers,n=None):
     if n is None:
         result.update(provenance)
         receipt.write_text(json.dumps(result))
+    if p_wide.enabled(side) and n is not None:
+        result['wide']=json.loads(receipt.read_text())['wide']
     controls.append(root/'loops.jsonl',result)
     return result
 

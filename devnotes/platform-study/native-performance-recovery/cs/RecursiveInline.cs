@@ -11,7 +11,7 @@ namespace NativeStudy;
 internal static class RecursiveInline
 {
     internal static HashSet<MethodDeclarationSyntax> Prove(SemanticModel model,
-        IEnumerable<MethodDeclarationSyntax> methods)
+        IEnumerable<MethodDeclarationSyntax> methods, bool wide)
     {
         var cells = new Dictionary<IMethodSymbol,MethodDeclarationSyntax>(SymbolEqualityComparer.Default);
         foreach (var m in methods) cells.Add(model.GetDeclaredSymbol(m)!, m);
@@ -22,6 +22,12 @@ internal static class RecursiveInline
         var table = model.Compilation.GetTypeByMetadataName(typeof(Table<>).FullName!);
         if (table?.ContainingAssembly.Identity.Name != typeof(Table<>).Assembly.GetName().Name)
             table = null;
+
+        // Bind runtime primitives by their declaring assembly and type, never by
+        // spelling alone. A model helper shadowing PeriodIndex stays opaque.
+        var runtime = wide ? model.Compilation.GetTypeByMetadataName(typeof(PolicyProjection).FullName!) : null;
+        if (runtime?.ContainingAssembly.Identity.Name != typeof(PolicyProjection).Assembly.GetName().Name)
+            runtime = null;
 
         bool IsTable(ISymbol member) => table is not null &&
             SymbolEqualityComparer.Default.Equals(member.ContainingType.OriginalDefinition, table);
@@ -34,6 +40,10 @@ internal static class RecursiveInline
                     var target = call.TargetMethod;
                     if (call.IsVirtual || target.IsVirtual || target.IsOverride || target.IsAbstract ||
                         target.MethodKind != MethodKind.Ordinary || target.IsGenericMethod) return false;
+                    if (target.IsStatic && runtime != null &&
+                        SymbolEqualityComparer.Default.Equals(target.ContainingType, runtime))
+                        return target.Name is nameof(PolicyProjection.PeriodIndex)
+                            or nameof(PolicyProjection.MonthInPeriod) or nameof(PolicyProjection.MonthlyEffectiveRate);
                     if (target.IsStatic)
                         return SymbolEqualityComparer.Default.Equals(target.ContainingType, math)
                             && target.Parameters.All(p => Primitive(p.Type));
@@ -58,14 +68,20 @@ internal static class RecursiveInline
                     return creation.Constructor is { Parameters: [{ Type.SpecialType: SpecialType.System_String }] }
                         && creation.Initializer == null &&
                         SymbolEqualityComparer.Default.Equals(creation.Type?.ContainingAssembly, core)
-                        && creation.Type?.ToDisplayString() is "System.ArgumentException" or "System.DivideByZeroException";
+                        && (creation.Type?.ToDisplayString() is "System.ArgumentException" or "System.DivideByZeroException"
+                            || wide && creation.Type?.ToDisplayString() == "System.Collections.Generic.KeyNotFoundException");
                 case IInterpolatedStringOperation text:
                     return text.Type?.SpecialType == SpecialType.System_String;
+                case IInterpolationOperation { Expression: IConversionOperation boxing } when wide:
+                    return Primitive(boxing.Type) || (boxing.Type?.SpecialType == SpecialType.System_Object
+                        && boxing.OperatorMethod == null && Primitive(boxing.Operand.Type));
                 case IInterpolationOperation item:
                     return Primitive(item.Expression.Type);
                 case IArgumentOperation arg:
                     return arg.Parameter?.RefKind == RefKind.None &&
                         !arg.InConversion.IsUserDefined && !arg.OutConversion.IsUserDefined;
+                case IConversionOperation { Parent: IInterpolationOperation, Type.SpecialType: SpecialType.System_Object } box when wide:
+                    return box.OperatorMethod == null && Primitive(box.Operand.Type);
                 case IConversionOperation cast:
                     return cast.OperatorMethod == null && Primitive(cast.Type) && Primitive(cast.Operand.Type);
                 case IBinaryOperation binary:
@@ -73,6 +89,15 @@ internal static class RecursiveInline
                         && Primitive(binary.RightOperand.Type);
                 case IUnaryOperation unary:
                     return unary.OperatorMethod == null && Primitive(unary.Operand.Type);
+                case IForLoopOperation loop when wide:
+                    return loop.Condition?.Type?.SpecialType == SpecialType.System_Boolean;
+                case ICompoundAssignmentOperation update when wide:
+                    return update.Target is ILocalReferenceOperation && update.OperatorMethod == null &&
+                        !update.InConversion.IsUserDefined && !update.OutConversion.IsUserDefined &&
+                        Primitive(update.Target.Type) && Primitive(update.Value.Type);
+                case IIncrementOrDecrementOperation increment when wide:
+                    return increment.Target is ILocalReferenceOperation && increment.OperatorMethod == null
+                        && Primitive(increment.Target.Type);
                 case ISimpleAssignmentOperation assign:
                     return assign.Target is ILocalReferenceOperation && Primitive(assign.Type);
                 case IConditionalOperation condition:

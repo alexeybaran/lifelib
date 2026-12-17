@@ -16,7 +16,7 @@ internal static class RecursiveEmitter
     }
 
     public static void Append(StringBuilder source, MethodDeclarationSyntax method, string label, int months,
-                              List<object> layout, bool instrument, string cache, bool currentOnly = false, bool inlineSafe = false)
+                              List<object> layout, bool instrument, string cache, bool currentOnly = false, bool inlineSafe = false, bool direct = false)
     {
         var parameters = method.ParameterList.Parameters;
         string name = method.Identifier.Text;
@@ -60,7 +60,9 @@ internal static class RecursiveEmitter
         }
         if (toolkit)
         {
-            if (hot && current)
+            if (direct)
+                AppendDirect(source, method, label, months, layout, hit, miss, inlineSafe);
+            else if (hot && current)
                 RecursiveHot.Slot(source, method, label, months, layout, hit, miss, inlineSafe);
             else
                 AppendToolkit(source, method, label, months, layout, current, hot, hit, miss, inlineSafe);
@@ -160,6 +162,65 @@ internal static class RecursiveEmitter
                     return value;
                 }
                 catch { {{memo}}.Cancel({{key}}); throw; }
+            }
+            """);
+    }
+
+    // Specialize the handover MemoF/L/F2 hit and reset paths for fixed horizons.
+    // The full typed payload (including the toolkit sentinel) is distinct from
+    // its epoch. A fixed array permits a ref across recursive calls, unlike an
+    // expanding dictionary. Off-grid keys retain the exact sparse demand path.
+    private static void AppendDirect(StringBuilder source, MethodDeclarationSyntax method,
+        string label, int months, List<object> layout, string hit, string miss, bool inlineSafe)
+    {
+        var parameters = method.ParameterList.Parameters;
+        string type = method.ReturnType.ToString(), name = method.Identifier.Text;
+        string args = string.Join(", ", parameters.Select(p => p.Identifier.Text));
+        int width = parameters.Count == 1 ? 1 : 16;
+        int slots = checked(width * months);
+        string bounds = $"(ulong)month >= {months}UL";
+        string index = "(int)month";
+        if (width > 1)
+        {
+            string key = parameters[1].Identifier.Text;
+            bounds += $" || (ulong){key} >= 16UL";
+            index = $"(int)month * 16 + (int){key}";
+        }
+        layout.Add(new { label, type, storage = "direct-epoch", slots, width, overflow = "typed-sparse" });
+        string publish = $$"""
+            {{miss}}
+            __slot.Value = Compute{{name}}({{args}});
+            __slot.Epoch = Epoch;
+            return __slot.Value;
+            """;
+        source.AppendLine($$"""
+            private readonly WideMemo<{{type}}>[] direct{{name}} = new WideMemo<{{type}}>[{{slots}}];
+            {{Inline}}
+            public {{type}} {{name}}{{method.ParameterList}}
+            {
+                if ({{bounds}}) return Sparse{{name}}({{args}});
+                ref var __slot = ref direct{{name}}[{{index}}];
+                if (__slot.Epoch == Epoch) { {{hit}} return __slot.Value; }
+            """);
+        if (inlineSafe)
+        {
+            source.AppendLine(publish);
+            source.AppendLine("}");
+            return;
+        }
+        string cell = Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral("Cycle at " + label + "/", true);
+        source.AppendLine($$"""
+                return Fill{{name}}(ref __slot, {{args}});
+            }
+            private {{type}} Fill{{name}}(ref WideMemo<{{type}}> __slot, {{string.Join(", ", parameters)}})
+            {
+                if (__slot.Epoch == -Epoch) throw new InvalidOperationException({{cell}} + ({{index}}));
+                __slot.Epoch = -Epoch;
+                try
+                {
+                    {{publish}}
+                }
+                catch { __slot.Epoch = 0; throw; }
             }
             """);
     }

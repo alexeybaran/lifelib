@@ -13,7 +13,7 @@ from incumbent import controls
 def verify_mode(root,row):
     route,case,mode=(row[k] for k in ('route','case','mode'))
     reports=[c.trial.inspect(root,route,case,m) for m in c.manifest.modes]
-    src='Source.cs' if route=='C' else 'revision.jl'
+    src={'C':'Source.cs','J':'revision.jl','P':'effective.json'}[route]
     if any(x['status']!='pass' for x in reports) or len({x['artifacts'][src] for x in reports})!=1:
         raise ValueError(f'unverified or divergent editable source {route} {case}')
     return reports[0]['artifacts'][src]
@@ -22,6 +22,10 @@ def verify_mode(root,row):
 def verify_backend(root,row):
     route,case,mode=(row[k] for k in ('route','case','mode'))
     work=root/'portfolio'/case/route/mode
+    if route=='P':
+        if root.name!='wide-handover':
+            raise ValueError('use wide compare for compiled Python')
+        return []
     if route=='C':
         proofs=root/'portfolio/cs-engine/cs/handover.json'
         files=list((work/'artifacts'/mode).glob('*/Generated.cs'))
@@ -37,12 +41,17 @@ def verify_backend(root,row):
         reports=list((work/'runs').glob('*/artifacts/report.jl'))
         if not reports:
             raise ValueError('missing benchmark emission')
-        if root.name in ('compact-handover','inline-handover','memo-handover') and case.startswith('myga-'):
+        if root.name in ('compact-handover','inline-handover','memo-handover','wide-handover') and case.startswith('myga-'):
             if mode=='recursive' and root.name=='memo-handover' and 'cells.INLINE_LIMIT[] = 0' not in (folder/'main.jl').read_text():
                 raise ValueError('missing full memo staging')
             marker='SCHEDULE_COMPACT = true' if mode=='cpu' else 'RECURSIVE_BACKEND = :PilotCoreSpace'
             if not all(marker in p.read_text() for p in reports):
                 raise ValueError('missing native lowering '+marker)
+        if root.name=='wide-handover':
+            if 'const POC7_WIDE = true' not in (folder/'main.jl').read_text():
+                raise ValueError('wide stage missing')
+            if mode=='cpu' and not all('SCHEDULE_WIDE = true' in p.read_text() for p in reports):
+                raise ValueError('missing wide schedule')
         if mode=='cpu' and not all('SCHEDULE_STORAGE' in p.read_text() for p in reports):
             raise ValueError('missing scheduled storage proof')
     import handover,hashlib
@@ -55,7 +64,7 @@ def verify_backend(root,row):
 
 
 def run(root,rows,prepare,blocks,start=0):
-    if os.environ.get('POC7_HANDOVER')!='1' or root.name not in ('native-handover','compact-handover','inline-handover','memo-handover'):
+    if os.environ.get('POC7_HANDOVER')!='1' or root.name not in ('native-handover','compact-handover','inline-handover','memo-handover','wide-handover'):
         raise ValueError('use replay.sh native compare with a separate native workspace')
     if prepare and any(r['route']=='C' for r in rows):
         c.nativebench.stage_cs(root)
@@ -76,17 +85,27 @@ def run(root,rows,prepare,blocks,start=0):
         for block in range(start,start+blocks):
             pair=dict(row,source=src,dependencies=deps,block=block,order=('HF','FH')[block%2],
                       qualified=False,phase='diagnostic',variant=root.name)
+            if root.name=='wide-handover':
+                import wide_screen,platform,subprocess
+                proof=wide_screen.shipped(root,row)
+                wide_screen.check_width(row,proof)
+                pair.update(validation=proof,capacity=c.capacity(),host=platform.node(),
+                            commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip())
             try:
                 for side in pair['order']:
                     # The pinned control and its checked receipt stay in the original tree.
                     result=c.dispatch(root if side=='F' else root.parent,row,side)
                     pair[side]=result
                     c.performance.passes(result)
+                    if side=='F' and route=='J' and root.name=='wide-handover':
+                        pair['recoveries']=result['worker']['recoveries']
                     if side=='F' and route=='C' and mode=='cpu':
                         stats=result['worker']['handover']
                         if not all(stats) or sum(s['runs'] for s in stats)!=4*row['policies'] or any(s['fallbacks'] for s in stats):
                             raise ValueError('native schedule fell back during timing')
                 pair['ratio']=min(pair['H']['runs_s'])/min(pair['F']['runs_s'])
+                if 'validation' in pair:
+                    wide_screen.verify(pair)
                 print('diagnostic',route,case,mode,row['workers'],block,pair['ratio'],flush=True)
             except Exception as exc:
                 pair['error']=str(exc)
@@ -98,7 +117,7 @@ def run(root,rows,prepare,blocks,start=0):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['prepare','measure'])
-    parser.add_argument('--route',choices='CJ',required=True)
+    parser.add_argument('--route',choices='PCJ',required=True)
     parser.add_argument('--mode',choices=c.manifest.modes)
     parser.add_argument('--case',choices=sorted({x['case'] for x in c.manifest.timing}),action='append',required=True)
     parser.add_argument('--workers',type=int,choices=[1,4],default=1)

@@ -24,6 +24,96 @@ end
     NativeCells.Cells.slot!(cache, first, rest...)
 end
 
+# A pooled Projection item holds a typed reference to its own model's power
+# bank. The item registry and the bank have exactly one owner per worker.
+struct SpacePowerBank
+    powers::Vector{Tuple{Float64,Float64,Bool,Float64}}
+end
+SpacePowerBank(n::Int) = SpacePowerBank(fill((NaN,NaN,false,NaN),n))
+
+space_wide() = isdefined(@__MODULE__, :POC7_WIDE) && getfield(@__MODULE__, :POC7_WIDE) === true
+
+# Only capture immutable scalar references in a single typed method. A
+# closure over another helper, Cell or shadowed name stays on PilotPool.
+function space_captures!(helpers, defs, refs, context)
+    captures = Dict{Symbol,Vector{Symbol}}()
+    names = [h.args[1].args[1].args[1] for h in helpers]
+    function symbols!(s, node)
+        if node isa Symbol
+            push!(s, node)
+        elseif node isa Expr && !(node.head in (:inert,:quote))
+            foreach(x -> symbols!(s,x), node.args)
+        end
+        return s
+    end
+    for (name, method) in zip(names,helpers)
+        body = method.args[2]
+        used = symbols!(Set{Symbol}(),body)
+        refnames = sort!(collect(intersect(used,context)))
+        isempty(refnames) && continue
+        all(k -> hasfield(typeof(refs),k) && getfield(refs,k) isa Union{Float64,Int,Bool},refnames) ||
+            return nothing
+        count(==(name),names) == 1 || return nothing
+        sig = method.args[1].args[1]
+        args = Set{Symbol}(a isa Symbol ? a : a.args[1] for a in sig.args[2:end])
+        isempty(intersect(NativeCells.local_names!(args,body),refnames)) || return nothing
+        captures[name] = refnames
+        for key in refnames
+            T = fieldtype(typeof(refs),key)
+            push!(sig.args, :($key::$T))
+        end
+    end
+    isempty(captures) && return captures
+    for method in helpers
+        used = symbols!(Set{Symbol}(),method.args[2])
+        isempty(intersect(used,keys(captures))) || return nothing
+    end
+    for c in values(defs)
+        used = symbols!(Set{Symbol}(),c.body)
+        locals = NativeCells.local_names!(Set(c.keys),c.body)
+        for (name,params) in captures
+            name in used || continue
+            (name in locals || !isempty(intersect(locals,params))) && return nothing
+        end
+    end
+    captures
+end
+
+function space_bind!(node,captures)
+    node isa Expr && !(node.head in (:quote,:inert)) || return
+    foreach(x -> space_bind!(x,captures),node.args)
+    if node.head === :call && haskey(captures,first(node.args))
+        append!(node.args,captures[first(node.args)])
+    end
+end
+
+# A conditional may expose a read earlier than its declared history depth.
+# Use checked recursive evaluation for that branch so a demanded negative
+# key is diagnosed by the original native dependency chain.
+function early_read(node, defs)
+    node isa Expr || return false
+    if node.head === :if
+        condition = node.args[1]
+        if Meta.isexpr(condition,:call,3) && condition.args[1] === :>= &&
+                condition.args[2] === :t && condition.args[3] isa Int
+            start = condition.args[3]
+            function before(x)
+                x isa Expr || return false
+                if x.head === :call && length(x.args) >= 2 && haskey(defs, x.args[1])
+                    arg = x.args[2]
+                    if Meta.isexpr(arg,:call,3) && arg.args[1] === :- && arg.args[2] === :t &&
+                            arg.args[3] isa Int && arg.args[3] > start
+                        return true
+                    end
+                end
+                any(before,x.args)
+            end
+            before(node.args[2]) && return true
+        end
+    end
+    return any(x -> early_read(x,defs),node.args)
+end
+
 function space_declarations(m, refs)
     defs = copy(m.DEFINITIONS)
     helpers = Expr[]
@@ -47,7 +137,14 @@ function space_declarations(m, refs)
         x isa Expr && return any(external,x.args)
         false
     end
-    any(h -> external(h.args[2]), helpers) && return nothing
+    wide = space_wide()
+    captures = Dict{Symbol,Vector{Symbol}}()
+    if any(h -> external(h.args[2]), helpers)
+        wide || return nothing
+        helpers = deepcopy(helpers)
+        captures = space_captures!(helpers, defs, refs, context)
+        isnothing(captures) && return nothing
+    end
     function oversized(x)
         x isa Expr || return false
         if x.head === :call && haskey(defs,first(x.args))
@@ -61,14 +158,32 @@ function space_declarations(m, refs)
         any(oversized,x.args)
     end
     decls = Expr(:block)
+    counts = Dict(:powers=>0)
+    # cache_powers! targets a binding named p. Do not shadow source names.
+    reserved(x) = x === :p || x === :scheduled_power || (x isa Expr && any(reserved,x.args))
+    if wide && (any(reserved,context) || any(c -> :p in c.keys || reserved(c.body),values(defs)))
+        return nothing
+    end
     for c in sort!(collect(values(defs)); by=c->c.name)
         length(c.keys) <= 3 && !oversized(c.body) || return nothing
         args = [:($k::Int) for k in c.keys]
+        body = c.body
+        if wide
+            early_read(body,defs) && return nothing
+            body = deepcopy(body)
+            isempty(captures) || space_bind!(body,captures)
+            # Same native ^ semantics, type tags and signed-zero keys as the
+            # scheduled worker. Literal exponents stay on Julia literal_pow.
+            body = cache_powers!(body,counts)
+        end
         push!(decls.args, :(@cell function $(c.name)($(args...))::$(c.result)
-            $(c.body)
+            $body
         end))
     end
-    return decls, helpers
+    if counts[:powers] > 0
+        pushfirst!(decls.args, :(@itemref p::SpacePowerBank = PowerSites(idx)))
+    end
+    return decls, helpers, counts[:powers]
 end
 
 function space_report(m, continuous, discrete, data, refs, months)
@@ -76,7 +191,7 @@ function space_report(m, continuous, discrete, data, refs, months)
     0 <= months < 4096 || return fallback("horizon")
     declarations = space_declarations(m, refs)
     isnothing(declarations) && return fallback("key or helper context")
-    decls, helpers = declarations
+    decls, helpers, sites = declarations
     # Prove the time/key graph independently of the demand implementation.
     # No scheduled step is installed. A genuine cycle must not enter the
     # unguarded recursive macro. Unknown dependencies use checked recursion.
@@ -91,6 +206,23 @@ function space_report(m, continuous, discrete, data, refs, months)
     Core.eval(m, :(const Cells = $cells))
     Core.eval(m, :(const slot! = $space_slot!))
     Core.eval(m, :(using .Cells))
+    holder = Expr(:block)
+    if sites > 0
+        Core.eval(m, :(const SpacePowerBank = $SpacePowerBank))
+        # Bind the power implementation to the artifact even though the
+        # default recursive identity does not otherwise include loop.jl.
+        engine = bytes2hex(sha256(read("loop.jl")))
+        holder = quote
+            const POWER_ENGINE = $engine
+            const POWER_SITES = $sites
+            function Cells.space_item(model::Model, ::Val{:PowerSites}, ::Int)
+                bank = get!(model.holders, :PowerSites) do
+                    SpacePowerBank(POWER_SITES)
+                end
+                return bank::SpacePowerBank
+            end
+        end
+    end
     writes = Expr[]
     for (field, columns) in ((:values, continuous), (:discrete, discrete))
         for (index, col) in enumerate(columns)
@@ -109,6 +241,7 @@ function space_report(m, continuous, discrete, data, refs, months)
         $(helpers...)
         @space Projection(idx) $decls
         @model Model Projection(1)
+        $(holder.args...)
         function report!(p, values, discrete, ids, i, row)
             # Pooled items retain their book. Never rekey an item from another
             # book when the independent alternate-input verifier swaps data.

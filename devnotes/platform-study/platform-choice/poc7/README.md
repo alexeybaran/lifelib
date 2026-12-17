@@ -157,3 +157,25 @@ To repeat the reverse order separately, use `--start-block 1 --blocks 1` on a pr
 ```
 
 The C# plan records `inlineSafe`. A symbol-bound analysis rejects calls with unknown effects and retains cycle guards for methods that can reach themselves. An eligible miss publishes only on success. A separate table holds legitimate values equal to the toolkit sentinel. Checked loop recovery finishes before the active-month reduction reads the row.
+
+### Cross-product fast paths
+
+The `wide` prefix stages an independent candidate under `$RUN/wide-handover`. Keep RUN pointed at the validated parent workspace. This prefix enables the extended retimed schedules, generated Julia space helpers and per-worker math reuse, Roslyn-proved typed caches, the source-derived C++ generator changes and the compiled Cython gather. Prior converter switches remain available. Native Julia scheduling counts policy recoveries in the timing receipt.
+
+For a new diagnostic build, start with the checked parent reports and controls described above. Run these commands in the PoC 7 directory. Prepare all C# cases together since driver replacement invalidates earlier receipts. For P the runner copies the corresponding checked effective models and uses the existing Python 3.13 environment. It never writes through the checked screen path.
+
+```bash
+cases=(--case myga-base --case myga-transfer --case base-2 --case amount2-2 --case ulsg-base --case S-fee)
+./replay.sh wide verify --route C --route J "${cases[@]}"
+for route in C J P; do
+    ./replay.sh wide compare prepare --route "$route" "${cases[@]}"
+done
+./replay.sh wide compare measure --route C --case ulsg-base --mode cpu --workers 1 --blocks 1
+./replay.sh wide measurements "$RUN/wide-results"
+```
+
+Each `compare measure` invocation can run a single product, mode and block. The comparison verifies the shipped artifact, checks the pinned comparator against the original validation grid and records the actual worker hashes. Use `--start-block 1 --blocks 1` for the reverse order. These comparisons are development probes. They do not enter the confirmation journal. Use `python gate_audit.py --summary` to audit the original grid and its remaining gaps.
+
+### Live interruption
+
+`./replay.sh interrupt` uses two independent VA resident processes per route. A diagnostic request pauses the first portfolio after its first real policy and withholds all rows. While it is paused, the second session changes an assumption, rejects an invalid lag and verifies the effective revision. The first client cancels its request, then reuses that session to run a new complete portfolio. The checker verifies restored identities and every month of net cash flow against the independent reference. The operation tests cooperative cancellation at a policy boundary in the resident recursive clients. The scheduled publication guards and batch timing workers have separate coverage.

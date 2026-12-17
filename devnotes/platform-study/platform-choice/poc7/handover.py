@@ -66,6 +66,12 @@ def stage(lang,dest):
                 body=body.replace('cells.INLINE_LIMIT[] = 2','cells.INLINE_LIMIT[] = 0')
         if os.environ.get('POC7_COMPACT')=='1' and mode!='recursive':
             body='const POC7_COMPACT = true\n'+body
+        if os.environ.get('POC7_WIDE')=='1':
+            body='const POC7_WIDE = true\n'+body
+            mark=r'",\"artifact_sha256\":\"", identity, "\",\"output_sha256\":\"",'
+            if body.count(mark)!=1:
+                raise ValueError('missing Julia timing identity')
+            body=body.replace(mark,r'",\"recoveries\":", sum(p -> hasproperty(p, :recoveries) ? p.recoveries : 0, workers), '+mark)
         main.write_text('const POC7_HANDOVER = true\n'+body)
     else:
         raise ValueError(lang)
