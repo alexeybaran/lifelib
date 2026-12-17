@@ -14,7 +14,8 @@ internal static class Query
         var book = InputBook.Load($"{data}/books/{product}", $"{data}/{product}.json");
         if ((uint)row >= book.Policies) throw new ArgumentOutOfRangeException(nameof(row));
         string revision = Environment.GetEnvironmentVariable("CS_REVISION") ?? "base";
-        string source = Models.Read(data, product, revision);
+        string custom = $"{data}/edit-{product}.cs";
+        string source = File.Exists(custom) ? File.ReadAllText(custom) : Models.Read(data, product, revision);
         string folder = Path.Combine(root, "query", product, revision);
         using var image = Compile(source, $"{product}-{revision}.cs", book, [], [], true, folder, instrument: true);
         Probe(image.Create(book), "initial");

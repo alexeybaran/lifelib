@@ -25,7 +25,7 @@ name=$key
 [[ $key == myga-* || $key == ulsg-* ]] || name=${key%-*}
 if [[ $id == S-* || $id == V-elif* || $id == V-current-fee* || $id == V-guard-year* ]]; then
     src="$root/screen/C/$key/$mode/artifacts/Source.cs"
-    python "$(dirname "$0")/../poc7/native.py" "$id" "$src" > "$w/driver/edit-$name.cs"
+    dotnet run --file "$(dirname "$0")/../poc7/NativeEdits.cs" -- "$id" "$src" > "$w/driver/edit-$name.cs"
     if [[ -n ${P7_BOOK:-} ]]; then
         export CS_BOOK="$P7_BOOK"
         mkdir "$w/driver/books/override"
@@ -61,7 +61,7 @@ elif [[ $id == *-alternate || $id == distinct-new1-3 || $id == new4-3 ]]; then
 elif [[ $id != "$key" ]]; then
     if [[ $key == myga-base ]]; then src=$driver/myga.cs
     else src=$root/screen/C/amount2-2/recursive/artifacts/Source.cs; fi
-    python "$(dirname "$0")/edit.py" "$id" "$src" > "$w/driver/edit-$name.cs"
+    dotnet run --file "$(dirname "$0")/../poc7/NativeEdits.cs" -- "$id" "$src" > "$w/driver/edit-$name.cs"
 fi
 export CS_MODE=$mode CS_REPORT=full
 dotnet "$driver/bin/Trial.dll" "$w/driver" "$w/out" "$name"

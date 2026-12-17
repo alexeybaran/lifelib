@@ -10,7 +10,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]
 COMMAND = {'P':[sys.executable,HERE/'p/resident.py'], 'C':['bash',HERE/'cs/resident.sh'],
-           'J':[sys.executable,HERE/'jl/resident.py']}
+           'J':['bash',HERE/'poc7/native_resident.sh']}
 
 
 def answer(root, case):

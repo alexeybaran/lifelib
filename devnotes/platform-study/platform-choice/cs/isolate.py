@@ -22,7 +22,7 @@ for case in ('myga-base','myga-transfer','M-forward','M-reverse','U1'):
         driver = study / 'native-performance-recovery/cs'
         if name != case:
             edit = work/'model.cs'
-            edit.write_bytes(subprocess.check_output([sys.executable,here/'edit.py',case,driver/'models/myga.cs']))
+            edit.write_bytes(subprocess.check_output(['dotnet','run','--file',here/'../poc7/NativeEdits.cs','--',case,driver/'models/myga.cs']))
             env['CS_EDIT'] = str(edit)
         result = subprocess.run(['bash',driver/'replay.sh',name],env=env,check=True,capture_output=True,text=True)
         logs = [json.loads(line) for line in result.stdout.splitlines() if line.startswith('{')]

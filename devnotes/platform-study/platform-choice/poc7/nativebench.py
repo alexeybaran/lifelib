@@ -9,7 +9,7 @@ import time
 
 import numpy as np
 
-from incumbent import change, controls, STUDY
+from incumbent import controls, STUDY
 import manifest
 
 P5=STUDY/'native-performance-recovery'
@@ -24,19 +24,8 @@ def stage_cs(root):
     shutil.copytree(P5/'cs',dest)
     for name in ('native-study','verified','round2'):
         (base/name).symlink_to(STUDY/name)
-    if os.environ.get('POC7_HANDOVER')=='1':
-        from cs_gap_emit import VECTOR_REDUCTION
-        change(dest/'Timing.cs','for(int i=0;i<length;i++) total[i]+=values[i];',VECTOR_REDUCTION)
-    change(dest/'Timing.cs','var seconds=Enumerable.Range(0, mode=="recursive"?3:1).Select(_=>Pass()).ToArray();',
-           '''var reference=(double[])sums[0].Clone();
-        var seconds=new double[3];
-        for (int pass=0;pass<3;pass++)
-        {
-            seconds[pass]=Pass();
-            if (!sums[0].AsSpan().SequenceEqual(reference))
-                throw new InvalidDataException("unstable pass");
-        }''')
-    env=dict(os.environ,POC7_STAGE=str(Path(__file__).with_name('handover.py')),HOME=str(root/'dotnet-home'),POC5_OUT=str(base),POC4_BOOKS=str(root/'books'))
+    env=dict(os.environ,POC7_NATIVE_DIR=str(Path(__file__).parent),POC7_CS_BENCHMARK="1",
+             HOME=str(root/"dotnet-home"),POC5_OUT=str(base),POC4_BOOKS=str(root/"books"))
     controls.invoke(['bash',dest/'replay.sh','build-driver'],base/'log',env=env)
 
 
@@ -123,8 +112,7 @@ def _julia(root,case,mode,workers,n):
     if n is None:
         if work.exists():
             work.rename(work.with_name(mode+'-'+str(time.time_ns())))
-        controls.invoke(['bash',STUDY/'platform-choice/jl/stage.sh',work/'tree'],work/'stage',env=dict(os.environ,POC7_REPORT_MODE=mode))
-        change(engine/'main.jl','1:(mode == "recursive" ? 3 : 1)','1:3')
+        controls.invoke(['bash',STUDY/'platform-choice/jl/stage.sh',work/'tree'],work/'stage',env=dict(os.environ,POC7_REPORT_MODE=mode,POC7_JL_BENCHMARK="1"))
     env=dict(os.environ,POC5_JULIA_ARTIFACTS=str(folder/'artifacts'),
              POC5_JULIA_SCRATCH=str(work),POC5_JULIA_EDIT=str(checked))
     width=22 if case=='amount2-2' else controls.PRODUCTS[model][3]

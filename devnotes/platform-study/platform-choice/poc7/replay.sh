@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+if [[ ${1:-} == standalone ]]; then shift; exec bash "$here/native_run.sh" "$@"; fi
 cd "$here/../../../.."
 p6=$(dirname "$here")
 p5=$PWD/devnotes/platform-study/native-performance-recovery
@@ -28,7 +29,7 @@ if [[ $action == native || $action == compact || $action == inline || $action ==
     fi
     if [[ $action == memo ]]; then export POC7_FULL_MEMO=1; fi
     export POC7_HANDOVER=1 CS_HANDOVER=1 CS_SCHEDULE=handover
-    export POC7_STAGE="$here/handover.py"
+    export POC7_NATIVE_DIR="$here"
     export POC7_CONTROL_DEPOT="$RUN/depot:"
     if [[ $action == inline ]]; then
         export CS_INLINE_SAFE=1 POC7_ACTIVE_VECTOR=1

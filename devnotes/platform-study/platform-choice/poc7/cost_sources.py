@@ -50,8 +50,9 @@ def extra_sources(study):
     yield unit('P','gpu-pilot/backends/cpp/host/common.h',(1,'I'),(83,'E6'),(158,'E7'),
                (197,'I'),(233,'E7'),(239,'I'),(249,'X'))
     yield unit('P','gpu-pilot/backends/cpp/host/json.h',(1,'I'))
-    yield unit('C','native-performance-recovery/cs/Query.cs',(1,'I'),(16,'E8'),(30,'E4'),
-               (35,'E2'),(41,'E4'),(44,'X'))
+    yield unit('C','native-performance-recovery/cs/Query.cs',(1,'I'),('string revision =','E8'),
+               ('void Probe(PolicyProjection','E4'),('using var keys =','E2'),
+               ('for (int repeat =','E4'),('Console.WriteLine(Json(new { stage','X'))
     # Edits embedded in these helpers are harness inputs. Charge the source
     # extraction and drift checks separately, even in a fixture-only file.
     yield unit('C','native-performance-recovery/cs/Models.cs',(1,'E8'),(15,'X'))

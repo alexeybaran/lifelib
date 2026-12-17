@@ -23,7 +23,7 @@ def phase(path,role,line):
     if role in {'E4','E5'}:
         if path.endswith(('/RecursiveEmitter.cs','/RecursiveHot.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
                           '/export_schedule.py','/gen.py','/gather_gen.py','/main.jl',
-                          '/p_wide.py','/p_experiment.py','/cpp_patch.py','/handover.py')):
+                          '/p_wide.py','/p_experiment.py','/cpp_patch.py','/stage_native.jl')):
             return 'compiler'
         if ((path.endswith('/NativeCells.jl') and line>=339) or
                 (path.endswith('/Cells.jl') and line>=482) or

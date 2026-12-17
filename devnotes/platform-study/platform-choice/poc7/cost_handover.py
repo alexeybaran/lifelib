@@ -28,7 +28,7 @@ def canonical(spec):
 
 
 def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,reuse=False,flush=False,interior=False,dense=False,mode=""):
-    """Run the actual stage in a fresh directory. Reject omitted or altered source."""
+    """Reconstruct expected imports with the audit oracle, independently of native deployment."""
     receipts={}
     for language in ('cs','jl'):
         tree=dest/language
@@ -96,6 +96,61 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
     return receipts
 
 
+def deployment_sources(study):
+    """Classify maintained launchers and templates once, never their staged copies."""
+    def unit(route,file,*ranges):
+        return route,file,(study/file).read_text(),ranges,''
+    p='platform-choice/poc7/'
+    yield unit('CJ',p+'native_run.sh',(1,'I'),('C) sdk=','I','C'),('J) sdk=','I','J'),
+               ('*) echo','I'),('export POC7_HANDOVER=','E8'),
+               ('export POC7_PILOT_SPACE=','E8','J'),('export CS_HANDOVER=','E8','C'),
+               ('source "$here/runtime.sh"','I'),('entry=native_resident.sh','I','J'),
+               ('entry=../cs/resident.sh','I','C'),('export POC7_RESIDENT_DRIVER=','E8','C'),
+               ('bash "$here/$entry"','I'))
+    yield unit('CJ',p+'runtime.sh',(1,'I'),('export JULIA_DEPOT_PATH=','I','J'),
+               ('export DOTNET_NOLOGO=','I','C'))
+    yield unit('C',p+'stage_native_cs.sh',(1,'I'),('toolkit=','E8'),
+               ("replace_timing_anchor 'for(int",'E7'),("replace_timing_anchor 'var seconds=",'X'),
+               ("printf '%s' \"$timing\"",'E8'))
+    yield unit('C',p+'NativeEdits.cs',(1,'I'),('string revision =','E8'),
+               ('if (Starts("V-elif"))','X'),('Console.OpenStandardOutput()','I'))
+    yield unit('C',p+'native_cs.sh',(1,'I'),('edit=${CS_EDIT','E8'),
+               ('root="$POC5_OUT/$id/','I'),('width=2','E8'),('book="$driver/books','E6'),
+               ('S-grace) jq','X'),('ln -s "$product"','E8'),('report=full','X'),
+               ('export CS_REPORT=','E8'),('totals=${6:-','X'),('check_hash "$totals"','E8'))
+    yield unit('C','platform-choice/cs/resident.sh',(1,'I'),('cp "$here"/Resident.cs','E8'),
+               ('export HOME=','I'))
+    yield unit('C','native-performance-recovery/cs/replay.sh',(1,'I'),
+               ('if [[ -n ${CS_REUSE_DRIVER','E8'),('work=$(mktemp','I'),('sha256sum ./*.cs ./*.csproj','E8'),
+               ('cp ../../native-study/cs/InputBook.cs','I'),('for item in va:va','E6'),
+               ('if [[ -n ${CS_EDIT:-} ]]; then cp','E8'),('entry=$PWD','I'),
+               ("sed -i '/<ItemGroup>",'E8'),('export PATH=','I'),('/usr/bin/sha256sum','E8'),
+               ('if [[ ${1:-} == build-driver','I'))
+    yield unit('J',p+'stage_native.jl',(1,'E8'),('function stage_main(','E7'),
+               ('enabled("DENSE")','E5'),('mode = get(ENV,','E8'),('if enabled("PILOT_SPACE")','E4'),
+               ('if enabled("COMPACT")','E5'),('mark = repr(','X'),
+               ('return "const POC7_HANDOVER','E8'))
+    yield unit('J',p+'native_julia.sh',(1,'I'),('jq -e --arg id','E8'),
+               ('RUN=$(realpath','I'),('base=$id edit=','E8'),('fixture=','E6'),
+               ('if (( POC7_JL_BENCHMARK','X'),('mkdir -p "$RUN"','I'),
+               ('artifacts=$(realpath','E8'),('if [[ $id == S-grace','X'),
+               ("pattern='Dict()'",'E8'),('cd "$stage"','E6'),('shopt -s globstar','E8'))
+    yield unit('J',p+'native_resident.sh',(1,'I'),('POC7_HANDOVER=0 bash','E8'),
+               ('export POC5_JULIA_SCRATCH=','I'))
+    yield unit('J',p+'native_resident.jl',(1,'I'),('function request(line)','E2'),
+               ('function reply(','I'),('function launch(','E8'))
+    yield unit('J','platform-choice/jl/stage.sh',(1,'I'),('file=$root/','E8'),
+               ('if [[ ${POC7_JL_BENCHMARK','X'))
+    yield unit('J','native-performance-recovery/jl/replay.sh',(1,'I'),('product=va','E6'),
+               ('threads=1','I'),('timing|profile)','X'),('julia="${STUDY_JULIA','I'),
+               ('cp "$here/"{NativeCells','E8'),('cp -r "$dataset"','I'),
+               ('if [[ $action == verify &&','E6'),('cd "$stage"','E8'))
+    yield unit('J',p+'edits.jl',(1,'I'),('function substitute(','E8'),
+               ('if product ==','X'),('expense = only(match(','E1'),('println(substitute(replace','X'))
+    yield unit('J','platform-choice/jl/edit.jl',(1,'I'),('function cell(','E1'),
+               ('function edit(','E8'),('if product ==','X'))
+
+
 def converter_sources(study):
     with tempfile.TemporaryDirectory() as work:
         sources=verify_staging(study,Path(work))
@@ -136,21 +191,21 @@ def converter_sources(study):
                ('def run(','I'),('artifact=controls.digest(binary)','E8'),(117,'I'),
                ('with np.load(','X'))
     yield unit('PCJ',p+'trial.py',(1,'X'),('def execute(','I'),('identity = dict(commit=','E8'),
-               (182,'E8','C'),(186,'E8','J'),
+               ("if route=='C':\ndriver=root/'native/cs/driver'",'E8','C'),("if route=='J':",'E8','J'),
                ('clean = not subprocess.check_output','E8'),('if work.exists():','X'))
     # A range can restrict its consumers. The common preamble still counts only once
     # across C and J together, and in full for either one on its own.
-    yield unit('CJ',p+'handover.py',(1,'E8'),(12,'E8','C'),(16,'E8','J'),(19,'E8'),
-               (29,'E8','C'),(32,'E8','J'),(43,'E7','J'),("mode=os.environ.get('POC7_REPORT_MODE')",'E8','J'),
-               ("if os.environ.get('POC7_PILOT_SPACE')",'E4','J'),("if os.environ.get('POC7_COMPACT')",'E5','J'),
-               ('mark=r','X','J'),('main.write_text(','E8','J'),('raise ValueError(lang)','E8'))
-    yield unit('CJ',p+'nativebench.py',(1,'I'),(18,'I','C'),(27,'E8','C'),(30,'X','C'),
-               (39,'I','C'),(67,'X','C'),('source=controls.digest(artifacts/','E8','C'),
+    yield from deployment_sources(study)
+    # This independent audit oracle and the earlier gap experiment are
+    # retained for comparison. Neither applies edits on the native path.
+    yield unit('CJ',p+'handover.py',(1,'X'))
+    yield unit('CJ',p+'nativebench.py',(1,'I'),('def stage_cs(','I','C'),
+               ('for key,ref in','X','C'),('source=controls.digest(artifacts/','E8','C'),
                ("stamp=controls.invoke(cmd+['timing'",'X','C'),("if (worker['image']",'E8','C'),
                ('result=dict(case=case,mode=mode,runs_s=','X','C'),('def julia(','E8','J'),
-               ("change(engine/'main.jl'",'X','J'),('env=dict(os.environ,POC5_JULIA','E8','J'),
                ('width=22 if case','X','J'),("artifact=(folder/'artifacts/",'E8','J'),
-               (141,'X','J'),("if (worker['workers']",'E8','J'),("controls.append(root/'jbench.jsonl'",'X','J'))
+               ("expected=ref['values'][:,:width]",'X','J'),("if (worker['workers']",'E8','J'),
+               ("controls.append(root/'jbench.jsonl'",'X','J'))
     yield unit('PCJ',p+'migration.py',(1,'X'),(13,'E8'),(25,'E8','P'),(29,'E8','C'),
                (36,'E8','J'),('import handover,hashlib','E8','CJ'),('def run(root,rows','X'),
                ('proof=wide_screen.shipped(','E8'),('pair.update(validation=','X'),
@@ -163,7 +218,7 @@ def converter_sources(study):
                ("if route=='P' and mode=='recursive':",'E8','P'),('sub=Path(','E8'),
                ('def verify(record)','X'),("origin={'P':'effective.json'",'E8'),("for side in 'HF':",'X'),
                ("if record['route']=='C' and record['mode']=='cpu':",'E8','C'),("ratio=min(record['H']",'X'))
-    yield unit('C',p+'cs_gap_emit.py',(1,'X'),(75,'E7'),(86,'X'))
+    yield unit('C',p+'cs_gap_emit.py',(1,'X'))
     yield unit('J',p+'j_experiment_sum.jl',(1,'E7'))
     yield unit('J',p+'pilot_space.jl',(1,'E4'),('function checked_space_fallback(','E8'),
                ('@inline function space_slot!','E4'),('struct SpacePowerBank','E6'),

@@ -23,6 +23,7 @@ class Scope(unittest.TestCase):
             ('cpp','// ignore\nstruct Bank\n{\n int epoch;\n};\n',{2,4}),
             ('cs','/// ignore\nclass Bank\n{\n string rule = "// live";\n}\n',{2,4}),
             ('jl','"ignore"\nfunction f()\n return "# live"\nend\n',{2,3}),
+            ('sh','#!/bin/bash\nif true; then\n echo "# live" # ignore\nfi\n',{2,3}),
             ('py','"""ignore"""\nrule = (\n "# live"\n)\n',{2,3}),
         ]:
             with self.subTest(lang=lang):
@@ -49,14 +50,27 @@ class Scope(unittest.TestCase):
         self.assertEqual(phase('jl/loop.jl','E5',457),'compiler')
         self.assertEqual(phase('kit/pilot/julia/src/Cells.jl','E4',482),'compiler')
         self.assertEqual(phase('cs/HandoverSchedule.cs','E5',145),'compiler')
+        self.assertEqual(phase('poc7/stage_native.jl','E4',47),'compiler')
+        self.assertEqual(phase('poc7/stage_native.jl','E5',60),'compiler')
+        self.assertEqual(phase('poc7/stage_native_cs.sh','E7',51),'runtime')
         self.assertEqual(phase('jl/NativeCells.jl','E4',112),'runtime')
         self.assertEqual(phase('kit/gather_gen.py','E4',17),'compiler')
         self.assertEqual(phase('gpu-pilot/backends/cpp/pyrt.h','E6',1),'runtime')
+
+    def test_shell_template(self):
+        body='int count = 0;\n// skip\ncount++;'
+        text=f"replace_timing_anchor 'anchor' '{body}'\n"
+        occupied,normalized,tokens=ledger.measures(text,'sh')
+        self.assertEqual(occupied,{1,3})
+        self.assertEqual(normalized,{1,3})
+        self.assertEqual(tokens[3],ledger.measures(body,'cs')[2][3])
 
     def test_marker(self):
         spec=[(1,'E8'),('bool handover =','E3')]
         self.assertEqual(list(ledger.split_ranges('sample',['// setup','', '  bool handover = true'],spec)),
                          [(1,'E8'),(3,'E3')])
+        self.assertEqual(list(ledger.split_ranges('sample',['if x:', '  pass', 'if x:', '  driver=1'],
+                                                [('if x:\ndriver=', 'E8', 'C')])), [(3, 'E8', 'C')])
         for bad in ([],['bool handover = true','bool handover = false']):
             with self.assertRaises(ValueError):
                 list(ledger.split_ranges('sample',bad,spec))
@@ -165,9 +179,14 @@ class Scope(unittest.TestCase):
             charged=[r for r in csv.DictReader(stream) if r['status']=='charged at origin']
         self.assertEqual(len(charged),4)
         self.assertEqual({r['sha256'] for r in charged},{r['sha256'] for r in imports})
-        self.assertEqual({r['route'] for r in rows if r['origin'].endswith('/handover.py')},{'C','J','CJ'})
-        for name,route in [('RecursiveHot.cs','C'),('RecursiveInline.cs','C'),('pilot_space.jl','J')]:
+        for oracle in ('handover.py','cs_gap_emit.py'):
+            self.assertEqual({r['component'] for r in rows if r['origin'].endswith('/'+oracle)},{'X'})
+        for name,route in [('RecursiveHot.cs','C'),('RecursiveInline.cs','C'),('pilot_space.jl','J'),
+                           ('native_resident.sh','J'),('native_resident.jl','J'),('native_julia.sh','J'),
+                           ('stage_native.jl','J'),('NativeEdits.cs','C'),('native_cs.sh','C'),
+                           ('stage_native_cs.sh','C')]:
             self.assertEqual({r['route'] for r in rows if r['origin'].endswith('/'+name)},{route})
+        self.assertEqual({r['route'] for r in rows if r['origin'].endswith('/native_run.sh')},{'C','J','CJ'})
         for name,marker,role,route in [
             ('RecursiveInline.cs','bool Known(IOperation','E2','C'),
             ('RecursiveInline.cs','if (opaque.Contains(m)','E3','C'),
@@ -185,8 +204,25 @@ class Scope(unittest.TestCase):
             ('pilot_space.jl','function early_read(','E3','J'),
             ('pilot_space.jl','cells.INLINE_LIMIT[] = 2','E4','J'),
             ('loop.jl','resume, save = nothing','E5','J'),
-            ('handover.py',"if os.environ.get('POC7_FULL_MEMO')",'E4','J'),
-            ('handover.py',"if os.environ.get('POC7_WIDE')",'E5','J'),
+            ('stage_native.jl','if enabled("FULL_MEMO")','E4','J'),
+            ('stage_native.jl','if enabled("WIDE")','E5','J'),
+            ('stage_native.jl','source = read(`git','E8','J'),
+            ('stage_native_cs.sh','stage_runtime_source Toolkit.cs','E8','C'),
+            ('stage_native_cs.sh','int stride=System.Numerics.Vector','E7','C'),
+            ('stage_native_cs.sh','var seconds=new double','X','C'),
+            ('NativeEdits.cs','void Change(','E8','C'),
+            ('NativeEdits.cs','if (Starts("V-elif"))','X','C'),
+            ('native_run.sh','export CS_HANDOVER=','E8','C'),
+            ('native_run.sh','export POC7_PILOT_SPACE=','E8','J'),
+            ('native_cs.sh','fingerprint()','E8','C'),
+            ('platform-choice/cs/resident.sh','cp "$here"/Resident.cs','E8','C'),
+            ('native-performance-recovery/cs/replay.sh','bash "$native_dir/stage_native_cs.sh"','E8','C'),
+            ('native-performance-recovery/jl/replay.sh','find . -type f','E8','J'),
+            ('native_resident.jl','function request(line)','E2','J'),
+            ('native_julia.sh','shopt -s globstar','E8','J'),
+            ('Program.cs','if(cases is ["--source",','E8','C'),
+            ('Program.cs','if(Environment.GetEnvironmentVariable("CS_NATIVE_WIDTH")','E6','C'),
+            ('Query.cs','string source = File.Exists(custom)','E8','C'),
             ('migration.py',"if root.name not in ('wide-handover',",'E8','P'),
             ('p_wide.py','def turbo_gather(','E1','P'),
             ('p_wide.py','reset=[]','E4','P'),
@@ -206,14 +242,14 @@ class Scope(unittest.TestCase):
             ('loop.jl','function direct_guards(','E3','J'),
             ('loop.jl','validated_inputs = turbo','E3','J'),
             ('loop.jl','if validated_inputs && !visiting','E5','J'),
-            ('handover.py',"if os.environ.get('POC7_VA22')",'E5','J'),
+            ('stage_native.jl','if enabled("VA22")','E5','J'),
             ('trial.py',"identity['options']=",'E8','PCJ'),
             ('HandoverSchedule.cs','private static bool InlineBody(','E5','C'),
             ('HandoverSchedule.cs','private Dictionary<string,MethodDeclarationSyntax> PolicyConstants(','E3','C'),
             ('loop.jl','function math_cost(expr)','E3','J'),
             ('pilot_space.jl','function split_selectors(','E3','J'),
             ('pilot_space.jl','function lower(node,env)','E4','J'),
-            ('handover.py',"if os.environ.get('POC7_TURBO')",'E5','J'),
+            ('stage_native.jl','if enabled("TURBO")','E5','J'),
             ('interrupt.py','def probe(','X','PCJ'),
             ('Resident.cs','case "pause_portfolio":','E7','C'),
             ('resident.jl','if op == "pause_portfolio"','E7','J'),

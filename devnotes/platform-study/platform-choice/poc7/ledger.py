@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 
 from tree_sitter import Language, Parser
+import tree_sitter_bash
 import tree_sitter_c_sharp
 import tree_sitter_cpp
 import tree_sitter_julia
@@ -24,7 +25,7 @@ from cost_checks import reductions
 from cost_handover import converter_sources
 
 STUDY=Path(__file__).resolve().parents[2]
-LANGUAGES={'py':tree_sitter_python,'jl':tree_sitter_julia,'cs':tree_sitter_c_sharp,
+LANGUAGES={'py':tree_sitter_python,'jl':tree_sitter_julia,'cs':tree_sitter_c_sharp,'sh':tree_sitter_bash,
            'cpp':tree_sitter_cpp,'h':tree_sitter_cpp}
 
 
@@ -49,11 +50,19 @@ def measures(text,lang):
         raise ValueError(f'unparsed source in {lang}')
     mask=bytearray(data)
     tokens=[]
+    templates=[]
     stack=[tree.root_node]
     while stack:
         node=stack.pop()
         doc=lang=='jl' and node.type=='string_literal' and node.parent.type in ('source_file','module_definition','compound_statement') and node.next_named_sibling is not None
-        if 'comment' in node.type or doc:
+        # The second literal in each timing edit is a maintained C# body,
+        # not one opaque Bash token. Keep the target literal in the shell.
+        embedded=(lang=='sh' and node.type=='raw_string' and node.parent.type=='command'
+                  and node.parent.children[0].text==b'replace_timing_anchor'
+                  and node==node.parent.children[-1])
+        if embedded:
+            templates.append((node.start_point.row,measures(node.text[1:-1].decode(),'cs')))
+        if 'comment' in node.type or doc or embedded:
             for i in range(node.start_byte,node.end_byte):
                 if mask[i]!=10:
                     mask[i]=32
@@ -82,8 +91,14 @@ def measures(text,lang):
             continue
         if lang=='jl' and content in (b'end',b'end;'):
             continue
+        if lang=='sh' and content in (b'fi',b'esac',b'done'):
+            continue
         normalized.add(i)
     counts=Counter(i for i,start,end in tokens if mask[start:end].strip())
+    for offset,(body,sloc,body_tokens) in templates:
+        occupied.update(i+offset for i in body)
+        normalized.update(i+offset for i in sloc)
+        counts.update({i+offset:n for i,n in body_tokens.items()})
     return occupied,normalized,counts
 
 
@@ -128,7 +143,9 @@ def sources():
     yield unit('C',p5+'cs/Timing.cs',(1,'I'),(10,'X'),(18,'E7'),(23,'X'),(26,'E8'),(30,'E6'),
                ('var workers=Enumerable.Range','E7'),('var warmup_s=Pass()','X'),
                ('if(!sums[0].All','E7'),('var packed=MemoryMarshal','I'),('Console.WriteLine(Json(new{handover','X'))
-    yield unit('C',p5+'cs/Program.cs',(1,'I'),(25,'E6'),(41,'E8'),(66,'E7'))
+    yield unit('C',p5+'cs/Program.cs',(1,'I'),('if(cases is ["--source",','E8'),
+               ('if(cases.FirstOrDefault()=="timing")','I'),('var revision=','E6'),
+               ('foreach(string mode in modes)','E8'),('var book=Data(width)','E7'))
     yield unit('C','native-study/cs/InputBook.cs',(1,'E6'))
     yield unit('J',p5+'jl/NativeCells.jl',(1,'E1'),(30,'E2'),(47,'E1'),(115,'E4'),(296,'E3'),(339,'E4'),(453,'E1'))
     yield unit('J',p5+'jl/clock.jl',(1,'E3'))
@@ -161,7 +178,10 @@ def split_ranges(path,lines,ranges):
     # moving every later phase. Never guess which of several sites is intended.
     for start,*rest in ranges:
         if isinstance(start,str):
-            matches=[i for i,line in enumerate(lines,1) if line.lstrip().startswith(start)]
+            anchors=start.splitlines()
+            matches=[i+1 for i in range(len(lines)-len(anchors)+1)
+                     if lines[i].lstrip().startswith(anchors[0]) and
+                     all(lines[i+j].lstrip().startswith(anchor) for j,anchor in enumerate(anchors[1:],1))]
             if len(matches)!=1:
                 raise ValueError(f'{path} expected one span boundary at {start}')
             start=matches[0]

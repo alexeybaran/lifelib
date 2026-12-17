@@ -14,5 +14,9 @@ grep -Fq 'native = sprint(show, Base.remove_linenums!(deepcopy(code)))' "$file"
 sed -i 's/native = sprint(show, Base.remove_linenums!(deepcopy(code)))/native = sprint(show, portable_report(Base.remove_linenums!(deepcopy(code))))/' "$file"
 sed -i "1r $(dirname "$0")/../poc7/canonical.jl" "$file"
 if [[ ${POC7_HANDOVER:-0} == 1 ]]; then
-    python "$(dirname "$0")/../poc7/handover.py" jl "$(dirname "$file")"
+    julia --startup-file=no -O0 "$(dirname "$0")/../poc7/stage_native.jl" "$(dirname "$file")"
+fi
+if [[ ${POC7_JL_BENCHMARK:-0} == 1 ]]; then
+    [[ $(grep -oF '1:(mode == "recursive" ? 3 : 1)' "$file" | wc -l) == 1 ]]
+    sed -i 's/1:(mode == "recursive" ? 3 : 1)/1:3/' "$file"
 fi

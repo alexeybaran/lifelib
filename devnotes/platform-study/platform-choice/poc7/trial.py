@@ -181,13 +181,13 @@ def _execute(root, route, case, mode, resume):
                                             'POC7_COMPACT','POC7_PILOT_SPACE','CS_HANDOVER_HOT','CS_INLINE_SAFE','POC7_FULL_MEMO','CS_WIDE','POC7_WIDE','CS_TURBO','POC7_TURBO','CS_VA22','POC7_VA22','CS_PARTITION','CS_PREFIX','CS_FAST','POC7_FLUSH','POC7_INTERIOR','POC7_RANGE','POC7_DENSE','CS_MEMO_ROWS')}
     if route=='C':
         driver=root/'native/cs/driver'
+        identity['staging']={name:screen.verify.digest(HERE/name)
+                             for name in ('stage_native_cs.sh','NativeEdits.cs','freeze.json')}
         identity['driver']={name:screen.verify.digest(driver/name)
                             for name in ('bin/Trial.dll','inputs.sha256','source.sha256')}
     if route=='J':
         identity['staging']={name:screen.verify.digest(HERE/name)
-                             for name in ('handover.py','canonical.jl','j_experiment_sum.jl','freeze.json')}
-        if env.get('POC7_PILOT_SPACE')=='1':
-            identity['staging']['pilot_space.jl']=screen.verify.digest(HERE/'pilot_space.jl')
+                             for name in ('stage_native.jl','pilot_space.jl','canonical.jl','j_experiment_sum.jl','freeze.json')}
     clean = not subprocess.check_output(['git','status','--porcelain','--',':(top)devnotes/platform-study'])
     previous = work/'receipt.json'
     if resume and clean and previous.exists():

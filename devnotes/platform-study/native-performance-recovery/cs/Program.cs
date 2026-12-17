@@ -6,6 +6,12 @@ using static NativeStudy.Compiler;
 
 string data=args[0],root=args[1];
 var cases=args.Skip(2).ToArray();
+if(cases is ["--source", var product, var selectedRevision])
+{
+    if(product is not ("myga" or "va" or "ulsg")) throw new ArgumentException(product);
+    Console.Write(Models.Read(data,product,selectedRevision));
+    return 0;
+}
 if(cases.FirstOrDefault()=="timing") return Timing.Run(data,root,cases[1..]);
 if(cases.FirstOrDefault()=="query") return Query.Run(data,root,cases[1..]);
 string requested=Environment.GetEnvironmentVariable("CS_MODE") ?? "both";
@@ -26,6 +32,8 @@ foreach(var name in cases)
     var labels=report=="full"?contract.RootElement.GetProperty("discrete").GetProperty(model).Deserialize<string[]>()!:[];
     string[] extra=model=="va" && report!="benchmark"?["lapse_wd_factor","bonus_pp"]:[];
     int[] widths=name switch {"h2" or "annual" or "quarter" or "quarterdoc"=>[2,3],"credit"=>[2,3,4],_=>[2]};
+    if(Environment.GetEnvironmentVariable("CS_NATIVE_WIDTH") is string selectedWidth)
+        widths=selectedWidth switch {"2"=>[2],"3"=>[3],"4"=>[4],_=>throw new ArgumentException(selectedWidth)};
     InputBook Data(int width)
     {
         string bookPath=width==2?model:revision=="h2"?"h2":width.ToString();

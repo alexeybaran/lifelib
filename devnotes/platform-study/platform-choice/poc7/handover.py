@@ -1,10 +1,9 @@
-"""Inject only model-independent source from immutable handover revisions."""
+"""Audit oracle for historical staging and pin checks. Native launchers do not import this module."""
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 
 HERE=Path(__file__).resolve().parent
 STUDY=HERE.parents[1]
@@ -95,7 +94,3 @@ def stage(lang,dest):
     else:
         raise ValueError(lang)
     (dest/'handover.json').write_text(json.dumps(records,indent=2)+'\n')
-
-
-if __name__=='__main__':
-    stage(sys.argv[1],Path(sys.argv[2]))

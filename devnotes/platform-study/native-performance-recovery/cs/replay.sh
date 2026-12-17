@@ -6,6 +6,9 @@ out=${POC5_OUT:-/workspace/poc5-out}/cs
 books=${POC4_BOOKS:-/workspace/poc5-books}
 mkdir -p "$out"
 out=$(realpath "$out")
+if [[ ${POC7_ACTIVE_VECTOR:-0} == 1 ]]; then
+    export CS_REDUCTION=active-vector
+fi
 if [[ ${1:-} == timing ]]; then
     exec "$sdk" "$out/driver/bin/Trial.dll" "$out/driver" "$out" "$@"
 fi
@@ -22,8 +25,16 @@ mkdir -p "$work"/{books,bin,home}
 sha256sum ./*.cs ./*.csproj replay.sh isolated.sh models/*.cs ../../native-study/cs/InputBook.cs > "$work/source.sha256"
 cp ./*.cs Trial.csproj "$work/"
 if [[ ${POC7_HANDOVER:-0} == 1 ]]; then
-    python "${POC7_STAGE:-../../platform-choice/poc7/handover.py}" cs "$work"
+    # Scratch drivers can point back to the pinned study checkout. Older
+    # harnesses supplied a file path instead of its containing directory.
+    native_dir=${POC7_NATIVE_DIR:-../../platform-choice/poc7}
+    if [[ -z ${POC7_NATIVE_DIR:-} && -n ${POC7_STAGE:-} ]]; then
+        native_dir=$(dirname "$POC7_STAGE")
+    fi
+    bash "$native_dir/stage_native_cs.sh" "$work"
     cp "$work/handover.json" "$out/"
+elif [[ ${POC7_CS_BENCHMARK:-0} == 1 ]]; then
+    POC7_HANDOVER=0 bash "${POC7_NATIVE_DIR:-../../platform-choice/poc7}/stage_native_cs.sh" "$work"
 fi
 cp ../../native-study/cs/InputBook.cs "$work/"
 cp models/*.cs ../../native-study/fixtures/*.json ../../verified/contract.json "$work/"
