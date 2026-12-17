@@ -93,3 +93,5 @@ The wide build reached the target in 13 of 18 comparisons. The additional builds
 ### Subsequent VA comparisons
 
 The [C# fast worker](evidence/cross-fast/results.md) reached 111.0% at one worker and 116.7% at four in initial pairs. The [Julia interior schedule](evidence/cross-interior/results.md) reached 82.8% and 97.9% respectively. The [full diagnostic grid](DIAGNOSTIC-GRID.md) keeps these observations separate by build, including earlier regressions. None of the individual timings establishes a lower confidence bound.
+
+The [Julia dense build](evidence/cross-dense/results.md) subsequently reached 122.6% and 130.3% for the original VA loop at one and four workers. On the 22-field edit it reached 142.7% and 195.8%. This closes the last original one-worker shortfall in exploratory testing across different variants. The next decision depends on replicating the results with the same converter settings across products, balanced order and fresh processes.

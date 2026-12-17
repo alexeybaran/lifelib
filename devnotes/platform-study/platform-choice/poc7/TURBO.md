@@ -69,3 +69,5 @@ Run each step separately from this directory. Use the same parent workspace as t
 ./replay.sh dense compare prepare --route J --case base-2 --case amount2-2 --mode cpu
 ./replay.sh dense compare measure --route J --case base-2 --mode cpu --workers 1 --blocks 1
 ```
+
+The [dense journal](evidence/cross-dense/pairs.jsonl) records zero recoveries for every timed pair. The [four comparisons](evidence/cross-dense/results.md) all exceeded the matched control on the best measured pass. The original one-worker median pass was closer, at 2.0091 seconds against 2.1667. For the edited four-worker control, the three passes ranged from 1.3142 to 2.3015 seconds. See [pass sensitivity](evidence/cross-dense/sensitivity.md) before interpreting the observed speedup. These are single control-first observations.

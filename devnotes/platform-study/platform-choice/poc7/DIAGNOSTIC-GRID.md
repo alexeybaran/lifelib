@@ -6,21 +6,22 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 
 | Scope | Required | Pairs | Failed pairs | Launcher flags | Observed slots | Clean slots | Missing slots |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Union | 90 | 46 | 0 | 2 | 24 | 24 | 66 |
-| Route P | 30 | 6 | 0 | 0 | 6 | 6 | 24 |
-| Route C | 30 | 24 | 0 | 0 | 9 | 9 | 21 |
-| Route J | 30 | 16 | 0 | 2 | 9 | 9 | 21 |
-| W1 | 36 | 41 | 0 | 1 | 22 | 22 | 14 |
-| W4 | 36 | 5 | 0 | 1 | 2 | 2 | 34 |
+| Union | 90 | 68 | 0 | 2 | 43 | 43 | 47 |
+| Route P | 30 | 15 | 0 | 0 | 15 | 15 | 15 |
+| Route C | 30 | 33 | 0 | 0 | 17 | 17 | 13 |
+| Route J | 30 | 20 | 0 | 2 | 11 | 11 | 19 |
+| W1 | 36 | 49 | 0 | 1 | 28 | 28 | 8 |
+| W4 | 36 | 19 | 0 | 1 | 15 | 15 | 21 |
 | W8 | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
 | compact | 90 | 11 | 0 | 0 | 6 | 6 | 84 |
-| fast | 90 | 5 | 0 | 1 | 4 | 4 | 86 |
+| dense | 90 | 4 | 0 | 0 | 4 | 4 | 86 |
+| fast | 90 | 7 | 0 | 1 | 6 | 6 | 84 |
 | interior | 90 | 2 | 0 | 0 | 2 | 2 | 88 |
 | prefix | 90 | 3 | 0 | 0 | 2 | 2 | 88 |
 | reuse | 90 | 2 | 0 | 1 | 2 | 1 | 88 |
 | split | 90 | 1 | 0 | 0 | 1 | 1 | 89 |
-| turbo | 90 | 4 | 0 | 0 | 4 | 4 | 86 |
-| wide | 90 | 18 | 0 | 0 | 18 | 18 | 72 |
+| turbo | 90 | 10 | 0 | 0 | 10 | 10 | 80 |
+| wide | 90 | 28 | 0 | 0 | 28 | 28 | 62 |
 
 ## Launcher failures
 
@@ -51,23 +52,23 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | P | ulsg | S-fee | recursive | 4 | 9000 | 15 | Missing |
 | P | ulsg | ulsg-base | recursive | 8 | 9000 | 15 | Missing |
 | P | myga | myga-base | cpu | 1 | 11200 | 16 | [wide L7 HF 263.3%](evidence/cross-wide/pairs.jsonl#L7) |
-| P | myga | myga-transfer | cpu | 1 | 11200 | 16 | Missing |
-| P | myga | myga-base | cpu | 4 | 11200 | 16 | Missing |
-| P | myga | myga-transfer | cpu | 4 | 11200 | 16 | Missing |
+| P | myga | myga-transfer | cpu | 1 | 11200 | 16 | [wide L25 HF 228.8%](evidence/cross-wide/pairs.jsonl#L25) |
+| P | myga | myga-base | cpu | 4 | 11200 | 16 | [wide L19 HF 217.4%](evidence/cross-wide/pairs.jsonl#L19) |
+| P | myga | myga-transfer | cpu | 4 | 11200 | 16 | [wide L22 HF 209.8%](evidence/cross-wide/pairs.jsonl#L22) |
 | P | myga | myga-base | cpu | 8 | 100000 | 16 | Missing |
 | P | va | base-2 | cpu | 1 | 6647 | 20 | [wide L10 HF 148.7%](evidence/cross-wide/pairs.jsonl#L10) |
-| P | va | amount2-2 | cpu | 1 | 6647 | 22 | Missing |
-| P | va | base-2 | cpu | 4 | 6647 | 20 | Missing |
-| P | va | amount2-2 | cpu | 4 | 6647 | 22 | Missing |
+| P | va | amount2-2 | cpu | 1 | 6647 | 22 | [wide L27 HF 151.6%](evidence/cross-wide/pairs.jsonl#L27) |
+| P | va | base-2 | cpu | 4 | 6647 | 20 | [wide L21 HF 142.6%](evidence/cross-wide/pairs.jsonl#L21) |
+| P | va | amount2-2 | cpu | 4 | 6647 | 22 | [wide L24 HF 114.1%](evidence/cross-wide/pairs.jsonl#L24) |
 | P | va | base-2 | cpu | 8 | 100000 | 20 | Missing |
 | P | ulsg | ulsg-base | cpu | 1 | 9000 | 15 | [wide L1 HF 226.4%](evidence/cross-wide/pairs.jsonl#L1) |
-| P | ulsg | S-fee | cpu | 1 | 9000 | 15 | Missing |
-| P | ulsg | ulsg-base | cpu | 4 | 9000 | 15 | Missing |
-| P | ulsg | S-fee | cpu | 4 | 9000 | 15 | Missing |
+| P | ulsg | S-fee | cpu | 1 | 9000 | 15 | [wide L26 HF 165.1%](evidence/cross-wide/pairs.jsonl#L26) |
+| P | ulsg | ulsg-base | cpu | 4 | 9000 | 15 | [wide L20 HF 180.8%](evidence/cross-wide/pairs.jsonl#L20) |
+| P | ulsg | S-fee | cpu | 4 | 9000 | 15 | [wide L23 HF 193.8%](evidence/cross-wide/pairs.jsonl#L23) |
 | P | ulsg | ulsg-base | cpu | 8 | 100000 | 15 | Missing |
 | C | myga | myga-base | recursive | 1 | 11200 | 16 | [wide L14 HF 127.3%](evidence/cross-wide/pairs.jsonl#L14) |
 | C | myga | myga-transfer | recursive | 1 | 11200 | 16 | [compact L3 HF 76.1%](evidence/cross-compact/pairs.jsonl#L3)<br>[compact L4 FH 83.5%](evidence/cross-compact/pairs.jsonl#L4) |
-| C | myga | myga-base | recursive | 4 | 11200 | 16 | Missing |
+| C | myga | myga-base | recursive | 4 | 11200 | 16 | [wide L28 HF 139.3%](evidence/cross-wide/pairs.jsonl#L28) |
 | C | myga | myga-transfer | recursive | 4 | 11200 | 16 | Missing |
 | C | myga | myga-base | recursive | 8 | 11200 | 16 | Missing |
 | C | va | base-2 | recursive | 1 | 6647 | 20 | [wide L17 HF 122.7%](evidence/cross-wide/pairs.jsonl#L17) |
@@ -81,19 +82,19 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | C | ulsg | S-fee | recursive | 4 | 9000 | 15 | Missing |
 | C | ulsg | ulsg-base | recursive | 8 | 9000 | 15 | Missing |
 | C | myga | myga-base | cpu | 1 | 11200 | 16 | [turbo L3 HF 165.9%](evidence/cross-turbo/pairs.jsonl#L3)<br>[wide L8 HF 88.8%](evidence/cross-wide/pairs.jsonl#L8) |
-| C | myga | myga-transfer | cpu | 1 | 11200 | 16 | [compact L1 HF 96.0%](evidence/cross-compact/pairs.jsonl#L1)<br>[compact L2 FH 94.5%](evidence/cross-compact/pairs.jsonl#L2)<br>[compact L8 HF release 97.4%](evidence/cross-compact/pairs.jsonl#L8)<br>[compact L9 FH release 89.9%](evidence/cross-compact/pairs.jsonl#L9) |
-| C | myga | myga-base | cpu | 4 | 11200 | 16 | Missing |
-| C | myga | myga-transfer | cpu | 4 | 11200 | 16 | Missing |
+| C | myga | myga-transfer | cpu | 1 | 11200 | 16 | [compact L1 HF 96.0%](evidence/cross-compact/pairs.jsonl#L1)<br>[compact L2 FH 94.5%](evidence/cross-compact/pairs.jsonl#L2)<br>[compact L8 HF release 97.4%](evidence/cross-compact/pairs.jsonl#L8)<br>[compact L9 FH release 89.9%](evidence/cross-compact/pairs.jsonl#L9)<br>[turbo L9 HF 177.2%](evidence/cross-turbo/pairs.jsonl#L9) |
+| C | myga | myga-base | cpu | 4 | 11200 | 16 | [turbo L5 HF 158.6%](evidence/cross-turbo/pairs.jsonl#L5) |
+| C | myga | myga-transfer | cpu | 4 | 11200 | 16 | [turbo L7 HF 182.3%](evidence/cross-turbo/pairs.jsonl#L7) |
 | C | myga | myga-base | cpu | 8 | 100000 | 16 | Missing |
 | C | va | base-2 | cpu | 1 | 6647 | 20 | [compact L11 HF 22.4%](evidence/cross-compact/pairs.jsonl#L11)<br>[fast L1 HF 111.0%](evidence/cross-fast/pairs.jsonl#L1)<br>[prefix L1 HF 51.0%](evidence/cross-prefix/pairs.jsonl#L1)<br>[prefix L2 FH 64.7%](evidence/cross-prefix/pairs.jsonl#L2)<br>[reuse L1 HF 36.6%](evidence/cross-reuse/pairs.jsonl#L1)<br>[split L1 HF 46.7%](evidence/cross-split/pairs.jsonl#L1)<br>[turbo L2 HF 29.3%](evidence/cross-turbo/pairs.jsonl#L2)<br>[wide L11 HF 26.8%](evidence/cross-wide/pairs.jsonl#L11) |
-| C | va | amount2-2 | cpu | 1 | 6647 | 22 | Missing |
+| C | va | amount2-2 | cpu | 1 | 6647 | 22 | [fast L7 HF 111.7%](evidence/cross-fast/pairs.jsonl#L7) |
 | C | va | base-2 | cpu | 4 | 6647 | 20 | [fast L3 HF 116.7%](evidence/cross-fast/pairs.jsonl#L3)<br>[prefix L3 HF 48.4%](evidence/cross-prefix/pairs.jsonl#L3) |
-| C | va | amount2-2 | cpu | 4 | 6647 | 22 | Missing |
+| C | va | amount2-2 | cpu | 4 | 6647 | 22 | [fast L6 HF 111.1%](evidence/cross-fast/pairs.jsonl#L6) |
 | C | va | base-2 | cpu | 8 | 100000 | 20 | Missing |
 | C | ulsg | ulsg-base | cpu | 1 | 9000 | 15 | [compact L10 HF 30.7%](evidence/cross-compact/pairs.jsonl#L10)<br>[turbo L1 HF 136.2%](evidence/cross-turbo/pairs.jsonl#L1)<br>[wide L2 HF 74.4%](evidence/cross-wide/pairs.jsonl#L2) |
-| C | ulsg | S-fee | cpu | 1 | 9000 | 15 | Missing |
-| C | ulsg | ulsg-base | cpu | 4 | 9000 | 15 | Missing |
-| C | ulsg | S-fee | cpu | 4 | 9000 | 15 | Missing |
+| C | ulsg | S-fee | cpu | 1 | 9000 | 15 | [turbo L10 HF 124.8%](evidence/cross-turbo/pairs.jsonl#L10) |
+| C | ulsg | ulsg-base | cpu | 4 | 9000 | 15 | [turbo L6 HF 122.9%](evidence/cross-turbo/pairs.jsonl#L6) |
+| C | ulsg | S-fee | cpu | 4 | 9000 | 15 | [turbo L8 HF 119.6%](evidence/cross-turbo/pairs.jsonl#L8) |
 | C | ulsg | ulsg-base | cpu | 8 | 100000 | 15 | Missing |
 | J | myga | myga-base | recursive | 1 | 11200 | 16 | [wide L15 HF 105.8%](evidence/cross-wide/pairs.jsonl#L15) |
 | J | myga | myga-transfer | recursive | 1 | 11200 | 16 | [compact L6 HF 76.0%](evidence/cross-compact/pairs.jsonl#L6) |
@@ -115,10 +116,10 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | J | myga | myga-base | cpu | 4 | 11200 | 16 | Missing |
 | J | myga | myga-transfer | cpu | 4 | 11200 | 16 | Missing |
 | J | myga | myga-base | cpu | 8 | 100000 | 16 | Missing |
-| J | va | base-2 | cpu | 1 | 6647 | 20 | [fast L2 HF 59.9%](evidence/cross-fast/pairs.jsonl#L2)<br>[interior L1 HF 82.8%](evidence/cross-interior/pairs.jsonl#L1)<br>[reuse L2 HF 41.7% ⚠ launcher](evidence/cross-reuse/pairs.jsonl#L2)<br>[wide L12 HF 31.3% (1156 recoveries)](evidence/cross-wide/pairs.jsonl#L12) |
-| J | va | amount2-2 | cpu | 1 | 6647 | 22 | Missing |
-| J | va | base-2 | cpu | 4 | 6647 | 20 | [fast L4 HF 62.0% ⚠ launcher](evidence/cross-fast/pairs.jsonl#L4)<br>[fast L5 HF 65.6%](evidence/cross-fast/pairs.jsonl#L5)<br>[interior L2 HF 97.9%](evidence/cross-interior/pairs.jsonl#L2) |
-| J | va | amount2-2 | cpu | 4 | 6647 | 22 | Missing |
+| J | va | base-2 | cpu | 1 | 6647 | 20 | [dense L1 HF 122.6%](evidence/cross-dense/pairs.jsonl#L1)<br>[fast L2 HF 59.9%](evidence/cross-fast/pairs.jsonl#L2)<br>[interior L1 HF 82.8%](evidence/cross-interior/pairs.jsonl#L1)<br>[reuse L2 HF 41.7% ⚠ launcher](evidence/cross-reuse/pairs.jsonl#L2)<br>[wide L12 HF 31.3% (1156 recoveries)](evidence/cross-wide/pairs.jsonl#L12) |
+| J | va | amount2-2 | cpu | 1 | 6647 | 22 | [dense L3 HF 142.7%](evidence/cross-dense/pairs.jsonl#L3) |
+| J | va | base-2 | cpu | 4 | 6647 | 20 | [dense L2 HF 130.3%](evidence/cross-dense/pairs.jsonl#L2)<br>[fast L4 HF 62.0% ⚠ launcher](evidence/cross-fast/pairs.jsonl#L4)<br>[fast L5 HF 65.6%](evidence/cross-fast/pairs.jsonl#L5)<br>[interior L2 HF 97.9%](evidence/cross-interior/pairs.jsonl#L2) |
+| J | va | amount2-2 | cpu | 4 | 6647 | 22 | [dense L4 HF 195.8%](evidence/cross-dense/pairs.jsonl#L4) |
 | J | va | base-2 | cpu | 8 | 100000 | 20 | Missing |
 | J | ulsg | ulsg-base | cpu | 1 | 9000 | 15 | [turbo L4 HF 125.1%](evidence/cross-turbo/pairs.jsonl#L4)<br>[wide L3 HF 80.2%](evidence/cross-wide/pairs.jsonl#L3) |
 | J | ulsg | S-fee | cpu | 1 | 9000 | 15 | Missing |
