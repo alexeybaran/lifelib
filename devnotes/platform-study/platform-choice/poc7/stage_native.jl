@@ -26,7 +26,7 @@ function stage_main(body)
 
     # Match the toolkit's recursive partition. Each thread accumulates
     # every count-th policy into its private matrix in projection order.
-    if get(ENV, "POC7_JULIA_PROFILE", "") == "handover" && get(ENV, "POC7_REPORT_MODE", "") == "recursive"
+    if get(ENV, "POC7_JULIA_PROFILE", "") in ("handover", "unary") && get(ENV, "POC7_REPORT_MODE", "") == "recursive"
         body = replace_once(body, "for i in fld((worker - 1) * policies, count):fld(worker * policies, count)-1",
                                   "for i in (worker - 1):count:(policies - 1)")
     end
@@ -50,6 +50,11 @@ function stage_main(body)
         body = replace_once(body, factory,
             "        code, make_policy = space_report(m, continuous, discrete, data, assumptions, months)")
         body = replace_once(body, anchor, anchor * "\nconst POC7_PILOT_SPACE = true\n" * local_source("pilot_space.jl"))
+        if get(ENV,"POC7_JULIA_PROFILE","") == "unary"
+            body = replace_once(body, "const POC7_PILOT_SPACE = true", "const POC7_PILOT_SPACE = true\nconst POC7_UNARY = true")
+            body = replace_once(body, local_source("pilot_space.jl"),
+                                local_source("pilot_space.jl") * "\n" * local_source("unary_slot.jl"))
+        end
         if enabled("FULL_MEMO")
             body = replace_once(body, "cells.INLINE_LIMIT[] = 2", "cells.INLINE_LIMIT[] = 0")
         end

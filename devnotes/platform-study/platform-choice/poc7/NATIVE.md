@@ -110,3 +110,35 @@ python csv_compare.py run J ulsg-base cpu 4 --julia-profile handover \
 
 A profile change requires new verification. The timing worker checks its
 staged inputs and generated artifact against the selected report directory.
+
+## Recursive cache experiments
+
+The Julia `unary` profile extends the handover layout with a specialized
+single-integer lookup. A nonzero lower bound or cache miss uses the original
+checked growth routine. To reproduce it, substitute `unary` for `handover`
+in the layout example and use `myga-base recursive`. Run
+`julia --startup-file=no -O0 test_unary.jl` for the boundary and growth tests.
+
+The compiled modelx experiment verifies the generated wrapper syntax and
+Cython declarations before inlining a scalar report cache lookup. Unsupported
+methods and projections outside the checked range use the public call.
+The following assumes a prepared stock and editable compiled build, the
+independent references and the original source CSV root. Run in a new
+experiment directory so existing builds remain available.
+
+```bash
+source runtime.sh
+folder="$RUN/inline-gather"
+mkdir "$folder"
+for path in inc screen gold; do ln -s "$RUN/$path" "$folder/$path"; done
+(
+    export RUN="$folder" POC7_TURBO=1 POC7_INLINE_GATHER=1
+    export POC7_CSV_ROOT="$(realpath ../../../../lifelib/libraries/uslib/products)"
+    name=ulsg-base
+    ./replay.sh incumbent build --side F --case "$name"
+    out="$folder/compiled-$name"
+    strace -f -qq -e trace=openat -s 256 -o "$out.trace" \
+        bash replay.sh incumbent verify --side F --case "$name" --workers 1 >"$out.log"
+)
+python csv_compare.py run P ulsg-base recursive 4 --inline-gather --reports "$folder"
+```

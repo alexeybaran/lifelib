@@ -30,7 +30,7 @@ export POC7_PILOT_SPACE=1 POC7_FLUSH=1 POC7_INTERIOR=1 POC7_RANGE=1 POC7_DENSE=1
 if [[ $route == J ]]; then
     case ${POC7_JULIA_PROFILE:-dense} in
         dense) ;;
-        handover)
+        handover|unary)
             # Original compact schedule, checked tail and column-major accumulation.
             unset POC7_VA22 POC7_FLUSH POC7_INTERIOR POC7_RANGE POC7_DENSE ;;
         *) echo "Unknown Julia profile" >&2; exit 64 ;;

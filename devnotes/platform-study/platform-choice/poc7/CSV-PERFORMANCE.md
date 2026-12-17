@@ -1,6 +1,6 @@
 # CSV performance diagnostics
 
-14 checked pairs cover 12 of 90 slots. 4 pairs were below 1.0 on the best warm pass. There were 0 strict aggregate deviations across the timed sides. All confirmations remain open.
+20 checked pairs cover 18 of 90 slots. 7 pairs were below 1.0 on the best warm pass. There were 0 strict aggregate deviations across the timed sides. All confirmations remain open.
 
 Each ratio divides control seconds by candidate seconds for the same statistic. Values above 1 favor the candidate. A dash means no pair. The first, median and best columns use three synchronized warm passes per side. Wall time includes fresh process startup, staging and output. H uses the pinned handover input path and F reads source CSV. This exploratory order does not form balanced blocks. See [raw pairs](evidence/csv-pairs.jsonl) for all timings and hashes.
 
@@ -13,7 +13,7 @@ Each ratio divides control seconds by candidate seconds for the same statistic. 
 | P | myga-base | recursive | 8 | – | – | – | – | – | – | – |
 | P | base-2 | recursive | 1 | – | – | – | – | – | – | – |
 | P | amount2-2 | recursive | 1 | – | – | – | – | – | – | – |
-| P | base-2 | recursive | 4 | – | – | – | – | – | – | – |
+| P | base-2 | recursive | 4 | 20 | default | FH | 1.0700 | 1.0012 | 0.7543 | 30.66 / 41.15 |
 | P | amount2-2 | recursive | 4 | – | – | – | – | – | – | – |
 | P | base-2 | recursive | 8 | – | – | – | – | – | – | – |
 | P | ulsg-base | recursive | 1 | – | – | – | – | – | – | – |
@@ -28,7 +28,7 @@ Each ratio divides control seconds by candidate seconds for the same statistic. 
 | P | myga-base | cpu | 8 | – | – | – | – | – | – | – |
 | P | base-2 | cpu | 1 | – | – | – | – | – | – | – |
 | P | amount2-2 | cpu | 1 | – | – | – | – | – | – | – |
-| P | base-2 | cpu | 4 | – | – | – | – | – | – | – |
+| P | base-2 | cpu | 4 | 17 | default | HF | 1.0670 | 1.0670 | 1.1329 | 2.73 / 2.37 |
 | P | amount2-2 | cpu | 4 | – | – | – | – | – | – | – |
 | P | base-2 | cpu | 8 | – | – | – | – | – | – | – |
 | P | ulsg-base | cpu | 1 | – | – | – | – | – | – | – |
@@ -43,7 +43,7 @@ Each ratio divides control seconds by candidate seconds for the same statistic. 
 | C | myga-base | recursive | 8 | – | – | – | – | – | – | – |
 | C | base-2 | recursive | 1 | – | – | – | – | – | – | – |
 | C | amount2-2 | recursive | 1 | – | – | – | – | – | – | – |
-| C | base-2 | recursive | 4 | – | – | – | – | – | – | – |
+| C | base-2 | recursive | 4 | 19 | default | HF | 1.8123 | 1.4395 | 1.6466 | 20.93 / 13.84 |
 | C | amount2-2 | recursive | 4 | – | – | – | – | – | – | – |
 | C | base-2 | recursive | 8 | – | – | – | – | – | – | – |
 | C | ulsg-base | recursive | 1 | – | – | – | – | – | – | – |
@@ -58,7 +58,7 @@ Each ratio divides control seconds by candidate seconds for the same statistic. 
 | C | myga-base | cpu | 8 | – | – | – | – | – | – | – |
 | C | base-2 | cpu | 1 | – | – | – | – | – | – | – |
 | C | amount2-2 | cpu | 1 | – | – | – | – | – | – | – |
-| C | base-2 | cpu | 4 | – | – | – | – | – | – | – |
+| C | base-2 | cpu | 4 | 16 | default | FH | 0.9757 | 0.8447 | 0.8961 | 7.42 / 8.21 |
 | C | amount2-2 | cpu | 4 | – | – | – | – | – | – | – |
 | C | base-2 | cpu | 8 | – | – | – | – | – | – | – |
 | C | ulsg-base | cpu | 1 | – | – | – | – | – | – | – |
@@ -74,7 +74,7 @@ Each ratio divides control seconds by candidate seconds for the same statistic. 
 | J | myga-base | recursive | 8 | – | – | – | – | – | – | – |
 | J | base-2 | recursive | 1 | – | – | – | – | – | – | – |
 | J | amount2-2 | recursive | 1 | – | – | – | – | – | – | – |
-| J | base-2 | recursive | 4 | – | – | – | – | – | – | – |
+| J | base-2 | recursive | 4 | 18 | dense | FH | 0.8268 | 1.3668 | 1.2382 | 21.58 / 94.80 |
 | J | amount2-2 | recursive | 4 | – | – | – | – | – | – | – |
 | J | base-2 | recursive | 8 | – | – | – | – | – | – | – |
 | J | ulsg-base | recursive | 1 | – | – | – | – | – | – | – |
@@ -89,7 +89,7 @@ Each ratio divides control seconds by candidate seconds for the same statistic. 
 | J | myga-base | cpu | 8 | – | – | – | – | – | – | – |
 | J | base-2 | cpu | 1 | – | – | – | – | – | – | – |
 | J | amount2-2 | cpu | 1 | – | – | – | – | – | – | – |
-| J | base-2 | cpu | 4 | – | – | – | – | – | – | – |
+| J | base-2 | cpu | 4 | 15 | dense | HF | 1.0374 | 1.0624 | 0.9224 | 143.66 / 102.68 |
 | J | amount2-2 | cpu | 4 | – | – | – | – | – | – | – |
 | J | base-2 | cpu | 8 | – | – | – | – | – | – | – |
 | J | ulsg-base | cpu | 1 | – | – | – | – | – | – | – |

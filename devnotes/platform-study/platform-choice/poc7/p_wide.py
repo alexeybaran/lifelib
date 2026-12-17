@@ -105,7 +105,10 @@ def recursive_build(root, case, work, build, env, command):
         receipt.update(reused_model=True, source_identity=digest)
     transform=recursive_stage(src)
     if turbo_enabled():
+        import gather_inline
         transform+=turbo_stage(src)
+        transform+=gather_inline.stage(src, change)
+        receipt['inline_gather']=gather_inline.enabled()
         receipt['variant']='pooled-gather'
     patch.write_text(transform)
     stamp = controls.invoke(command, work/'log', env=env, timeout=600)
@@ -117,6 +120,10 @@ def recursive_build(root, case, work, build, env, command):
         if 'memset(&p._has_' not in pyx.read_text() or 'p.idx = policy_idx' not in pyx.read_text():
             raise ValueError('missing pooled projection')
         receipt.update(layout=controls.digest(pxd),fast_sites=pyx.read_text().count(' += p._v_'))
+    if receipt.get('inline_gather'):
+        receipt['inline_sites']=pyx.read_text().count('# inline dense report:')
+        if not receipt['inline_sites']:
+            raise ValueError('no eligible dense output wrappers')
     receipt.update(patch=controls.digest(patch), gather_source=controls.digest(pyx), build=stamp)
     (work/'wide.json').write_text(json.dumps(receipt,sort_keys=True))
     return [patch,work/'wide.json',pyx,src/'gather_gen.py',src/'sec_build.py']

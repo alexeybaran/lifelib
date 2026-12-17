@@ -74,6 +74,8 @@ def preflight(root, reports, products, spec):
     elif compiled:
         verified = read(reports/f'compiled-{case}.log')
         performance.passes(verified)
+        if bool(verified.get('wide',{}).get('inline_gather')) != (os.getenv('POC7_INLINE_GATHER')=='1'):
+            raise ValueError('wrong compiled gather profile')
         artifact = verified['artifact']
     else:
         folder = root/'turbo-handover/portfolio'/case/'cpp/F-wide-csv'
@@ -126,7 +128,7 @@ def candidate(root, reports, products, spec, proof, work):
     route,case,mode,w,n = (spec[k] for k in ('route','case','mode','workers','policies'))
     env = dict(os.environ, RUN=str(reports), POC7_CSV_ROOT=str(products))
     if route=='P':
-        turbo = root/'turbo-handover'
+        turbo = root/('inline-gather' if os.getenv('POC7_INLINE_GATHER')=='1' else 'turbo-handover')
         with patch.dict(os.environ, RUN=str(turbo), POC7_WIDE='1', POC7_TURBO='1'), \
                 (work/'candidate.log').open('w') as log, contextlib.redirect_stdout(log):
             if mode=='recursive':
@@ -156,7 +158,8 @@ def main():
     parser.add_argument('case',choices=csv_audit.CASES)
     parser.add_argument('mode',choices=manifest.modes)
     parser.add_argument('workers',type=int,choices=(1,4,8))
-    parser.add_argument('--julia-profile',choices=('dense','handover'))
+    parser.add_argument('--julia-profile',choices=('dense','handover','unary'))
+    parser.add_argument('--inline-gather',action='store_true')
     parser.add_argument('--reports',type=Path)
     parser.add_argument('--order',choices=('HF','FH'),default='HF')
     args = parser.parse_args()
@@ -171,6 +174,11 @@ def main():
     if args.julia_profile and args.route!='J':
         parser.error('--julia-profile requires J')
     row = dict(spec,phase='external-csv-diagnostic',confirmation=False,order=args.order,host=campaign.capacity())
+    if args.inline_gather:
+        if (args.route,args.mode)!=('P','recursive'):
+            parser.error('--inline-gather requires recursive P')
+        row['profile']='inline-gather'
+        os.environ['POC7_INLINE_GATHER']='1'
     if args.route=='J':
         row['profile'] = os.environ['POC7_JULIA_PROFILE'] = args.julia_profile or 'dense'
     with patch.dict(os.environ,POC7_CSV_ROOT=str(products)):

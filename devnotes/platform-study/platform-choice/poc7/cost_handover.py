@@ -186,6 +186,7 @@ def converter_sources(study):
                ("require('self.cached_site(",'E8'),('def transpose(','E7'),('def edit(','E5'),
                ("if 'count' in features:",'X'),("if 'transpose' in features:",'E7'),
                ("if 'no-lto' in features:",'X'),(129,'E8'),('def settings(','X'))
+    yield unit('P',p+'gather_inline.py',(1,'E4'))
     yield unit('P',p+'p_wide.py',(1,'I'),('def cpp_stage(','E5'),('return dict(variant=','E8'),
                ('def recursive_stage(','E4'),("patch += change(src/'myga.py'",'E7'),
                ('def recursive_build(','E8'),('def turbo_enabled(','I'),('def turbo_gather(','E1'),
@@ -229,6 +230,7 @@ def converter_sources(study):
                ("if record['route']=='C' and record['mode']=='cpu':",'E8','C'),("ratio=min(record['H']",'X'))
     yield unit('C',p+'cs_gap_emit.py',(1,'X'))
     yield unit('J',p+'j_experiment_sum.jl',(1,'E7'))
+    yield unit('J',p+'unary_slot.jl',(1,'E4'))
     yield unit('J',p+'pilot_space.jl',(1,'E4'),('function checked_space_fallback(','E8'),
                ('@inline function space_slot!','E4'),('struct SpacePowerBank','E6'),
                ('function space_captures!','E1'),('function early_read(','E3'),
