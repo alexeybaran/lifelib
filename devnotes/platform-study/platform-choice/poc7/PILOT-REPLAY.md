@@ -90,3 +90,59 @@ The C# MYGA loop best pass fell from 1.2941 to 0.9520 seconds as H moved from 0.
 The Julia MYGA schedule now has 79 monthly instances and ten lazy slots. VA has 200 instances and three active same-month slots. Its fourth control declaration is read with a shifted month. ULSG has 92 instances and two lazy slots for rop_rate and rop_ratio. The native analysis follows the local anniversary variable into the checked return-of-premium table helpers. H schedules all three related calculations monthly. The native report digest remains unchanged.
 
 The [rejected ULSG attempt](evidence/pilot-failures.jsonl) produced [8,000 recoveries](evidence/pilot-ulsg-rejected.json) across four passes. Its elapsed times do not enter the comparison. A diagnostic rerun identified an out-of-range speculative read in pols_lapse_grace on zero-based rows 2 and 7, after 732 and one committed ticks respectively. Only the prior month's value feeds the requested fields. Clamping the last-use bound to the horizon caused one unused calculation to read is_lapsed past that horizon.
+
+## How conditional dependencies enter the schedule
+
+Both loop generators start from report columns and follow the editable formulas. A node is a monthly method with its fixed selector arguments. A read carries a target and a month offset or bounded range. Dynamic keys need a proved domain or a checked lookup. In Julia the generated report includes `SCHEDULE_PLAN`. Roslyn emits the order and dependencies in `plan.json`.
+
+Julia's [reduce_branches and emit_step_body](../../native-performance-recovery/jl/loop.jl) and the [Roslyn rewriter](../../native-performance-recovery/cs/ScheduledEmitter.cs) remove unreachable branches when the bound arguments settle a condition. For policy-dependent conditions, the planner accounts for all possible reads. The generated expression preserves the original branch and short-circuit order. A scheduled producer can run even if a particular consumer skips its read. Lazy calls and checked storage prevent a speculative error from automatically becoming a report error. If the combined dependency graph cannot be scheduled, a conservative compiler can reject a model with mutually exclusive branches.
+
+For the ULSG benchmark the dependency chain includes the following path.
+
+```text
+pols_if(t)
+  pols_if_at(t, BEF_DECR)
+    pols_if_at(t, BEF_NB)
+      pols_lapse_grace(t - 1)
+        is_lapsed(t - 1)
+        is_lapsed(t)       only if the previous test was false
+```
+
+With a horizon of L, the last requested month is L−1. This path needs the lapse quantity through L−2 and the status through L−1. The updated plan keeps a one-tick delay for the lapse quantity and a last-use offset of −1, removing the extra drain tick. A direct request for the lapse quantity still requires the later status. The regression test exercises both graphs.
+
+## Do the three compilers produce equivalent schedules?
+
+The [VA schedule inventory](evidence/pilot-va-schedules.json) compares the actual editable Python/C++ plan with both native plans. It uses 20 fields on all three routes. Regenerate it with `python schedule_audit.py path/to/va.json path/to/plan.json path/to/report.jl`. Those files are the Python candidate's CPU schedule, the verified Roslyn plan and the verified Julia report. The inspector is outside the native workers.
+
+| VA feature | Python → C++ | Roslyn → C# | Julia |
+|---|---|---|---|
+| Monthly instances | 175 | 191 | 200 |
+| Subaccount balance representation | Nine positions × four states | Nine IDs × four states | Sixteen IDs × four states |
+| Investment return and unit growth | On demand | Eighteen guarded monthly instances | On demand |
+| Annual withdrawal check | Running prefix | Guarded scan | Bounded scan |
+| Maximum delay | 11 | 11 | 22 |
+
+**Accounting for every extra phase.** Python includes the position-to-ID resolver sa_pp_1, quarterly state phi_glwb_vix_at and entry balance rb_entry_bef_wd. The native routes implement those operations with a direct keyed request, a quarterly recurrence and an entry-month history read. C# adds 18 rate instances and an inflation calculation, giving 175 − 3 + 18 + 1 = 191. Julia adds 4 × (16 − 9) subaccount instances, giving 175 − 3 + 28 = 200. Its dense worker skips 56 phases on the observed key set. Emitted counts by themselves do not predict elapsed time.
+
+**Where timing differs.** Python's wd_in_year retains the running result through month t. The full-year lapse request reads it at the anniversary with an eleven-month bound. Roslyn uses a guarded annual scan and matches all 20 output delays. Julia independently bounds the scan at −11 through +11 and the anniversary argument at 0 through +11. Their composition yields 22. Tightening that bound requires a proof that the scan and the caller refer to the same contract year, including edits and the partial last year. Copying the number 11 into a plan would be unsafe.
+
+**How the quarter calculation changed.** In the first VA loop run the Julia worker allocated 1,681,650,280 bytes in each warm pass. A [one-worker allocation sample](evidence/pilot-va-allocations.txt) on 276 policies showed boxed floating-point values and exceptions in the VIX recurrence. The generated worker restarted a scan from the first quarter on each request. The handover carries the quarterly value forward. The revised worker reuses the existing native per-policy prefix slot for a proved decreasing recurrence. Requests for the same quarter read it directly, later quarters resume, earlier quarters rebuild, and a new policy invalidates it. The tests exercise all four cases.
+
+## Results after the last-use and quarter fixes
+
+The [recovery table](PILOT-RECOVERY.md), [pair records](evidence/pilot-recovery.jsonl) and [verification receipts](evidence/pilot-recovery-reports.jsonl) cover the corrected ULSG loop, the VA prefix change and the C# recursive cache-hit change. For each revised worker, validation requires the corresponding original control, CSVs and output digest. The Julia ULSG measurement predates the quarterly-prefix change. The MYGA loop and recursive Julia measurements predate both loop changes. Each ratio below is from the latest measured build of that particular case. This is a development history across builds.
+
+| Best warm H/F, four workers | MYGA | VA | ULSG |
+|---|---:|---:|---:|
+| C# recursion | 0.394 | 0.458 | 0.528 |
+| C# loop | 0.836 | 0.992 | 0.692 |
+| Julia recursion | 0.657 | 0.762 | 0.728 |
+| Julia loop | 1.029 | 0.917 | 0.830 |
+
+The corrected ULSG loop completed all passes with zero recoveries. Its best warm pass was 0.976 seconds against 0.810 seconds for H. VA reduced warm allocations from 1,681,650,280 to 5,783,208 bytes per pass. The best Julia VA time fell from 5.331 to 0.741 seconds, against a fresh H of 0.679 seconds. The median ratio was 1.117. The changes removed a large measured cost. Best-pass parity remains open.
+
+All 19 retained pairs passed independent aggregate checks with no strict deviations. The C# fast-hit change did not recover recursive parity. The generated miss paths still track active keys on recursive edges and support sparse and reserved values. Their individual contributions to time remain unmeasured.
+
+These are four-worker screens. They do not establish parity across products, edited workloads, worker counts or the required confirmation blocks. No eight-worker measurement was attempted on the four-CPU quota. The earlier correctness suite and control receipts retain their own build identities.
+
+[Final Julia loop reports](evidence/pilot-final-julia-loops.jsonl) cover the three base books and all three business edits with the same loop.jl SHA-256 `bb39be98a60e73d9b5ba5aff241c50aa7e51e9c8a832cd2e6c11bf59b869b4e2`. All six match the first verified numerical output digests. These report checks do not replace the earlier measured builds. Use `--mode cpu --route J` with pilot_evidence.py to collect them.

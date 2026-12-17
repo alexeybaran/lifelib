@@ -278,7 +278,7 @@ function emit_step_body(c, body, constants, references, on_call; definitions=not
     return rewrite(body, constants)
 end
 
-function temporal_schedule(graph, roots)
+function temporal_schedule(graph, roots; trim_delayed=false)
     delays = Dict(node => 0 for node in keys(graph))
     for pass in 1:(length(graph) + 1)
         changed = false
@@ -304,8 +304,12 @@ function temporal_schedule(graph, roots)
         end
         changed || break
     end
-    # Retain all in-horizon states even when the last use is earlier.
-    tail = Dict(node => max(0, end_offset) for (node,end_offset) in tail)
+    # A delayed producer used only by a lagged read can finish before the
+    # last logical month. Forcing it through the horizon can speculate a
+    # future read past the last available tick. Keep every interior tick
+    # (tick < horizon) and every tick required by a reachable consumer.
+    tail = Dict(node => max(trim_delayed ? -delays[node] : 0, end_offset)
+                for (node,end_offset) in tail)
     depth = Dict(node => 0 for node in keys(graph))
     before = Dict(node => Instance[] for node in keys(graph))
     for (consumer, dependencies) in graph, (producer, low, high) in dependencies
@@ -1337,7 +1341,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         # one typed slot per recurrence within an epoch. A backwards request
         # rebuilds from the guard rather than reading a later prefix.
         resume, save = nothing, nothing
-        if wide && !replay
+        if wide
             field = NativeCells.BANKS[findfirst(==(c.result), NativeCells.SCALARS)]
             counts[field] += 1
             slot = counts[field]
@@ -1834,7 +1838,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             push!(targets, (field, column))
         end
     end
-    limits = temporal_schedule(graph, roots)
+    limits = temporal_schedule(graph, roots; trim_delayed=replay)
     for (id, node) in enumerate(limits.ordered)
         identifiers[node] = id
         result = defs[node.name].result

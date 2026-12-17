@@ -4,14 +4,14 @@
 | Measure | Python → C++ | C# | Julia |
 |---|---:|---:|---:|
 | Reviewed obligations | 11 | 14 | 14 |
-| Engine E | 7,423 | 4,022 | 4,116 |
-| Compiler within E | 2,829 | 2,143 | 2,424 |
-| Runtime and integration within E | 4,594 | 1,879 | 1,692 |
-| Engine occupied lines | 7,589 | 5,069 | 4,844 |
-| Engine syntax tokens | 88,205 | 56,782 | 51,414 |
+| Engine E | 7,423 | 4,022 | 4,117 |
+| Compiler within E | 2,829 | 2,143 | 2,427 |
+| Runtime and integration within E | 4,594 | 1,879 | 1,690 |
+| Engine occupied lines | 7,589 | 5,069 | 4,845 |
+| Engine syntax tokens | 88,205 | 56,782 | 51,427 |
 | Source and binding | 572 | 62 | 402 |
 | Types and semantics | 477 | 142 | 140 |
-| Planning | 697 | 722 | 693 |
+| Planning | 697 | 722 | 694 |
 | Recursion | 226 | 751 | 588 |
 | Scheduling and loops | 987 | 718 | 977 |
 | Numeric and data | 3,560 | 930 | 624 |
@@ -19,10 +19,10 @@
 | Integrity | 522 | 547 | 526 |
 | Boilerplate A | 0 | 914 | 382 |
 | Support I | 627 | 328 | 278 |
-| E + A + I | 8,050 | 5,264 | 4,776 |
+| E + A + I | 8,050 | 5,264 | 4,777 |
 | Models M | 2,209 | 2,396 | 2,355 |
-| Including M | 10,259 | 7,660 | 7,131 |
-| Experiments and unstaged source | 2,264 | 1,860 | 4,426 |
+| Including M | 10,259 | 7,660 | 7,132 |
+| Experiments and unstaged source | 2,301 | 1,926 | 4,537 |
 | MYGA M / A | 584 / 0 | 655 / 266 | 643 / 119 |
 | VA M / A | 1,078 / 0 | 1,127 / 379 | 1,105 / 155 |
 | ULSG M / A | 547 / 0 | 614 / 269 | 607 / 108 |
@@ -32,9 +32,9 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Route | Joint E | E + A + I | Including M |
 |---|---:|---:|---:|
 | PC | 11,339 | 13,146 | 17,751 |
-| PJ | 11,433 | 12,658 | 17,222 |
-| CJ | 8,020 | 9,825 | 14,576 |
-| PCJ | 15,337 | 17,707 | 24,667 |
+| PJ | 11,434 | 12,659 | 17,223 |
+| CJ | 8,021 | 9,826 | 14,577 |
+| PCJ | 15,338 | 17,708 | 24,668 |
 
 ### Earlier development snapshot at 98257f2d
 
@@ -45,7 +45,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 1,127 | 760 |
 | E + A + I | 3,700 | 3,415 | 2,703 |
 | Including M | 5,909 | 5,811 | 5,058 |
-| Change in measured E | +4,129 | +1,657 | +1,809 |
+| Change in measured E | +4,129 | +1,657 | +1,810 |
 
 ### Earlier development snapshot at a7aebbb3
 
@@ -56,7 +56,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 1,111 | 717 |
 | E + A + I | 3,700 | 3,109 | 2,500 |
 | Including M | 5,909 | 5,505 | 4,855 |
-| Change in measured E | +4,129 | +1,959 | +2,012 |
+| Change in measured E | +4,129 | +1,959 | +2,013 |
 
 ### Earlier development snapshot at 7ac929bd
 
@@ -67,7 +67,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 443 | 373 |
 | E + A + I | 3,700 | 2,080 | 1,506 |
 | Including M | 5,909 | 4,476 | 3,861 |
-| Change in measured E | +4,129 | +2,917 | +2,995 |
+| Change in measured E | +4,129 | +2,917 | +2,996 |
 
 Changes combine new code and changes in coverage. None counts as a verified saving.
 

@@ -179,3 +179,65 @@ end
         end
     end
 end
+
+@testset "Last-use bound for a delayed producer" begin
+    lookup, future, root = (Instance(n, ()) for n in (:lookup,:future,:root))
+    graph = Dict(root=>[(future,-1,-1)], future=>[(lookup,1,1)],
+                 lookup=>Tuple{Instance,Int,Int}[])
+    bounds = temporal_schedule(graph,[root]; trim_delayed=true)
+    @test bounds.delays[future] == 1
+    @test bounds.tail[future] == -1
+    @test bounds.tail[lookup] == 0
+    @test bounds.tail[root] == 0
+    # A direct request must still evaluate the final forward read.
+    direct = temporal_schedule(graph,[root,future]; trim_delayed=true)
+    @test direct.tail[future] == 0
+    @test direct.tail[lookup] == 1
+end
+
+const REPLAY_PERIOD = """
+module PeriodFixture
+using ..NativeCells
+struct Refs end
+struct Data
+    rate::Float64
+end
+@cells begin
+    @cell function proj_len()::Int
+        return 9
+    end
+    @cell function point_id()::Int
+        return idx
+    end
+    @cell function factor(k)::Float64
+        if k <= 1
+            return data.rate
+        end
+        return factor(k - 1) + data.rate
+    end
+    @cell function output(t)::Float64
+        return factor(fld(t,3)+1)
+    end
+end
+end
+"""
+
+@testset "Repeated period and backward lookup" begin
+    m = build_model(REPLAY_PERIOD,"","period.jl"; recursive=false)
+    Base.invokelatest() do
+        code, make = scheduled_report(m,[["output"]],[],m.Data(0.25),m.Refs(),9)
+        Core.eval(m,code)
+        Base.invokelatest() do
+            p = make()
+            v = zeros(9,1,1)
+            for rate in (0.25,0.5)
+                p.data = m.Data(rate)
+                m.report!(p,v,zeros(Int,9,0,1),zeros(Int,1),1,0)
+                @test vec(v) == repeat(rate .* (1:3), inner=3)
+                @test m.ordered_factor(p,2) == 2rate
+                @test m.ordered_factor(p,3) == 3rate
+                @test p.recoveries == 0
+            end
+        end
+    end
+end

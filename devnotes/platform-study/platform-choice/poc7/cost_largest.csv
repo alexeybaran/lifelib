@@ -20,7 +20,7 @@ C,8,kit/pilot/dotnet/src/Runtime/Runtime.cs,E4,182
 C,9,kit/pilot/dotnet/src/Runtime/Runtime.cs,E6,150
 C,10,native-performance-recovery/cs/RecursivePilot.cs,E4,144
 J,1,native-performance-recovery/jl/loop.jl,E5,964
-J,2,native-performance-recovery/jl/loop.jl,E3,415
+J,2,native-performance-recovery/jl/loop.jl,E3,416
 J,3,native-performance-recovery/jl/csvbook.jl,E6,275
 J,4,native-performance-recovery/jl/NativeCells.jl,E4,225
 J,5,kit/pilot/julia/src/Cells.jl,E4,206

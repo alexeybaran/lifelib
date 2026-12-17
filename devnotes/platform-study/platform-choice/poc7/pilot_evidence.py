@@ -45,7 +45,7 @@ def proof(root, reports, route, case, mode):
             if 'const SCHEDULE_REPLAY = true' not in code or 'function month_ng(' not in code:
                 raise ValueError('missing replay phases')
             line, = [s for s in code.splitlines() if 'const SCHEDULE_PLAN =' in s]
-            phases = re.findall(r'\(Instance\(:(\w+), \([^)]*\)\), (\d+), \d+, \d+, \(field',line)
+            phases = re.findall(r'\(Instance\(:(\w+), \([^)]*\)\), (\d+), -?\d+, \d+, \(field',line)
             status = json.loads((reports/f'J-{case}-{mode}.log').read_text().splitlines()[0])
             if len(phases)!=status['scheduled_instances'] or status['demand_cell_methods']:
                 raise ValueError('schedule mismatch')

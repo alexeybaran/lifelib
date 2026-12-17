@@ -259,6 +259,7 @@ def converter_sources(study):
     yield unit('J',p+'replay_schedule_test.jl',(1,'X'))
     yield unit('CJ',p+'pilot_evidence.py',(1,'X'))
     yield unit('CJ',p+'test_pilot_evidence.py',(1,'X'))
+    yield unit('PCJ',p+'schedule_audit.py',(1,'X'))
     yield unit('J',p+'profile_allocations.jl',(1,'X'))
     yield unit('J',p+'test_pilot_replay.jl',(1,'X'))
     yield unit('J',p+'unary_slot.jl',(1,'E4'))
