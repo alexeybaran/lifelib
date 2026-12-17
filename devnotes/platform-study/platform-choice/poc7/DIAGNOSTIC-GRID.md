@@ -6,11 +6,11 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 
 | Scope | Required | Pairs | Failed pairs | Launcher flags | Observed slots | Clean slots | Missing slots |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Union | 90 | 81 | 0 | 2 | 54 | 54 | 36 |
-| Route P | 30 | 21 | 0 | 0 | 21 | 21 | 9 |
-| Route C | 30 | 40 | 0 | 0 | 22 | 22 | 8 |
+| Union | 90 | 87 | 0 | 2 | 59 | 59 | 31 |
+| Route P | 30 | 24 | 0 | 0 | 24 | 24 | 6 |
+| Route C | 30 | 43 | 0 | 0 | 24 | 24 | 6 |
 | Route J | 30 | 20 | 0 | 2 | 11 | 11 | 19 |
-| W1 | 36 | 49 | 0 | 1 | 28 | 28 | 8 |
+| W1 | 36 | 55 | 0 | 1 | 33 | 33 | 3 |
 | W4 | 36 | 32 | 0 | 1 | 26 | 26 | 10 |
 | W8 | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
 | compact | 90 | 11 | 0 | 0 | 6 | 6 | 84 |
@@ -22,7 +22,7 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 | rows | 90 | 2 | 0 | 0 | 2 | 2 | 88 |
 | split | 90 | 1 | 0 | 0 | 1 | 1 | 89 |
 | turbo | 90 | 10 | 0 | 0 | 10 | 10 | 80 |
-| wide | 90 | 39 | 0 | 0 | 39 | 39 | 51 |
+| wide | 90 | 45 | 0 | 0 | 45 | 45 | 45 |
 
 ## Launcher failures
 
@@ -38,17 +38,17 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | Route | Product | Revision | Mode | W | Policies | Fields | Diagnostic pairs |
 |---|---|---|---|---:|---:|---:|---|
 | P | myga | myga-base | recursive | 1 | 11200 | 16 | [wide L13 HF 111.2%](evidence/cross-wide/pairs.jsonl#L13) |
-| P | myga | myga-transfer | recursive | 1 | 11200 | 16 | Missing |
+| P | myga | myga-transfer | recursive | 1 | 11200 | 16 | [wide L41 HF 86.0%](evidence/cross-wide/pairs.jsonl#L41) |
 | P | myga | myga-base | recursive | 4 | 11200 | 16 | [wide L29 HF 114.0%](evidence/cross-wide/pairs.jsonl#L29) |
 | P | myga | myga-transfer | recursive | 4 | 11200 | 16 | [wide L35 HF 74.7%](evidence/cross-wide/pairs.jsonl#L35) |
 | P | myga | myga-base | recursive | 8 | 11200 | 16 | Missing |
 | P | va | base-2 | recursive | 1 | 6647 | 20 | [wide L16 HF 106.6%](evidence/cross-wide/pairs.jsonl#L16) |
-| P | va | amount2-2 | recursive | 1 | 6647 | 22 | Missing |
+| P | va | amount2-2 | recursive | 1 | 6647 | 22 | [wide L45 HF 94.8%](evidence/cross-wide/pairs.jsonl#L45) |
 | P | va | base-2 | recursive | 4 | 6647 | 20 | [wide L33 HF 105.9%](evidence/cross-wide/pairs.jsonl#L33) |
 | P | va | amount2-2 | recursive | 4 | 6647 | 22 | [wide L39 HF 110.3%](evidence/cross-wide/pairs.jsonl#L39) |
 | P | va | base-2 | recursive | 8 | 6647 | 20 | Missing |
 | P | ulsg | ulsg-base | recursive | 1 | 9000 | 15 | [wide L4 HF 101.8%](evidence/cross-wide/pairs.jsonl#L4) |
-| P | ulsg | S-fee | recursive | 1 | 9000 | 15 | Missing |
+| P | ulsg | S-fee | recursive | 1 | 9000 | 15 | [wide L43 HF 112.5%](evidence/cross-wide/pairs.jsonl#L43) |
 | P | ulsg | ulsg-base | recursive | 4 | 9000 | 15 | [wide L31 HF 100.9%](evidence/cross-wide/pairs.jsonl#L31) |
 | P | ulsg | S-fee | recursive | 4 | 9000 | 15 | [wide L37 HF 91.8%](evidence/cross-wide/pairs.jsonl#L37) |
 | P | ulsg | ulsg-base | recursive | 8 | 9000 | 15 | Missing |
@@ -68,17 +68,17 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | P | ulsg | S-fee | cpu | 4 | 9000 | 15 | [wide L23 HF 193.8%](evidence/cross-wide/pairs.jsonl#L23) |
 | P | ulsg | ulsg-base | cpu | 8 | 100000 | 15 | Missing |
 | C | myga | myga-base | recursive | 1 | 11200 | 16 | [wide L14 HF 127.3%](evidence/cross-wide/pairs.jsonl#L14) |
-| C | myga | myga-transfer | recursive | 1 | 11200 | 16 | [compact L3 HF 76.1%](evidence/cross-compact/pairs.jsonl#L3)<br>[compact L4 FH 83.5%](evidence/cross-compact/pairs.jsonl#L4) |
+| C | myga | myga-transfer | recursive | 1 | 11200 | 16 | [compact L3 HF 76.1%](evidence/cross-compact/pairs.jsonl#L3)<br>[compact L4 FH 83.5%](evidence/cross-compact/pairs.jsonl#L4)<br>[wide L40 HF 151.1%](evidence/cross-wide/pairs.jsonl#L40) |
 | C | myga | myga-base | recursive | 4 | 11200 | 16 | [wide L28 HF 139.3%](evidence/cross-wide/pairs.jsonl#L28) |
 | C | myga | myga-transfer | recursive | 4 | 11200 | 16 | [wide L34 HF 125.9%](evidence/cross-wide/pairs.jsonl#L34) |
 | C | myga | myga-base | recursive | 8 | 11200 | 16 | Missing |
 | C | va | base-2 | recursive | 1 | 6647 | 20 | [wide L17 HF 122.7%](evidence/cross-wide/pairs.jsonl#L17) |
-| C | va | amount2-2 | recursive | 1 | 6647 | 22 | Missing |
+| C | va | amount2-2 | recursive | 1 | 6647 | 22 | [wide L44 HF 123.8%](evidence/cross-wide/pairs.jsonl#L44) |
 | C | va | base-2 | recursive | 4 | 6647 | 20 | [rows L1 HF 142.9%](evidence/cross-rows/pairs.jsonl#L1)<br>[wide L32 HF 93.2%](evidence/cross-wide/pairs.jsonl#L32) |
 | C | va | amount2-2 | recursive | 4 | 6647 | 22 | [rows L2 HF 132.2%](evidence/cross-rows/pairs.jsonl#L2)<br>[wide L38 HF 88.0%](evidence/cross-wide/pairs.jsonl#L38) |
 | C | va | base-2 | recursive | 8 | 6647 | 20 | Missing |
 | C | ulsg | ulsg-base | recursive | 1 | 9000 | 15 | [wide L5 HF 135.3%](evidence/cross-wide/pairs.jsonl#L5) |
-| C | ulsg | S-fee | recursive | 1 | 9000 | 15 | Missing |
+| C | ulsg | S-fee | recursive | 1 | 9000 | 15 | [wide L42 HF 106.9%](evidence/cross-wide/pairs.jsonl#L42) |
 | C | ulsg | ulsg-base | recursive | 4 | 9000 | 15 | [wide L30 HF 113.4%](evidence/cross-wide/pairs.jsonl#L30) |
 | C | ulsg | S-fee | recursive | 4 | 9000 | 15 | [wide L36 HF 122.6%](evidence/cross-wide/pairs.jsonl#L36) |
 | C | ulsg | ulsg-base | recursive | 8 | 9000 | 15 | Missing |

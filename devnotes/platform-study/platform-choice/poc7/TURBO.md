@@ -71,3 +71,17 @@ Run each step separately from this directory. Use the same parent workspace as t
 ```
 
 The [dense journal](evidence/cross-dense/pairs.jsonl) records zero recoveries for every timed pair. The [four comparisons](evidence/cross-dense/results.md) all exceeded the matched control on the best measured pass. The original one-worker median pass was closer, at 2.0091 seconds against 2.1667. For the edited four-worker control, the three passes ranged from 1.3142 to 2.3015 seconds. See [pass sensitivity](evidence/cross-dense/sensitivity.md) before interpreting the observed speedup. These are single control-first observations.
+
+### C# recursive cache layout
+
+The rows build adds `CS_MEMO_ROWS=1` to dense. For two-key direct caches whose first parameter is month, the physical slot is the secondary key times the horizon plus the month. That matches the handed-over MemoF2 orientation. The bounds check precedes the multiplication. Overflows still use the typed sparse cache and cycle errors retain the logical slot. The original and edited VA plans each contain 12 such tables. Both modes also rejected M-cycle and V-invalid.
+
+The [four-worker recursive comparisons](evidence/cross-rows/results.md) reached 142.9% of matched speed on the original book and 132.2% on the edit. The earlier [wide comparisons](evidence/cross-wide/results.md) were 93.2% and 88.0% respectively. The controls also varied between runs. Isolating the layout effect requires paired repeats with all other options held fixed.
+
+```sh
+./replay.sh rows verify --route C --case base-2 --case amount2-2 --case V-invalid --case M-cycle
+./replay.sh rows compare prepare --route C --case base-2 --case amount2-2
+for revision in base-2 amount2-2; do
+    ./replay.sh rows compare measure --route C --case "$revision" --mode recursive --workers 4 --blocks 1
+done
+```
