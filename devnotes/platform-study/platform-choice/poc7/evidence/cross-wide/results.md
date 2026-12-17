@@ -4,6 +4,11 @@ Each pair runs the matched control and the editable candidate in fresh processes
 
 | Product revision | Route | Mode | Workers | JIT | Pairs | H seconds | F seconds | Recovery |
 |---|---|---|---:|---|---:|---:|---:|---:|
+| base-2 | C | cpu | 1 | default | 1 | 3.3392 | 12.4788 | 26.8% |
+| base-2 | P | cpu | 1 | default | 1 | 1.5043 | 1.0120 | 148.7% |
+| myga-base | C | cpu | 1 | default | 1 | 1.8543 | 2.0891 | 88.8% |
+| myga-base | J | cpu | 1 | default | 1 | 1.4314 | 1.0601 | 135.0% |
+| myga-base | P | cpu | 1 | default | 1 | 1.0860 | 0.4125 | 263.3% |
 | ulsg-base | C | cpu | 1 | default | 1 | 1.4600 | 1.9612 | 74.4% |
 | ulsg-base | J | cpu | 1 | default | 1 | 1.1709 | 1.4597 | 80.2% |
 | ulsg-base | P | cpu | 1 | default | 1 | 0.9002 | 0.3975 | 226.4% |
