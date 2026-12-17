@@ -26,7 +26,7 @@ All three development inventories have unresolved dependencies. No complete befo
 | E + A + I | 8,050 | 4,732 | 4,227 |
 | Models M | 2,209 | 2,396 | 2,355 |
 | Including M | 10,259 | 7,128 | 6,582 |
-| Experiments in these sources | 2,220 | 1,579 | 1,375 |
+| Experiments in these sources | 2,253 | 1,612 | 1,408 |
 | MYGA M / A | 584 / 0 | 655 / 266 | 643 / 118 |
 | VA M / A | 1,078 / 0 | 1,127 / 379 | 1,105 / 154 |
 | ULSG M / A | 547 / 0 | 614 / 269 | 607 / 107 |

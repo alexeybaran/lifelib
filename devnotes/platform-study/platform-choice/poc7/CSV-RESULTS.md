@@ -60,3 +60,17 @@ dense layout. It recorded zero recoveries and took 0.334 seconds. Control
 times changed as well, so compare each candidate with its own paired
 control. The same change plus strided assignment did not close the MYGA
 recursive gap. Both profiles remain available for independent replay.
+
+## Source identity follow-up
+
+[The native comparison](NATIVE.md#what-is-identical-to-the-handover) distinguishes
+shared runtime components from generated models. The C# and Julia conversions
+have distinct model source artifacts in all 12 original-product comparisons.
+An in-progress unary Julia experiment was terminated when the investigation
+returned to the original drivers. Its failure record is retained without timing credit.
+
+For compiled modelx, the stock gather, worker scripts and generated class
+code after removing docstrings matched for all three original products.
+The single four-worker best-pass ratios were 1.078 for MYGA, 0.827 for VA
+and 0.940 for ULSG. The same generated source can yield different timings
+across fresh runs. These pairs do not isolate the cause or establish parity.

@@ -1,6 +1,6 @@
 # CSV performance diagnostics
 
-20 checked pairs cover 18 of 90 slots. 7 pairs were below 1.0 on the best warm pass. There were 0 strict aggregate deviations across the timed sides. All confirmations remain open.
+23 checked pairs cover 18 of 90 slots. 9 pairs were below 1.0 on the best warm pass. There were 0 strict aggregate deviations across the timed sides. All confirmations remain open.
 
 Each ratio divides control seconds by candidate seconds for the same statistic. Values above 1 favor the candidate. A dash means no pair. The first, median and best columns use three synchronized warm passes per side. Wall time includes fresh process startup, staging and output. H uses the pinned handover input path and F reads source CSV. This exploratory order does not form balanced blocks. See [raw pairs](evidence/csv-pairs.jsonl) for all timings and hashes.
 
@@ -9,16 +9,19 @@ Each ratio divides control seconds by candidate seconds for the same statistic. 
 | P | myga-base | recursive | 1 | – | – | – | – | – | – | – |
 | P | myga-transfer | recursive | 1 | – | – | – | – | – | – | – |
 | P | myga-base | recursive | 4 | 6 | default | FH | 0.4948 | 0.9677 | 1.0052 | 15.93 / 18.33 |
+| P | myga-base | recursive | 4 | 23 | stock-gather | FH | 1.1202 | 0.8409 | 1.0779 | 23.96 / 21.20 |
 | P | myga-transfer | recursive | 4 | – | – | – | – | – | – | – |
 | P | myga-base | recursive | 8 | – | – | – | – | – | – | – |
 | P | base-2 | recursive | 1 | – | – | – | – | – | – | – |
 | P | amount2-2 | recursive | 1 | – | – | – | – | – | – | – |
 | P | base-2 | recursive | 4 | 20 | default | FH | 1.0700 | 1.0012 | 0.7543 | 30.66 / 41.15 |
+| P | base-2 | recursive | 4 | 22 | stock-gather | FH | 0.8272 | 0.6359 | 0.8272 | 38.18 / 46.21 |
 | P | amount2-2 | recursive | 4 | – | – | – | – | – | – | – |
 | P | base-2 | recursive | 8 | – | – | – | – | – | – | – |
 | P | ulsg-base | recursive | 1 | – | – | – | – | – | – | – |
 | P | S-fee | recursive | 1 | – | – | – | – | – | – | – |
 | P | ulsg-base | recursive | 4 | 14 | default | FH | 1.0274 | 0.8560 | 0.9111 | 22.84 / 23.48 |
+| P | ulsg-base | recursive | 4 | 21 | stock-gather | FH | 0.8385 | 0.8806 | 0.9400 | 19.18 / 21.95 |
 | P | S-fee | recursive | 4 | – | – | – | – | – | – | – |
 | P | ulsg-base | recursive | 8 | – | – | – | – | – | – | – |
 | P | myga-base | cpu | 1 | – | – | – | – | – | – | – |

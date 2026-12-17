@@ -9,6 +9,7 @@ staging and startup. Worker passes exclude source ingestion. P CPU uses the chec
 with CSV loading, preserving the 20-column benchmark width for VA base.
 """
 import argparse
+import ast
 import contextlib
 import fcntl
 import json
@@ -50,6 +51,28 @@ def check_manifest(path, products):
             raise ValueError('changed CSV input ' + file)
 
 
+def stock_identity(root, case):
+    """Compare the original worker and the editable conversion before timing."""
+    def identify(side):
+        folder = root/'mx2cy'/case/side
+        gather, = (folder/'build').glob('*/sec_gather.pyx')
+        model, = gather.parent.glob('*_US_SEC_nomx_cy/_mx_classes.py')
+        tree = ast.parse(model.read_text())
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.ClassDef,ast.FunctionDef,ast.Module)) and ast.get_docstring(node) is not None:
+                node.body.pop(0)
+        import hashlib
+        driver = folder/'pilot/incumbent/src'
+        return dict(gather=controls.digest(gather), runner=controls.digest(driver/'sec_run.py'),
+                    driver=controls.digest(driver/'myga.py'), models=controls.digest(driver/'sec_models.py'),
+                    layout=controls.digest(model.with_suffix('.pxd')), source=controls.digest(model),
+                    executable_ast=hashlib.sha256(ast.dump(tree).encode()).hexdigest())
+    h,f = identify('H'),identify('F')
+    if any(h[k]!=f[k] for k in ('gather','runner','driver','models')):
+        raise ValueError('stock driver or generated gather mismatch')
+    return dict(H=h,F=f)
+
+
 def preflight(root, reports, products, spec):
     route, case, mode, model = (spec[k] for k in ('route','case','mode','product'))
     compiled = route == 'P' and mode == 'recursive'
@@ -74,6 +97,11 @@ def preflight(root, reports, products, spec):
     elif compiled:
         verified = read(reports/f'compiled-{case}.log')
         performance.passes(verified)
+        stock = os.getenv('POC7_STOCK_GATHER')=='1'
+        if stock != ('wide' not in verified):
+            raise ValueError('wrong stock gather profile')
+        if stock:
+            proof['stock'] = stock_identity(root,case)
         if bool(verified.get('wide',{}).get('inline_gather')) != (os.getenv('POC7_INLINE_GATHER')=='1'):
             raise ValueError('wrong compiled gather profile')
         artifact = verified['artifact']
@@ -128,8 +156,9 @@ def candidate(root, reports, products, spec, proof, work):
     route,case,mode,w,n = (spec[k] for k in ('route','case','mode','workers','policies'))
     env = dict(os.environ, RUN=str(reports), POC7_CSV_ROOT=str(products))
     if route=='P':
-        turbo = root/('inline-gather' if os.getenv('POC7_INLINE_GATHER')=='1' else 'turbo-handover')
-        with patch.dict(os.environ, RUN=str(turbo), POC7_WIDE='1', POC7_TURBO='1'), \
+        stock = os.getenv('POC7_STOCK_GATHER')=='1'
+        turbo = root if stock else root/('inline-gather' if os.getenv('POC7_INLINE_GATHER')=='1' else 'turbo-handover')
+        with patch.dict(os.environ, RUN=str(turbo), POC7_WIDE=str(int(not stock)), POC7_TURBO=str(int(not stock))), \
                 (work/'candidate.log').open('w') as log, contextlib.redirect_stdout(log):
             if mode=='recursive':
                 result = incumbent.execute(turbo, case, 'F', 'timing', w)
@@ -159,7 +188,9 @@ def main():
     parser.add_argument('mode',choices=manifest.modes)
     parser.add_argument('workers',type=int,choices=(1,4,8))
     parser.add_argument('--julia-profile',choices=('dense','handover','unary'))
-    parser.add_argument('--inline-gather',action='store_true')
+    profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument('--inline-gather',action='store_true')
+    profiles.add_argument('--stock-gather',action='store_true')
     parser.add_argument('--reports',type=Path)
     parser.add_argument('--order',choices=('HF','FH'),default='HF')
     args = parser.parse_args()
@@ -174,6 +205,11 @@ def main():
     if args.julia_profile and args.route!='J':
         parser.error('--julia-profile requires J')
     row = dict(spec,phase='external-csv-diagnostic',confirmation=False,order=args.order,host=campaign.capacity())
+    if args.stock_gather:
+        if (args.route,args.mode)!=('P','recursive'):
+            parser.error('--stock-gather requires recursive P')
+        row['profile']='stock-gather'
+        os.environ['POC7_STOCK_GATHER']='1'
     if args.inline_gather:
         if (args.route,args.mode)!=('P','recursive'):
             parser.error('--inline-gather requires recursive P')

@@ -142,3 +142,49 @@ for path in inc screen gold; do ln -s "$RUN/$path" "$folder/$path"; done
 )
 python csv_compare.py run P ulsg-base recursive 4 --inline-gather --reports "$folder"
 ```
+
+## What is identical to the handover?
+
+The native conversions reuse parts of the handover. They generate different
+model source. Run `./compare_sources.sh` after preparing the matched controls
+and the native CSV reports. The [12 source comparisons](evidence/source-comparison.jsonl)
+cover the three original products in both modes. All 12 pairs differ at
+the source level. These hashes do not compare JIT machine code, establish a
+cause for timing differences or test numerical equivalence.
+
+| Path | Handover | Standalone conversion |
+|---|---|---|
+| C# recursive | Tuned generated model with a memoized method per Cell | Roslyn-generated projection methods and memo storage, using pinned Runtime.cs and Util.cs |
+| C# scheduled | Model.g.cs from the archived schedule and .NET loop generator | Generated.cs from the native planner, using the handover R.cs helpers |
+| Julia recursive | The toolkit model file loaded by its precompiled package | A generated Projection expression using the same pinned Cells.jl machinery, captured before macro expansion |
+| Julia scheduled | model_f64.jl emitted by the archive's gen.jl from its schedule | A report expression from the native temporal planner, with generated scheduled methods |
+
+For example, the default Julia recursive worker divides a contiguous range
+among workers, whereas the toolkit recursive driver strides by worker count.
+The optional handover profile matches that stride. The scheduled controls in
+prepared.py use fixed contiguous partitions for deterministic comparison.
+The original archive uses dynamic task assignment. Neither change establishes
+that the full code paths are identical.
+
+### Stock compiled modelx check
+
+For P only, compare the unmodified generated gather and the matching
+instrumented runner sources before timing. Use the prepared editable F
+and H builds under the original evaluation root. Omit the turbo prefix.
+
+```bash
+source runtime.sh
+folder="$RUN/stock-csv"
+mkdir -p "$folder"
+export POC7_CSV_ROOT="$(realpath ../../../../lifelib/libraries/uslib/products)"
+name=myga-base
+out="$folder/compiled-$name"
+strace -f -qq -e trace=openat -s 256 -o "$out.trace" \
+    bash replay.sh incumbent verify --side F --case "$name" --workers 1 >"$out.log"
+python csv_compare.py run P "$name" recursive 4 --order FH --stock-gather --reports "$folder"
+```
+
+The check compares the generated gather, worker scripts, class declarations
+and generated Python class source. It also compares the parsed class code
+after removing docstrings. Identical source does not imply identical compiled
+binaries, execution environment or elapsed time.
