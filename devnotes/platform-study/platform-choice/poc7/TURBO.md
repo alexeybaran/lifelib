@@ -30,3 +30,19 @@ The [one-worker comparisons](evidence/cross-turbo/results.md) and [all measured 
 The next [VA build](evidence/reuse.jsonl) reuses the already checked policy horizon and key list. Julia propagates a leading guard only to unretained values whose consumers agree on the same condition. C# stores proven helper values for the current policy and defers speculative input faults. The [paired journal](evidence/cross-reuse/results.md) records 36.6% for C# and 41.7% for Julia. The Julia worker recorded zero recoveries. Both Julia subprocesses exited successfully and all pass digests matched, but the outer shell printed a failure after the pair was journaled. Its exit reason was not captured. Treat this observation as diagnostic and repeat independently.
 
 Use the same commands as above with the `reuse` prefix and the VA case `base-2` in both modes. Prepare the CPU benchmark for each route. Check the archived source and report bindings with `python reuse_proofs.py evidence/reuse.jsonl --check`. The reuse workers were staged in a separate checkout with the same converter files as commit a03f8b88.
+
+### VA method size and failed ordinal entries
+
+The [split variant](evidence/cross-split/results.md) emits nine guarded and nine interior methods for the VA benchmark, with 24 phases per full section. Its one-worker candidate time was 7.305 seconds. The [prefix variant](evidence/cross-prefix/results.md) also propagates the original exception from a failed quarterly entry directly to the next dependent entry. It preserves the failure for a demanded read. The separate [startup hook](exception_probe/README.md) verified identical shipped output and counted 14 exceptions, down from 706.
+
+The two prefix pairs reached 51.0% and 64.7% in opposite orders. The four-worker observation reached 48.4%. These development results remain below the target. For either prefix, prepare and measure each case separately. An additional prepare rebuilds the C# driver.
+
+```sh
+for variant in split prefix; do
+    ./replay.sh "$variant" verify --route C --case base-2
+    ./replay.sh "$variant" compare prepare --route C --case base-2 --mode cpu
+    ./replay.sh "$variant" compare measure --route C --case base-2 --mode cpu --workers 1 --blocks 1
+done
+./replay.sh prefix compare measure --route C --case base-2 --mode cpu --workers 1 --blocks 1 --start-block 1
+./replay.sh prefix compare measure --route C --case base-2 --mode cpu --workers 4 --blocks 1
+```
