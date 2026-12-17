@@ -347,6 +347,16 @@ internal sealed partial class ScheduledEmitter
         }
         """;
 
+    // Match the handover CPU generator's split for large months. Each
+    // method gets an independent JIT inlining budget. Keep single-part
+    // temporaries local; only crossing values require a shared typed slot.
+    private sealed class MonthPart(int start)
+    {
+        public int Start { get; } = start;
+        public SortedSet<string> Imports { get; } = new(StringComparer.Ordinal);
+        public SortedSet<int> Exports { get; } = [];
+    }
+
     private void EmitHotLoop(StringBuilder source, int continuous)
     {
         var phasesById = ordered.OrderBy(p => p.Id).ToArray();
@@ -361,6 +371,11 @@ internal sealed partial class ScheduledEmitter
         int tail = ordered.Max(p => p.Delay + p.Tail);
         int head = checked(ordered.Max(p => p.Delay) + (turbo ? 2 : 0));
         bool split = wide && (tail > 0 || turbo);
+        const int partSize = 24;
+        bool partition = wide && ordered.Length > 120 &&
+            Environment.GetEnvironmentVariable("CS_PARTITION") is "1" or "24";
+        var parts = new List<MonthPart>();
+        var owners = new Dictionary<int,MonthPart>();
         // Record only the generated clock predicates, never predicates from
         // model code. Interior ticks satisfy every phase's clock bounds.
         var clockGuards = new List<(int Start,int Length,string Interior)>();
@@ -409,6 +424,11 @@ internal sealed partial class ScheduledEmitter
         foreach (var phase in ordered)
         {
             int id = phase.Id;
+            if (partition)
+            {
+                if (owners.Count % partSize == 0) parts.Add(new MonthPart(loops.Length));
+                owners.Add(id,parts[^1]);
+            }
             var formula = (MethodDeclarationSyntax)phase.Formula!;
             if (marked.Contains(phase))
             {
@@ -511,6 +531,16 @@ internal sealed partial class ScheduledEmitter
                 }
                 return after;
             });
+            if (partition)
+            {
+                foreach (int producer in inputs.Keys)
+                    if (owners[producer] != parts[^1])
+                    {
+                        owners[producer].Exports.Add(producer);
+                        parts[^1].Imports.Add($"hotValue{producer}");
+                    }
+                foreach (var key in lags.Keys) parts[^1].Imports.Add($"prior{key.Id}_{key.Lag}");
+            }
             string month = phase.Delay == 0 ? "tick" : $"(tick - {phase.Delay})";
             string type = phase.Method.ReturnType.ToString();
             string current = $"hotValue{id}";
@@ -552,7 +582,7 @@ internal sealed partial class ScheduledEmitter
             if (!wide || protect || !(turbo && InlineBody(loops,lowered,phase,current,month,clockGuards) ||
                 InlineReturn(loops,lowered,phase,current,month)))
             {
-                if (straight || lowered.Span.Length < 480)
+                if (partition || straight || lowered.Span.Length < 480)
                     bodies.AppendLine("[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
                 bodies.AppendLine(lowered.WithAttributeLists(default).WithIdentifier(SyntaxFactory.Identifier($"HotStep{id}")).ToFullString());
                 const string handler = "catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or ArithmeticException)";
@@ -579,6 +609,7 @@ internal sealed partial class ScheduledEmitter
             loops.AppendLine($"/* store {id} */").AppendLine("}");
         }
 
+        int outputStart = loops.Length;
         if (compact) powers = CacheHelpers(source,powers);
         if (wide) source.AppendLine(RateCache);
         if (powers>0) source.AppendLine(PowerCache);
@@ -612,6 +643,21 @@ internal sealed partial class ScheduledEmitter
             return text;
         }
         source.Append(storage).Append(bodies);
+        if (partition)
+        {
+            foreach (var root in requested) owners[root.Id].Exports.Add(root.Id);
+            source.AppendLine("private struct MonthState {");
+            foreach (var phase in ordered)
+            {
+                int id = phase.Id;
+                if (previous[id] > 0) owners[id].Exports.Add(id);
+                if (owners[id].Exports.Contains(id))
+                    source.AppendLine($"public {phase.Method.ReturnType} hotValue{id};");
+                for (int lag = 1; lag <= previous[id]; lag++)
+                    source.AppendLine($"public {phase.Method.ReturnType} prior{id}_{lag};");
+            }
+            source.AppendLine("}");
+        }
         foreach (var name in used)
             source.AppendLine($"private {constants[name].ReturnType} policyConstant_{name};");
         const string signature = "private long HotLoop(int months,long horizon,Span<double> output,Span<long> diagnostics) {";
@@ -627,7 +673,8 @@ internal sealed partial class ScheduledEmitter
             source.AppendLine("if (checkedDirty) ClearCheckedFailures();");
             foreach (var name in used)
                 source.AppendLine($"policyConstant_{name} = {constants[name].Identifier.Text}();");
-            foreach (var phase in ordered)
+            if (partition) source.AppendLine("MonthState __monthState = default;");
+            else foreach (var phase in ordered)
                 for (int lag = 1; lag <= previous[phase.Id]; lag++)
                     source.AppendLine($"{phase.Method.ReturnType} prior{phase.Id}_{lag} = default;");
         }
@@ -635,15 +682,24 @@ internal sealed partial class ScheduledEmitter
         var shifts = new StringBuilder();
         var arguments = new StringBuilder();
         var parameters = new StringBuilder();
+        string state = partition ? "__monthState." : "";
+        if (partition)
+        {
+            arguments.Append(", ref __monthState");
+            parameters.Append(", ref MonthState __monthState");
+        }
         foreach (var phase in ordered)
         {
             int id = phase.Id;
             for (int lag = previous[id]; lag >= 1; lag--)
             {
                 string prior = $"prior{id}_{lag}";
-                arguments.Append($", ref {prior}");
-                parameters.Append($", ref {phase.Method.ReturnType} {prior}");
-                shifts.AppendLine($"{prior} = " + (lag == 2 ? $"prior{id}_1;" : $"hotValue{id};"));
+                if (!partition)
+                {
+                    arguments.Append($", ref {prior}");
+                    parameters.Append($", ref {phase.Method.ReturnType} {prior}");
+                }
+                shifts.AppendLine($"{state}{prior} = {state}" + (lag == 2 ? $"prior{id}_1;" : $"hotValue{id};"));
             }
         }
         if (split)
@@ -652,7 +708,7 @@ internal sealed partial class ScheduledEmitter
         {
             var phase = requested[i];
             string month = $"(tick - {phase.Delay})";
-            string value = $"hotValue{phase.Id}";
+            string value = $"{state}hotValue{phase.Id}";
             if (phase.Method.ReturnType.ToString() == "bool") value = $"({value} ? 1L : 0L)";
             if (i>=continuous && phase.Method.ReturnType.ToString()=="double") value = $"Exact({value})";
             string target = i<continuous ? $"output[{i}*months+(int){month}]" : $"diagnostics[{i-continuous}*months+(int){month}]";
@@ -665,7 +721,53 @@ internal sealed partial class ScheduledEmitter
         // Shift after *all* readers and stores, including self-recurrences.
         // Initial defaults are unreachable until the lazy lag guard succeeds.
         loops.Append(shifts);
-        if (split)
+        if (partition)
+        {
+            // Cut only between completed phases, before replacing store
+            // placeholders or specializing the recorded clock guards. Both
+            // versions use the identical sequence of inputs and writes.
+            StringBuilder Segment(int start,int end,bool interior)
+            {
+                var text = new StringBuilder(loops.ToString(start,end-start));
+                if (interior)
+                    foreach (var guard in clockGuards.AsEnumerable().Reverse())
+                        if (guard.Start >= start && guard.Start < end)
+                        {
+                            if (guard.Start + guard.Length > end)
+                                throw new InvalidDataException("A scheduled guard spans month parts");
+                            text.Remove(guard.Start-start,guard.Length).Insert(guard.Start-start,guard.Interior);
+                        }
+                return FillStores(text);
+            }
+            var methods = new StringBuilder();
+            void EmitParts(bool interior)
+            {
+                string prefix = interior ? "MonthFastPart" : "MonthPart";
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    var part = parts[i];
+                    int end = i+1 == parts.Count ? outputStart : parts[i+1].Start;
+                    source.AppendLine($"{prefix}{i}(tick,horizon,ref __monthState);");
+                    methods.AppendLine("[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]");
+                    methods.AppendLine($"private void {prefix}{i}(long tick,long horizon,ref MonthState __monthState) {{");
+                    foreach (string input in part.Imports) methods.AppendLine($"var {input} = __monthState.{input};");
+                    methods.Append(Segment(part.Start,end,interior));
+                    foreach (int id in part.Exports) methods.AppendLine($"__monthState.hotValue{id} = hotValue{id};");
+                    methods.AppendLine("}");
+                }
+                source.Append(Segment(outputStart,loops.Length,interior));
+            }
+            EmitParts(true);
+            source.AppendLine("} return PointId(); }");
+            if (split)
+            {
+                source.AppendLine($"private void BoundaryTick(long tick,int months,long horizon,Span<double> output,Span<long> diagnostics{parameters}) {{");
+                EmitParts(false);
+                source.AppendLine("}");
+            }
+            source.Append(methods);
+        }
+        else if (split)
         {
             var boundary = new StringBuilder(loops.ToString());
             foreach (var guard in clockGuards.AsEnumerable().Reverse())

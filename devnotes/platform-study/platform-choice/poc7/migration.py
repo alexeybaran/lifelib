@@ -23,7 +23,7 @@ def verify_backend(root,row):
     route,case,mode=(row[k] for k in ('route','case','mode'))
     work=root/'portfolio'/case/route/mode
     if route=='P':
-        if root.name not in ('wide-handover','turbo-handover','reuse-handover'):
+        if root.name not in ('wide-handover','turbo-handover','reuse-handover','split-handover'):
             raise ValueError('use wide compare for compiled Python')
         return []
     if route=='C':
@@ -41,13 +41,13 @@ def verify_backend(root,row):
         reports=list((work/'runs').glob('*/artifacts/report.jl'))
         if not reports:
             raise ValueError('missing benchmark emission')
-        if root.name in ('compact-handover','inline-handover','memo-handover','wide-handover','turbo-handover','reuse-handover') and case.startswith('myga-'):
+        if root.name in ('compact-handover','inline-handover','memo-handover','wide-handover','turbo-handover','reuse-handover','split-handover') and case.startswith('myga-'):
             if mode=='recursive' and root.name=='memo-handover' and 'cells.INLINE_LIMIT[] = 0' not in (folder/'main.jl').read_text():
                 raise ValueError('missing full memo staging')
             marker='SCHEDULE_COMPACT = true' if mode=='cpu' else 'RECURSIVE_BACKEND = :PilotCoreSpace'
             if not all(marker in p.read_text() for p in reports):
                 raise ValueError('missing native lowering '+marker)
-        if root.name in ('wide-handover','turbo-handover','reuse-handover'):
+        if root.name in ('wide-handover','turbo-handover','reuse-handover','split-handover'):
             if 'const POC7_WIDE = true' not in (folder/'main.jl').read_text():
                 raise ValueError('wide stage missing')
             if mode=='cpu' and not all('SCHEDULE_WIDE = true' in p.read_text() for p in reports):
@@ -64,7 +64,7 @@ def verify_backend(root,row):
 
 
 def run(root,rows,prepare,blocks,start=0):
-    if os.environ.get('POC7_HANDOVER')!='1' or root.name not in ('native-handover','compact-handover','inline-handover','memo-handover','wide-handover','turbo-handover','reuse-handover'):
+    if os.environ.get('POC7_HANDOVER')!='1' or root.name not in ('native-handover','compact-handover','inline-handover','memo-handover','wide-handover','turbo-handover','reuse-handover','split-handover'):
         raise ValueError('use replay.sh native compare with a separate native workspace')
     if prepare and any(r['route']=='C' for r in rows):
         c.nativebench.stage_cs(root)
@@ -85,7 +85,7 @@ def run(root,rows,prepare,blocks,start=0):
         for block in range(start,start+blocks):
             pair=dict(row,source=src,dependencies=deps,block=block,order=('HF','FH')[block%2],
                       qualified=False,phase='diagnostic',variant=root.name)
-            if root.name in ('wide-handover','turbo-handover','reuse-handover'):
+            if root.name in ('wide-handover','turbo-handover','reuse-handover','split-handover'):
                 import wide_screen,platform,subprocess
                 proof=wide_screen.shipped(root,row)
                 wide_screen.check_width(row,proof)
@@ -97,7 +97,7 @@ def run(root,rows,prepare,blocks,start=0):
                     result=c.dispatch(root if side=='F' else root.parent,row,side)
                     pair[side]=result
                     c.performance.passes(result)
-                    if side=='F' and route=='J' and root.name in ('wide-handover','turbo-handover','reuse-handover'):
+                    if side=='F' and route=='J' and root.name in ('wide-handover','turbo-handover','reuse-handover','split-handover'):
                         pair['recoveries']=result['worker']['recoveries']
                     if side=='F' and route=='C' and mode=='cpu':
                         stats=result['worker']['handover']

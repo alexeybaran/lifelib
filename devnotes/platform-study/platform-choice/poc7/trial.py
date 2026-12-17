@@ -178,7 +178,7 @@ def _execute(root, route, case, mode, resume):
     identity = dict(commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                     inputs=screen.reference.fingerprint(book), adapter=screen.snapshot(route))
     identity['options']={k:env.get(k) for k in ('POC7_HANDOVER','CS_HANDOVER','CS_SCHEDULE','CS_CACHE',
-                                            'POC7_COMPACT','POC7_PILOT_SPACE','CS_HANDOVER_HOT','CS_INLINE_SAFE','POC7_FULL_MEMO','CS_WIDE','POC7_WIDE','CS_TURBO','POC7_TURBO','CS_VA22','POC7_VA22')}
+                                            'POC7_COMPACT','POC7_PILOT_SPACE','CS_HANDOVER_HOT','CS_INLINE_SAFE','POC7_FULL_MEMO','CS_WIDE','POC7_WIDE','CS_TURBO','POC7_TURBO','CS_VA22','POC7_VA22','CS_PARTITION')}
     if route=='C':
         driver=root/'native/cs/driver'
         identity['driver']={name:screen.verify.digest(driver/name)
