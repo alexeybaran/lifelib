@@ -106,3 +106,22 @@ def portfolio():
 
 if __name__=='__main__':
     portfolio()
+
+
+def adjacent():
+    cases={(r,m) for r in 'PCJ' for m in trial.manifest.modes}
+    hashes=set()
+    for line in (RAW/'adjacent.jsonl').read_text().splitlines():
+        record=json.loads(line)
+        cases.remove((record['route'],record['mode']))
+        report=record['report']
+        require(record['first_ids']==[2**53,2**53+1],'adjacent integers')
+        require(report['status']=='pass' and len(record['artifact'])==64,'identity')
+        require((report['ids'],report['values'],report['discrete'],report['flags'])==
+                (9,102195,95382,9),'changed book shape')
+        hashes.add((report['input'],report['hashes']['ids'],report['hashes']['discrete'],report['hashes']['flags']))
+    require(not cases and len(hashes)==1,'inconsistent changed books')
+
+
+if __name__=='__main__':
+    adjacent()

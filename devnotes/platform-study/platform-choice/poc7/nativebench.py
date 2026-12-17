@@ -1,4 +1,5 @@
 """Checked portfolio builds for native candidate workers."""
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -99,6 +100,15 @@ if __name__=='__main__':
 
 
 def julia(root,case,mode,workers,n=None):
+    # The lock lives outside the replaceable tree, even while archiving it.
+    parent=root/'portfolio'/case/'J'
+    parent.mkdir(parents=True,exist_ok=True)
+    with (parent/(mode+'.lock')).open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        return _julia(root,case,mode,workers,n)
+
+
+def _julia(root,case,mode,workers,n):
     """Use exactly the checked revision for the benchmark-width report."""
     model=manifest.product(case)
     work=root/'portfolio'/case/'J'/mode

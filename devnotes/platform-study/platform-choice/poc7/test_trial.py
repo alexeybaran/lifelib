@@ -220,3 +220,18 @@ class PositionDomain(unittest.TestCase):
             data.tofile(path)
             with self.assertRaisesRegex(ValueError,'unsupported subaccount width'):
                 positions(book)
+
+
+class StageLockTest(unittest.TestCase):
+    def test_julia_stage_cannot_move_during_timing(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import nativebench
+        with tempfile.TemporaryDirectory() as work:
+            args=(Path(work),'myga-base','cpu',1)
+            def in_flight(*unused):
+                with self.assertRaises(BlockingIOError):
+                    nativebench.julia(*args)
+            with patch.object(nativebench,'_julia',in_flight):
+                nativebench.julia(*args,n=11200)
