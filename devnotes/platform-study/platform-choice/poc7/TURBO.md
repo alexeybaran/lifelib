@@ -20,3 +20,7 @@ python wide_proofs.py evidence/turbo.jsonl --check --turbo
 python -m unittest test_turbo
 ./replay.sh turbo compare measure --route C --case ulsg-base --mode cpu --workers 1 --blocks 1
 ```
+
+## First paired results
+
+The [one-worker comparisons](evidence/cross-turbo/results.md) and [all measured passes](evidence/cross-turbo/sensitivity.md) cover three C# base loops and the Julia ULSG loop. The C# ULSG worker dropped from 1.9612 seconds in the wide trial to 1.3520 seconds. MYGA dropped from 2.0891 to 1.4919 seconds. VA increased from 12.4788 to 12.9710 seconds despite the ratio improving because the control took longer. VA still requires investigation. Julia recorded 1,156 policy recoveries over 26,588 projections on the earlier wide VA worker, a frequency consistent with a single late-entry row on the 23-policy book. The two ULSG loop ratios exceed one on the best pass. The C# ULSG conclusion reverses on the first pass. Fresh balanced pairs are needed for qualification.
