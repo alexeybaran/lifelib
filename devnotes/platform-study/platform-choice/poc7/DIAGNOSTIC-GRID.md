@@ -6,12 +6,12 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 
 | Scope | Required | Pairs | Failed pairs | Launcher flags | Observed slots | Clean slots | Missing slots |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Union | 90 | 93 | 0 | 2 | 60 | 60 | 30 |
+| Union | 90 | 94 | 0 | 2 | 61 | 61 | 29 |
 | Route P | 30 | 29 | 0 | 0 | 24 | 24 | 6 |
 | Route C | 30 | 43 | 0 | 0 | 24 | 24 | 6 |
-| Route J | 30 | 21 | 0 | 2 | 12 | 12 | 18 |
+| Route J | 30 | 22 | 0 | 2 | 13 | 13 | 17 |
 | W1 | 36 | 57 | 0 | 1 | 33 | 33 | 3 |
-| W4 | 36 | 36 | 0 | 1 | 27 | 27 | 9 |
+| W4 | 36 | 37 | 0 | 1 | 28 | 28 | 8 |
 | W8 | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
 | compact | 90 | 11 | 0 | 0 | 6 | 6 | 84 |
 | dense | 90 | 4 | 0 | 0 | 4 | 4 | 86 |
@@ -21,7 +21,7 @@ Observed slots have at least one complete checked pair. Clean slots have at leas
 | reuse | 90 | 2 | 0 | 1 | 2 | 1 | 88 |
 | rows | 90 | 2 | 0 | 0 | 2 | 2 | 88 |
 | split | 90 | 1 | 0 | 0 | 1 | 1 | 89 |
-| turbo | 90 | 15 | 0 | 0 | 15 | 15 | 75 |
+| turbo | 90 | 16 | 0 | 0 | 16 | 16 | 74 |
 | wide | 90 | 46 | 0 | 0 | 46 | 46 | 44 |
 
 ## Launcher failures
@@ -124,6 +124,6 @@ HF means control first. FH means candidate first. The default JIT is implicit. N
 | J | va | base-2 | cpu | 8 | 100000 | 20 | Missing |
 | J | ulsg | ulsg-base | cpu | 1 | 9000 | 15 | [turbo L4 HF 125.1%](evidence/cross-turbo/pairs.jsonl#L4)<br>[wide L3 HF 80.2%](evidence/cross-wide/pairs.jsonl#L3) |
 | J | ulsg | S-fee | cpu | 1 | 9000 | 15 | Missing |
-| J | ulsg | ulsg-base | cpu | 4 | 9000 | 15 | Missing |
+| J | ulsg | ulsg-base | cpu | 4 | 9000 | 15 | [turbo L16 HF 114.0%](evidence/cross-turbo/pairs.jsonl#L16) |
 | J | ulsg | S-fee | cpu | 4 | 9000 | 15 | Missing |
 | J | ulsg | ulsg-base | cpu | 8 | 100000 | 15 | Missing |

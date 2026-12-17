@@ -19,5 +19,6 @@ Each pair runs the matched control and the editable candidate in fresh processes
 | ulsg-base | C | cpu | 1 | default | 1 | 1.8411 | 1.3520 | 136.2% |
 | ulsg-base | J | cpu | 1 | default | 1 | 1.3803 | 1.1031 | 125.1% |
 | ulsg-base | C | cpu | 4 | default | 1 | 0.5158 | 0.4198 | 122.9% |
+| ulsg-base | J | cpu | 4 | default | 1 | 0.4070 | 0.3570 | 114.0% |
 
 Failed attempts retained in this journal are excluded from ratios (0).
