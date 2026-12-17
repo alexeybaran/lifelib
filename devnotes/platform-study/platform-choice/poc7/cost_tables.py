@@ -21,7 +21,7 @@ def phase(path,role,line):
     if role in {'E1','E2','E3'}:
         return 'compiler'
     if role in {'E4','E5'}:
-        if path.endswith(('/RecursiveEmitter.cs','/RecursiveHot.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
+        if path.endswith(('/RecursivePilot.cs','/PilotSchedule.cs','/RecursiveEmitter.cs','/RecursiveHot.cs','/ScheduledEmitter.cs','/Compiler.cs','/HandoverSchedule.cs',
                           '/export_schedule.py','/gen.py','/gather_gen.py','/main.jl',
                           '/p_wide.py','/csv_cpp.py','/p_experiment.py','/cpp_patch.py','/stage_native.jl')):
             return 'compiler'
@@ -116,7 +116,7 @@ def report(dest,table,dependencies,rules):
                       ('Recursion','E4'),('Scheduling and loops','E5'),('Numeric and data','E6'),
                       ('Portfolio','E7'),('Integrity','E8'),('Boilerplate A','A'),('Support I','I'),
                       ('E + A + I','E+A+I'),('Models M','M'),('Including M','with_model'),
-                      ('Experiments in these sources','X')]:
+                      ('Experiments and unstaged source','X')]:
         lines.append('| '+label+' | '+' | '.join(f'{totals[r][key]:,}' for r in 'PCJ')+' |')
     lines.insert(5,"| Reviewed obligations | "+" | ".join(str(reviewed[r]) for r in "PCJ")+" |")
     for product in ('myga','va','ulsg'):
@@ -142,7 +142,9 @@ def report(dest,table,dependencies,rules):
     lines+=[
             '', 'Changes combine new code and changes in coverage. None counts as a verified saving.',
             '', '### Staged handover source included above','',
-            '| Staged name | Route | E | I | X | Pinned source |','|---|---|---:|---:|---:|---|']
+            'The replay driver retains the projection routines, policy selector and one policy field '
+            'declaration per model. X includes unstaged sections of their pinned files.','',
+            '| Staged name | Route | E | A | I | X | Pinned source |','|---|---|---:|---:|---:|---:|---|']
     for staged,(route,spec,_) in IMPORTS.items():
         name=canonical(spec)
         rows=[r for r in table if r['origin']==name]
@@ -152,7 +154,7 @@ def report(dest,table,dependencies,rules):
         for row in rows:
             key=row['component']
             counts['E' if key in ENGINE else key]+=row['sloc']
-        lines.append(f"| {staged} | {route} | {counts['E']} | {counts['I']} | {counts['X']} | {name} @ {spec[1][:8]} |")
+        lines.append(f"| {staged} | {route} | {counts['E']} | {counts['A']} | {counts['I']} | {counts['X']} | {name} @ {spec[1][:8]} |")
     lines+=['','| Unsettled files | P | C | J |','|---|---:|---:|---:|']
     for label,status in [('Fork and cache specifications','ownership pending'),
                          ('Historical release dependencies','historical release only')]:

@@ -54,6 +54,7 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
     {
         if (!IsDirect(cells["proj_len"]) || !IsDirect(cells["point_id"]))
             throw Refuse(cells["proj_len"], "projection length and point ID must have acyclic native implementations");
+        if (pilotReplay) ClassifyPilotFunctions((ClassDeclarationSyntax)cells["proj_len"].Parent!);
         var outputs = roots.Select(root => Add(cells[root.Cell], root.Arguments, ContainsWindow(cells[root.Cell]))).ToArray();
         var plan = Order();
         if (handover) { ordered = plan; requested = outputs; }
@@ -485,6 +486,11 @@ internal sealed partial class ScheduledEmitter(SemanticModel semanticModel, Inpu
                 throw Refuse(node, "implicit or expanded Cell argument");
             var time = ((ArgumentSyntax)args[0].Syntax).Expression;
             int? offset = TimeOffset(time);
+            if (plan.pilotReplay && plan.PilotFunction(node,method,offset) is { } function)
+            {
+                var call = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
+                return call.WithExpression(SyntaxFactory.IdentifierName(function).WithTriviaFrom(node.Expression));
+            }
             var keys = args.Skip(1).Select(a => AsLong(Known(((ArgumentSyntax)a.Syntax).Expression))).ToArray();
             var unknown = Enumerable.Range(0, keys.Length).Where(i => keys[i] is null).ToArray();
             var rewrittenTime = (ExpressionSyntax)Visit(time)!;

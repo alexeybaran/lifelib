@@ -73,7 +73,7 @@ def stock_identity(root, case):
     return dict(H=h,F=f)
 
 
-def preflight(root, reports, products, spec):
+def preflight(root, reports, products, spec, replay=False):
     route, case, mode, model = (spec[k] for k in ('route','case','mode','product'))
     compiled = route == 'P' and mode == 'recursive'
     proof = csv_audit.inspect(reports, root/'gold', products, 'P-compiled' if compiled else route, case, mode)
@@ -85,7 +85,7 @@ def preflight(root, reports, products, spec):
             raise ValueError('invalid native C# verification')
         check_manifest(base/'csv.sha256', products)
         artifact = record['image'].lower()
-        folder = reports/'native-cs'/case/mode/'artifacts'/mode
+        folder = reports/('native-cs-pilot' if replay else 'native-cs')/case/mode/'artifacts'/mode
         if not any((p.parent/'verified.sha256').is_file() and controls.digest(p)==artifact
                    for p in folder.glob('*/Policy.dll')):
             raise ValueError('missing verified C# image')
@@ -173,9 +173,15 @@ def candidate(root, reports, products, spec, proof, work):
     with np.load(root/'gold'/(case+'.npz')) as ref:
         expected = ref['values'][:,:spec['fields']]
     output = work/'totals.bin'
+    replay = os.environ.get('POC7_REPLAY') == '1'
     cmd = ['bash', HERE/'replay.sh','standalone',route,'timing',case,mode,str(w),str(n),output]
     stamp = controls.invoke(cmd,work,env=env)
     worker = controls.last_json(work/'stdout.log')
+    if replay:
+        if worker.get('driver') != 'pilot-replay':
+            raise ValueError('missing native replay driver')
+        if route == 'J' and (worker['recoveries'] or (mode=='recursive' and worker['items_created'] != n)):
+            raise ValueError('unexpected replay fallback or allocation count')
     checked = controls.verify_values(output,expected,n)
     return dict(native_result(spec,worker,proof['artifact'],checked),stamp=stamp)
 
@@ -189,6 +195,7 @@ def main():
     parser.add_argument('workers',type=int,choices=(1,4,8))
     parser.add_argument('--julia-profile',choices=('dense','handover','unary'))
     profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument('--replay-native',action='store_true')
     profiles.add_argument('--inline-gather',action='store_true')
     profiles.add_argument('--stock-gather',action='store_true')
     parser.add_argument('--reports',type=Path)
@@ -215,10 +222,14 @@ def main():
             parser.error('--inline-gather requires recursive P')
         row['profile']='inline-gather'
         os.environ['POC7_INLINE_GATHER']='1'
-    if args.route=='J':
+    if args.replay_native:
+        if args.route not in ('C','J') or args.julia_profile:
+            parser.error('--replay-native requires C or J without a Julia experiment')
+        row['profile']='pilot-replay'
+    elif args.route=='J':
         row['profile'] = os.environ['POC7_JULIA_PROFILE'] = args.julia_profile or 'dense'
     with patch.dict(os.environ,POC7_CSV_ROOT=str(products)):
-        proof = preflight(root,reports,products,spec)
+        proof = preflight(root,reports,products,spec,args.replay_native)
     if args.action=='check':
         print(json.dumps(dict(row,proof=proof)))
         return
@@ -235,9 +246,9 @@ def main():
                 if row['H']['artifact']!=proof['control']:
                     raise ValueError('control changed')
             else:
-                with patch.dict(os.environ,POC7_CSV_ROOT=str(products)):
+                with patch.dict(os.environ,POC7_CSV_ROOT=str(products),POC7_REPLAY=str(int(args.replay_native))):
                     row['F'] = candidate(root,reports,products,spec,proof,work)
-                    if preflight(root,reports,products,spec)!=proof:
+                    if preflight(root,reports,products,spec,args.replay_native)!=proof:
                         raise ValueError('verification changed during projection')
         h,f = (np.array(row[s]['runs_s']) for s in 'HF')
         if f.shape!=(3,) or not np.isfinite(f).all() or min(f)<=0:

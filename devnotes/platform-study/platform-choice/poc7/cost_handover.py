@@ -10,7 +10,7 @@ import handover
 
 # Raw imported files are kept intact even if only selected methods run.
 # A tested removal would be necessary to claim a smaller retained scope.
-IMPORTS={
+ORACLE_IMPORTS={
     'Toolkit.cs':('C',handover.CS['Toolkit.cs'],
                   [(1,'E6'),(100,'E4'),(172,'E1'),(190,'E6'),(329,'X'),(354,'E4')]),
     'Util.cs':('C',handover.CS['Util.cs'],
@@ -20,6 +20,23 @@ IMPORTS={
                                  (339,'E4'),(344,'X'),(355,'E1'),(420,'E2'),
                                  (482,'E4'),(560,'E1')]),
 }
+
+
+# Only Julia's native stager imports these pieces. Keep complete source
+# hashes and line numbers. X identifies the remainder of each pinned blob.
+POLICIES={'myga.jl':('myga',127),'va.jl':('va',166),'unseen.jl':('ulsg',118)}
+REPLAY_IMPORTS={
+    'proj_driver.jl':('J',(None,handover.KIT,'pilot/julia/src/proj_driver.jl'),
+                      [(1,'X'),('# a quantity =','E7'),('"Inputs of a book:','X')]),
+    'ModelIO.jl':('J',(None,handover.KIT,'pilot/julia/src/ModelIO.jl'),
+                  [(1,'X'),('function select_policies(','E6'),(90,'X')]),
+    'runtime.jl':('J',(handover.STUDY,handover.LOOP,'devnotes/platform-study/gpu-pilot/backends/julia/src/runtime.jl'),
+                  [(1,'E6')]),
+    **{name:('J',(None,handover.KIT,'pilot/julia/model/'+name),
+             [(1,'X'),('const POLICY_FIELDS =','A'),(line+1,'X')])
+       for name,(_,line) in POLICIES.items()},
+}
+IMPORTS=ORACLE_IMPORTS|REPLAY_IMPORTS
 
 
 def canonical(spec):
@@ -49,7 +66,7 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
             raise ValueError('unexpected staged files')
         entries=json.loads((tree/'handover.json').read_text())
         expected=[]
-        for name,(route,spec,ranges) in IMPORTS.items():
+        for name,(route,spec,ranges) in ORACLE_IMPORTS.items():
             if name.split('.')[-1]!=language:
                 continue
             path=canonical(spec)
@@ -68,12 +85,13 @@ def verify_staging(study,dest,compact=False,*,memo=False,wide=False,turbo=False,
                 main=(tree/'main.jl').read_bytes()
                 adapter=(study/'platform-choice/poc7/pilot_space.jl').read_bytes()
                 space=compact and mode!='cpu'
+                if adapter.count(b'cells.INLINE_LIMIT[] = 2')!=1:
+                    raise ValueError('missing or ambiguous Julia memo switch')
                 if memo:
                     adapter=adapter.replace(b'cells.INLINE_LIMIT[] = 2',b'cells.INLINE_LIMIT[] = 0')
                 for marker,enabled in (
                         (adapter,space),(b'const POC7_PILOT_SPACE = true',space),
                         (b'code, make_policy = space_report(',space),
-                        (b'cells.INLINE_LIMIT[] = 0',space and memo),
                         (b'cells.INLINE_LIMIT[] = 2',space and not memo),
                         (b'const POC7_COMPACT = true',compact and mode!='recursive'),
                         (b'const POC7_WIDE = true',wide),(b'sum(p -> hasproperty(p, :recoveries)',wide),
@@ -107,14 +125,15 @@ def deployment_sources(study):
                ('mkdir -p "$RUN"','I'),('C) sdk=','I','C'),('J) sdk=','I','J'),
                ("*) echo 'Expected C or J'",'I'),('export POC7_HANDOVER=','E8'),
                ('export POC7_PILOT_SPACE=','E8','J'),('export CS_HANDOVER=','E8','C'),
-               ('source "$here/runtime.sh"','I'),('entry=native_resident.sh','I','J'),
+               ('if [[ ${POC7_REPLAY:-0}','E8'),('export CS_PILOT_REPLAY=','E8','C'),
+               ('elif [[ ${3:-} == recursive','E8','J'),('source "$here/runtime.sh"','I'),('entry=native_resident.sh','I','J'),
                ('entry=../cs/resident.sh','I','C'),('export POC7_RESIDENT_DRIVER=','E8','C'),
                ('bash "$here/$entry"','I'))
     yield unit('CJ',p+'runtime.sh',(1,'I'),('export JULIA_DEPOT_PATH=','I','J'),
                ('export DOTNET_NOLOGO=','I','C'))
     yield unit('C',p+'stage_native_cs.sh',(1,'I'),('toolkit=','E8'),
                ("replace_timing_anchor 'for(int",'E7'),("replace_timing_anchor 'var seconds=",'X'),
-               ("printf '%s' \"$timing\"",'E8'))
+               ("printf '%s' \"$timing\" > \"$stage/Timing.cs\"", 'E8'))
     yield unit('C',p+'NativeEdits.cs',(1,'I'),('string revision =','E8'),
                ('if (Starts("V-elif"))','X'),('Console.OpenStandardOutput()','I'))
     yield unit('C',p+'native_cs.sh',(1,'I'),('edit=${CS_EDIT','E8'),
@@ -172,6 +191,10 @@ def converter_sources(study):
                 if sources!=staged:
                     raise ValueError(variant+' stage uses different handover imports')
     yield from sources.values()
+    for name,(route,spec,ranges) in REPLAY_IMPORTS.items():
+        data=handover.source(*spec).decode()
+        product=POLICIES[name][0] if name in POLICIES else ''
+        yield route,canonical(spec),data,ranges,product
 
     def unit(route,file,*ranges):
         return route,file,(study/file).read_text(),ranges,''
@@ -230,14 +253,27 @@ def converter_sources(study):
                ("if record['route']=='C' and record['mode']=='cpu':",'E8','C'),("ratio=min(record['H']",'X'))
     yield unit('C',p+'cs_gap_emit.py',(1,'X'))
     yield unit('J',p+'j_experiment_sum.jl',(1,'E7'))
+    yield unit('J',p+'stage_replay.jl',(1,'E8'))
+    yield unit('J',p+'replay_driver.jl',(1,'E7'),('function check_projection!','E8'),
+               ('function replay_loop(','E7'),('function replay_times(','X'))
+    yield unit('J',p+'replay_schedule_test.jl',(1,'X'))
+    yield unit('CJ',p+'pilot_evidence.py',(1,'X'))
+    yield unit('J',p+'test_pilot_replay.jl',(1,'X'))
     yield unit('J',p+'unary_slot.jl',(1,'E4'))
     yield unit('J',p+'pilot_space.jl',(1,'E4'),('function checked_space_fallback(','E8'),
                ('@inline function space_slot!','E4'),('struct SpacePowerBank','E6'),
+               ('function replay_math!','E2'),
                ('function space_captures!','E1'),('function early_read(','E3'),
                ('function lower(node,env)','E4'),('function space_declarations(','E1'),('function oversized(','E3'),
                ('decls = Expr(:block)','E1'),('if space_turbo()','E3'),
                ('for c in sort!(collect(values(defs))','E4'),('function space_report(','E3'),
                ('cells = NativeCells.Cells','E4'),('engine = bytes2hex(','E8'),('holder = quote','E4'))
+    yield unit('C','native-performance-recovery/cs/RecursivePilot.cs',(1,'E4'),
+               ('var acyclic = RecursiveInline.Prove(','E3'),('foreach (var (label,method)','E4'),
+               ('string Pack(IEnumerable<string>','E2'),('if (guard)\n{\ncode.AppendLine($$\"\"\"\nprivate readonly System.Collections.Generic.HashSet','E4'),
+               ('bool integers = parameters.All(','E3'),('layout.Add(new { label,type,storage="Pilot.Runtime."','E4'))
+    yield unit('C','native-performance-recovery/cs/PilotSchedule.cs',(1,'E3'),
+               ('private ExpressionSyntax PilotRead(','E5'))
     yield unit('C','native-performance-recovery/cs/RecursiveInline.cs',(1,'E1'),
                ('var edges = cells.Values.ToDictionary','E3'),('var core = model.Compilation','E1'),
                ('bool Known(IOperation','E2'),('var safe = new HashSet','E3'),

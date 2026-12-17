@@ -698,13 +698,186 @@ function direct_guards(phases, identifiers, defs, roots, stored, ages, pure, fin
     return guards
 end
 
+# Replay the binary64 arithmetic of gpu-pilot/BACKEND-SPEC §6b. Use RT from
+# the pinned Julia generator's runtime. Exceptional inputs stay on the
+# checked Julia expression, including a demanded domain error.
+@inline replay_pow(x,y) = x ^ y
+@inline function replay_pow(x::Float64, y::Union{Int,Float64})
+    x > 0 && isfinite(y) && y == Float64(y) || return x ^ y
+    RT.powcore(x,Float64(y))
+end
+@inline function replay_rate(x::Float64, exponent, decrease)
+    rate = decrease ? -x : x
+    if rate < -1 || !isfinite(rate) || exponent <= 0
+        return decrease ? 1 - (1 - x)^exponent : (1 + x)^exponent - 1
+    end
+    value = RT.pyexpm1(Float64(exponent) * RT.log1pcore(rate))
+    decrease ? -value : value
+end
+@inline replay_rate(x,e,decrease) = decrease ? 1 - (1 - x)^e : (1 + x)^e - 1
+@inline replay_scale(x,r,minus) = minus ? x * (1 - r) : x * (1 + r)
+@inline replay_scale(x::Float64,r::Float64,minus) = minus ? x - x*r : x + x*r
+
+# gen.jl's month_cached pure calls. Keep the last logical month and
+# publish only successful computations. Policy reset invalidates all keys.
+@inline function replay_month(f, p, bank, slot, t, keys...)
+    if bank.epochs[slot] == p.epoch && bank.months[slot] == t
+        return bank.values[slot]
+    end
+    value = f(p,t,keys...)
+    bank.values[slot] = value
+    bank.months[slot] = t
+    bank.epochs[slot] = p.epoch
+    return value
+end
+
+# A stateless monthly formula may throw under a guard that varies by
+# month. Follow local assignments to a fixed point and propagate through
+# the acyclic pure graph. Such checks belong at their original call sites.
+function replay_raises(defs, name, memo)
+    haskey(memo,name) && return memo[name]
+    timed = Set([:t])
+    mentions(x) = x isa Symbol ? x in timed : x isa Expr && any(mentions,x.args)
+    function assignments(x)
+        x isa Expr || return
+        if Meta.isexpr(x,:(=),2) && x.args[1] isa Symbol && mentions(x.args[2])
+            push!(timed,x.args[1])
+        end
+        foreach(assignments,x.args)
+    end
+    body = defs[name].body
+    while true
+        n = length(timed)
+        assignments(body)
+        length(timed)==n && break
+    end
+    function raises(x, guarded)
+        x isa Expr && x.head ∉ (:quote,:inert) || return false
+        if x.head === :call
+            op = first(x.args)
+            guarded && op in (:error,:throw) && return true
+            haskey(defs,op) && replay_raises(defs,op,memo) && return true
+        elseif x.head in (:if,:elseif)
+            guarded |= mentions(first(x.args))
+        end
+        any(a -> raises(a,guarded),x.args)
+    end
+    memo[name] = raises(body,false)
+end
+
+# Transform a fresh expression tree, never the editable Cell definitions.
+# Restrict rate exponents to numeric literals or literal fractions, and
+# growth/survival factors to a single value after reference substitution.
+function replay_formula(body, defs, refs, sites)
+    one_literal(x) = x isa Union{Float64,Int} && x == 1
+    binary(x,op) = Meta.isexpr(x,:call,3) && first(x.args) === op
+    function factor(x)
+        if binary(x,:+) || binary(x,:-)
+            op,a,b = x.args
+            one_literal(a) && return (b,op === :-)
+            op === :+ && one_literal(b) && return (a,false)
+        end
+        nothing
+    end
+    function single(x)
+        x isa Symbol && return x ∉ refs
+        Meta.isexpr(x,:call) || return false
+        first(x.args) in (:Int,:Float64) && length(x.args)==2 && return single(x.args[2])
+        haskey(defs,first(x.args))
+    end
+    function product(a,b)
+        for (amount,f) in ((a,b),(b,a))
+            parsed = factor(f)
+            isnothing(parsed) && continue
+            rate,minus = parsed
+            single(rate) || continue
+            push!(sites, minus ? :survival : :growth)
+            return :(replay_scale($amount,$rate,$minus))
+        end
+        :($a * $b)
+    end
+    function lower(x)
+        x isa Expr && x.head ∉ (:inert,:quote) || return x
+        if binary(x,:-)
+            a,b = x.args[2:3]
+            for (base,unit,decrease) in ((a,b,false),(b,a,true))
+                one_literal(unit) && binary(base,:^) || continue
+                parsed = factor(base.args[2])
+                isnothing(parsed) && continue
+                rate,minus = parsed
+                minus == decrease && !(rate isa Number || rate in refs) || continue
+                exponent = base.args[3]
+                if binary(exponent,:/) && all(v -> v isa Union{Int,Float64}, exponent.args[2:3])
+                    exponent = exponent.args[2] / exponent.args[3]
+                end
+                exponent isa Float64 && isfinite(exponent) && exponent > 0 || continue
+                push!(sites, decrease ? :stable_decrement : :stable_rate)
+                return :(replay_rate($(lower(rate)), $exponent, $decrease))
+            end
+        end
+        if Meta.isexpr(x,:call) && first(x.args) === :* && length(x.args) >= 3
+            return foldl(product, map(lower,x.args[2:end]))
+        end
+        binary(x,:^) && !(x.args[3] isa Integer) &&
+            return :(replay_pow($(lower(x.args[2])), $(lower(x.args[3]))))
+        Expr(x.head, map(lower,x.args)...)
+    end
+    lower(body)
+end
+
+# Like gen.jl's K, store exactly the typed scalar constants reachable from
+# the scheduled methods. Emit dependencies before their users. Failed
+# speculative construction is handled by the ordinary checked driver.
+function replay_constants!(code, defs, leaves, leaf_name, constants)
+    bymethod = Dict(leaf_name(n)=>n for n in keys(leaves) if isempty(defs[n].keys))
+    fields, steps = Expr[], Expr[]
+    values = Symbol[]
+    refs = Dict{Symbol,Symbol}()
+    function bind(name)
+        haskey(refs,name) && return refs[name]
+        inputs = Symbol[]
+        function lower(node)
+            node isa Expr && node.head ∉ (:inert,:quote) || return node
+            if Meta.isexpr(node,:call,2) && last(node.args) === :p && haskey(bymethod,first(node.args))
+                dep = bind(bymethod[first(node.args)])
+                dep in inputs || push!(inputs,dep)
+                return dep
+            end
+            Expr(node.head, map(lower,node.args)...)
+        end
+        method = leaves[name]
+        fn = Meta.isexpr(method,:macrocall) ? last(method.args) : method
+        body = lower(fn.args[2])
+        key = Symbol("#constant_",name)
+        helper = Symbol(:replay_constant_,name)
+        kind = defs[name].result
+        push!(code.args, :(@inline function $helper(p, $(inputs...))::$kind
+            $body
+        end))
+        push!(fields, :($key::$kind))
+        push!(steps, :($key = $helper(p, $(inputs...))))
+        push!(values,key)
+        refs[name] = key
+    end
+    foreach(bind,sort!(collect(constants)))
+    push!(code.args, :(struct PolicyConstants
+        $(fields...)
+    end))
+    push!(code.args, :(@inline function policy_constants(p)
+        $(steps...)
+        PolicyConstants($(values...))
+    end))
+    push!(code.args, :(const REPLAY_CONSTANTS = $(QuoteNode(Tuple(values)))))
+end
+
 # Primitive current arguments follow the release emitter. The wide variant
 # respects each shifted phase window, static anchor and active key mask.
 # When direct flush is enabled every phase retains its own shifted bounds
 # outside the common interval. The checked fallback remains available for
 # any speculative fault, including those after the first delayed output.
 function compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                        initialize_keys, flush, ages, bindings, guards, finish, tagged, interior, dense)
+                        initialize_keys, flush, ages, bindings, guards, finish, tagged, interior, dense,
+                        replay=false)
     extra = finish ? flush : 0
     # Handover gen.jl month_ng: max(delay) <= tick < horizon implies
     # 0 <= tick - delay < horizon + tail for every phase and output.
@@ -719,6 +892,8 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
     seed, rotate, transfer = Expr[], Expr[], Expr[]
     outputs, resumed = Expr[], Expr[]
     masks = [assignment.args[1] for assignment in initialize_keys]
+    record = Symbol("#policy_constants")
+    zeroes = Expr[]
     for phase in phases
         (; node, id, name, args, slot, delay, tail, activation, stores) = phase
         current = schedule_register(id, 0)
@@ -727,7 +902,8 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
         # The false specialization ignores the placeholder arguments and
         # resolves every current read lazily from the checked bank instead.
         fallback = Symbol(:checked_step_, id)
-        args0 = [:(zero($kind)) for (_,kind) in signatures[id]]
+        args0 = Any[:(zero($kind)) for (_,kind) in signatures[id]]
+        replay && pushfirst!(args0, :nothing)
         push!(code.args, :(@noinline function $fallback(p::ScheduledPolicy, t::Int)
             $name(p, t, false, $(args0...))
         end))
@@ -742,7 +918,9 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
             node in dense.skip && continue
             activation = true
         end
-        expression = :($name(p, t, true, $(args...)))
+        actual = replay ? [record; args] : args
+        expression = :($name(p, t, true, $(actual...)))
+        replay && push!(zeroes, :($current = zero($(phase.result))))
         haskey(guards, id) && (expression = :($(guards[id]) ? $expression : 0.0))
         work = Expr(:block, :($current = $expression))
         if get(ages, node, 0) == 1
@@ -853,18 +1031,79 @@ function compact_steps!(code, phases, stored, roots, targets, identifiers, slots
     else
         boundary
     end
-    push!(code.args, quote
-        @noinline function compact_run!(p::ScheduledPolicy, values, discrete, i, horizon, $(masks...))
-            $(seed...)
-            $(bindings...)
-            for tick in 0:$(extra == 0 ? :(horizon-1) : :(horizon + $extra - 1))
-                $cycle
+    driver = quote
+        $(seed...)
+        $(bindings...)
+        for tick in 0:$(extra == 0 ? :(horizon-1) : :(horizon + $extra - 1))
+            $cycle
+            p.committed = tick + 1
+        end
+        if horizon > 0
+            t = horizon - 1
+            $(transfer...)
+        end
+    end
+    if replay
+        isempty(ages) && isempty(bindings) && finish && interior ||
+            error("replay needs typed rings and the complete monthly schedule")
+        # The checked boundary and the guard-free interior share all Cell
+        # methods and rings. As in gen.jl, each returns current quantities
+        # and discrete states. Publication uses the owning Cell's delay.
+        continuous, discrete_values = Expr[], Expr[]
+        edge_writes, inner_writes = Expr[], Expr[]
+        for (node,(field,column)) in zip(roots,targets)
+            id = identifiers[node]
+            delay = phases[id].delay
+            current = schedule_register(id,0)
+            if field === :values
+                push!(continuous, :(Float64($current)))
+                v = :(qv[$column])
+            else
+                push!(discrete_values, :(Int64($current)))
+                v = :(dv[$column])
+            end
+            store = :(@inbounds $field[tick - $delay + 1, $column, i] = $v)
+            push!(inner_writes,store)
+            push!(edge_writes,:(if 0 <= tick - $delay < horizon; $store; end))
+        end
+        result = :(return (($(continuous...),), ($(discrete_values...),)))
+        push!(code.args, quote
+            @inline function month(p, $record::PolicyConstants, tick, horizon, $(masks...))
+                $(zeroes...)
+                $(direct...)
+                $result
+            end
+            @inline function month_ng(p, $record::PolicyConstants, tick, horizon, $(masks...))
+                $(zeroes...)
+                $(full...)
+                $result
+            end
+        end)
+        edge = quote
+            qv,dv = month(p,k,tick,horizon,$(masks...))
+            p.committed = -1
+            $(edge_writes...)
+            p.committed = tick + 1
+        end
+        driver = quote
+            k = policy_constants(p)
+            for tick in 0:min($first_full,horizon + $flush)-1
+                $edge
+            end
+            for tick in $first_full:horizon-1
+                qv,dv = month_ng(p,k,tick,horizon,$(masks...))
+                p.committed = -1
+                $(inner_writes...)
                 p.committed = tick + 1
             end
-            if horizon > 0
-                t = horizon - 1
-                $(transfer...)
+            for tick in max($first_full,horizon):horizon+$flush-1
+                $edge
             end
+        end
+    end
+    push!(code.args, quote
+        @noinline function compact_run!(p::ScheduledPolicy, values, discrete, i, horizon, $(masks...))
+            $driver
             return nothing
         end
         @noinline function checked_ticks!(p::ScheduledPolicy, values, discrete, i, horizon, first_tick,
@@ -925,14 +1164,21 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     validated_inputs = turbo && isdefined(@__MODULE__, :POC7_VA22) && getfield(@__MODULE__, :POC7_VA22) === true
     finish = validated_inputs && isdefined(@__MODULE__, :POC7_FLUSH) && getfield(@__MODULE__, :POC7_FLUSH) === true
     interior = finish && isdefined(@__MODULE__, :POC7_INTERIOR) && getfield(@__MODULE__, :POC7_INTERIOR) === true
+    replay = isdefined(@__MODULE__, :POC7_REPLAY) && getfield(@__MODULE__, :POC7_REPLAY) === true &&
+             isdefined(@__MODULE__, :POC7_COMPACT) && getfield(@__MODULE__, :POC7_COMPACT) === true
+    replay && !interior && error("replay requires the complete native CPU schedule")
+    policy_constants = Set{Symbol}()
+    month_cached = Dict{Instance,Int}()
+    month_raises = Dict{Symbol,Bool}()
+    rewrite_sites = Symbol[]
     specialize = interior && isdefined(@__MODULE__, :POC7_DENSE) && getfield(@__MODULE__, :POC7_DENSE) === true
     dense = nothing
     scalar_selectors = Ref(0)
-    reuse_intervals = interior && isdefined(@__MODULE__, :POC7_RANGE) && getfield(@__MODULE__, :POC7_RANGE) === true
+    reuse_intervals = !replay && interior && isdefined(@__MODULE__, :POC7_RANGE) && getfield(@__MODULE__, :POC7_RANGE) === true
     interval_sites = 0
     tagged = Set{Instance}()
     hoist_math = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_MATH) || getfield(@__MODULE__, :POC7_TURBO_MATH))
-    short_lags = turbo && (!isdefined(@__MODULE__, :POC7_TURBO_LAGS) || getfield(@__MODULE__, :POC7_TURBO_LAGS))
+    short_lags = !replay && turbo && (!isdefined(@__MODULE__, :POC7_TURBO_LAGS) || getfield(@__MODULE__, :POC7_TURBO_LAGS))
     compact = false
     dynamic = Ref(false)
     primitive = Symbol("#scheduled_use_local")
@@ -952,6 +1198,18 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         delete!(edited_helpers,name)
     end
     refs = Set(fieldnames(typeof(assumptions)))
+    if replay
+        isdefined(@__MODULE__, :RT) || error("missing pinned Julia replay runtime")
+        for name in sort!(collect(Base.keys(defs)))
+            c = defs[name]
+            revised = replay_formula(c.body, defs, refs, rewrite_sites)
+            defs[name] = NativeCells.Cell(name,c.keys,c.result,revised,c.location)
+        end
+        Core.eval(m, :(const replay_rate = $replay_rate))
+        Core.eval(m, :(const replay_scale = $replay_scale))
+        Core.eval(m, :(const replay_pow = $replay_pow))
+        Core.eval(m, :(const replay_month = $replay_month))
+    end
     all_refs = Dict(name => getproperty(assumptions, name) for name in refs
                     if getproperty(assumptions, name) isa Union{Int,Bool})
     graph = Dict{Instance,Vector{RelativeEdge}}()
@@ -1065,7 +1323,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         # one typed slot per recurrence within an epoch. A backwards request
         # rebuilds from the guard rather than reading a later prefix.
         resume, save = nothing, nothing
-        if wide
+        if wide && !replay
             field = NativeCells.BANKS[findfirst(==(c.result), NativeCells.SCALARS)]
             ordinal_slots[field] += 1
             slot = ordinal_slots[field]
@@ -1260,7 +1518,13 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                             end
                         end
                     end
-                    if finish && !visiting && isempty(nonmonth_stack) && length(args) == 1 &&
+                    if replay && !visiting && isempty(nonmonth_stack) && isempty(args) && isempty(consumer.keys)
+                        push!(policy_constants,callee)
+                        record = Symbol("#policy_constants")
+                        field = Symbol("#constant_",callee)
+                        return :($primitive ? $record.$field : $read)
+                    end
+                    if !replay && finish && !visiting && isempty(nonmonth_stack) && length(args) == 1 &&
                             only(args) isa Symbol && consumer.result === :Float64 &&
                             (haskey(activations, node) ||
                              get(environment, only(args), nothing) isa SelectedKey) &&
@@ -1272,7 +1536,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
                         end
                         return :($primitive ? policy_input(p, $(leaf(callee)), $base, $(read.args[3])) : $read)
                     end
-                    if !visiting && isempty(nonmonth_stack) && isempty(args) && isempty(consumer.keys) &&
+                    if !replay && !visiting && isempty(nonmonth_stack) && isempty(args) && isempty(consumer.keys) &&
                             ((hoist_math && math_cost(single_return(consumer)) === true) ||
                              (finish && consumer.result === :Int &&
                               Meta.isexpr(single_return(consumer), :call) &&
@@ -1317,7 +1581,19 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
             offsets = offsets_for(first(args), environment, defs)
             keys = map(a -> literal(a, environment), args[2:end])
             fixed_keys = all(key -> key isa Int, keys)
-            if (isnothing(offsets) || !fixed_keys) && pure(callee)
+            if replay && fixed_keys && pure(callee) && replay_raises(defs,callee,month_raises)
+                method = leaf(callee)
+                params = map(rewrite,args)
+                if visiting || first(args) !== :t || !isempty(nonmonth_stack)
+                    return Expr(:call,method,:p,params...)
+                end
+                field = NativeCells.BANKS[findfirst(==(consumer.result),NativeCells.SCALARS)]
+                slot_id = get!(month_cached,Instance(callee,Tuple(keys))) do
+                    counts[field] += 1
+                end
+                return :(replay_month($method,p,p.$field,$slot_id,$(params...)))
+            end
+            if (isnothing(offsets) || !fixed_keys || (replay && offsets[2] > 0)) && pure(callee)
                 return Expr(:call, leaf(callee), :p, map(rewrite, args)...)
             end
             # For a policy-invariant index, retain the whole past and check
@@ -1574,6 +1850,7 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
         else
             [:($arg::TickValue{$kind}) for (arg,kind) in inputs]
         end
+        replay && insert!(parameters, 2, :($(Symbol("#policy_constants"))::Any))
         method = :(function $name(p::ScheduledPolicy, t::Int, $(parameters...))::$(def.result)
             $(keys...)
             $expression
@@ -1621,11 +1898,12 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     proj_len = leaf(:proj_len)
     point_id = leaf(:point_id)
     validated_inputs && push!(initial, :(p.integers.values[$horizon_slot] = horizon))
+    replay && replay_constants!(code, defs, leaves, leaf_name, policy_constants)
     guards = validated_inputs ? direct_guards(phases, identifiers, defs, roots, stored, ages, pure, finish) :
                                Dict{Int,Symbol}()
     projection = if compact
         compact_steps!(code, phases, stored, roots, targets, identifiers, slots, signatures,
-                       initialize_keys, flush, ages, bindings, guards, finish, tagged, interior, dense)
+                       initialize_keys, flush, ages, bindings, guards, finish, tagged, interior, dense, replay)
     else
         :(for tick in 0:(horizon + $flush - 1)
             $(steps...)
@@ -1646,7 +1924,14 @@ function scheduled_report(m, continuous, discrete, data, assumptions, months)
     push!(code.args, :(const SCHEDULE_PLAN = $(QuoteNode(plan))))
     if handover
         counts[:powers] = 0
-        cache_powers!(code, counts)
+        if replay
+            push!(code.args, :(const SCHEDULE_REPLAY = true))
+            push!(code.args, :(const REPLAY_STABLE = $(QuoteNode(Tuple(rewrite_sites)))))
+            sites = sort!(collect(Base.keys(month_cached)); by=n -> (n.name,n.keys))
+            push!(code.args, :(const REPLAY_MONTH_CACHED = $(QuoteNode(Tuple(sites)))))
+        else
+            cache_powers!(code, counts)
+        end
         storage = [(id=phase.id, inputs=length(phase.args), ring=phase.node in stored,
                     lag=get(ages, phase.node, 0)) for phase in phases]
         push!(code.args, :(const SCHEDULE_STORAGE = $(QuoteNode(storage))))

@@ -155,7 +155,7 @@ internal sealed partial class ScheduledEmitter
     // For a read at month + offset, the physical lag after retiming may
     // differ from the source lag. Only plain integer offsets qualify. The
     // lower bound is still tested lazily at the original call site.
-    private static (int Lag,int Offset)? Retimed(InvocationExpressionSyntax read, Phase producer, Phase consumer)
+    private static (int Lag,int Offset)? Retimed(InvocationExpressionSyntax read, Phase producer, Phase consumer, int maximum = 2)
     {
         if (producer.Guard.Length > 0 && producer.Guard != consumer.Guard) return null;
         var time = read.ArgumentList.Arguments.Single().Expression;
@@ -172,7 +172,7 @@ internal sealed partial class ScheduledEmitter
         if (time is not IdentifierNameSyntax { Identifier.ValueText: "month" } ||
             producer.Tail < (long)consumer.Tail + offset) return null;
         long lag = (long)consumer.Delay - producer.Delay - offset;
-        return lag is >= 0 and <= 2 && producer.History >= lag ? ((int)lag,offset) : null;
+        return lag >= 0 && lag <= maximum && producer.History >= lag ? ((int)lag,offset) : null;
     }
 
     // Inline only a single return into a fresh scope with the same typed
@@ -282,6 +282,8 @@ internal sealed partial class ScheduledEmitter
     public object Append(StringBuilder source, Dictionary<string, MethodDeclarationSyntax> cells,
         (string Cell, long[] Arguments)[] roots, int continuous)
     {
+        if (pilotReplay && (!handover || !Wide))
+            throw new InvalidDataException("CS_PILOT_REPLAY requires CS_SCHEDULE=compact and CS_WIDE=1");
         if (!handover) return AppendChecked(source, cells, roots, continuous);
         var checkedCode = new StringBuilder();
         var plan = AppendChecked(checkedCode, cells, roots, continuous);
@@ -324,7 +326,9 @@ internal sealed partial class ScheduledEmitter
             private long CheckedLoop(int months,long horizon,Span<double> output,Span<long> diagnostics) {
             """);
         source.AppendLine(tick.ToFullString()).AppendLine(body[^1].ToFullString()).AppendLine("}");
+        if (pilotReplay) EmitPilotEntry(source,body.Take(body.Count - 2),continuous);
         EmitHotLoop(source, continuous);
+        if (pilotReplay) return new { schedule = plan, pilot = PilotDescription() };
         return plan;
     }
 
@@ -455,9 +459,9 @@ internal sealed partial class ScheduledEmitter
         var used = new SortedSet<string>(StringComparer.Ordinal);
         int tail = ordered.Max(p => p.Delay + p.Tail);
         int head = checked(ordered.Max(p => p.Delay) + (turbo ? 2 : 0));
-        bool split = wide && (tail > 0 || turbo);
+        bool split = pilotReplay || wide && (tail > 0 || turbo);
         const int partSize = 24;
-        bool partition = wide && ordered.Length > 120 &&
+        bool partition = !pilotReplay && wide && ordered.Length > 120 &&
             Environment.GetEnvironmentVariable("CS_PARTITION") is "1" or "24";
         var parts = new List<MonthPart>();
         var owners = new Dictionary<int,MonthPart>();
@@ -515,6 +519,7 @@ internal sealed partial class ScheduledEmitter
         foreach (var phase in ordered)
         {
             int id = phase.Id;
+            if (pilotReplay) pilotOffsets.Add(loops.Length);
             if (partition)
             {
                 if (owners.Count % partSize == 0) parts.Add(new MonthPart(loops.Length));
@@ -577,6 +582,13 @@ internal sealed partial class ScheduledEmitter
                 }
                 var producer = phasesById[int.Parse(before.GetAnnotations(FixedRead).Single().Data!)];
                 if (deferred.Contains(producer)) return after;
+                if (pilotReplay)
+                {
+                    if (Retimed(before,producer,phase,63) is not { } address) return after;
+                    remaining[producer.Id]--;
+                    retained[producer.Id]--;
+                    return PilotRead(producer,address).WithTriviaFrom(after);
+                }
                 if (wide && Retimed(before,producer,phase) is { } exact)
                 {
                     string value;
@@ -651,6 +663,13 @@ internal sealed partial class ScheduledEmitter
                 $"error{id}[activeMonth] = null;" : $"invalid{id}[activeMonth] = false;");
             string keys = string.Concat(phase.Keys.Select(key => $", {key}L"));
             string args = string.Concat(inputs.Keys.Select(key => $", hotValue{key}"));
+            if (pilotReplay)
+            {
+                lowered = lowered.WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword)
+                    .WithTrailingTrivia(SyntaxFactory.Space)));
+                lowered = lowered.AddParameterListParameters(SyntaxFactory.ParseParameterList("(ref PilotState __pilot)").Parameters.Single());
+                args = ", ref __pilot";
+            }
             foreach (var dep in inputs.Values)
                 lowered = lowered.AddParameterListParameters(SyntaxFactory.Parameter(SyntaxFactory.Identifier($"hotValue{dep.Id}"))
                     .WithType(dep.Method.ReturnType.WithoutTrivia().WithTrailingTrivia(SyntaxFactory.Space)));
@@ -671,14 +690,15 @@ internal sealed partial class ScheduledEmitter
                 {
                     string name = ((IdentifierNameSyntax)call.Expression).Identifier.ValueText;
                     used.Add(name);
+                    if (pilotReplay) return SyntaxFactory.ParseExpression($"__pilot.k_{name}").WithTriviaFrom(call);
                     return SyntaxFactory.IdentifierName($"policyConstant_{name}").WithTriviaFrom(call);
                 });
             }
             if (fast != null) lowered = fast.Rewrite(lowered);
-            if (!wide || protect || !(turbo && InlineBody(loops,lowered,phase,current,month,clockGuards) ||
+            if (pilotReplay || !wide || protect || !(turbo && InlineBody(loops,lowered,phase,current,month,clockGuards) ||
                 InlineReturn(loops,lowered,phase,current,month)))
             {
-                if (partition || straight || lowered.Span.Length < 480)
+                if (pilotReplay ? ordered.Length > 120 : partition || straight || lowered.Span.Length < 480)
                     bodies.AppendLine("[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
                 bodies.AppendLine(lowered.WithAttributeLists(default).WithIdentifier(SyntaxFactory.Identifier($"HotStep{id}")).ToFullString());
                 const string handler = "catch (Exception ex) when (ex is ArgumentException or IndexOutOfRangeException or ArithmeticException)";
@@ -686,7 +706,8 @@ internal sealed partial class ScheduledEmitter
                 {
                     // Leaf inputs have no phase arguments. Keep EH out of
                     // the large loop, deferring exactly the same exceptions.
-                    bodies.AppendLine($"private {type} Protected{id}(long month) {{ try {{ return HotStep{id}(month{keys}); }} {handler} {{ deferredFailure = ex; return default; }} }}");
+                    string stateArg = pilotReplay ? ", ref pilotState" : "";
+                    bodies.AppendLine($"private {type} Protected{id}(long month) {{ try {{ return HotStep{id}(month{keys}{stateArg}); }} {handler} {{ deferredFailure = ex; return default; }} }}");
                     loops.AppendLine($"{current} = Protected{id}({month});");
                 }
                 else
@@ -705,6 +726,7 @@ internal sealed partial class ScheduledEmitter
             // Later phases can still discover that this value only has local
             // consumers. Fill the storage decision after lowering every step.
             loops.AppendLine($"/* store {id} */").AppendLine("}");
+            if (pilotReplay) loops.AppendLine($"__pilot.c{id} = hotValue{id};");
         }
 
         int outputStart = loops.Length;
@@ -718,6 +740,8 @@ internal sealed partial class ScheduledEmitter
             int id = phase.Id;
             var writes = new StringBuilder();
             string month = $"(tick - {phase.Delay})";
+            if (pilotRings.TryGetValue(id,out var ring))
+                writes.AppendLine($"__pilot.r{id}[(int){month} & {ring-1}] = hotValue{id};");
             if (remaining[id] > 0)
                 writes.AppendLine($"{Slot(phase,month,"value")} = hotValue{id};");
             if (retained[id] > remaining[id])
@@ -742,6 +766,11 @@ internal sealed partial class ScheduledEmitter
             return text;
         }
         source.Append(storage).Append(bodies);
+        if (pilotReplay)
+        {
+            EmitPilotSchedule(source,continuous,loops,clockGuards,FillStores,constants,used,fast,deferred);
+            return;
+        }
         var aliases = new Dictionary<string,string>();
         var stateReset = new StringBuilder();
         if (partition)

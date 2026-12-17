@@ -74,6 +74,13 @@ if [[ ${POC7_CS_BENCHMARK:-0} == 1 ]]; then
         }'
     printf '%s' "$timing" > "$stage/Timing.cs"
     mv -- "$stage/Timing.cs" "$work/"
+    if [[ ${CS_PILOT_REPLAY:-0} == 1 ]]; then
+        timing=$(cat "$work/Program.cs" && printf '.')
+        timing=${timing%.}
+        replace_timing_anchor 'var run=clock.Elapsed.TotalSeconds-start;' 'var run=clock.Elapsed.TotalSeconds-start;
+                if(report!="full") Timing.VerifyPilot(image,book,mode,cols,values,ids);'
+        printf '%s' "$timing" > "$work/Program.cs"
+    fi
 fi
 if [[ ${POC7_HANDOVER:-1} == 1 ]]; then
     mv -- "$stage"/{GapR.cs,Toolkit.cs,Util.cs,handover.json} "$work/"

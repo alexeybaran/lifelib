@@ -136,8 +136,10 @@ def sources():
     yield unit('P',gpu+'backends/cpp/gen.py',(1,'E5'))
     yield unit('P',gpu+'backends/cpp/pyrt.h',(1,'E6'))
     yield unit('P',gpu+'backends/cpp/host/pilot.cpp',(1,'E7'),(153,'X'))
-    yield unit('C',p5+'cs/Compiler.cs',(1,'E8'),(55,'E1'),(75,'E2'),(80,'E3'),(118,'E4'),
-               ('bool inline = RecursiveHot.Enabled(','E3'),('if (RecursiveHot.Enabled(','E4'),
+    yield unit('C',p5+'cs/Compiler.cs',(1,'E8'),('public static Compiled Compile(','E1'),
+               ('foreach(var cast in method.','E2'),('var bind=clock.','E3'),
+               ('var rewritten=recursive','E4'),
+               ('bool pilot = Environment.GetEnvironmentVariable(','E3'),('if (pilot)','E4'),
                ('var emitter = new ScheduledEmitter(','E5'),('Directory.CreateDirectory(folder)','E8'))
     yield unit('C',p5+'cs/RecursiveEmitter.cs',(1,'E4'),('internal static bool SupportsToolkit(','E2'),
                ('public static void Append(','E4'),('bool handover = cache','E3'),
@@ -149,9 +151,14 @@ def sources():
                ('VerifyDomainMethod(method, domain.Clock)','E3'),('private static string Slot(','E5'),
                ('private bool ExcludesOrdinaryMonth(','E3'),('private SemanticModel Semantic =>','E1'))
     yield unit('C',p5+'cs/Runtime.cs',(1,'E1'),(22,'E4'),('protected static long Exact','E6'),('public struct Slot<','E4'))
-    yield unit('C',p5+'cs/Timing.cs',(1,'I'),(10,'X'),(18,'E7'),(23,'X'),(26,'E8'),(30,'E6'),
+    yield unit('C',p5+'cs/Timing.cs',(1,'I'),('public sealed partial class InputBook','E6'),
+               ('static class Timing','X'),('public static int Run(','E7'),('string name=label switch','X'),
+               ('string? cache = Environment','E8'),('using var contract=JsonDocument','E6'),
                ('var workers=Enumerable.Range','E7'),('var warmup_s=Pass()','X'),
-               ('if(!sums[0].All','E7'),('var packed=MemoryMarshal','I'),('Console.WriteLine(Json(new{handover','X'))
+               ('if(!sums[0].All','E7'),('var packed=MemoryMarshal.AsBytes(sums','I'),
+               ('Console.WriteLine(Json(new{handover','X'),('delegate long Accumulate','E7'),
+               ('internal static void VerifyPilot(','E8'),('static int Replay(','E7'),('void CheckWorkers()','X'),
+               ('var packed=MemoryMarshal.AsBytes(result','I'),('Console.WriteLine(Json(new{driver=','X'))
     yield unit('C',p5+'cs/Program.cs',(1,'I'),('if(cases is ["--source",','E8'),
                ('if(cases.FirstOrDefault()=="timing")','I'),('var revision=','E6'),
                ('foreach(string mode in modes)','E8'),('var book=Data(width)','E7'))
@@ -163,7 +170,9 @@ def sources():
                ('function emit_step_body(','E5'),('function temporal_schedule(','E3'),
                ('function slot_index(','E5'),('function key_guards(','E3'),
                ('@inline scheduled_power(','E6'),('function cache_powers!(','E5'),
-               ('function leading_guard(','E3'),('function compact_steps!(','E5'),
+               ('function leading_guard(','E3'),('@inline replay_pow(x,y)','E6'),
+               ('function replay_formula(','E2'),('function replay_constants!','E3'),
+               ('push!(code.args, :(@inline function $helper','E5'),
                ('function scheduled_report(','E3'),('defs = copy(m.DEFINITIONS)','E1'),
                ('graph = Dict{Instance,Vector{RelativeEdge}}','E3'),('function helper(name)','E1'),
                ('function pure(name)','E3'),('prior, problem = gensym(','E5'),

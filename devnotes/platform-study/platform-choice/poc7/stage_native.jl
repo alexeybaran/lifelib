@@ -78,6 +78,8 @@ function stage_main(body)
     return "const POC7_HANDOVER = true\n" * body
 end
 
+enabled("REPLAY") && include("stage_replay.jl")
+
 function stage_native(dest)
     revision = toolkit_revision()
     path = "pilot/julia/src/Cells.jl"
@@ -88,6 +90,7 @@ function stage_native(dest)
     main = joinpath(dest, "main.jl")
     injected = replace_once(read(cells, String), "# POC7_PILOT_CELLS", source)
     body = stage_main(read(main, String))
+    enabled("REPLAY") && (body = replay_main(body, revision, kit))
 
     # Preserve the manifest's field order, indentation and final newline.
     digest = bytes2hex(sha256(source))

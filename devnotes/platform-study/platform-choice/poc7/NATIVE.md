@@ -1,5 +1,7 @@
 # Standalone C# and Julia workers
 
+Set `POC7_REPLAY=1` for the [native handover generators and drivers](PILOT-REPLAY.md). Use a separate RUN for this profile.
+
 From this directory, set RUN to an empty writable scratch path and KIT to the pinned toolkit checkout. Use Bash, Git, jq, coreutils, sed, grep and the appropriate .NET 10 SDK or Julia 1.13.4. The restricted launch path includes one language runtime. It does not expose a Python interpreter. The separate evaluation suite uses Python for cross-platform comparison and the modelx candidate.
 
 ```bash

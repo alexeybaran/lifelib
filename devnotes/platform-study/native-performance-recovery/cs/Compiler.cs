@@ -123,7 +123,8 @@ public static class Compiler
         object plan;
         if (recursive)
         {
-            bool inline = RecursiveHot.Enabled(cache) && Environment.GetEnvironmentVariable("CS_INLINE_SAFE") == "1";
+            bool pilot = Environment.GetEnvironmentVariable("CS_PILOT_REPLAY") == "1";
+            bool inline = !pilot && RecursiveHot.Enabled(cache) && Environment.GetEnvironmentVariable("CS_INLINE_SAFE") == "1";
             bool wide = inline && Environment.GetEnvironmentVariable("CS_WIDE") == "1";
             bool turbo = wide && Environment.GetEnvironmentVariable("CS_TURBO") == "1";
             var safe = inline ? RecursiveInline.Prove(model, cells.Values, wide, turbo) : null;
@@ -145,10 +146,19 @@ public static class Compiler
                     direct!.Add(m);
                 }
             }
-            if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout, safe, direct, turbo);
-            foreach(var (label,m) in cells)
-                RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache,
-                    sizes.GetValueOrDefault(m)==1, safe?.Contains(m)==true, direct?.Contains(m)==true);
+            if (pilot)
+            {
+                if (cache!="dense") throw new InvalidDataException("Pilot replay requires the tuned cache");
+                gen.Replace("class Projection {","class Projection : Pilot.Runtime.IItem {");
+                RecursivePilot.Emit(gen,model,cells,layout,roots.Take(count).ToArray(),instrument);
+            }
+            else
+            {
+                if (RecursiveHot.Enabled(cache)) rewritten = RecursiveHot.Prepare(ast, model, cells, sizes, gen, layout, safe, direct, turbo);
+                foreach(var (label,m) in cells)
+                    RecursiveEmitter.Append(gen, m, label, book.Months, layout, instrument, cache,
+                        sizes.GetValueOrDefault(m)==1, safe?.Contains(m)==true, direct?.Contains(m)==true);
+            }
             gen.AppendLine("""
                 public override long Run(int months,Span<double> output,Span<long> diagnostics)
                 {

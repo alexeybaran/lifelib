@@ -1,5 +1,7 @@
 # PoC 7 development trial
 
+See [native handover replay](PILOT-REPLAY.md) for the Roslyn and Julia generators and matched comparison commands.
+
 The current standalone workers read source CSVs for MYGA, VA and ULSG. See [results](CSV-RESULTS.md) and [CSV paths and report replay](NATIVE.md#direct-csv-input) for all four execution paths and the separate compiled modelx check. Historical diagnostic ratios predate this change.
 
 For the Python-free C# and Julia implementations, see [native builds and checks](NATIVE.md). Run `./replay.sh standalone` with C or J and the desired command. The broader research harness below includes the Python candidate and independent scoring.

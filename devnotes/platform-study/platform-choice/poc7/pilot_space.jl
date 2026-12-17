@@ -32,6 +32,23 @@ end
 SpacePowerBank(n::Int) = SpacePowerBank(fill((NaN,NaN,false,NaN),n))
 
 space_wide() = isdefined(@__MODULE__, :POC7_WIDE) && getfield(@__MODULE__, :POC7_WIDE) === true
+space_replay() = isdefined(@__MODULE__, :POC7_REPLAY) && getfield(@__MODULE__, :POC7_REPLAY) === true
+
+# Use the toolkit's native numerical helpers for the same operations in
+# the effective Cell declarations. Keep helper arguments, quoted code and
+# the original revision tree intact. No per-site power cache in replay.
+function replay_math!(expr)
+    expr isa Expr && !(expr.head in (:inert, :quote)) || return expr
+    foreach(replay_math!, expr.args)
+    if Meta.isexpr(expr, :call, 3)
+        if expr.args[1] === :^
+            expr.args[1] = GlobalRef(NativeCells.Cells, :pypow)
+        elseif expr.args[1] === :modelround
+            expr.args[1] = GlobalRef(NativeCells.Cells, :pyround)
+        end
+    end
+    return expr
+end
 
 # Only capture immutable scalar references in a single typed method. A
 # closure over another helper, Cell or shadowed name stays on PilotPool.
@@ -225,7 +242,8 @@ function space_declarations(m, refs, columns)
         x isa Expr && return any(external,x.args)
         false
     end
-    wide = space_wide()
+    replay = space_replay()
+    wide = space_wide() || replay
     captures = Dict{Symbol,Vector{Symbol}}()
     if any(h -> external(h.args[2]), helpers)
         wide || return nothing
@@ -249,15 +267,18 @@ function space_declarations(m, refs, columns)
     counts = Dict(:powers=>0)
     # cache_powers! targets a binding named p. Do not shadow source names.
     reserved(x) = x === :p || x === :scheduled_power || (x isa Expr && any(reserved,x.args))
-    if wide && (any(reserved,context) || any(c -> :p in c.keys || reserved(c.body),values(defs)))
+    if wide && !replay && (any(reserved,context) || any(c -> :p in c.keys || reserved(c.body),values(defs)))
         return nothing
     end
     split = Dict{Tuple{Symbol,Int},Symbol}()
-    if space_turbo()
+    if space_turbo() && !replay
         any(c -> oversized(c.body) || early_read(c.body,defs),values(defs)) && return nothing
         defs,split = split_selectors(defs,refs,columns,context)
     end
-    for c in sort!(collect(values(defs)); by=c->c.name)
+    # PilotCore gives each declared Cell one cache in declaration order.
+    # Preserve keyed calls, including forwarded selectors, as Cache2/Cache3.
+    order(c) = replay ? (c.location.file === Symbol("revision.jl"), c.location.line, c.name) : c.name
+    for c in sort!(collect(values(defs)); by=order)
         length(c.keys) <= 3 && !oversized(c.body) || return nothing
         args = [:($k::Int) for k in c.keys]
         body = c.body
@@ -265,9 +286,7 @@ function space_declarations(m, refs, columns)
             early_read(body,defs) && return nothing
             body = deepcopy(body)
             isempty(captures) || space_bind!(body,captures)
-            # Same native ^ semantics, type tags and signed-zero keys as the
-            # scheduled worker. Literal exponents stay on Julia literal_pow.
-            body = cache_powers!(body,counts)
+            body = replay ? replay_math!(body) : cache_powers!(body,counts)
         end
         push!(decls.args, :(@cell function $(c.name)($(args...))::$(c.result)
             $body
@@ -280,7 +299,10 @@ function space_declarations(m, refs, columns)
 end
 
 function space_report(m, continuous, discrete, data, refs, months)
-    fallback(reason) = checked_space_fallback(m,continuous,discrete,data,refs,months,reason)
+    function fallback(reason)
+        space_replay() && error("PilotCore replay unavailable: $reason")
+        return checked_space_fallback(m,continuous,discrete,data,refs,months,reason)
+    end
     0 <= months < 4096 || return fallback("horizon")
     declarations = space_declarations(m, refs, vcat(continuous,discrete))
     isnothing(declarations) && return fallback("key or helper context")
@@ -295,7 +317,12 @@ function space_report(m, continuous, discrete, data, refs, months)
         return fallback(sprint(showerror, ex))
     end
     cells = NativeCells.Cells
-    cells.INLINE_LIMIT[] = 2
+    if space_replay()
+        cells.INLINE_LIMIT[] = 0
+        cells.SHARE[] && error("PilotCore replay requires per-item caches")
+    else
+        cells.INLINE_LIMIT[] = 2
+    end
     Core.eval(m, :(const Cells = $cells))
     Core.eval(m, :(const slot! = $space_slot!))
     Core.eval(m, :(using .Cells))

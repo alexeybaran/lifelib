@@ -4,37 +4,37 @@
 | Measure | Python → C++ | C# | Julia |
 |---|---:|---:|---:|
 | Reviewed obligations | 11 | 14 | 14 |
-| Engine E | 7,423 | 3,493 | 3,570 |
-| Compiler within E | 2,829 | 1,730 | 2,209 |
-| Runtime and integration within E | 4,594 | 1,763 | 1,361 |
-| Engine occupied lines | 7,589 | 4,391 | 4,180 |
-| Engine syntax tokens | 88,205 | 49,929 | 44,651 |
-| Source and binding | 572 | 62 | 391 |
-| Types and semantics | 477 | 138 | 86 |
-| Planning | 697 | 595 | 663 |
-| Recursion | 226 | 602 | 584 |
-| Scheduling and loops | 987 | 585 | 861 |
-| Numeric and data | 3,560 | 903 | 437 |
-| Portfolio | 382 | 100 | 75 |
-| Integrity | 522 | 508 | 473 |
-| Boilerplate A | 0 | 914 | 379 |
-| Support I | 627 | 325 | 278 |
-| E + A + I | 8,050 | 4,732 | 4,227 |
+| Engine E | 7,423 | 3,989 | 4,085 |
+| Compiler within E | 2,829 | 2,110 | 2,400 |
+| Runtime and integration within E | 4,594 | 1,879 | 1,685 |
+| Engine occupied lines | 7,589 | 5,028 | 4,808 |
+| Engine syntax tokens | 88,205 | 56,446 | 51,016 |
+| Source and binding | 572 | 62 | 402 |
+| Types and semantics | 477 | 142 | 140 |
+| Planning | 697 | 709 | 694 |
+| Recursion | 226 | 734 | 588 |
+| Scheduling and loops | 987 | 715 | 952 |
+| Numeric and data | 3,560 | 930 | 617 |
+| Portfolio | 382 | 150 | 166 |
+| Integrity | 522 | 547 | 526 |
+| Boilerplate A | 0 | 914 | 382 |
+| Support I | 627 | 328 | 278 |
+| E + A + I | 8,050 | 5,231 | 4,745 |
 | Models M | 2,209 | 2,396 | 2,355 |
-| Including M | 10,259 | 7,128 | 6,582 |
-| Experiments in these sources | 2,253 | 1,612 | 1,408 |
-| MYGA M / A | 584 / 0 | 655 / 266 | 643 / 118 |
-| VA M / A | 1,078 / 0 | 1,127 / 379 | 1,105 / 154 |
-| ULSG M / A | 547 / 0 | 614 / 269 | 607 / 107 |
+| Including M | 10,259 | 7,627 | 7,100 |
+| Experiments and unstaged source | 2,264 | 1,801 | 4,288 |
+| MYGA M / A | 584 / 0 | 655 / 266 | 643 / 119 |
+| VA M / A | 1,078 / 0 | 1,127 / 379 | 1,105 / 155 |
+| ULSG M / A | 547 / 0 | 614 / 269 | 607 / 108 |
 
 Line counts are normalized unless labelled occupied. Tokens and obligations are separate counts. These figures cover the inventoried sources. They cannot establish production E.
 
 | Route | Joint E | E + A + I | Including M |
 |---|---:|---:|---:|
-| PC | 10,810 | 12,614 | 17,219 |
-| PJ | 10,887 | 12,109 | 16,673 |
-| CJ | 6,947 | 8,746 | 13,497 |
-| PCJ | 14,264 | 16,628 | 23,588 |
+| PC | 11,306 | 13,113 | 17,718 |
+| PJ | 11,402 | 12,627 | 17,191 |
+| CJ | 7,956 | 9,761 | 14,512 |
+| PCJ | 15,273 | 17,643 | 24,603 |
 
 ### Earlier development snapshot at 98257f2d
 
@@ -45,7 +45,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 1,127 | 760 |
 | E + A + I | 3,700 | 3,415 | 2,703 |
 | Including M | 5,909 | 5,811 | 5,058 |
-| Change in measured E | +4,129 | +1,128 | +1,263 |
+| Change in measured E | +4,129 | +1,624 | +1,778 |
 
 ### Earlier development snapshot at a7aebbb3
 
@@ -56,7 +56,7 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 1,111 | 717 |
 | E + A + I | 3,700 | 3,109 | 2,500 |
 | Including M | 5,909 | 5,505 | 4,855 |
-| Change in measured E | +4,129 | +1,430 | +1,466 |
+| Change in measured E | +4,129 | +1,926 | +1,981 |
 
 ### Earlier development snapshot at 7ac929bd
 
@@ -67,23 +67,31 @@ Line counts are normalized unless labelled occupied. Tokens and obligations are 
 | Runtime | 934 | 443 | 373 |
 | E + A + I | 3,700 | 2,080 | 1,506 |
 | Including M | 5,909 | 4,476 | 3,861 |
-| Change in measured E | +4,129 | +2,388 | +2,449 |
+| Change in measured E | +4,129 | +2,884 | +2,964 |
 
 Changes combine new code and changes in coverage. None counts as a verified saving.
 
 ### Staged handover source included above
 
-| Staged name | Route | E | I | X | Pinned source |
-|---|---|---:|---:|---:|---|
-| Toolkit.cs | C | 342 | 0 | 14 | kit/pilot/dotnet/src/Runtime/Runtime.cs @ cac62ffa |
-| Util.cs | C | 38 | 22 | 41 | kit/pilot/dotnet/src/Runtime/Util.cs @ cac62ffa |
-| GapR.cs | C | 191 | 0 | 0 | gpu-pilot/backends/dotnet/src/R.cs @ 0925d0bc |
-| Cells.jl | J | 551 | 0 | 7 | kit/pilot/julia/src/Cells.jl @ cac62ffa |
+The replay driver retains the projection routines, policy selector and one policy field declaration per model. X includes unstaged sections of their pinned files.
+
+| Staged name | Route | E | A | I | X | Pinned source |
+|---|---|---:|---:|---:|---:|---|
+| Toolkit.cs | C | 342 | 0 | 0 | 14 | kit/pilot/dotnet/src/Runtime/Runtime.cs @ cac62ffa |
+| Util.cs | C | 38 | 0 | 22 | 41 | kit/pilot/dotnet/src/Runtime/Util.cs @ cac62ffa |
+| GapR.cs | C | 191 | 0 | 0 | 0 | gpu-pilot/backends/dotnet/src/R.cs @ 0925d0bc |
+| Cells.jl | J | 551 | 0 | 0 | 7 | kit/pilot/julia/src/Cells.jl @ cac62ffa |
+| proj_driver.jl | J | 44 | 0 | 0 | 45 | kit/pilot/julia/src/proj_driver.jl @ cac62ffa |
+| ModelIO.jl | J | 9 | 0 | 0 | 51 | kit/pilot/julia/src/ModelIO.jl @ cac62ffa |
+| runtime.jl | J | 125 | 0 | 0 | 0 | gpu-pilot/backends/julia/src/runtime.jl @ 0925d0bc |
+| myga.jl | J | 0 | 1 | 0 | 686 | kit/pilot/julia/model/myga.jl @ cac62ffa |
+| va.jl | J | 0 | 1 | 0 | 1155 | kit/pilot/julia/model/va.jl @ cac62ffa |
+| unseen.jl | J | 0 | 1 | 0 | 620 | kit/pilot/julia/model/unseen.jl @ cac62ffa |
 
 | Unsettled files | P | C | J |
 |---|---:|---:|---:|
 | Fork and cache specifications | 0 to 47,748 | — | — |
-| Historical release dependencies | — | — | 0 to 284 |
+| Historical release dependencies | — | — | 0 to 59 |
 
 Ranges are physical lines of the listed disputed files only. A dash means no files in that inventory. Neither range bounds the full solution.
 <!-- cost-end -->

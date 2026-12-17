@@ -10,7 +10,7 @@ import tempfile
 from unittest.mock import patch
 
 import handover
-from cost_handover import verify_staging,IMPORTS,canonical
+from cost_handover import verify_staging,IMPORTS,ORACLE_IMPORTS,canonical
 
 import ledger
 from cost_tables import summary,phase,digest,origin_path
@@ -49,6 +49,8 @@ class Scope(unittest.TestCase):
         self.assertEqual(phase('jl/loop.jl','E5',433),'compiler')
         self.assertEqual(phase('jl/loop.jl','E5',457),'compiler')
         self.assertEqual(phase('kit/pilot/julia/src/Cells.jl','E4',482),'compiler')
+        self.assertEqual(phase('cs/RecursivePilot.cs','E4',80),'compiler')
+        self.assertEqual(phase('cs/PilotSchedule.cs','E5',91),'compiler')
         self.assertEqual(phase('cs/HandoverSchedule.cs','E5',145),'compiler')
         self.assertEqual(phase('poc7/stage_native.jl','E4',47),'compiler')
         self.assertEqual(phase('poc7/stage_native.jl','E5',60),'compiler')
@@ -100,7 +102,7 @@ class Scope(unittest.TestCase):
                 return verify_staging(ledger.STUDY,Path(work),compact,**options)
         copies=stage()
         self.assertEqual(copies,stage(compact=True))
-        self.assertEqual(set(copies),{canonical(spec) for _,spec,_ in IMPORTS.values()})
+        self.assertEqual(set(copies),{canonical(spec) for _,spec,_ in ORACLE_IMPORTS.values()})
         self.assertEqual(len(copies),4)
         for mode in ('cpu','recursive'):
             for options in (dict(memo=True),dict(wide=True),dict(wide=True,turbo=True),
@@ -132,6 +134,18 @@ class Scope(unittest.TestCase):
                 (path/'Unclassified.cs').write_text('class Extra {}')
         with patch.object(handover,'stage',inject), self.assertRaisesRegex(ValueError,'unexpected staged files'):
             stage()
+
+    def test_native_replay(self):
+        here=Path(__file__).resolve().parent
+        stage=(here/'stage_replay.jl').read_text()
+        self.assertIn('enabled("REPLAY") && include("stage_replay.jl")',(here/'stage_native.jl').read_text())
+        self.assertIn('replay_main(body, revision, kit)',(here/'stage_native.jl').read_text())
+        runtime=IMPORTS['runtime.jl'][1]
+        for marker in (runtime[1],runtime[2],hashlib.sha256(handover.source(*runtime)).hexdigest(),
+                       'pilot/julia/src/proj_driver.jl','pilot/julia/src/ModelIO.jl',
+                       '# a quantity =','Inputs of a book:','function select_policies',
+                       'pilot/julia/model/$task.jl','const POLICY_FIELDS =','local_source("replay_driver.jl")'):
+            self.assertIn(marker,stage)
 
     def test_reuse_registry(self):
         here=Path(__file__).resolve().parent
@@ -186,8 +200,13 @@ class Scope(unittest.TestCase):
         self.assertEqual({r['origin'] for r in imports},{canonical(spec) for _,spec,_ in IMPORTS.values()})
         with (root/'cost_dependencies.csv').open() as stream:
             charged=[r for r in csv.DictReader(stream) if r['status']=='charged at origin']
-        self.assertEqual(len(charged),4)
+        self.assertEqual(len(charged),len(IMPORTS))
         self.assertEqual({r['sha256'] for r in charged},{r['sha256'] for r in imports})
+        for name,role,first,last in [('proj_driver.jl','E7',12,72),('ModelIO.jl','E6',78,89),
+                                      ('myga.jl','A',127,127),('va.jl','A',166,166),('unseen.jl','A',118,118)]:
+            active=[(r['component'],r['first'],r['last']) for r in imports
+                    if r['origin'].endswith('/'+name) and r['component']!='X']
+            self.assertEqual(active,[(role,first,last)],name)
         for oracle in ('handover.py','cs_gap_emit.py'):
             self.assertEqual({r['component'] for r in rows if r['origin'].endswith('/'+oracle)},{'X'})
         for name,route in [('RecursiveHot.cs','C'),('RecursiveInline.cs','C'),('pilot_space.jl','J'),
@@ -201,6 +220,8 @@ class Scope(unittest.TestCase):
         for name,marker,role,route in [
             ('RecursiveInline.cs','bool Known(IOperation','E2','C'),
             ('RecursiveInline.cs','if (opaque.Contains(m)','E3','C'),
+            ('PilotSchedule.cs','private void EmitPilotSchedule(','E5','C'),
+            ('RecursivePilot.cs','private static void EmitCell(','E4','C'),
             ('Compiler.cs','var safe = inline ? RecursiveInline.Prove(','E3','C'),
             ('RecursiveEmitter.cs','private static void AppendDirect(','E4','C'),
             ('HandoverSchedule.cs','private static (int Lag,int Offset)? Retimed(','E3','C'),
@@ -212,6 +233,13 @@ class Scope(unittest.TestCase):
             ('p_experiment.py','def transpose(','E7','P'),
             ('loops.py','wide=p_wide.cpp_stage(','I','P'),
             ('pilot_space.jl','function space_captures!','E1','J'),
+            ('pilot_space.jl','function replay_math!','E2','J'),
+            ('stage_replay.jl','loop_pin =','E8','J'),
+            ('replay_driver.jl','function replay_loop(','E7','J'),
+            ('native_run.sh','export CS_PILOT_REPLAY=','E8','C'),
+            ('Timing.cs','internal InputBook ForPilot(','E6','C'),
+            ('Timing.cs','static int Replay(','E7','C'),
+            ('loop.jl','function replay_formula(','E2','J'),
             ('pilot_space.jl','function early_read(','E3','J'),
             ('pilot_space.jl','cells.INLINE_LIMIT[] = 2','E4','J'),
             ('loop.jl','resume, save = nothing','E5','J'),
@@ -251,7 +279,7 @@ class Scope(unittest.TestCase):
             ('HandoverSchedule.cs','private bool CanMarkInputFailure(','E2','C'),
             ('HandoverSchedule.cs','bool finite = turbo','E5','C'),
             ('HandoverSchedule.cs','private sealed class MonthPart(','E3','C'),
-            ('HandoverSchedule.cs','bool partition = wide','E3','C'),
+            ('HandoverSchedule.cs','bool partition = ','E3','C'),
             ('HandoverSchedule.cs','owners[producer].Exports.Add(','E3','C'),
             ('HandoverSchedule.cs','void EmitParts(bool interior)','E5','C'),
             ('ScheduledEmitter.cs','if (handover && Environment.GetEnvironmentVariable("CS_PREFIX")','E3','C'),

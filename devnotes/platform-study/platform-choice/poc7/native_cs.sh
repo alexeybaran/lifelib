@@ -37,6 +37,9 @@ RUN=$(realpath -m "${RUN:?set RUN to native scratch}")
 KIT=$(realpath "${KIT:?set KIT to the toolkit checkout}")
 export RUN KIT POC7_HANDOVER=1 POC7_CS_BENCHMARK=1 POC7_NATIVE_DIR=$here
 export POC4_BOOKS="$(realpath -m "${POC4_BOOKS:-$RUN/books}")" POC5_OUT="$RUN/native-cs"
+if [[ ${CS_PILOT_REPLAY:-0} == 1 ]]; then
+    export POC5_OUT="$RUN/native-cs-pilot"
+fi
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 UseSharedCompilation=false
 edit=${CS_EDIT:-}
 custom_book=${P7_BOOK:-${CS_BOOK:-}}
@@ -151,6 +154,14 @@ if [[ $action != verify ]]; then
 fi
 export CS_REPORT=$report
 if [[ ${POC7_ACTIVE_VECTOR:-0} == 1 ]]; then export CS_REDUCTION=active-vector; fi
+if [[ ${CS_PILOT_REPLAY:-0} == 1 ]]; then
+    export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_TieredCompilation=1 DOTNET_TieredPGO=1
+    if [[ $mode == cpu ]]; then
+        export DOTNET_gcServer=0 DOTNET_TC_QuickJitForLoops=0 CS_REDUCTION=month-major
+    else
+        export DOTNET_gcServer=1 DOTNET_TC_QuickJitForLoops=1 CS_REDUCTION=quantity-major
+    fi
+fi
 variant=$name$suffix
 if [[ $CS_CACHE != dense ]]; then variant+=-$CS_CACHE; fi
 artifact="$root/artifacts/$mode/$variant"
@@ -165,6 +176,10 @@ fingerprint() {
             sha256sum books/"$product"/data/*.bin
         fi
         sha256sum "$driver/bin/Trial.dll" "$artifact"/{Policy.dll,identity.json,contract.json}
+        if [[ ${CS_PILOT_REPLAY:-0} == 1 ]]; then
+            printf 'pilot-jit=%s/%s/%s/%s/%s\n' "$DOTNET_gcServer" "$DOTNET_TC_QuickJitForLoops" \
+                "$DOTNET_TieredCompilation" "$DOTNET_TieredPGO" "$DOTNET_SYSTEM_GLOBALIZATION_INVARIANT"
+        fi
         for key in "${!CS_@}"; do
             if [[ $key != CS_BOOK && $key != CS_ASSUMPTION ]]; then printf '%s=%q\n' "$key" "${!key}"; fi
         done
@@ -185,6 +200,10 @@ if [[ $action == timing ]]; then
     if [[ $format == csv ]]; then sha256sum --quiet -c "$data/csv.sha256"; fi
     check_hash "$totals" "$(jq -er 'select((.runs_s|length)==3) | .output' "$data/result")"
     check_hash "$artifact/Policy.dll" "$(jq -er .image "$data/result")"
+    if [[ ${CS_PILOT_REPLAY:-0} == 1 ]]; then
+        jq -e --arg layout "$CS_REDUCTION" --arg server "$DOTNET_gcServer" \
+            '.driver=="pilot-replay" and .reduction==$layout and .server_gc==($server=="1")' "$data/result" >/dev/null
+    fi
     cp "$data/result" "$totals.json"
     exit 0
 fi
@@ -195,6 +214,9 @@ rm -f -- "$stamp"
 tail -1 "$data/log" > "$data/receipt.json"
 check_hash "$source_file" "$(jq -er .source "$data/receipt.json")"
 check_hash "$artifact/Policy.dll" "$(jq -er .image "$data/receipt.json")"
+if [[ ${CS_PILOT_REPLAY:-0} == 1 && $mode == cpu && $action == verify-bench ]]; then
+    jq -e '.handover.fallbacks==0 and .handover.runs>0' "$data/receipt.json" >/dev/null
+fi
 for field in ids values flags discrete; do
     file="$root/$mode/$key$suffix/$field.bin"
     check_hash "$file" "$(jq -er ".$field" "$data/receipt.json")"

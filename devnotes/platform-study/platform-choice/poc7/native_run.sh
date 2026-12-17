@@ -38,6 +38,13 @@ if [[ $route == J ]]; then
 fi
 export CS_HANDOVER=1 CS_SCHEDULE=compact CS_HANDOVER_HOT=1 CS_INLINE_SAFE=1 CS_WIDE=1
 export CS_TURBO=1 CS_VA22=1 CS_PARTITION=24 CS_PREFIX=1 CS_FAST=1 CS_MEMO_ROWS=1 POC7_ACTIVE_VECTOR=1
+if [[ ${POC7_REPLAY:-0} == 1 ]]; then
+    if [[ $route == C ]]; then
+        export CS_PILOT_REPLAY=1
+    elif [[ ${3:-} == recursive ]]; then
+        unset POC7_VA22 POC7_FLUSH POC7_INTERIOR POC7_RANGE POC7_DENSE
+    fi
+fi
 source "$here/runtime.sh"
 if [[ ${1:-} == resident ]]; then
     shift
@@ -46,6 +53,7 @@ if [[ ${1:-} == resident ]]; then
     else
         entry=../cs/resident.sh
         export POC7_RESIDENT_DRIVER=$RUN/native-cs/cs/driver
+        if [[ ${CS_PILOT_REPLAY:-0} == 1 ]]; then export POC7_RESIDENT_DRIVER=$RUN/native-cs-pilot/cs/driver; fi
         if [[ -z ${POC7_CSV_ROOT:-} && ! -e $POC7_RESIDENT_DRIVER/native.sha256 ]]; then
             bash "$here/native_cs.sh" build-driver >&2
         fi

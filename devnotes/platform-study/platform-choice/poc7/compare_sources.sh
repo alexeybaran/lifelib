@@ -25,6 +25,7 @@ for name in myga-base base-2 ulsg-base; do
     esac
     stock=$root/portfolio/$name
     c=$reports/native-cs/$name
+    if [[ ${POC7_REPLAY:-0} == 1 ]]; then c=$reports/native-cs-pilot/$name; fi
     j=$reports/julia/$name
     emit C recursive "$stock/dotnet/recursive/controls/recursive-source/pilot/dotnet/src/Models/$class/${class}Tuned.g.cs" \
         "$c/recursive/artifacts/recursive/$variant-benchmark/Generated.cs"

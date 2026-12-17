@@ -185,12 +185,12 @@ def modify(cs,variant):
     timing=cs/'Timing.cs'
     # Capture settings in the child that ran the workload. Keep disassembly
     # and dynamic counters out of the elapsed-time comparisons.
-    change(timing,'server_gc=System.Runtime.GCSettings.IsServerGC,','''server_gc=System.Runtime.GCSettings.IsServerGC,
+    change(timing,'server_gc=System.Runtime.GCSettings.IsServerGC,short_reduction=shortReduction,','''server_gc=System.Runtime.GCSettings.IsServerGC,
             settings=new[]{"DOTNET_gcServer","DOTNET_TieredCompilation","DOTNET_TieredPGO",
                          "DOTNET_TC_QuickJitForLoops","CS_GAP_VARIANT","DOTNET_JitDisasm","DOTNET_JitStdOutFile"}
                          .ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k)),
             vector_width=System.Numerics.Vector<double>.Count,
-            vector_accelerated=System.Numerics.Vector.IsHardwareAccelerated,''')
+            vector_accelerated=System.Numerics.Vector.IsHardwareAccelerated,short_reduction=shortReduction,''')
     if variant=='short':
         change(timing,'Environment.GetEnvironmentVariable("CS_REDUCTION")=="short"','true')
     if variant=='vector':

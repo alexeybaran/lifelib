@@ -41,6 +41,7 @@ def csv_sources(study):
     p='platform-choice/poc7/'
     def unit(route,file,*ranges):
         return route,file,(study/file).read_text(),ranges,''
+    yield unit('CJ',p+'compare_sources.sh',(1,'X'))
     yield unit('PCJ',p+'csv_audit.py',(1,'X'))
     yield unit("PCJ",p+"csv_compare.py",(1,"X"))
     yield unit("PCJ",p+"csv_trace.sh",(1,"X"))
@@ -128,6 +129,14 @@ def dependencies(study,dest):
                      'included as '+included[name] if name in included else 'trace loaded runtime before retaining'))
     if len({r[3] for r in rows})!=8:
         raise ValueError('missing or duplicate historical runtime')
+    # Replay additionally pins the GPU backend runtime and three policy
+    # declarations outside the historical runtime inventory.
+    historical={r[3] for r in rows}
+    for stage,(route,(repo,pin,name),_) in IMPORTS.items():
+        if name not in historical:
+            data=git(repo or Path(os.environ['KIT']),'show',pin+':'+name)
+            rows.append((route,'lifelib' if repo else 'kit',pin,name,hashlib.sha256(data).hexdigest(),
+                         len(data),len(data.splitlines()),'charged at origin','included as '+stage))
     # Never infer public-package ownership from the name of a project fork.
     # Use immutable blobs from the isolated setup, ignoring editable build outputs.
     for name,pin in PINS.items():
