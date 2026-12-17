@@ -105,7 +105,7 @@ def deployment_sources(study):
                ('exec bash "$here/native_run.sh"','I','CJ'),('cd "$here/../../../.."','X'))
     yield unit('CJ',p+'native_run.sh',(1,'I'),('export POC7_CSV_ROOT=','E6'),
                ('mkdir -p "$RUN"','I'),('C) sdk=','I','C'),('J) sdk=','I','J'),
-               ('*) echo','I'),('export POC7_HANDOVER=','E8'),
+               ("*) echo 'Expected C or J'",'I'),('export POC7_HANDOVER=','E8'),
                ('export POC7_PILOT_SPACE=','E8','J'),('export CS_HANDOVER=','E8','C'),
                ('source "$here/runtime.sh"','I'),('entry=native_resident.sh','I','J'),
                ('entry=../cs/resident.sh','I','C'),('export POC7_RESIDENT_DRIVER=','E8','C'),

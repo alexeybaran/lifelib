@@ -92,3 +92,21 @@ Each script copies the MYGA tables to temporary scratch, changes the first
 premium to 100000.125, checks both the initial and memoized query and then
 removes the SEC policy table. Both workers must refuse the missing input.
 The tests leave the original product directory untouched.
+
+## Julia layout comparison
+
+Use `POC7_JULIA_PROFILE=handover` for a separate experiment that retains the
+compact schedule and its checked tail, skips dense-key specialization, and
+writes worker totals in column-major order. Recursive timing partitions cyclic
+policy indices by worker stride as in the Julia control. The default profile
+is `dense`. Use a separate report folder to keep both artifacts.
+
+```bash
+experiment="$RUN/layout"
+RUN="$experiment" POC7_JULIA_PROFILE=handover ./replay.sh csv-check J ulsg-base cpu
+python csv_compare.py run J ulsg-base cpu 4 --julia-profile handover \
+    --reports "$experiment/csv-reports" --order HF
+```
+
+A profile change requires new verification. The timing worker checks its
+staged inputs and generated artifact against the selected report directory.

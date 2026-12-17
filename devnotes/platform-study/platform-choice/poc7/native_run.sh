@@ -27,6 +27,15 @@ unset PYTHONHOME PYTHONPATH VIRTUAL_ENV POC7_FULL_MEMO POC7_STAGE
 export PATH="$tools" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export POC7_HANDOVER=1 POC7_COMPACT=1 POC7_WIDE=1 POC7_TURBO=1 POC7_VA22=1
 export POC7_PILOT_SPACE=1 POC7_FLUSH=1 POC7_INTERIOR=1 POC7_RANGE=1 POC7_DENSE=1
+if [[ $route == J ]]; then
+    case ${POC7_JULIA_PROFILE:-dense} in
+        dense) ;;
+        handover)
+            # Original compact schedule, checked tail and column-major accumulation.
+            unset POC7_VA22 POC7_FLUSH POC7_INTERIOR POC7_RANGE POC7_DENSE ;;
+        *) echo "Unknown Julia profile" >&2; exit 64 ;;
+    esac
+fi
 export CS_HANDOVER=1 CS_SCHEDULE=compact CS_HANDOVER_HOT=1 CS_INLINE_SAFE=1 CS_WIDE=1
 export CS_TURBO=1 CS_VA22=1 CS_PARTITION=24 CS_PREFIX=1 CS_FAST=1 CS_MEMO_ROWS=1 POC7_ACTIVE_VECTOR=1
 source "$here/runtime.sh"

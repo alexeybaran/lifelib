@@ -24,6 +24,12 @@ function stage_main(body)
     body = replace_once(body, "            fill!(values, 0.0)\n", "")
     body = replace_once(body, "            @views partials[:, :, worker] .+= values[:, :, 1]\n", "")
 
+    # Match the toolkit's recursive partition. Each thread accumulates
+    # every count-th policy into its private matrix in projection order.
+    if get(ENV, "POC7_JULIA_PROFILE", "") == "handover" && get(ENV, "POC7_REPORT_MODE", "") == "recursive"
+        body = replace_once(body, "for i in fld((worker - 1) * policies, count):fld(worker * policies, count)-1",
+                                  "for i in (worker - 1):count:(policies - 1)")
+    end
     if enabled("INTERIOR")
         body = replace_once(body, "partials = zeros(months, q, count)", "partials = zeros(q, months, count)")
         body = replace_once(body, "values = WorkerTotals(partials, worker)", "values = MonthlyTotals(partials, worker)")

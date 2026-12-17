@@ -44,3 +44,19 @@ checks use rebuilt workers, separate image and input identities and a fresh
 S-fee trace with shared compilation disabled. The Python reports were
 repeated after deriving policy counts from source IDs and the value files
 matched byte for byte.
+
+## Timing follow-up
+
+The [source CSV diagnostics](CSV-PERFORMANCE.md) retain every checked
+pair, including regressions. Use `python source_diagnostics.py` to rebuild
+the table. The [failed attempt log](evidence/csv-failures.jsonl) records a
+C# ULSG recursive launcher failure when the wrapper changed during execution.
+A fresh run used the same control-first order. The failed run gets no ratio.
+
+In the first four-worker ULSG scheduled Julia comparison, the dense worker
+recorded 8,000 recoveries and took 1.396 seconds on its best warm pass.
+The handover profile retained the checked tail and avoided the specialized
+dense layout. It recorded zero recoveries and took 0.334 seconds. Control
+times changed as well, so compare each candidate with its own paired
+control. The same change plus strided assignment did not close the MYGA
+recursive gap. Both profiles remain available for independent replay.

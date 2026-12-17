@@ -156,6 +156,7 @@ def main():
     parser.add_argument('case',choices=csv_audit.CASES)
     parser.add_argument('mode',choices=manifest.modes)
     parser.add_argument('workers',type=int,choices=(1,4,8))
+    parser.add_argument('--julia-profile',choices=('dense','handover'))
     parser.add_argument('--reports',type=Path)
     parser.add_argument('--order',choices=('HF','FH'),default='HF')
     args = parser.parse_args()
@@ -167,7 +168,11 @@ def main():
         if k.startswith(('POC7_','CS_','PILOT_','P7_','POC5_JULIA_')):
             os.environ.pop(k)
     os.environ.update(OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', MKL_NUM_THREADS='1')
+    if args.julia_profile and args.route!='J':
+        parser.error('--julia-profile requires J')
     row = dict(spec,phase='external-csv-diagnostic',confirmation=False,order=args.order,host=campaign.capacity())
+    if args.route=='J':
+        row['profile'] = os.environ['POC7_JULIA_PROFILE'] = args.julia_profile or 'dense'
     with patch.dict(os.environ,POC7_CSV_ROOT=str(products)):
         proof = preflight(root,reports,products,spec)
     if args.action=='check':
