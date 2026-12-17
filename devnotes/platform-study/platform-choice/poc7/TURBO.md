@@ -46,3 +46,11 @@ done
 ./replay.sh prefix compare measure --route C --case base-2 --mode cpu --workers 1 --blocks 1 --start-block 1
 ./replay.sh prefix compare measure --route C --case base-2 --mode cpu --workers 4 --blocks 1
 ```
+
+### Direct output and worker-local state
+
+The [fast observations](evidence/cross-fast/results.md) use the same timing workers as the checked reports. The C# emitter generates typed status checks and a single policy membership mask. It reuses worker state, shortens lag copies and reduces active output lanes with vectors. The Julia schedule handles 22 delayed ticks directly, protects 37 speculative inputs and avoids 93 redundant ring tags. Both retain their checked recovery paths.
+
+For the first C# pair the measured candidate minima were 3.3118 seconds with one worker and 1.2684 seconds with four. These correspond to 111.0% and 116.7% of the matched controls. Julia still missed its target with one worker at 59.9%. Its first four-worker attempt wrote a valid pair, then the wrapper reported a shell parse failure after a live edit. The worker exits, hashes and times remain in the journal. This attempt is diagnostic only. The wrapper must stay unchanged during a measurement.
+
+To replay, use `fast verify` for both modes on base-2 and `fast compare prepare` for the CPU benchmark. C# was also checked on amount2-2 and V-invalid. The [profiling notes](va_profile/README.md) describe the separate workload that informed these changes.
