@@ -579,9 +579,8 @@ def model_point_table():
                          f"duration_mth 3 or more; it is not at point_id {bad}")
     paid = pd.to_numeric(table["premium"], errors="coerce")         # noqa: F821
     steps = transactions()
-    issue_prem = table["txn_id"].map(
-        lambda i: float(steps.loc[(i, 0), "prem_amount"]) if (i, 0) in steps.index
-        else 0.0)
+    issue_amounts = steps.loc[steps.index.get_level_values("t") == 0, "prem_amount"].droplevel("t")
+    issue_prem = table["txn_id"].map(issue_amounts).fillna(0.0)
     issued = (paid + issue_prem) * (1.0 - tax)
     first = in_force & (months < 12)
     bad = table.index[first & ~((values["rb_pp_prev_anniv_init"] - issued).abs()
@@ -634,9 +633,11 @@ def model_point_table():
     if bad:
         raise ValueError(f"{name}: fund_set must be a fund set of {fund_file}; it is not "
                          f"at point_id {bad}")
-    for i in sorted(set(sets.index.get_level_values("sub_id"))):
+    subaccounts = sets.index.get_level_values("sub_id")
+    fund_sets_by_row = sets.index.get_level_values("fund_set")
+    for i in sorted(set(subaccounts)):
         column = f"sa_pp_init_{i}"
-        users = table["fund_set"].map(lambda f, i=i: (f, i) in sets.index)
+        users = table["fund_set"].isin(fund_sets_by_row[subaccounts == i])
         if column not in table.columns:
             bad = table.index[users].tolist()
             if bad:
@@ -654,20 +655,22 @@ def model_point_table():
                              f"duration_mth 0 or less; it is not at point_id {bad}")
     entry = (-months).clip(lower=0)
     returns = return_scenario_steps().reset_index()
-    firsts = returns.groupby(["scenario_id", "sub_id"])["t"].min()
-    bad = []
-    for label in table.index:
-        sid, fset = table.at[label, "scenario_id"], table.at[label, "fund_set"]
-        for i in sets.loc[fset].index:
-            if not ((sid, i) in firsts.index and firsts[(sid, i)] <= entry[label]):
-                bad.append(label)
-                break
-    if bad:
-        raise ValueError(f"{name}: scenario_id must be a scenario of "
-                         f"{return_scenario_file} that sets a return for each subaccount "
-                         f"of the point's fund set by the first month the point is on "
-                         f"the books, t = 0 or its issue month if later; it is not at "
-                         f"point_id {bad}")
+    if not table.empty:
+        firsts = returns.groupby(["scenario_id", "sub_id"])["t"].min().unstack("sub_id")
+        ready = {}
+        for fset in held:
+            # A fund set is ready once every one of its subaccounts has a return.
+            # A missing return keeps the group's first month undefined.
+            ready[fset] = firsts.reindex(columns=sets.loc[fset].index).max(axis=1, skipna=False)
+        first_required = pd.concat(ready, names=["fund_set"])         # noqa: F821
+        keys = pd.MultiIndex.from_frame(table[["fund_set", "scenario_id"]])  # noqa: F821
+        bad = table.index[~(first_required.reindex(keys).to_numpy() <= entry)].tolist()
+        if bad:
+            raise ValueError(f"{name}: scenario_id must be a scenario of "
+                             f"{return_scenario_file} that sets a return for each subaccount "
+                             f"of the point's fund set by the first month the point is on "
+                             f"the books, t = 0 or its issue month if later; it is not at "
+                             f"point_id {bad}")
     levels = rate_scenario_steps().reset_index().groupby("scenario_id")["t"].min()
     reads = (table["fee_reset_rule"] == "vix") | (table["rollup_rule"] == "cmt_linked")
     bad = table.index[reads & ~(table["scenario_id"].map(levels) <= entry)].tolist()
@@ -691,28 +694,15 @@ def model_point_table():
     pct, gawa = values["gawa_pct_init"], values["gawa_pp_init"]
     locked = in_force & has_wd & ~(pct > 0)
     bare = in_force & (values["gwb_pp_init"] > 0) & ~(gawa > 0) & (pct > 0)
-    zero = {}
-    for label in table.index[locked | bare]:
-        grid = bands.loc[table.at[label, "glwb_option"]]
-        starts = list(grid.index)
-        youngest = int(issue_age[label])
-        zero[label] = False
-        for a in range(youngest, youngest + (int(months[label]) - 1) // 12 + 1):
-            held = -1
-            for b in starts:
-                if held < b <= a:
-                    held = b
-            if held < 0 or grid.loc[held, "gawa_pct"] == 0:
-                zero[label] = True
-                break
-    bad = [label for label in table.index[locked] if not zero[label]]
+    zero = gawa_pct_zero_for_spans(tuple(table["glwb_option"]), tuple(issue_age), tuple(months))
+    bad = table.index[locked & ~zero].tolist()
     if bad:
         raise ValueError(f"{name}: gawa_pct_init must be more than 0 where has_wd_init is "
                          f"True: the first withdrawal locks the GAWA% of the attained age "
                          f"it is taken at, which the point's grid gives as more than 0 at "
                          f"every attained age the policy reached before the valuation "
                          f"month; it is not at point_id {bad}")
-    bad = [label for label in table.index[bare] if not zero[label]]
+    bad = table.index[bare & ~zero].tolist()
     if bad:
         raise ValueError(f"{name}: gawa_pp_init must be more than 0 where gwb_pp_init "
                          f"and gawa_pct_init are: the withdrawal or the depletion that "
@@ -1480,6 +1470,28 @@ def sa_pp_init_array():
     return out
 
 
+def gawa_pct_zero_for_spans(grid_keys, issue_ages, durations):
+    """Whether each policy spans a zero-rate band before the valuation month."""
+    grids = np.asarray(grid_keys, dtype=object)                     # noqa: F821
+    first_age = np.asarray(issue_ages, dtype="int64")                # noqa: F821
+    months = np.asarray(durations, dtype="int64")                    # noqa: F821
+    last_age = first_age + (months - 1) // 12
+    reached_zero = np.zeros(len(months), dtype=bool)                 # noqa: F821
+    for key, bands in gawa_pct_bands().groupby(level="gawa_grid", sort=False):
+        starts = bands.index.get_level_values("age_from").to_numpy()
+        on_grid = (grids == key) & (months > 0)
+        # The rate is zero before the first band. Inside a zero band, the
+        # relevant test is whether its age interval overlaps the lived ages.
+        reached_zero |= on_grid & (first_age < starts[0])
+        for i, pct in enumerate(bands["gawa_pct"]):
+            if pct == 0:
+                intersects = last_age >= starts[i]
+                if i + 1 < len(starts):
+                    intersects &= first_age < starts[i + 1]
+                reached_zero |= on_grid & intersects
+    return reached_zero
+
+
 def gawa_pct_zero_by_point():
     """Whether each point's grid gave 0% at an attained age it reached before month 0.
 
@@ -1487,7 +1499,7 @@ def gawa_pct_zero_by_point():
     ``glwb_option`` grid of :func:`gawa_pct_bands` gives 0% at an attained age from its
     issue age to its age in the month before the valuation month, each age read at the
     band starting at the largest ``age_from`` at or below it, an age below the grid's
-    first band reading 0%, by an explicit loop over the checked bands; 0 on one not yet in
+    first band reading 0%; 0 on one not yet in
     force, which has reached no age. The same scan :func:`model_point_table`'s rules of
     the locked GAWA% make. ``Projection.proj_len``, its one reader, checks against it the
     GAWA% of a depleted contract that has not withdrawn, a rule that needs
@@ -1495,27 +1507,9 @@ def gawa_pct_zero_by_point():
     (R2), so that the projection reads the grid at no age before its first on the books.
     """
     table = model_point_table()
-    bands = gawa_pct_bands()
-    months = pd.to_numeric(table["duration_mth"]).tolist()           # noqa: F821
-    issued = pd.to_numeric(table["age_at_entry"]).tolist()           # noqa: F821
-    grids = table["glwb_option"].tolist()
-    out = np.zeros(len(table), dtype="int64")                        # noqa: F821
-    for j in range(len(grids)):
-        d = int(months[j])
-        if d <= 0:
-            continue
-        grid = bands.loc[grids[j]]
-        starts = list(grid.index)
-        youngest = int(issued[j])
-        for a in range(youngest, youngest + (d - 1) // 12 + 1):
-            held = -1
-            for b in starts:
-                if held < b <= a:
-                    held = b
-            if held < 0 or grid.loc[held, "gawa_pct"] == 0:
-                out[j] = 1
-                break
-    return out
+    issued = pd.to_numeric(table["age_at_entry"])                    # noqa: F821
+    months = pd.to_numeric(table["duration_mth"])                   # noqa: F821
+    return gawa_pct_zero_for_spans(tuple(table["glwb_option"]), tuple(issued), tuple(months)).astype("int64")
 
 
 def fund_set_count():
@@ -1552,6 +1546,11 @@ def fund_sub_count():
             number[key] = len(number) + 1
         out[number[key]] += 1
     return out
+
+
+def fund_sub_count_max():
+    """The greatest number of subaccount positions held by any fund set."""
+    return int(fund_sub_count().max())
 
 
 def fund_sub_ids():

@@ -1973,6 +1973,15 @@ def premium_width():
     return min(int(tbl["premium_mth"].max()), premium_last_mth) + 1  # noqa: F821
 
 
+def premium_coordinates():
+    """Point positions and policy months of the schedule rows held in the caches."""
+    schedule = premium_schedule_table()
+    months = schedule["premium_mth"].to_numpy()
+    inside = months < premium_width()
+    rows = model_point_table().index.get_indexer(schedule["point_id"])
+    return rows, months, inside
+
+
 def premium_array():
     """Each point's premiums still due, float64 by point and policy month, ``[i, k]``.
 
@@ -1983,21 +1992,18 @@ def premium_array():
     row, and on a point with none.  A row after :func:`premium_width`'s last month is not
     held: its point's income starts later than ``Projection.proj_len`` admits.
     """
-    width = premium_width()
-    table = model_point_table()
-    labels = pd.to_numeric(pd.Series(table.index), errors="coerce").tolist()  # noqa: F821
-    position = {}
-    for i in range(len(labels)):
-        position[labels[i]] = i
-    out = np.zeros((len(labels), width))                             # noqa: F821
-    for label, part in premium_schedule_table().groupby("point_id", sort=False):
-        i = position[label]
-        part = part.sort_values("premium_mth")
-        months = part["premium_mth"].tolist()
-        amounts = part["premium_amt"].tolist()
-        for j in range(len(months)):
-            if months[j] < width:
-                out[i, months[j]] = out[i, months[j]] + float(amounts[j])
+    rows, months, inside = premium_coordinates()
+    amounts = premium_schedule_table()["premium_amt"].to_numpy()
+    out = np.zeros((len(model_point_table()), premium_width()), order="F")  # noqa: F821
+    order = np.argsort(rows, kind="stable")                          # noqa: F821
+    positions = rows[order]
+    boundaries = np.flatnonzero(positions[1:] != positions[:-1]) + 1  # noqa: F821
+    for group in np.split(order, boundaries):                       # noqa: F821
+        # Match the per-point sort, including its order for equal months.
+        order_in_point = group[np.argsort(months[group], kind="quicksort")]  # noqa: F821
+        order_in_point = order_in_point[inside[order_in_point]]
+        np.add.at(out, (rows[order_in_point], months[order_in_point]),  # noqa: F821
+                  amounts[order_in_point])
     return out
 
 
@@ -2009,38 +2015,19 @@ def premium_rows():
     0.0 among them, and its pricing guarantee visits each, so ``Projection`` visits a month
     with a row, not a month with a positive premium.
     """
-    width = premium_width()
-    table = model_point_table()
-    labels = pd.to_numeric(pd.Series(table.index), errors="coerce").tolist()  # noqa: F821
-    position = {}
-    for i in range(len(labels)):
-        position[labels[i]] = i
-    out = np.zeros((len(labels), width), dtype="int64")              # noqa: F821
-    for label, part in premium_schedule_table().groupby("point_id", sort=False):
-        i = position[label]
-        months = part["premium_mth"].tolist()
-        for j in range(len(months)):
-            if months[j] < width:
-                out[i, months[j]] = out[i, months[j]] + 1
+    rows, months, inside = premium_coordinates()
+    out = np.zeros((len(model_point_table()), premium_width()),     # noqa: F821
+                   dtype="int64", order="F")
+    np.add.at(out, (rows[inside], months[inside]), 1)                 # noqa: F821
     return out
 
 
 def premium_last():
     """Each point's last policy month with a row of the schedule, int64 by point: -1 on a
     point with none, and no later than :func:`premium_width`'s last month."""
-    width = premium_width()
-    table = model_point_table()
-    labels = pd.to_numeric(pd.Series(table.index), errors="coerce").tolist()  # noqa: F821
-    position = {}
-    for i in range(len(labels)):
-        position[labels[i]] = i
-    out = np.full(len(labels), -1, dtype="int64")                   # noqa: F821
-    for label, part in premium_schedule_table().groupby("point_id", sort=False):
-        i = position[label]
-        months = part["premium_mth"].tolist()
-        for j in range(len(months)):
-            if out[i] < months[j] < width:
-                out[i] = months[j]
+    rows, months, inside = premium_coordinates()
+    out = np.full(len(model_point_table()), -1, dtype="int64")      # noqa: F821
+    np.maximum.at(out, rows[inside], months[inside])                  # noqa: F821
     return out
 
 

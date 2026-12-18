@@ -2955,6 +2955,15 @@ def surv_to_payout():
     return lives_if_last(income_start_mth() - duration_mth_init())
 
 
+def payout_survival(t):
+    """Carry the survival weight from the first month of payout."""
+    if duration_mth_init() > income_start_mth():
+        return surv_to_payout_init()
+    if duration_mth(t) <= income_start_mth():
+        return lives_if_last(t)
+    return payout_survival(t - 1)
+
+
 def payment_factor(t):
     """Phi(t) = max(C(t) * l_last(T), L(t)): the master payment factor.
 
@@ -2970,7 +2979,7 @@ def payment_factor(t):
     ``DIA_US_S``'s ``0 * l_last(T)`` is.
     """
     c = certain_floor(t)
-    floor = c * surv_to_payout() if c > 0.0 else 0.0
+    floor = c * payout_survival(t) if c > 0.0 else 0.0
     return max(floor, payment_factor_life(t))
 
 
@@ -3121,6 +3130,18 @@ def commute_weight_init():
     return float(data.commute_weight_init()[idx])                    # noqa: F821
 
 
+def commutation_survival(t):
+    """Carry the survival weight from the month commutation is exercised."""
+    month = commute_mth()
+    if month < 0:
+        return 0.0
+    if month < duration_mth_init():
+        return commute_weight_init()
+    if duration_mth(t) <= month:
+        return lives_if_last(t)
+    return commutation_survival(t - 1)
+
+
 def commute_weight(t):
     """l_last(t_c): the expected size of the cohort a commutation extinguishes in month t.
 
@@ -3147,7 +3168,7 @@ def commute_weight(t):
         return 0.0
     if c < duration_mth_init():
         return commute_weight_init()
-    return lives_if_last(c - duration_mth_init())
+    return commutation_survival(t)
 
 
 def ref_rate_shift_init():
@@ -3305,7 +3326,7 @@ def annuity_payments(t):
         life = payment_factor_life(t)
         for j in range(1, accel_months):                             # noqa: F821
             c = certain_floor_pm(a + j)
-            floor = c * surv_to_payout() if c > 0.0 else 0.0
+            floor = c * payout_survival(t) if c > 0.0 else 0.0
             total += pols * annuity_pp_sched_pm(a + j) * max(floor, life)
     return total
 

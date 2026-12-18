@@ -2289,7 +2289,7 @@ def is_lapsed(t):
         return False
     if t == t_entry():
         return False
-    return is_lapsed(t - 1) or grace_mth(t - 1) >= grace_months
+    return is_lapsed(t - 1) or grace_expired(t - 1)
 
 
 def status(t):
@@ -2479,8 +2479,10 @@ def mort_improve_factor(t):
     k = t // 12
     if k <= 0:
         return 1.0
-    if k > mort_improve_max_years:                                   # noqa: F821
-        return mort_improve_factor(12 * mort_improve_max_years)      # noqa: F821
+    if k > mort_improve_max_years + 1:                               # noqa: F821
+        return mort_improve_factor(t - 12)        # the capped factor, carried a year at a time
+    if k == mort_improve_max_years + 1:                              # noqa: F821
+        return mort_improve_factor(t - 12 - t % 12)   # month 12 * mort_improve_max_years
     return mort_improve_factor(t - 12) * (1 - mort_improve_rate(t - 12))
 
 
@@ -2775,7 +2777,7 @@ def pols_lapse_grace(t):
     """
     if not is_active(t):
         return 0.0
-    if is_lapsed(t) or not is_lapsed(t + 1):
+    if is_lapsed(t) or not grace_expired(t):
         return 0.0
     return pols_if(t) - pols_death(t) - pols_lapse(t) - pols_rop(t)
 
@@ -3216,6 +3218,14 @@ def check_margin_resid(t):
            + min(loan_bal_pp(t), csv_pp(t)) * pols_lapse(t))
     lhs = net_cf(t)
     return float((lhs - rhs) / max(abs(lhs), abs(rhs), 1.0))
+
+
+def grace_expired(t):
+    """Whether the grace period runs out at the end of month t: the grace counter has reached
+    ``grace_months``. The policy is lapsed from the next month (:func:`is_lapsed`), and the
+    policies still in force leave at the end of this one (:func:`pols_lapse_grace`).
+    """
+    return grace_mth(t) >= grace_months                              # noqa: F821
 
 
 def result_cf():

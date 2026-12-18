@@ -1347,8 +1347,9 @@ def av_pp_init():
     whose sum is at or below ``av_depletion_threshold`` as depleted from month 0.
     """
     total = 0.0
-    for j in range(subaccount_count()):
-        total = total + sa_pp_init(subaccount_id(j))
+    for j in range(data.fund_sub_count_max()):
+        if j < subaccount_id_max and j < subaccount_count():
+            total = total + sa_pp_init(subaccount_id(j))
     return total
 
 
@@ -1983,24 +1984,11 @@ def sa_pp_at(t, i, timing):
     month's steps one cell a month. 0.0 outside cover and once the contract is depleted
     entering the month, :func:`depleted_open`.
     """
-    if not is_active(t) or depleted_open(t):
-        return 0.0
-    sa = sa_pp(t - 1, i) if t > t_entry() else sa_pp_init(i)
-    if timing == BEF_PREM:
-        return sa
-    sa = sa + alloc(i) * prem_to_av_pp(t)
-    if timing == BEF_WD:
-        return sa
-    base = av_pp_at(t, BEF_WD)
-    sa = sa * (1.0 - wd_pp(t) / base) if base > 0.0 else 0.0
-    if timing == BEF_INV:
-        return sa
-    sa = sa * unit_growth(t, i)
-    if timing == BEF_FEE:
-        return sa
-    if timing == EOM:
-        return sa_pp(t, i)
-    raise ValueError("invalid timing")
+    v = 0.0
+    for j in range(data.fund_sub_count_max()):
+        if j < subaccount_id_max and j < subaccount_count() and subaccount_id(j) == i:
+            v = sa_pos_at(t, j, timing)
+    return v
 
 
 def sa_pp(t, i):
@@ -2014,15 +2002,11 @@ def sa_pp(t, i):
     ``sa_pp(t - 1, i)``, two cells a month. 0.0 outside cover and once the contract is
     depleted entering the month.
     """
-    if not is_active(t) or depleted_open(t):
-        return 0.0
-    sa = sa_pp(t - 1, i) if t > t_entry() else sa_pp_init(i)
-    sa = sa + alloc(i) * prem_to_av_pp(t)
-    base = av_pp_at(t, BEF_WD)
-    sa = sa * (1.0 - wd_pp(t) / base) if base > 0.0 else 0.0
-    sa = sa * unit_growth(t, i)
-    base = av_pp_at(t, BEF_FEE)
-    return sa * (1.0 - charge_pp(t) / base) if base > 0.0 else 0.0
+    v = 0.0
+    for j in range(data.fund_sub_count_max()):
+        if j < subaccount_id_max and j < subaccount_count() and subaccount_id(j) == i:
+            v = sa_pos(t, j)
+    return v
 
 
 def av_pp_at(t, timing):
@@ -2033,8 +2017,9 @@ def av_pp_at(t, timing):
     sum, in the same order.
     """
     total = 0.0
-    for j in range(subaccount_count()):
-        total = total + sa_pp_at(t, subaccount_id(j), timing)
+    for j in range(data.fund_sub_count_max()):
+        if j < subaccount_id_max and j < subaccount_count():
+            total = total + sa_pos_at(t, j, timing)
     return total
 
 
@@ -2046,8 +2031,9 @@ def av_pp(t):
     ``av_pp_at(t, EOM)``; 0.0 outside cover.
     """
     total = 0.0
-    for j in range(subaccount_count()):
-        total = total + sa_pp(t, subaccount_id(j))
+    for j in range(data.fund_sub_count_max()):
+        if j < subaccount_id_max and j < subaccount_count():
+            total = total + sa_pos(t, j)
     return total
 
 
@@ -2087,10 +2073,11 @@ def fund_expense_pp(t):
     if not is_active(t) or depleted_open(t):
         return 0.0
     total = 0.0
-    for j in range(subaccount_count()):
-        i = subaccount_id(j)
-        total = total + (sa_pp_at(t, i, BEF_INV) * (1.0 + inv_return_mth(t, i))
-                         * fund_expense_rate(i) / 12.0)
+    for j in range(data.fund_sub_count_max()):
+        if j < subaccount_id_max and j < subaccount_count():
+            i = subaccount_id(j)
+            total = total + (sa_pos_at(t, j, BEF_INV) * (1.0 + inv_return_mth(t, i))
+                             * fund_expense_rate(i) / 12.0)
     return total
 
 
@@ -2106,10 +2093,11 @@ def asset_charge_pp(t):
         return 0.0
     rate = (asset_charge_me + asset_charge_admin) / 12.0             # noqa: F821
     total = 0.0
-    for j in range(subaccount_count()):
-        i = subaccount_id(j)
-        total = total + (sa_pp_at(t, i, BEF_INV) * (1.0 + inv_return_mth(t, i))
-                         * (1.0 - fund_expense_rate(i) / 12.0) * rate)
+    for j in range(data.fund_sub_count_max()):
+        if j < subaccount_id_max and j < subaccount_count():
+            i = subaccount_id(j)
+            total = total + (sa_pos_at(t, j, BEF_INV) * (1.0 + inv_return_mth(t, i))
+                             * (1.0 - fund_expense_rate(i) / 12.0) * rate)
     return total
 
 
@@ -2631,7 +2619,7 @@ def phi_glwb(t):
         return min(phi_glwb_max,                                     # noqa: F821
                    phi_glwb_curr + fee_increase_max * steps)         # noqa: F821
     elif is_fee_reset_vix():
-        return phi_glwb_vix(contract_quarter(t))
+        return phi_glwb_vix_at(t)
     else:
         raise ValueError("invalid fee_reset_rule")
 
@@ -2906,7 +2894,7 @@ def bonus_pp(t):
         prev_end = bonus_end(t - 1)
     else:
         prev_end = bonus_end_init() if is_inforce() else bonus_period_years  # noqa: F821
-    if policy_year(t) > prev_end or is_wd_year(t):
+    if policy_year(t) > prev_end or wd_in_year(t):
         return 0.0
     return bonus_pct * bb_pp_bef_anniv(t)                            # noqa: F821
 
@@ -3244,7 +3232,7 @@ def rb_prior_anniv_pp(t):
         return rb_pp(u)
     if duration_mth_init() > 0:
         return rb_pp_prev_anniv_init()
-    return rb_pp_at(t_entry(), BEF_WD)
+    return rb_entry_bef_wd(t)
 
 
 def gmdb_allow_pp(t):
@@ -3680,7 +3668,7 @@ def lapse_wd_factor(t):
     """
     if not is_active(t):
         return 1.0
-    return lapse_wd_year_factor if is_wd_year(anniv_mth(t)) else 1.0  # noqa: F821
+    return lapse_wd_year_factor if wd_in_year(anniv_mth(t)) else 1.0
 
 
 def lapse_rate(t):
@@ -4222,6 +4210,114 @@ def check_charge_split():
         if not abs(check_charge_split_resid(t)) < check_tol_charge:  # noqa: F821
             return False
     return True
+
+
+def phi_glwb_vix_at(t):
+    """``phi_glwb_vix(contract_quarter(t))``, the VIX-formula GLWB charge rate of month t's contract quarter, carried
+    from month to month: within a quarter, the previous month's rate; in a quarter's first month, the formula of
+    :func:`phi_glwb_vix` with the previous month's rate (the previous quarter's) as its prior, or
+    :func:`phi_glwb_init` in the quarter under way at the valuation date. 0.0 off cover or off the VIX fee rule.
+
+    *Added for the loop schedule:* :func:`phi_glwb_vix` recurses on the contract quarter ``k - 1``, a key other than
+    the month; carried by month, each month needs only the month before.
+    """
+    if not is_active(t) or not is_fee_reset_vix():
+        return 0.0
+    k = contract_quarter(t)
+    if k <= 1:
+        return phi_glwb_curr
+    if t > t_entry() and contract_quarter(t - 1) == k:
+        return phi_glwb_vix_at(t - 1)
+    if k == max(duration_mth_init(), 0) // 3 + 1:
+        prior = phi_glwb_init()
+    else:
+        prior = phi_glwb_vix_at(t - 1)
+    avg = vix_sq(k)
+    if vix_divisor == 0.0:
+        raise ZeroDivisionError("float division by zero")
+    raw = phi_glwb_curr + vix_fee_coef * (avg / vix_divisor - vix_offset)
+    lo = max(vix_corridor_lo, prior - vix_band)
+    hi = min(vix_corridor_hi, prior + vix_band)
+    return min(hi, max(lo, raw))
+
+
+def rb_entry_bef_wd(t):
+    """``rb_pp_at(t_entry(), BEF_WD)``: the roll-up base before withdrawals in the policy's first month on the books,
+    carried from that month on.
+
+    *Added for the loop schedule:* :func:`rb_prior_anniv_pp` read that month, a month fixed per policy, from every
+    later month; carried here, a reader needs only the month before.
+    """
+    if t <= t_entry():
+        return rb_pp_at(t, BEF_WD)
+    return rb_entry_bef_wd(t - 1)
+
+
+def sa_pos(t, j):
+    """The subaccount value per policy at the end of month t, for the subaccount at POSITION j of the policy's fund
+    set (``subaccount_id(j)``); 0.0 at a position past :func:`subaccount_count`.
+
+    *Added for the loop schedule:* :func:`sa_pp` keyed by position instead of id, so that each position's chain is a
+    Cell of the month at a position known when the model is generated. The relation is :func:`sa_pp`'s, unchanged.
+    """
+    if j >= subaccount_count():
+        return 0.0
+    if not is_active(t) or depleted_open(t):
+        return 0.0
+    i = subaccount_id(j)
+    sa = sa_pos(t - 1, j) if t > t_entry() else sa_pp_init(i)
+    sa = sa + alloc(i) * prem_to_av_pp(t)
+    base = av_pp_at(t, BEF_WD)
+    sa = sa * (1.0 - wd_pp(t) / base) if base > 0.0 else 0.0
+    sa = sa * unit_growth(t, i)
+    base = av_pp_at(t, BEF_FEE)
+    return sa * (1.0 - charge_pp(t) / base) if base > 0.0 else 0.0
+
+
+def sa_pos_at(t, j, timing):
+    """The subaccount value per policy within month t at the stage ``timing``, for the subaccount at POSITION j of the
+    fund set; 0.0 at a position past :func:`subaccount_count`.
+
+    *Added for the loop schedule:* :func:`sa_pp_at` keyed by position instead of id; the relation is unchanged.
+    """
+    if j >= subaccount_count():
+        return 0.0
+    if not is_active(t) or depleted_open(t):
+        return 0.0
+    i = subaccount_id(j)
+    sa = sa_pos(t - 1, j) if t > t_entry() else sa_pp_init(i)
+    if timing == BEF_PREM:
+        return sa
+    sa = sa + alloc(i) * prem_to_av_pp(t)
+    if timing == BEF_WD:
+        return sa
+    base = av_pp_at(t, BEF_WD)
+    sa = sa * (1.0 - wd_pp(t) / base) if base > 0.0 else 0.0
+    if timing == BEF_INV:
+        return sa
+    sa = sa * unit_growth(t, i)
+    if timing == BEF_FEE:
+        return sa
+    if timing == EOM:
+        return sa_pos(t, j)
+    raise ValueError("invalid timing")
+
+
+def wd_in_year(t):
+    """True when a withdrawal has been taken in the contract year of month t, up to and including month t; where the
+    year opened before the policy's first month on the books, :func:`wd_this_year_init` answers for those months.
+
+    *Added for the loop schedule:* the year's scan of :func:`is_wd_year` carried month by month, so that a reader
+    needs only this month (:func:`bonus_pp`, at the year's last month) or the year's closing month
+    (:func:`lapse_wd_factor`, which the schedule therefore computes up to 11 months late).
+    """
+    if not is_active(t):
+        return False
+    if is_wd_taken(t):
+        return True
+    if t == t_entry() or is_year_start(t):
+        return t_of_month(12 * (policy_year(t) - 1)) < t_entry() and wd_this_year_init()
+    return wd_in_year(t - 1)
 
 
 def result_cf():

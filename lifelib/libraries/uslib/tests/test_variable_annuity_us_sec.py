@@ -7488,9 +7488,9 @@ def test_every_data_vector_is_an_int64_or_float64_array_and_every_extent_an_int(
     number's, the table's count and one, row 0 being no key's; a subaccount id's and a
     position's, to ``read_last_sub_id``; a month's, to ``read_last_mth``; an age's, from
     0 or the mortality's first age to ``read_last_age``; and a completed year's, to the
-    years a month to ``read_last_mth`` completes.  Every array a ``Data`` cell returns is
-    among them; every number it returns is exactly a Python ``int``, :data:`DATA_INTS`
-    among them.
+    years a month to ``read_last_mth`` completes. Every array a parameterless ``Data``
+    cell returns is among them, and every number it returns is exactly a Python ``int``.
+    The keyed GAWA validation helper returns a mask for the spans supplied to it.
     """
     data = sec_model.Data
     last_mth, last_age = data.read_last_mth, data.read_last_age
@@ -7505,8 +7505,11 @@ def test_every_data_vector_is_an_int64_or_float64_array_and_every_extent_an_int(
             "sex": data.mort_schedule_count() + 1,
             "age": last_age - data.mort_age_base() + 1}
     arrays, ints = {}, {}
-    for name, cells in data.cells.items():
-        value = cells()
+    for name, cell in data.cells.items():
+        if cell.parameters:
+            assert name == "gawa_pct_zero_for_spans"
+            continue
+        value = cell()
         if isinstance(value, np.ndarray):
             arrays[name] = value
         elif isinstance(value, (numbers.Number, np.generic)):
@@ -7521,6 +7524,22 @@ def test_every_data_vector_is_an_int64_or_float64_array_and_every_extent_an_int(
     assert set(DATA_INTS) <= set(ints), sorted(ints)
     assert all(type(value) is int for value in ints.values()), {
         name: type(value).__name__ for name, value in ints.items()}
+    bands = data.gawa_pct_bands()
+    first_grid = bands.index.get_level_values("gawa_grid")[0]
+    starts = bands.loc[first_grid].index.to_numpy()
+    rates = bands.loc[first_grid]["gawa_pct"].to_numpy()
+    issue = int(starts[0]) - 1
+    requests = ((issue, 0), (issue, 1), (issue + 1, 1), (issue + 1, 13),
+                (int(starts[-1]), 24))
+    expected = []
+    for first, months in requests:
+        ages = np.arange(first, first + (months + 11) // 12)
+        band = starts.searchsorted(ages, side="right") - 1
+        expected.append(np.any((band < 0) | (rates[band] == 0)))
+    actual = data.gawa_pct_zero_for_spans((first_grid,) * len(requests),
+                                        tuple(x for x, _ in requests), tuple(y for _, y in requests))
+    assert actual.dtype == np.dtype(bool)
+    np.testing.assert_array_equal(actual, expected)
 
 
 def test_the_runner_sums_the_block_as_groupby_does(sec_model):
