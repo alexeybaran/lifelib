@@ -287,6 +287,9 @@ def specialise(model, problems):
         if c.kind == TIME and len(c.params) > 1:
             vals, labels = [], []
             for p, a in zip(c.params[1:], argnodes[1:]):
+                if p == model.cfg.get("dense_phases", {}).get(callee, {}).get("name"):
+                    vals.append(GENERIC); labels.append("dense")
+                    continue
                 if not isinstance(a, ast.Constant):
                     # a value known only at run time: a generic instance, which keeps the parameter; the
                     # schedule accepts it only where the Cell carries no state (evaluated as a function)
@@ -306,6 +309,9 @@ def specialise(model, problems):
             fdef = fold_cell(c, refs, bind, cells if model.cfg.get("stable_forms", True) else None)
             insts[kk] = Instance(kk, c, name, bind, fdef)
             insts[kk].generic = [p for p, v in zip(c.params[1:], vals) if v is GENERIC]
+            dense = model.cfg.get("dense_phases", {}).get(callee)
+            if dense and insts[kk].generic != [dense["name"]]:
+                raise ValueError(f"{callee}: unresolved additional coordinates of a dense Cell")
             work.append(kk)
         return kk
 

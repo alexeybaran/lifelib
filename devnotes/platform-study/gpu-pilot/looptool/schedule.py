@@ -1,6 +1,9 @@
 """Turn the analysed references into a fixed schedule: per-policy constants, one month body in dependency order,
 the history each time Cell must keep, and the list of what could not be scheduled, with reasons."""
 import ast
+import islpy as isl
+import networkx as nx
+from modelx_cython._isl import Series, ScheduleError, minimum_shifts, point_order
 from .model import TIME, CONST, KEYED, Model, specialise, TypeInfer, terminates
 from .absint import Analyzer, offset_of
 
@@ -9,27 +12,39 @@ class Schedule:
     pass
 
 
-def _sccs(nodes, edges):
-    idx, low, st, on, out, c = {}, {}, [], set(), [], [0]
+def _clock(keys, timed):
+    return minimum_shifts(keys, ((r.callee, k, r.offset[1]) for k, r in timed))
 
-    def strong(v):
-        idx[v] = low[v] = c[0]; c[0] += 1; st.append(v); on.add(v)
-        for w in edges.get(v, ()):
-            if w not in idx:
-                strong(w); low[v] = min(low[v], low[w])
-            elif w in on:
-                low[v] = min(low[v], idx[w])
-        if low[v] == idx[v]:
-            comp = []
-            while True:
-                w = st.pop(); on.discard(w); comp.append(w)
-                if w == v: break
-            out.append(comp)
-    import sys
-    sys.setrecursionlimit(max(10000, sys.getrecursionlimit()))
-    for v in nodes:
-        if v not in idx: strong(v)
-    return out
+
+def _distance(insts, cfg, delay, reader, ref):
+    def series(key, number):
+        inst = insts[key]
+        width = cfg.get("dense_phases", {}).get(inst.cell.name, {}).get("width", 0)
+        fixed = tuple(v for v, _ in inst.bind.values() if type(v) is int)
+        return Series(number, width, fixed)
+
+    return series(ref.callee, 0).distances(series(reader, 1), ref.offset,
+                                           delay[ref.callee], delay[reader])
+
+
+def _sequence(keys, deps, insts, problems):
+    pairs = [(p, k) for k in keys for p in deps[k]]
+    try:
+        return point_order(keys, pairs)
+    except (ScheduleError, isl.Error):
+        if not pairs:
+            raise
+    # Graph traversal is used only to name a cycle in diagnostics.
+    graph = nx.DiGraph()
+    graph.add_edges_from(pairs)
+    cycle = next((k for k in keys if graph.has_edge(k, k)), None)
+    if cycle is None and not nx.is_directed_acyclic_graph(graph):
+        cycle = nx.find_cycle(graph)[0][0]
+    if cycle is None:
+        raise ValueError("ISL produced no valid ordering for this phase domain")
+    problems.append({"cell": insts[cycle].name, "what": "cycle within one month",
+                     "handled": "not schedulable"})
+    return keys
 
 
 SUPPORTED_STMTS = (ast.Return, ast.Assign, ast.If, ast.Raise, ast.Pass, ast.Expr)
@@ -106,21 +121,15 @@ def build(cfg, base_dir, *, model=None, prepare_types=None):
     # ---- purity: a Cell is "pure" when it cannot reach a cycle of references (it is then a plain function of
     # its month and the policy's data, and can be evaluated at any month on demand)
     edges = {k: {r.callee for r in rs} for k, rs in refs.items()}
-    comps = _sccs(list(insts), edges)
-    cyclic = set()
-    for comp in comps:
-        if len(comp) > 1 or comp[0] in edges.get(comp[0], ()):
+    graph = nx.DiGraph(edges)
+    cyclic = set(nx.nodes_with_selfloops(graph))
+    for comp in nx.strongly_connected_components(graph):
+        if len(comp) > 1:
             cyclic.update(comp)
-    pure = {}
-
-    def is_pure(k, seen=()):
-        if k in pure: return pure[k]
-        if k in cyclic: pure[k] = False; return False
-        pure[k] = True
-        r = all(is_pure(c) for c in edges.get(k, ()))
-        pure[k] = r
-        return r
-    for k in insts: is_pure(k)
+    stateful = set(cyclic)
+    for k in cyclic:
+        stateful.update(nx.ancestors(graph, k))
+    pure = {k: k not in stateful for k in insts}
 
     # ---- stateless Cells that can raise on a condition of the month (directly, or through the stateless Cells they
     # read) are evaluated where they are read, as functions computed once per month on first read, not every month:
@@ -146,13 +155,14 @@ def build(cfg, base_dir, *, model=None, prepare_types=None):
                         return True
             return False
         return walk(inst.fdef.body, [])
-    raises_own = {k: month_raise(i) for k, i in insts.items()}
+    raises_own = {k: (any(isinstance(n, ast.Raise) for n in ast.walk(i.fdef))
+                      if cfg.get("structured_control") else month_raise(i)) for k, i in insts.items()}
     raising = {}
 
     def can_raise(k, seen=frozenset()):
         if k in raising: return raising[k]
         if k in seen: return False
-        r = raises_own[k] or any(can_raise(c, seen | {k}) for c in edges.get(k, ()) if pure.get(c))
+        r = raises_own[k] or any(can_raise(c, seen | {k}) for c in edges[k] | {d for _, d in insts[k].calls} if pure.get(c))
         raising[k] = r
         return r
     lazy = {k for k, i in insts.items() if i.kind == TIME and pure[k] and can_raise(k)}
@@ -173,7 +183,7 @@ def build(cfg, base_dir, *, model=None, prepare_types=None):
                 r.mode = "const"; continue
             if callee.kind != TIME:
                 continue
-            if callee.generic:
+            if callee.generic and callee.cell.name not in cfg.get("dense_phases", {}):
                 if pure[r.callee]:
                     r.mode = "func"; func_needed.add(r.callee)
                 else:
@@ -209,32 +219,30 @@ def build(cfg, base_dir, *, model=None, prepare_types=None):
                 r.mode = "func"; func_needed.add(r.callee)
             elif callee.cell.name in lookback_bounds or callee.name in lookback_bounds:
                 d = lookback_bounds.get(callee.name, lookback_bounds.get(callee.cell.name))
-                r.mode = "hist"; r.declared_bound = d
-                hist_depth[r.callee] = max(hist_depth.get(r.callee, 0), d)
-                same_month[k].add(r.callee)
+                r.declared_bound = d
+                r.offset = (-d, 0)
+                timed.append((k, r))
             else:
                 problems.append({"cell": inst.name, "what": f"reads a month that is not t plus a bounded offset "
                                  f"of {callee.name}, which carries state (month read: {r.when})",
                                  "handled": "not schedulable statically"})
                 r.mode = "unschedulable"
-    delay = {k: 0 for k, i in insts.items() if i.kind == TIME}
-    for it in range(len(delay) + 2):
-        changed = False
-        for k, r in timed:
-            need = delay[r.callee] + r.offset[1]
-            if need > delay[k]:
-                delay[k] = need; changed = True
-        if not changed:
-            break
-        if it == len(delay) + 1 or max(delay.values()) > 10000:
-            cyc = sorted({insts[k].name for k, r in timed if r.offset[1] > 0})
-            problems.append({"cell": ", ".join(cyc), "what": "reads a later month on a cycle of references across "
-                             "months (no delay of the readers can order it)", "handled": "not schedulable"})
-            delay = {k: 0 for k in delay}
-            break
+    time_keys = [k for k, i in insts.items() if i.kind == TIME]
+    try:
+        delay = _clock(time_keys, timed)
+        if max(delay.values(), default=0) > 10000:
+            raise ValueError("retimed projection requires more than 10000 extra ticks")
+    except ValueError as exc:
+        names = {insts[k].name for k, r in timed if r.offset[1] > 0}
+        problems.append({"cell": ", ".join(sorted(names)), "what": str(exc), "handled": "not schedulable"})
+        delay = dict.fromkeys(time_keys, 0)
     for k, r in timed:
-        kmin = delay[k] - delay[r.callee] - r.offset[1]
-        kmax = delay[k] - delay[r.callee] - r.offset[0]
+        kmin, kmax = _distance(insts, cfg, delay, k, r)
+        if kmin < 0:
+            problems.append({"cell": insts[k].name, "what": "unavailable future input",
+                             "handled": "not schedulable"})
+            r.mode = "unschedulable"
+            continue
         r.k = (kmin, kmax)
         if kmax == 0 and r.via is None:
             r.mode = "cur"; same_month[k].add(r.callee)
@@ -257,33 +265,10 @@ def build(cfg, base_dir, *, model=None, prepare_types=None):
                         any(insts[r.callee].kind == TIME for r in refs[k])}
 
     # ---- order: constants first (dependency order), then the month body
-    order_hint = {n: i for i, n in enumerate(m.order)}
     const_keys = [k for k, i in insts.items() if i.kind == CONST]
-    time_keys = [k for k, i in insts.items() if i.kind == TIME]
-
-    def topo(keys, deps):
-        keys = sorted(keys, key=lambda k: (order_hint[insts[k].cell.name], insts[k].name))
-        done, out, visiting = set(), [], set()
-        cycles = []
-
-        def visit(k, path):
-            if k in done: return
-            if k in visiting:
-                cycles.append(path[path.index(k):] + [k]); return
-            visiting.add(k)
-            for d in sorted(deps.get(k, ()), key=lambda k: (order_hint[insts[k].cell.name], insts[k].name)):
-                if d in deps or d in keys:
-                    visit(d, path + [k])
-            visiting.discard(k); done.add(k); out.append(k)
-        for k in keys: visit(k, [])
-        return out, cycles
-
     cdeps = {k: {r.callee for r in refs[k] if insts[r.callee].kind == CONST} for k in const_keys}
-    const_order, ccyc = topo(const_keys, cdeps)
-    month_order, mcyc = topo(time_keys, {k: same_month[k] for k in time_keys})
-    for cyc in ccyc + mcyc:
-        problems.append({"cell": insts[cyc[0]].name, "what": "cycle within one month: " +
-                         " -> ".join(insts[c].name for c in cyc), "handled": "not schedulable"})
+    const_order = _sequence(const_keys, cdeps, insts, problems)
+    month_order = _sequence(time_keys, same_month, insts, problems)
 
     S = Schedule()
     S.model, S.insts, S.roots, S.refs = m, insts, roots, refs

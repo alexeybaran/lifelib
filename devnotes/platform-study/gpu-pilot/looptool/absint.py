@@ -1,134 +1,103 @@
-"""Find every reference a Cell instance makes to a time Cell and the month it reads, relative to its own month t.
+"""Evaluate integer Cell indices as ISL sets, including floors and congruences.
 
-An abstract interpretation over integer affine forms: a value is  sum(c_s * s) + r  with rational coefficients c_s
-over symbols s (the time parameter, and the integer constant-per-policy Cells such as duration_mth_init) and a
-remainder r in an interval [lo, hi]. Integer floor division and modulo by a constant k are exact on known
-multiples of k and otherwise widen the interval by at most (k-1)/k (floor(x/k) lies in [x/k - (k-1)/k, x/k] for an
-integer x). Tests of the form `X % k == 0` record that X is a multiple of k inside the branch. Anything else
-(products of two non-constant values, division by a non-constant, float values) is TOP (unknown).
-
-Calls to integer time Cells (duration_mth(t), policy_year(t)) are interpreted through their bodies, so the
-month a reference reads is known in terms of t. Calls to keyed Cells (an argument other than the month, such as a
-policy year) are interpreted at the call site with the argument's abstract value, and the references inside are
-recorded as references of the caller: they are resolved relative to the caller's month."""
+Symbols (the projection clock, policy constants and helper parameters) are
+ISL parameters. A value is a set of possible integers for each parameter
+tuple. Unknown values stay unknown, except for one-sided bounds and min/max.
+"""
 import ast
-from fractions import Fraction as Fr
+from functools import lru_cache
+
+import islpy as isl
 from .model import TIME, CONST, KEYED, I, B
 
-INF = None
+
+@lru_cache(maxsize=256)
+def const(v):
+    return isl.Set.universe(isl.Space.set_alloc(isl.DEFAULT_CONTEXT, 0, 1)).fix_val(
+        isl.dim_type.set, 0, v)
 
 
-class Aff:
-    __slots__ = ("c", "lo", "hi")
-
-    def __init__(self, c=None, lo=Fr(0), hi=Fr(0)):
-        self.c = {k: v for k, v in (c or {}).items() if v != 0}
-        self.lo, self.hi = lo, hi
-
-    def key(self):
-        return (tuple(sorted(self.c.items())), self.lo, self.hi)
-
-    def __eq__(self, o):
-        return isinstance(o, Aff) and self.key() == o.key()
-
-    def __hash__(self):
-        return hash(self.key())
-
-    def is_const(self):
-        return not self.c and self.lo is not None and self.lo == self.hi
-
-    def __repr__(self):
-        terms = [f"{v}*{k}" if v != 1 else k for k, v in sorted(self.c.items())]
-        return " + ".join(terms + [f"[{self.lo}, {self.hi}]"])
+@lru_cache(maxsize=256)
+def sym(name):
+    # Use disjoint, parser-safe identifiers even with Unicode Cell names.
+    var = 'p' + name.encode().hex()
+    return isl.Set(f'[{var}] -> {{ [{var}] }}')
 
 
-def const(v): return Aff({}, Fr(v), Fr(v))
-def sym(s): return Aff({s: Fr(1)})
+def integer(a):
+    if a is not None:
+        v = a.plain_get_val_if_fixed(isl.dim_type.set, 0)
+        if v.is_int():
+            return v.to_python()
 
 
-def _add_b(a, b):
-    return None if a is None or b is None else a + b
+@lru_cache(maxsize=256)
+def relation(predicate):
+    return isl.Map('{ [x] -> [y] : ' + predicate + ' }')
 
 
 def add(a, b):
-    if a is None or b is None: return None
-    c = dict(a.c)
-    for k, v in b.c.items(): c[k] = c.get(k, 0) + v
-    return Aff(c, _add_b(a.lo, b.lo), _add_b(a.hi, b.hi))
+    if a is not None and b is not None:
+        a = a.align_params(b.space)
+        return a.sum(b.align_params(a.space))
 
 
-def scale(a, k):
-    if a is None: return None
-    k = Fr(k)
-    lo = None if a.lo is None else a.lo * k
-    hi = None if a.hi is None else a.hi * k
-    if k < 0: lo, hi = hi, lo
-    return Aff({s: v * k for s, v in a.c.items()}, lo, hi)
+def neg(a):
+    return None if a is None else a.neg()
 
 
-def neg(a): return scale(a, -1)
-def sub(a, b): return add(a, neg(b))
+def sub(a, b):
+    return add(a, neg(b))
 
 
 def mul(a, b):
-    if a is None or b is None: return None
-    if a.is_const(): return scale(b, a.lo)
-    if b.is_const(): return scale(a, b.lo)
-    return None
+    if a is not None and b is not None:
+        for x, y in ((a, b), (b, a)):
+            k = integer(y)
+            if k is not None:
+                return x.apply(relation(f'y = {k}x'))
 
 
 def floordiv(a, b, facts):
-    if a is None or b is None or not b.is_const() or b.lo == 0 or b.lo.denominator != 1: return None
-    k = b.lo
-    if a.is_const():
-        return const(a.lo // k)
-    if k < 0: return None
-    if (a, k) in facts:
-        return scale(a, Fr(1) / k)
-    s = scale(a, Fr(1) / k)
-    lo = None if s.lo is None else s.lo - (k - 1) / k
-    return Aff(s.c, lo, s.hi)
+    k = integer(b)
+    if a is not None and k and k > 0:
+        return a.apply(relation(f'y = floor(x/{k})'))
 
 
 def mod(a, b, facts):
-    if a is None or b is None or not b.is_const() or b.lo.denominator != 1 or b.lo <= 0: return None
-    k = b.lo
-    if a.is_const(): return const(a.lo % k)
-    if (a, k) in facts: return const(0)
-    return Aff({}, Fr(0), k - 1)
+    k = integer(b)
+    if a is not None and k and k > 0:
+        return a.apply(relation(f'y = x mod {k}'))
 
 
 def join(a, b):
-    if a is None or b is None: return None
-    if a.c != b.c: return None
-    lo = None if a.lo is None or b.lo is None else min(a.lo, b.lo)
-    hi = None if a.hi is None or b.hi is None else max(a.hi, b.hi)
-    return Aff(a.c, lo, hi)
+    if a is not None and b is not None:
+        value = a.union(b).coalesce()
+        # Limit growth at data-dependent branch joins. A hull can only
+        # widen the set of possible reads.
+        return value.simple_hull().to_set() if value.n_basic_set() > 8 else value
 
 
-def _one_sided(a, b, upper):
-    """min / max of a month form (coefficient 1 on one symbol, the month) and anything else: only one side is known,
-    min(a, b) <= a and max(a, b) >= a (the other side is left open: a declared bound may close it)."""
-    for x in (a, b):
-        if x is not None and len(x.c) == 1 and list(x.c.values())[0] == 1:
-            return Aff(x.c, None, x.hi) if upper else Aff(x.c, x.lo, None)
-    return None
+def between(lo, hi):
+    if lo is not None and hi is not None:
+        return lo.apply(relation('x <= y')).intersect(hi.apply(relation('x >= y')))
 
 
-def amin(a, b):
-    if a is not None and b is not None and a.c != b.c: return _one_sided(a, b, True)
-    if a is None or b is None or a.c != b.c: return None
-    lo = None if a.lo is None or b.lo is None else min(a.lo, b.lo)
-    hi = min(x for x in (a.hi, b.hi) if x is not None) if (a.hi is not None or b.hi is not None) else None
-    return Aff(a.c, lo, hi)
+def extremum(a, b, op):
+    if a is None or b is None:
+        known = a if b is None else b
+        return None if known is None else known.apply(relation(f'y {op} x'))
+    return a.flat_product(b).apply(isl.Map(
+        '{ [x, y] -> [z] : (z = x or z = y) and z ' + op + ' x and z ' + op + ' y }'))
 
 
-def amax(a, b):
-    if a is not None and b is not None and a.c != b.c: return _one_sided(a, b, False)
-    if a is None or b is None or a.c != b.c: return None
-    hi = None if a.hi is None or b.hi is None else max(a.hi, b.hi)
-    lo = max(x for x in (a.lo, b.lo) if x is not None) if (a.lo is not None or b.lo is not None) else None
-    return Aff(a.c, lo, hi)
+def offset_of(when, tp):
+    if when is not None:
+        delta = sub(when, sym(tp))
+        if not delta.is_empty():
+            lo, hi = delta.dim_min_val(0), delta.dim_max_val(0)
+            return (lo.to_python() if lo.is_int() else None,
+                    hi.to_python() if hi.is_int() else None)
 
 
 class Ref:
@@ -144,6 +113,7 @@ class Analyzer:
     def __init__(self, model, insts):
         self.m, self.insts = model, insts
         self.tp = model.time_param
+        self.keyed_calls, self.inline_values = {}, {}
 
     def analyse(self, inst):
         """References of `inst`, each with the abstract month it reads."""
@@ -191,8 +161,9 @@ class Analyzer:
                         and isinstance(x.op, ast.Mod):
                     a = self.ev(x.left, env, facts, None, depth, None)
                     k = self.ev(x.right, env, facts, None, depth, None)
-                    if a is not None and k is not None and k.is_const():
-                        out.add((a, k.lo))
+                    if a is not None and (divisor := integer(k)) and divisor > 0:
+                        zero = a.intersect(isl.Set(f'{{ [x] : x mod {divisor} = 0 }}'))
+                        out.add(zero.params())
         return out
 
     # ---- expressions (refs=None: evaluate the value only, do not record references)
@@ -244,8 +215,8 @@ class Analyzer:
             f = n.func
             if isinstance(f, ast.Name):
                 if f.id == "int" and args: return args[0]
-                if f.id == "min" and len(args) == 2: return amin(*args)
-                if f.id == "max" and len(args) == 2: return amax(*args)
+                if f.id == "min" and len(args) == 2: return extremum(*args, '<=')
+                if f.id == "max" and len(args) == 2: return extremum(*args, '>=')
                 k = getattr(n, "_inst", None)
                 if k is not None:
                     return self.call(n, self.insts[k], args, env, facts, refs, depth, via)
@@ -254,7 +225,27 @@ class Analyzer:
             if isinstance(c, ast.expr): E(c)
         return None
 
+    def inline_value(self, callee, env, facts, depth):
+        key = (callee.key, tuple(sorted(env.items())), facts, depth)
+        if key not in self.inline_values:
+            self.inline_values[key] = self._inline_value(callee, env, facts, depth)
+        return self.inline_values[key]
+
     def call(self, n, callee, args, env, facts, refs, depth, via):
+        if callee.kind != KEYED:
+            return self._call(n, callee, args, env, facts, refs, depth, via)
+        key = (callee.key, tuple(args), facts, depth, via or callee.key, refs is not None)
+        if key not in self.keyed_calls:
+            found = [] if refs is not None else None
+            value = self._call(n, callee, args, env, facts, found, depth, via)
+            records = dict.fromkeys((r.callee, r.when, r.node, r.via) for r in found or ())
+            self.keyed_calls[key] = value, records
+        value, records = self.keyed_calls[key]
+        if refs is not None:
+            refs.extend(Ref(*record) for record in records)
+        return value
+
+    def _call(self, n, callee, args, env, facts, refs, depth, via):
         if callee.kind == CONST:
             if refs is not None:
                 refs.append(Ref(callee.key, None, n, via))
@@ -262,6 +253,9 @@ class Analyzer:
         if callee.kind == TIME:
             when = args[0] if args else None
             if refs is not None:
+                if when is not None:
+                    for guard in facts:
+                        when = when.intersect_params(guard)
                 refs.append(Ref(callee.key, when, n, via))
             if callee.type in (I, B) and depth < 12:
                 return self.inline_value(callee, {callee.cell.params[0]: when}, facts, depth)
@@ -278,20 +272,10 @@ class Analyzer:
         for x in rets[1:]: r = join(r, x)
         return r if callee.type in (I, B) else None
 
-    def inline_value(self, callee, env, facts, depth):
+    def _inline_value(self, callee, env, facts, depth):
         rets = []
         self.block(callee.fdef.body, dict(env), facts, None, rets, depth + 1, None)
         if not rets: return None
         r = rets[0]
         for x in rets[1:]: r = join(r, x)
         return r
-
-
-def offset_of(when, tp):
-    """(lo, hi) months relative to t when `when` is t + [lo, hi] with integer bounds, else None."""
-    if when is None or when.c != {tp: 1}:
-        return None
-    import math
-    lo = None if when.lo is None else math.floor(when.lo)
-    hi = None if when.hi is None else math.ceil(when.hi)
-    return (lo, hi)
