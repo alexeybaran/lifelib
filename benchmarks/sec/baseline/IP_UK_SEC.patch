@@ -1,0 +1,5 @@
+--- shipped
++++ revised
+@@ -1709 +1709 @@
+-    if z < 1 or z > max_dur() or not is_active(t):
++    if z < 1 or z > claim_dur_live(t):

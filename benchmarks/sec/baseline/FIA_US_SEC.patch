@@ -1,0 +1,9 @@
+--- shipped
++++ revised
+@@ -3385,0 +3386,6 @@
++    start = max(t_entry(), t - duration_mth(t) % 12) if is_active(t) else t
++    return mort_rate_mth_at(start)
++
++
++def mort_rate_mth_at(t):
++    """Convert the annual rate for the first covered month in a policy year."""

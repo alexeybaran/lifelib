@@ -1,0 +1,14 @@
+--- shipped
++++ revised
+@@ -1956,0 +1957,5 @@
++def commuted_value_for_withdrawal(t):
++    """The commutation value used by projection when a withdrawal is allowed."""
++    return commuted_value(t) if commute_elig(t) else 0.0
++
++
+@@ -1970 +1975 @@
+-    cv = commuted_value(t)
++    cv = commuted_value_for_withdrawal(t)
+@@ -2016 +2021 @@
+-    cv = commuted_value(t - 1)
++    cv = commuted_value_for_withdrawal(t - 1)

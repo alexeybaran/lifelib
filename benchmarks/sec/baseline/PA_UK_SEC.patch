@@ -1,0 +1,46 @@
+--- shipped
++++ revised
+@@ -2104 +2104,3 @@
+-        return cum_annuity_all_refusal(t)
++        raise ValueError(
++            f"point_id {point_id()}: the payments to date cum_annuity_all({t}) are "
++            f"{total}, not a finite number")
+@@ -2192,5 +2194 @@
+-            if is_lpi5() or is_rpi_catchup():
+-                return cum_annuity_pp_init()
+-            total = 0.0
+-            for j in range(k):
+-                total += annuity_pp_pm(j)
++            total = annuitant_paid_open()
+@@ -2279,0 +2278,28 @@
++def annuitant_paid_open():
++    """The deterministic annuitant instalments paid before valuation."""
++    months = max(duration_mth_init(), 0)
++    if months == 0:
++        return 0.0
++    if is_lpi5() or is_rpi_catchup():
++        return cum_annuity_pp_init()
++    total = 0.0
++    for k in range(months):
++        total += annuity_pp_pm(k)
++    return total
++
++
++def annuitant_paid(t):
++    """Carry the deterministic instalments on the valuation clock."""
++    if t < t_entry():
++        return 0.0
++    if t == t_entry():
++        total = annuitant_paid_open()
++    else:
++        total = annuitant_paid(t - 1) + annuity_pp_pm(duration_mth(t) - 1)
++    if not total <= 1.7976931348623157e308:
++        raise ValueError(
++            f"point_id {point_id()}: the annuitant's payments to date at month {t} "
++            f"are {total}, not a finite number")
++    return total
++
++
+@@ -2293 +2319 @@
+-        paid = cum_annuity_pp(duration_mth(t), ANNUITANT)            # noqa: F821
++        paid = annuitant_paid(t)
