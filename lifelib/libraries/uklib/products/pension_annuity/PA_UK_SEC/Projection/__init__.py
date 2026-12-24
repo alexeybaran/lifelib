@@ -2191,7 +2191,11 @@ def cum_annuity_pp(k, kind):
         return 0.0
     if kind == ANNUITANT:                                            # noqa: F821
         if k == max(duration_mth_init(), 0):
-            total = annuitant_paid_open()
+            if is_lpi5() or is_rpi_catchup():
+                return cum_annuity_pp_init()
+            total = 0.0
+            for j in range(k):
+                total += annuity_pp_pm(j)
         elif k % 12 == 0:
             total = cum_annuity_pp_py(k // 12 + 1)
         else:

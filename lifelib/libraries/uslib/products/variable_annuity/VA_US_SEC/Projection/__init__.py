@@ -1984,11 +1984,24 @@ def sa_pp_at(t, i, timing):
     month's steps one cell a month. 0.0 outside cover and once the contract is depleted
     entering the month, :func:`depleted_open`.
     """
-    v = 0.0
-    for j in range(data.fund_sub_count_max()):
-        if j < subaccount_id_max and j < subaccount_count() and subaccount_id(j) == i:
-            v = sa_pos_at(t, j, timing)
-    return v
+    if not is_active(t) or depleted_open(t):
+        return 0.0
+    sa = sa_pp(t - 1, i) if t > t_entry() else sa_pp_init(i)
+    if timing == BEF_PREM:
+        return sa
+    sa = sa + alloc(i) * prem_to_av_pp(t)
+    if timing == BEF_WD:
+        return sa
+    base = av_pp_at(t, BEF_WD)
+    sa = sa * (1.0 - wd_pp(t) / base) if base > 0.0 else 0.0
+    if timing == BEF_INV:
+        return sa
+    sa = sa * unit_growth(t, i)
+    if timing == BEF_FEE:
+        return sa
+    if timing == EOM:
+        return sa_pp(t, i)
+    raise ValueError("invalid timing")
 
 
 def sa_pp(t, i):
@@ -2002,11 +2015,15 @@ def sa_pp(t, i):
     ``sa_pp(t - 1, i)``, two cells a month. 0.0 outside cover and once the contract is
     depleted entering the month.
     """
-    v = 0.0
-    for j in range(data.fund_sub_count_max()):
-        if j < subaccount_id_max and j < subaccount_count() and subaccount_id(j) == i:
-            v = sa_pos(t, j)
-    return v
+    if not is_active(t) or depleted_open(t):
+        return 0.0
+    sa = sa_pp(t - 1, i) if t > t_entry() else sa_pp_init(i)
+    sa = sa + alloc(i) * prem_to_av_pp(t)
+    base = av_pp_at(t, BEF_WD)
+    sa = sa * (1.0 - wd_pp(t) / base) if base > 0.0 else 0.0
+    sa = sa * unit_growth(t, i)
+    base = av_pp_at(t, BEF_FEE)
+    return sa * (1.0 - charge_pp(t) / base) if base > 0.0 else 0.0
 
 
 def av_pp_at(t, timing):
@@ -2073,11 +2090,10 @@ def fund_expense_pp(t):
     if not is_active(t) or depleted_open(t):
         return 0.0
     total = 0.0
-    for j in range(data.fund_sub_count_max()):
-        if j < subaccount_id_max and j < subaccount_count():
-            i = subaccount_id(j)
-            total = total + (sa_pos_at(t, j, BEF_INV) * (1.0 + inv_return_mth(t, i))
-                             * fund_expense_rate(i) / 12.0)
+    for j in range(subaccount_count()):
+        i = subaccount_id(j)
+        total = total + (sa_pp_at(t, i, BEF_INV) * (1.0 + inv_return_mth(t, i))
+                         * fund_expense_rate(i) / 12.0)
     return total
 
 

@@ -1,0 +1,172 @@
+{
+  "CI_UK_SEC": {
+    "product": "uklib/products/critical_illness",
+    "planner": {
+      "months": 313
+    }
+  },
+  "DIA_US_SEC": {
+    "product": "uslib/products/deferred_income_annuity",
+    "planner": {
+      "months": 733,
+      "memoized_keys": [
+        "cum_annuity_pp",
+        "purchase_rate",
+        "annuity_factor_at",
+        "lives_if_pm",
+        "lives_if_last_pm",
+        "mort_rate_mth_py",
+        "annuity_pp_sched_pm",
+        "rop_factor"
+      ]
+    }
+  },
+  "FIA_US_SEC": {
+    "product": "uslib/products/fixed_indexed_annuity",
+    "planner": {
+      "months": 723
+    }
+  },
+  "IP_UK_SEC": {
+    "product": "uklib/products/income_protection",
+    "planner": {
+      "months": 360,
+      "bind_keyed_inputs": [
+        "claim_surv_step",
+        "rec_rate_mth",
+        "mort_rate_sick_mth"
+      ],
+      "binding_scope": "policy",
+      "fuse_reductions": true
+    }
+  },
+  "IUL_US_SEC": {
+    "product": "uslib/products/indexed_ul",
+    "planner": {
+      "months": 937
+    }
+  },
+  "MYGA_US_SEC": {
+    "product": "uslib/products/fixed_deferred_annuity",
+    "planner": {
+      "months": 495
+    }
+  },
+  "PA_UK_SEC": {
+    "product": "uklib/products/pension_annuity",
+    "planner": {
+      "months": 649,
+      "memoized_keys": [
+        "annual_income",
+        "rpi_peak",
+        "annuity_pp_pm",
+        "mort_rate_base_at"
+      ]
+    }
+  },
+  "RILA_US_SEC": {
+    "product": "uslib/products/registered_index_linked_annuity",
+    "planner": {
+      "months": 373
+    }
+  },
+  "SPIA_US_SEC": {
+    "product": "uslib/products/immediate_annuity",
+    "planner": {
+      "months": 709,
+      "memoized_keys": [
+        "cum_annuity_pp",
+        "annual_income",
+        "annuity_pp_sched_pm"
+      ]
+    }
+  },
+  "Term_UK_SEC": {
+    "product": "uklib/products/term_assurance",
+    "planner": {
+      "months": 300
+    }
+  },
+  "Term_US_SEC": {
+    "product": "uslib/products/term_life",
+    "planner": {
+      "months": 723
+    }
+  },
+  "ULB_UK_SEC": {
+    "product": "uklib/products/unit_linked_bond",
+    "planner": {
+      "months": 780,
+      "bind_policy_cells": ["fund_exhaust_mth"],
+      "bind_monthly_inputs": [
+        "mort_rate_mth",
+        "surr_rate_mth"
+      ],
+      "bound_override": "fund_exhaust_mth"
+    },
+    "scan": {
+      "months": 1358,
+      "output": "av_pp"
+    }
+  },
+  "ULSG_US_SEC": {
+    "product": "uslib/products/guaranteed_ul",
+    "planner": {
+      "months": 757
+    }
+  },
+  "UL_US_SEC": {
+    "product": "uslib/products/universal_life",
+    "planner": {
+      "months": 1057
+    }
+  },
+  "VA_US_SEC": {
+    "product": "uslib/products/variable_annuity",
+    "planner": {
+      "months": 735,
+      "input_counts": [
+        "fund_sub_count_max"
+      ]
+    }
+  },
+  "VUL_US_SEC": {
+    "product": "uslib/products/variable_ul",
+    "planner": {
+      "months": 949,
+      "input_counts": [
+        "subaccount_count"
+      ]
+    }
+  },
+  "WOL_UK_SEC": {
+    "product": "uklib/products/whole_of_life",
+    "planner": {
+      "months": 960
+    }
+  },
+  "WP_UK_SEC": {
+    "product": "uklib/products/with_profits",
+    "planner": {
+      "months": 720,
+      "bind_policy_cells": [
+        "fund_exhaust_mth"
+      ],
+      "bind_monthly_inputs": [
+        "mort_rate_mth",
+        "premium_pp"
+      ],
+      "bound_override": "fund_exhaust_mth"
+    },
+    "scan": {
+      "months": 1358,
+      "output": "units"
+    }
+  },
+  "WholeLife_US_SEC": {
+    "product": "uslib/products/whole_life",
+    "planner": {
+      "months": 663
+    }
+  }
+}

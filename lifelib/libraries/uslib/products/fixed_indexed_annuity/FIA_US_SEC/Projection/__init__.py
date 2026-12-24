@@ -3383,12 +3383,6 @@ def mort_rate_mth(t):
     the annual grid's and only their distribution through the year changes.  Dividing by
     twelve instead would overstate the decrement, and the error grows with the rate.
     """
-    start = max(t_entry(), t - duration_mth(t) % 12) if is_active(t) else t
-    return mort_rate_mth_at(start)
-
-
-def mort_rate_mth_at(t):
-    """Convert the annual rate for the first covered month in a policy year."""
     return 1.0 - (1.0 - mort_rate(t)) ** (1.0 / 12.0)
 
 

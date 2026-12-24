@@ -1954,11 +1954,6 @@ def commuted_value(t):
     return total * (1.0 - commute_frac_cum(t))
 
 
-def commuted_value_for_withdrawal(t):
-    """The commutation value used by projection when a withdrawal is allowed."""
-    return commuted_value(t) if commute_elig(t) else 0.0
-
-
 def commute_amount(t):
     """W: the gross withdrawal taken in month t [S1]; zero in the base run.
 
@@ -1972,7 +1967,7 @@ def commute_amount(t):
     """
     if not commute_elig(t):
         return 0.0
-    cv = commuted_value_for_withdrawal(t)
+    cv = commuted_value(t)
     if cv <= 0.0:
         return 0.0
     th = commute_frac_cum(t)
@@ -2018,7 +2013,7 @@ def commute_frac_cum(t):
     if t == t_entry():
         return commute_frac_cum_init()
     prev = commute_frac_cum(t - 1)
-    cv = commuted_value_for_withdrawal(t - 1)
+    cv = commuted_value(t - 1)
     w = commute_amount(t - 1)
     if cv <= 0.0 or w <= 0.0:
         return prev
