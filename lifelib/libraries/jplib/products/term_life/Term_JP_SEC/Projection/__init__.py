@@ -1193,7 +1193,32 @@ def cohort_frac(t):
         return cohort_frac_init()
     return (cohort_frac(t - 1) * (1.0 - mort_rate_mth(t - 1))
             * (1.0 - lapse_rate_mth(t - 1)) * (1.0 - decline_rate(t - 1))
-            + cohort_pool_frac(t - 1) * reinstate_rate_mth())
+            + cohort_reinstated(t - 1))
+
+
+def reinstatement_flows():
+    """Skip zero flows while still validating opening vintages on in-force points."""
+    if reinstatement():
+        return True
+    if duration_mth_init() > 0 and reinstate_window_m() > 0:
+        proj_len()
+    return False
+
+
+def cohort_reinstated(t):
+    """Fraction returning to the cohort when reinstatement is elected."""
+    if not reinstatement_flows():
+        return 0.0
+    return cohort_pool_frac(t) * reinstate_rate_mth()
+
+
+def pool_survival(lag):
+    """Lapses still awaiting reinstatement after ``lag`` months, per lapse.
+
+    The same survival factor applies to both cohorts and policy counts. Lag zero
+    applies to last month's lapses. The callers retain their separate pool totals.
+    """
+    return (1.0 - reinstate_rate_mth()) ** lag
 
 
 def cohort_pool_frac(t):
@@ -1230,7 +1255,7 @@ def cohort_pool_frac(t):
     c = 0.0
     for s in range(start, t):
         x = (cohort_frac(s) * (1.0 - mort_rate_mth(s)) * lapse_rate_mth(s)
-             * (1.0 - rho) ** (t - 1 - s))
+             * pool_survival(t - 1 - s))
         u = total + x
         if abs(total) >= abs(x):
             c = c + ((total - u) + x)
@@ -1774,7 +1799,7 @@ def pols_lapse_pool(t):
     total = 0.0
     c = 0.0
     for s in range(start, t):
-        x = pols_lapse(s) * (1.0 - rho) ** (t - 1 - s)
+        x = pols_lapse(s) * pool_survival(t - 1 - s)
         u = total + x
         if abs(total) >= abs(x):
             c = c + ((total - u) + x)
@@ -1803,7 +1828,9 @@ def pols_reinstate(t):
     of health [S8]; the arrears are not monetized.  Zero in the base run, and outside
     cover, where there is no contract to reinstate into.
     """
-    if not is_active(t):
+    if t < t_entry() or not is_active(t):
+        return 0.0
+    if not reinstatement_flows():
         return 0.0
     return pols_lapse_pool(t) * reinstate_rate_mth()
 

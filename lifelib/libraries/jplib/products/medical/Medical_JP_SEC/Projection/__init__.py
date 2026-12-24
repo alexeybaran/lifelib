@@ -1345,7 +1345,12 @@ def inc_band_index(t):
     """
     if not is_active(t):
         return -1
-    a = age(t)
+    return inc_band_at_age(age(t))
+
+
+def inc_band_at_age(x):
+    """Index of the incidence band at attained age x."""
+    a = x
     if a < data.inc_age_first():                                     # noqa: F821
         raise ValueError(f"point_id {point_id()}: incidence_table.csv has no band at "
                          f"attained age {a}")
@@ -1427,7 +1432,12 @@ def los_band_index(t):
     """
     if not is_active(t):
         return -1
-    a = age(t)
+    return los_band_at_age(age(t))
+
+
+def los_band_at_age(x):
+    """Index of the length-of-stay band at attained age x."""
+    a = x
     if a < data.los_age_first():                                     # noqa: F821
         raise ValueError(f"point_id {point_id()}: los_table.csv has no band at attained "
                          f"age {a}")
@@ -1462,32 +1472,23 @@ def min_days_floor():
     return 5.0 if min_days_5() else 0.0
 
 
-def d_raw(t):
-    """Sum_j pi_j g_j: the **uncapped** mean stay in days at ``age(t)``.
+def mean_stay_days(b, capped, benefit):
+    """Expected stay in band b, for a given pair of coverage rules.
 
-    20.2 days on the anchor cell's 35-64 row, 35.5 on the 65+ row — the sourced 平均在院日数
-    that the probabilities are calibrated to [REG-R27].  0 outside cover.  The stay
-    lengths and their probabilities are ``Data.los_stay_days`` and ``Data.los_prob`` at
-    the band's position, :func:`los_band_index`, read to the band's own count of stays,
-    ``Data.los_stay_count``, so that no read meets the padding past them, in the file's
-    order, as :mod:`~.Medical_JP_S`'s ``los_days`` and ``los_probs`` give them.
-    :mod:`~.Medical_JP_S` sums the terms with Python's ``sum``, which compensates from
-    Python 3.12, Neumaier's improvement of Kahan's summation; here the loop is written
-    out, the error of each addition carried and added back at the end where it is a
-    finite number other than zero, ``abs(c) <= 1.7976931348623157e308``, the largest
-    double, so the sum is ``sum``'s, bit for bit, and compiled it is C on doubles, added
-    in the order written.  Each stay length, an int, is passed through ``float``, the
-    conversion :mod:`~.Medical_JP_S`'s product of a float and an int makes, exactly:
-    left an int, a memory view's integer read in the loop makes Cython keep the sum's
-    locals Python objects.
+    Compute the four expectations once per band and policy. A cap applies
+    to each stay before weighting. Only benefit days receive the minimum
+    floor. Use the original stay order, skip padding and compensate each
+    addition as in Python 3.12 sum.
     """
-    if not is_active(t):
-        return 0.0
-    b = los_band_index(t)
+    floor = min_days_floor() if benefit else 0.0
     total = 0.0
     c = 0.0
     for j in range(data.los_stay_count()[b]):                        # noqa: F821
-        x = float(data.los_prob()[b, j]) * float(data.los_stay_days()[b, j])  # noqa: F821
+        days = data.los_stay_days()[b, j]                           # noqa: F821
+        if capped:
+            days = min(days, limit_per_hosp())
+        weight = float(data.los_prob()[b, j])                       # noqa: F821
+        x = weight * float(max(floor, days) if benefit else days)
         u = total + x
         if abs(total) >= abs(x):
             c = c + ((total - u) + x)
@@ -1497,6 +1498,17 @@ def d_raw(t):
     if c != 0.0 and abs(c) <= 1.7976931348623157e308:
         total = total + c
     return total
+
+
+def d_raw(t):
+    """Sum_j pi_j g_j: the **uncapped** mean stay in days at ``age(t)``.
+
+    20.2 days on the anchor cell's 35-64 row, 35.5 on the 65+ row — the sourced 平均在院日数
+    that the probabilities are calibrated to [REG-R27].  0 outside cover. See :func:`mean_stay_days`.
+    """
+    if not is_active(t):
+        return 0.0
+    return mean_stay_days(los_band_index(t), 0, 0)
 
 
 def d_pay_capped(t):
@@ -1505,117 +1517,33 @@ def d_pay_capped(t):
     The per-hospitalization limit is applied **inside** the stay expectation, spell by
     spell, before anything else: 15.20 days on the anchor cell against an uncapped
     20.20.  Capping the *mean* instead would give ``min(20.20, 60) = 20.20`` and remove
-    the limit silently.  0 outside cover.  The stay lengths and their probabilities are
-    ``Data.los_stay_days`` and ``Data.los_prob`` at the band's position,
-    :func:`los_band_index`, read to the band's own count of stays,
-    ``Data.los_stay_count``, so that no read meets the padding past them, in the file's
-    order, as :mod:`~.Medical_JP_S`'s ``los_days`` and ``los_probs`` give them.
-    :mod:`~.Medical_JP_S` sums the terms with Python's ``sum``, which compensates from
-    Python 3.12, Neumaier's improvement of Kahan's summation; here the loop is written
-    out, the error of each addition carried and added back at the end where it is a
-    finite number other than zero, ``abs(c) <= 1.7976931348623157e308``, the largest
-    double, so the sum is ``sum``'s, bit for bit, and compiled it is C on doubles, added
-    in the order written.  Each stay length, an int, is passed through ``float``, the
-    conversion :mod:`~.Medical_JP_S`'s product of a float and an int makes, exactly:
-    left an int, a memory view's integer read in the loop makes Cython keep the sum's
-    locals Python objects.
+    the limit silently.  0 outside cover. See :func:`mean_stay_days`.
     """
     if not is_active(t):
         return 0.0
-    b = los_band_index(t)
-    total = 0.0
-    c = 0.0
-    for j in range(data.los_stay_count()[b]):                        # noqa: F821
-        x = (float(data.los_prob()[b, j])                            # noqa: F821
-             * float(min(data.los_stay_days()[b, j], limit_per_hosp())))  # noqa: F821
-        u = total + x
-        if abs(total) >= abs(x):
-            c = c + ((total - u) + x)
-        else:
-            c = c + ((x - u) + total)
-        total = u
-    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
-        total = total + c
-    return total
+    return mean_stay_days(los_band_index(t), 1, 0)
 
 
 def d_ben_capped(t):
     """Sum_j pi_j max(F, min(g_j, L1)): expected **benefit** days after ``L1``.
 
     The five-day floor enters here and nowhere else.  With ``F = 5`` the anchor's 35-64
-    row gives 16.10 benefit days against 15.20 paid days.  0 outside cover.  The stay
-    lengths and their probabilities are ``Data.los_stay_days`` and ``Data.los_prob`` at
-    the band's position, :func:`los_band_index`, read to the band's own count of stays,
-    ``Data.los_stay_count``, so that no read meets the padding past them, in the file's
-    order, as :mod:`~.Medical_JP_S`'s ``los_days`` and ``los_probs`` give them.
-    :mod:`~.Medical_JP_S` sums the terms with Python's ``sum``, which compensates from
-    Python 3.12, Neumaier's improvement of Kahan's summation; here the loop is written
-    out, the error of each addition carried and added back at the end where it is a
-    finite number other than zero, ``abs(c) <= 1.7976931348623157e308``, the largest
-    double, so the sum is ``sum``'s, bit for bit, and compiled it is C on doubles, added
-    in the order written.  Each stay length, an int, is passed through ``float``, the
-    conversion :mod:`~.Medical_JP_S`'s product of a float and an int makes, exactly:
-    left an int, a memory view's integer read in the loop makes Cython keep the sum's
-    locals Python objects.  A plain sum of the same terms rounds otherwise: on the 15-34
-    band under the floor it gives 10.479999999999999, where ``sum`` gives 10.48.
+    row gives 16.10 benefit days against 15.20 paid days.  0 outside cover. See :func:`mean_stay_days`.
     """
     if not is_active(t):
         return 0.0
-    b = los_band_index(t)
-    f = min_days_floor()
-    total = 0.0
-    c = 0.0
-    for j in range(data.los_stay_count()[b]):                        # noqa: F821
-        g = min(data.los_stay_days()[b, j], limit_per_hosp())        # noqa: F821
-        x = float(data.los_prob()[b, j]) * float(max(f, g))          # noqa: F821
-        u = total + x
-        if abs(total) >= abs(x):
-            c = c + ((total - u) + x)
-        else:
-            c = c + ((x - u) + total)
-        total = u
-    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
-        total = total + c
-    return total
+    return mean_stay_days(los_band_index(t), 1, 1)
 
 
 def d_ben_raw(t):
     """Sum_j pi_j max(F, g_j): expected benefit days with **no** ``L1`` at all.
 
     Used only by the 三大疾病無制限 特則, for which the per-hospitalization limit is removed
-    [S1][S2].  0 outside cover.  The stay lengths and their probabilities are
-    ``Data.los_stay_days`` and ``Data.los_prob`` at the band's position,
-    :func:`los_band_index`, read to the band's own count of stays,
-    ``Data.los_stay_count``, so that no read meets the padding past them, in the file's
-    order, as :mod:`~.Medical_JP_S`'s ``los_days`` and ``los_probs`` give them.
-    :mod:`~.Medical_JP_S` sums the terms with Python's ``sum``, which compensates from
-    Python 3.12, Neumaier's improvement of Kahan's summation; here the loop is written
-    out, the error of each addition carried and added back at the end where it is a
-    finite number other than zero, ``abs(c) <= 1.7976931348623157e308``, the largest
-    double, so the sum is ``sum``'s, bit for bit, and compiled it is C on doubles, added
-    in the order written.  Each stay length, an int, is passed through ``float``, the
-    conversion :mod:`~.Medical_JP_S`'s product of a float and an int makes, exactly:
-    left an int, a memory view's integer read in the loop makes Cython keep the sum's
-    locals Python objects.
+    [S1][S2].  0 outside cover. See :func:`mean_stay_days`.
     """
     if not is_active(t):
         return 0.0
-    b = los_band_index(t)
-    f = min_days_floor()
-    total = 0.0
-    c = 0.0
-    for j in range(data.los_stay_count()[b]):                        # noqa: F821
-        x = (float(data.los_prob()[b, j])                            # noqa: F821
-             * float(max(f, data.los_stay_days()[b, j])))            # noqa: F821
-        u = total + x
-        if abs(total) >= abs(x):
-            c = c + ((total - u) + x)
-        else:
-            c = c + ((x - u) + total)
-        total = u
-    if c != 0.0 and abs(c) <= 1.7976931348623157e308:
-        total = total + c
-    return total
+    return mean_stay_days(los_band_index(t), 0, 1)
 
 
 def share_free():

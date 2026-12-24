@@ -597,22 +597,15 @@ def locked_pipeline_array():
     the lag the file names, sizes the array by the file's rows, so that a lag far past its
     point's others, which ``proj_len()`` refuses, cannot widen it.
     """
-    tbl = locked_pipeline().reset_index()
-    labels = model_point_table().index.tolist()
-    ids = pd.to_numeric(tbl["point_id"]).to_numpy(dtype="int64")     # noqa: F821
-    shares = pd.to_numeric(tbl["pols_locked_init"]).to_numpy(       # noqa: F821
-        dtype="float64")
-    position = {}
-    width = 1
-    for i in range(len(labels)):
-        position[labels[i]] = i
-        width = max(width, int(locked_pipeline_count()[i]) + 1)
+    tbl = locked_pipeline()
+    labels = model_point_table().index
+    # The validated table is sorted by point and then by cohort. Use rank
+    # within each point so even a gap cannot grow the allocated width.
+    rows = labels.get_indexer(tbl.index.get_level_values("point_id"))
+    cols = tbl.groupby(level="point_id", sort=False).cumcount().to_numpy() + 1
+    width = int(locked_pipeline_count().max(initial=0)) + 1
     out = np.full((len(labels), width), np.nan)                      # noqa: F821
-    placed = np.zeros(len(labels), dtype="int64")                    # noqa: F821
-    for r in range(len(ids)):
-        at = position[int(ids[r])]
-        placed[at] = placed[at] + 1
-        out[at, placed[at]] = shares[r]
+    out[rows, cols] = tbl["pols_locked_init"].to_numpy(dtype="float64")
     return out
 
 

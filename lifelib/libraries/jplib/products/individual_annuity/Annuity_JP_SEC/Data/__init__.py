@@ -501,8 +501,8 @@ def model_point_table():
            "more, an annuity_start_age of 60 or more, and a payout_term_y on the certain "
            "form, or a guar_term_y on the life form, of 10 or more")
     omega = omega_ages()
-    payout = table["sex"].map(lambda s: omega.loc[("annuity_payout_2007", s)])
-    death = table["sex"].map(lambda s: omega.loc[("death_cover_2018", s)])
+    payout = table["sex"].map(omega.loc["annuity_payout_2007"])
+    death = table["sex"].map(omega.loc["death_cover_2018"])
     refuse(life & ~(start + g <= payout),
            "annuity_start_age + guar_term_y must be at most the payout table's terminal "
            "age for the sex, a guarantee that ends inside the frame")

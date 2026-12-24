@@ -41,9 +41,9 @@
 # the next age, 119: 120, which is omega_age_max + 2.  An age past a sex's own terminal
 # age is read at it, below the cache's end.
 #
-# The bands and the stays have no size here: no cell takes a band or a stay.  The
-# incidence and length-of-stay tables are Data's vectors and arrays, scanned by
-# inc_band_index and los_band_index and read stay by stay to each band's count, whose
-# extents are the tables' own.
+# mean_stay_days takes the position of the band in los_table.csv and
+# two flags. Size the first axis to the band's count when rebuilding for
+# a different table. The policy rules are independent of stay count.
 {"spaces": {"Projection": {"cells_param_size": {
-    "t": 1310, ("t", "timing"): (1310, 6), ("t", "kind"): (1310, 6), "x": 120}}}}
+    "t": 1310, ("t", "timing"): (1310, 6), ("t", "kind"): (1310, 6), "x": 120,
+    ("b", "capped", "benefit"): (4, 2, 2)}}}}

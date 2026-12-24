@@ -47,7 +47,10 @@
 # frame reads a path past it, and fx_rate reads every later month at it.  Data reads no
 # Reference of Projection's, so it holds the number, which a test holds to this
 # derivation; a change to the contract needs it derived again with t.
+# years, whole years from an active date to the end of cover, 0 through
+# 114 inclusive. A future issue changes the valuation date, not this span.
 # charge_param, S's cell of an item named by text, is an engine cell that no compiled cell
 # calls, with a Python dict for a cache.
 {"spaces": {"Projection": {"cells_param_size": {
+    "years": 115,
     "t": 1490, ("t", "timing"): (1490, 9), ("t", "kind"): (1490, 9)}}}}

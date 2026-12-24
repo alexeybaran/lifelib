@@ -2129,6 +2129,23 @@ def test_no_cell_a_chain_recurses_through_formats_a_refusal(tmp_path, grid, requ
 # (test_new_business_joins_the_count_before_decrements), and is not repeated here.
 
 
+def test_target_date_input_drives_lives_and_target_outflow():
+    model = mx.read_model(model_path(SEC), name=_name("target_override"))
+    try:
+        policy = _row(model, "twin", 3, 0)
+        month = policy.t_entry() + 1
+        assert month + 1 < policy.target_month()
+        assert policy.pols_payer(month + 1) > 0
+        assert policy.pols_target(month) == 0
+
+        policy.target_month[()] = month + 1
+
+        assert policy.pols_payer(month + 1) == 0
+        assert policy.pols_target(month) > 0
+    finally:
+        model.close()
+
+
 @pytest.mark.parametrize("grid", GRIDS)
 def test_the_count_rolls_forward_through_new_business_decrements_and_exits(sec_model, grid):
     """The count leaves month t by its deaths, its surrenders and the target.

@@ -1475,7 +1475,9 @@ def pua_sum_assured():
         return 0.0
     if pua_held():
         return pua_sum_assured_init()
-    value = max(cv_base_pp(p - 1) - loan_pp(p - 1), 0.0)
+    # Data excludes draws before conversion. A draw at conversion is
+    # made after this opening balance, so both conversion paths use L = 0.
+    value = max(cv_base_pp(p - 1), 0.0)
     a = epv_death(age_at_entry() + p - 1)
     if a == 0.0:
         raise ZeroDivisionError("float division by zero")
@@ -1864,12 +1866,12 @@ def loan_apl_pp(d, s):
     off; no earlier anniversary is read.
     """
     a = anniv_first()
-    if s >= a:
-        if d <= s:
+    first = max(a, s)
+    if d < first:
+        return 0.0 if s >= a else loan_apl_pp_prev_anniv_init(s)
+    if d == first:
+        if s >= a:
             return 0.0
-    elif d < a:
-        return loan_apl_pp_prev_anniv_init(s)
-    elif d == a:
         if a > duration_init():
             return loan_apl_pp_init(s) * (1.0 + i_loan)              # noqa: F821
         return loan_apl_pp_init(s)
@@ -1995,6 +1997,13 @@ def pols_if_pay(t):
             * (1.0 - lapse_spike_rate(t - 1)))
 
 
+def apl_cohort_limit(t):
+    "Include historical keys so direct calls validate their opening data."
+    if t < t_entry() or duration_mth(t) > end_mth():
+        return 0
+    return max(anniv_first(), apl_entry_count(t))
+
+
 def pols_apl_in(t, s):
     """The APL cohort entering at anniversary s, carried into month t before its test.
 
@@ -2008,24 +2017,21 @@ def pols_apl_in(t, s):
     population moves every month, the loan and its test once a year.  0 before
     ``t_entry()`` and after ``proj_len()``.
     """
+    # A zero cohort stays empty after its single entry. Carry the
+    # preceding count instead of looking up the original default each month.
+    if s >= apl_cohort_limit(t):
+        return 0.0
     if t < t_entry() or duration_mth(t) > end_mth():
         return 0.0
     if s < anniv_first():
-        if pols_apl_init(s) == 0.0:
-            return 0.0
         if t == t_entry():
             return pols_apl_init(s)
-    else:
-        entry = 12 * s - duration_mth_init()
-        if t < entry:
-            return 0.0
-        if pols_default(entry) == 0.0:
-            return 0.0
-        if t == entry:
-            return pols_default(t)
-    if apl_fail_month(s) <= duration_mth(t - 1):
+    elif duration_mth(t) == 12 * s:
+        return pols_default(t)
+    prior = pols_apl_in(t - 1, s)
+    if prior == 0.0 or apl_fail_month(s) <= duration_mth(t - 1):
         return 0.0
-    return (pols_apl_in(t - 1, s) * (1.0 - mort_rate_mth(t - 1))
+    return (prior * (1.0 - mort_rate_mth(t - 1))
             * (1.0 - lapse_rate_mth(t - 1))
             * (1.0 - lapse_spike_rate(t - 1)))
 
@@ -2036,6 +2042,8 @@ def pols_if_apl(t, s):
     The carried amount, or zero in and after the month the cohort exhausts, policy month
     ``apl_fail_month(s)``: an exhausted cohort leaves at the **start** of that month.
     """
+    if s >= apl_cohort_limit(t):
+        return 0.0
     n = pols_apl_in(t, s)
     if n == 0.0:
         return 0.0
@@ -2044,6 +2052,8 @@ def pols_if_apl(t, s):
 
 def pols_apl_exit_at(t, s):
     """The APL cohort of entry anniversary s terminating at the start of month t."""
+    if s >= apl_cohort_limit(t):
+        return 0.0
     n = pols_apl_in(t, s)
     if n == 0.0:
         return 0.0

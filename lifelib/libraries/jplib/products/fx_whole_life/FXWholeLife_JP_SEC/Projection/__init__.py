@@ -1554,18 +1554,30 @@ def av0_pro_pp(t):
 
         AV0(t) = (AV0(t+1) / (1 + j0) + q_m(t) SA) / ((1 - mu/12)(1 + q_m(t)))
 
-    written as one loop from the end of cover down to t, in its order, so that no chain
-    runs forward of t (R2).  ``SA`` from ``t = proj_len()`` on; 0 before
-    :func:`t_entry`.
+    Each whole year of the remaining term is valued once. A partial year
+    uses the same monthly discount steps. Returns ``SA`` at maturity or later.
     """
     if t < t_entry():
         return 0.0
+    years = max(0, proj_len() - t) // 12
+    return prospective_roll(prospective_balance(years), proj_len() - 12 * years, t)
+
+
+def prospective_balance(years):
+    """Value a whole number of years before maturity, stepping back one year."""
+    if years <= 0:
+        return sum_assured()
+    start = proj_len() - 12 * years
+    return prospective_roll(prospective_balance(years - 1), start + 12, start)
+
+
+def prospective_roll(v, end, start):
+    """Discount the closing fund from end to start, one month at a time."""
     sa = sum_assured()
     g = 1.0 - maint_rate() / 12.0
     j0 = 1.0 + guar_floor_mth()
     charged = coi_charged()
-    v = sa
-    for u in range(proj_len() - 1, t - 1, -1):
+    for u in range(end - 1, start - 1, -1):
         qm = coi_rate_mth(u) if charged else 0.0
         v = (v / j0 + qm * sa) / (g * (1.0 + qm))
     return v
